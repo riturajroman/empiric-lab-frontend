@@ -2,25 +2,94 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0f172a;
+
+  /* Brand colors extracted from Figma design tokens */
+  --color-primary-700: #1d59ab;
+  --color-primary-500: #3b77c9;
+  --color-secondary-700: #ea4e1a;
+  --color-secondary-300: #ff8a56;
+  --color-gradient-from: #fb820b;
+  --color-gradient-to: #fd331f;
+  --color-base-700: #000000;
+  --color-base-300: #575757;
+  --color-slate-600: #475569;
+  --color-slate-500: #64748b;
+  --color-slate-900: #0f172a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-primary-700: var(--color-primary-700);
+  --color-primary-500: var(--color-primary-500);
+  --color-secondary-700: var(--color-secondary-700);
+  --color-secondary-300: var(--color-secondary-300);
+  --color-gradient-from: var(--color-gradient-from);
+  --color-gradient-to: var(--color-gradient-to);
+  --color-base-700: var(--color-base-700);
+  --color-base-300: var(--color-base-300);
+  --color-slate-600: var(--color-slate-600);
+  --color-slate-500: var(--color-slate-500);
+  --color-slate-900: var(--color-slate-900);
+
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-montserrat);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+  Shared page container — replaces ad-hoc max-w-[1280/1440].
+  Same horizontal padding on every section for a seamless layout.
+*/
+@utility container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 1.25rem; /* px-5 */
+
+  @media (width >= 40rem) {
+    max-width: 40rem;
+    padding-inline: 2rem; /* sm:px-8 */
+  }
+
+  @media (width >= 48rem) {
+    max-width: 48rem;
+  }
+
+  @media (width >= 64rem) {
+    max-width: 64rem;
+    padding-inline: 5rem; /* lg:px-20 */
+  }
+
+  @media (width >= 80rem) {
+    max-width: 80rem; /* xl */
+  }
+
+  @media (width >= 96rem) {
+    max-width: 96rem; /* 2xl */
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+@layer utilities {
+  .font-heading {
+    font-family: var(--font-heading), Arial, Helvetica, sans-serif;
+  }
+
+  .brand-gradient {
+    background-image: linear-gradient(
+      to right,
+      var(--color-gradient-from),
+      var(--color-gradient-to)
+    );
+  }
+
+  .text-balance-tight {
+    text-wrap: balance;
+  }
 }

@@ -1,0 +1,386 @@
+/**
+ * Homepage content.
+ *
+ * Every getter here is `async` and returns a `Promise` on purpose: today the
+ * data is static, but each function is meant to be swapped out for a real
+ * network call (e.g. `fetch('/api/...')`) once the backend endpoints exist,
+ * without needing to change any of the section components that consume them.
+ */
+import type {
+  ClientLogo,
+  Course,
+  CourseCategory,
+  Expert,
+  FooterData,
+  HeroData,
+  NavDropdown,
+  NavLink,
+  StatItem,
+  TestimonialsData,
+  TeamMember,
+  TrainingPartner,
+  WhoWeAreData,
+} from "@/types/home";
+
+export async function getNavLinks(): Promise<NavLink[]> {
+  return [
+    { id: "home", label: "Home", href: "/" },
+    { id: "corporate-training", label: "Corporate Training", href: "/corporate-training" },
+    { id: "consulting", label: "Consulting", href: "/consulting" },
+    { id: "blog", label: "Blog", href: "/blog" },
+  ];
+}
+
+export async function getNavDropdowns(): Promise<NavDropdown[]> {
+  return [
+    {
+      id: "courses",
+      label: "Courses",
+      items: [
+        { id: "agile", label: "Agile", href: "/courses/agile" },
+        { id: "scrum", label: "Scrum", href: "/courses/scrum" },
+        { id: "safe", label: "SAFe®", href: "/courses/safe" },
+        { id: "devops", label: "DevOps", href: "/courses/devops" },
+        { id: "project-management", label: "Project Management", href: "/courses/project-management" },
+        { id: "cloud", label: "Cloud", href: "/courses/cloud" },
+      ],
+    },
+    {
+      id: "resources",
+      label: "Resources",
+      items: [
+        { id: "blogs", label: "Blogs", href: "/resources/blogs" },
+        { id: "guides", label: "Guides", href: "/resources/guides" },
+        { id: "webinars", label: "Webinars", href: "/resources/webinars" },
+      ],
+    },
+  ];
+}
+
+export async function getHeroData(): Promise<HeroData> {
+  return {
+    eyebrow: "Your Trusted Global Learning Partner",
+    heading: "The only way to win is to learn faster than anyone else",
+    subtext:
+      "Knowledge is the foundation of your future, and skills will elevate you to greater heights.",
+    ctaLabel: "Explore Our Courses",
+    ctaHref: "/courses",
+    trustedAvatars: [
+      "/images/hero/avatar-1.jpg",
+      "/images/hero/avatar-2.jpg",
+      "/images/hero/avatar-3.jpg",
+      "/images/hero/avatar-4.jpg",
+    ],
+    trustedLabel: "Trusted by 3k+ Students Globally",
+    stats: [
+      { id: "success-rate", icon: "/images/hero/icon-medal.svg", value: "100%", label: "Success rate" },
+      { id: "careers", icon: "/images/hero/icon-bag.svg", value: "4,00,000+", label: "Careers advanced" },
+      { id: "hiring-partners", icon: "/images/hero/icon-people.svg", value: "1,000 +", label: "Hiring partners" },
+      { id: "average-hike", icon: "/images/hero/icon-graph.svg", value: "45 %", label: "Average Hike" },
+    ],
+  };
+}
+
+export async function getClientLogos(): Promise<ClientLogo[]> {
+  return [
+    { id: "deloitte", name: "Deloitte", src: "/images/logos/deloitte.png", width: 250, height: 102 },
+    { id: "mercedes-benz", name: "Mercedes-Benz", src: "/images/logos/mercedes.png", width: 250, height: 78 },
+    { id: "cognizant", name: "Cognizant", src: "/images/logos/cognizant.png", width: 250, height: 45 },
+    { id: "tcs", name: "Tata Consultancy Services", src: "/images/logos/tcs.png", width: 250, height: 100 },
+  ];
+}
+
+export async function getWhoWeAreData(): Promise<WhoWeAreData> {
+  return {
+    eyebrow: "About Us",
+    heading: "Who Are We ?",
+    description:
+      "Become a part of our passionate educator community and share your expertise with learners worldwide. As an instructor, you’ll create engaging courses, guide students, and help shape their personal and professional success",
+    features: [
+      { id: "flexible-hours", label: "Flexible Teaching Hours" },
+      { id: "work-remotely", label: "Work Remotely" },
+      { id: "global-learners", label: "Access to Global Learners" },
+      { id: "compensation", label: "Competitive Compensation" },
+    ],
+    ctaLabel: "Join Now",
+    ctaHref: "/become-an-instructor",
+    perks: [
+      { id: "best-mentors", icon: "/images/whoweare/icon-people.svg", title: "BEST", subtitle: "Mentors" },
+      { id: "video-lessons", icon: "", title: "VIDEO", subtitle: "Lessons" },
+    ],
+    images: {
+      primary: "/images/whoweare/photo-2.png",
+      secondary: "/images/whoweare/photo-3.png",
+    },
+  };
+}
+
+export async function getStats(): Promise<StatItem[]> {
+  return [
+    { id: "people-trained", icon: "/images/stats/icon-people-star.svg", value: "5000+", label: "Number of people trained", variant: "outline" },
+    { id: "countries", icon: "/images/stats/icon-flag.svg", value: "20+", label: "Countries Covered", variant: "outline" },
+    { id: "pass-rate", icon: "/images/stats/icon-certificate.svg", value: "99%", label: "Certification pass rate", variant: "solid" },
+    { id: "experience", icon: "/images/stats/icon-bag.svg", value: "23+", label: "Year of experience", variant: "solid" },
+  ];
+}
+
+export async function getCourseCategories(): Promise<CourseCategory[]> {
+  return [
+    { id: "all", label: "All Courses" },
+    { id: "agile", label: "Agile" },
+    { id: "scrum", label: "Scrum" },
+    { id: "safe", label: "SAFe®" },
+    { id: "devops", label: "DevOps" },
+    { id: "project-management", label: "Project Management" },
+    { id: "cloud", label: "Cloud" },
+  ];
+}
+
+export async function getCourses(): Promise<Course[]> {
+  const base: Omit<Course, "id" | "category"> = {
+    title: "AI Empowered SAFe Product Owner/Product Manager",
+    image: "/images/courses/course-photo.jpg",
+    date: "15 February 2025",
+    bonusLabel: "Bonus:",
+    trainingDuration: "2 Days Training",
+    rating: 4,
+    price: 35400,
+    originalPrice: 65999,
+  };
+
+  const categories: Course["category"][] = ["agile", "scrum", "safe", "devops", "project-management", "cloud"];
+
+  return categories.map((category, index) => ({
+    ...base,
+    id: `course-${index + 1}`,
+    category,
+  }));
+}
+
+export async function getTeamMembers(): Promise<TeamMember[]> {
+  const companies = [
+    { id: "deloitte", name: "Deloitte", logo: "/images/team/deloitte-small.png" },
+    { id: "tcs", name: "TCS", logo: "/images/team/tcs-small.png" },
+  ];
+
+  const names = [
+    { name: "Cristina Shuval", role: "Project Managment" },
+    { name: "Michael Carter", role: "Agile Coach" },
+    { name: "Amara Singh", role: "Scrum Master" },
+    { name: "Daniel Osei", role: "Program Manager" },
+  ];
+
+  return names.map((person, index) => ({
+    id: `team-${index + 1}`,
+    name: person.name,
+    role: person.role,
+    photo: "/images/team/photo-overlay.png",
+    companies,
+    profileHref: `/team/team-${index + 1}`,
+  }));
+}
+
+export async function getExperts(): Promise<Expert[]> {
+  const companies = [
+    { id: "deloitte", name: "Deloitte", logo: "/images/experts/deloitte-small.png" },
+    { id: "tcs", name: "TCS", logo: "/images/experts/tcs-small.png" },
+  ];
+
+  const names = [
+    { name: "Cristina Shuval", role: "Project Managment" },
+    { name: "Rohan Mehta", role: "SAFe Consultant" },
+    { name: "Elena Fischer", role: "Kanban Trainer" },
+    { name: "James Okafor", role: "DevOps Lead" },
+  ];
+
+  return names.map((person, index) => ({
+    id: `expert-${index + 1}`,
+    name: person.name,
+    role: person.role,
+    photo: "/images/experts/photo-1.png",
+    companies,
+    profileHref: `/experts/expert-${index + 1}`,
+  }));
+}
+
+export async function getTestimonialsData(): Promise<TestimonialsData> {
+  return {
+    heading: "Students Testimonials",
+    description:
+      "Discover how thousands of learners are transforming their educational journeys through EduFlow’s immersive platform.",
+    joinedAvatars: [
+      "/images/testimonials/avatar-strip-1.jpg",
+      "/images/testimonials/avatar-strip-2.jpg",
+      "/images/testimonials/avatar-strip-3.jpg",
+    ],
+    joinedLabel: "Join 12k+ other students",
+    testimonials: [
+      {
+        id: "testimonial-1",
+        quote:
+          "\"Hi, I'm Jordan. Since taking these online courses, it helped me to change my life forever. I can learn new skills more easily and quickly.\"",
+        name: "Jordan Smith",
+        role: "Math Student",
+        avatar: "/images/testimonials/avatar-card.jpg",
+        linkedinHref: "#",
+      },
+      {
+        id: "testimonial-2",
+        quote:
+          "\"Hi, I'm Taylor, and these courses have really helped me improve my work. They saved me time and refreshed my knowledge.\"",
+        name: "Taylor Brooks",
+        role: "Math Student",
+        avatar: "/images/testimonials/avatar-card.jpg",
+        linkedinHref: "#",
+      },
+      {
+        id: "testimonial-3",
+        quote:
+          "\"Hello! My name is Ming-er. I absolutely love these online courses. They have improved my learning experience to new heights.\"",
+        name: "Ming-er Chen",
+        role: "Math Student",
+        avatar: "/images/testimonials/avatar-card.jpg",
+        linkedinHref: "#",
+      },
+    ],
+  };
+}
+
+export async function getTrainingPartners(): Promise<TrainingPartner[]> {
+  return [
+    { id: "ltp", name: "LTP" },
+    { id: "scrum-alliance", name: "Scrum Alliance" },
+    { id: "ptp", name: "PTP" },
+    { id: "platinum-spct", name: "Platinum SPCT" },
+    { id: "pmi", name: "PMI" },
+    { id: "axelos", name: "Axelos" },
+    { id: "peoplecert", name: "PeopleCert" },
+    { id: "scrum-org", name: "Scrum.org" },
+    { id: "ic-agile", name: "ICAgile" },
+  ].map((partner) => ({ ...partner, logo: "" }));
+}
+
+export async function getFooterData(): Promise<FooterData> {
+  return {
+    description:
+      "Instructor-led Agile, SAFe, Scrum, PMP, Kanban and AI training for professionals, teams, and organizations. Reliable. Every Time.",
+    phone: "+91 73 38 38 6668",
+    email: "info@contact.com",
+    linkGroups: [
+      {
+        id: "company",
+        heading: "Company",
+        links: [
+          { id: "about-us", label: "About Us", href: "/about-us" },
+          { id: "about-founder", label: "About Our Founder", href: "/about-founder" },
+          { id: "corporate-training", label: "Corporate Training", href: "/corporate-training" },
+          { id: "customer-speak", label: "Customer Speak", href: "/customer-speak" },
+          { id: "become-instructor", label: "Become An Instructor", href: "/become-an-instructor" },
+          { id: "partner-with-us", label: "Partner With Us", href: "/partner-with-us" },
+        ],
+      },
+      {
+        id: "offerings",
+        heading: "Offerings",
+        links: [
+          { id: "live-virtual-training", label: "Live Virtual Training", href: "/offerings/live-virtual-training" },
+          { id: "classroom-training", label: "Classroom Training", href: "/offerings/classroom-training" },
+          { id: "corporate-training-offering", label: "Corporate Training", href: "/offerings/corporate-training" },
+        ],
+      },
+      {
+        id: "resources",
+        heading: "Resources",
+        links: [
+          { id: "blogs", label: "Blogs", href: "/blog" },
+          { id: "resources", label: "Resources", href: "/resources" },
+          { id: "contact-us", label: "Contact Us", href: "/contact-us" },
+          { id: "terms", label: "Terms and Conditions", href: "/terms-and-conditions" },
+          { id: "privacy", label: "Privacy Policy", href: "/privacy-policy" },
+          { id: "refund", label: "Refund Policy", href: "/refund-policy" },
+        ],
+      },
+    ],
+    socialLinks: [
+      { id: "facebook", label: "Facebook", href: "#", icon: "/images/footer/icon-facebook.png" },
+      { id: "instagram", label: "Instagram", href: "#", icon: "/images/footer/icon-instagram.svg" },
+      { id: "linkedin", label: "LinkedIn", href: "#", icon: "/images/footer/icon-linkedin.svg" },
+      { id: "globe", label: "Website", href: "#", icon: "/images/footer/icon-globe.svg" },
+      { id: "youtube", label: "YouTube", href: "#", icon: "/images/footer/icon-youtube.svg" },
+      { id: "x", label: "X", href: "#", icon: "/images/footer/icon-x.svg" },
+    ],
+    learningPaths: [
+      {
+        id: "safe",
+        heading: "SAFe",
+        links: [
+          { id: "leading-safe", label: "Leading SAFe Certification", href: "/courses/leading-safe" },
+          { id: "safe-popm", label: "SAFe POPM Certification", href: "/courses/safe-popm" },
+          { id: "safe-scrum-master", label: "SAFe Scrum Master", href: "/courses/safe-scrum-master" },
+          { id: "safe-advanced-scrum-master", label: "SAFe Advanced Scrum Master", href: "/courses/safe-advanced-scrum-master" },
+          { id: "release-train-engineer", label: "Release Train Engineer", href: "/courses/release-train-engineer" },
+          { id: "pi-planning", label: "PI Planning Training", href: "/courses/pi-planning" },
+        ],
+      },
+      {
+        id: "scrum-and-agile",
+        heading: "Scrum and Agile",
+        links: [
+          { id: "certified-scrum-master", label: "Certified Scrum Master", href: "/courses/certified-scrum-master" },
+          { id: "cspo", label: "CSPO Certification", href: "/courses/cspo" },
+          { id: "professional-scrum-master", label: "Professional Scrum Master", href: "/courses/professional-scrum-master" },
+          { id: "professional-scrum-product-owner", label: "Professional Scrum Product Owner", href: "/courses/professional-scrum-product-owner" },
+          { id: "icp-acc", label: "ICP-ACC Agile Coaching", href: "/courses/icp-acc" },
+          { id: "scrum-master-career-accelerator", label: "Scrum Master Career Accelerator", href: "/courses/scrum-master-career-accelerator" },
+          { id: "product-owner-career-accelerator", label: "Product Owner Career Accelerator", href: "/courses/product-owner-career-accelerator" },
+        ],
+      },
+      {
+        id: "project-management",
+        heading: "Project Management",
+        links: [
+          { id: "pmp-certification", label: "PMP Certification Training", href: "/courses/pmp-certification" },
+        ],
+      },
+      {
+        id: "kanban",
+        heading: "Kanban",
+        links: [
+          { id: "kanban-system-design", label: "Kanban System Design", href: "/courses/kanban-system-design" },
+          { id: "kanban-systems-improvement", label: "Kanban Systems Improvement", href: "/courses/kanban-systems-improvement" },
+          { id: "team-kanban-practitioner", label: "Team Kanban Practitioner", href: "/courses/team-kanban-practitioner" },
+          { id: "scrum-better-with-kanban", label: "Scrum Better with Kanban", href: "/courses/scrum-better-with-kanban" },
+        ],
+      },
+      {
+        id: "ai-courses",
+        heading: "AI Courses",
+        links: [
+          { id: "ai-powered-product-manager", label: "AI Powered Product Manager", href: "/courses/ai-powered-product-manager" },
+          { id: "ai-for-scrum-masters", label: "AI for Scrum Masters", href: "/courses/ai-for-scrum-masters" },
+          { id: "ai-for-product-owners", label: "AI for Product Owners", href: "/courses/ai-for-product-owners" },
+          { id: "ai-for-project-managers", label: "AI for Project Managers", href: "/courses/ai-for-project-managers" },
+          { id: "ai-driven-sprint-planning", label: "AI-Driven Sprint Planning", href: "/courses/ai-driven-sprint-planning" },
+          { id: "ai-for-agile-leaders", label: "AI for Agile Leaders", href: "/courses/ai-for-agile-leaders" },
+        ],
+      },
+    ],
+    activeProgramsLabel: "24 active programs",
+    paymentMethods: [
+      { id: "amex", name: "American Express", logo: "/images/footer/pay-amex.png" },
+      { id: "apple-pay", name: "Apple Pay", logo: "/images/footer/pay-applepay.png" },
+      { id: "google-pay", name: "Google Pay", logo: "/images/footer/pay-googlepay.png" },
+      { id: "diners", name: "Diners Club", logo: "/images/footer/pay-diners.png" },
+      { id: "mastercard", name: "Mastercard", logo: "/images/footer/pay-mastercard.png" },
+      { id: "discover", name: "Discover", logo: "/images/footer/pay-discover.png" },
+      { id: "visa", name: "Visa", logo: "/images/footer/pay-visa.png" },
+      { id: "shop", name: "Shop Pay", logo: "/images/footer/pay-shop.png" },
+    ],
+    copyrightContacts: {
+      email: "info@contact.com",
+      phone: "+91 73 38 38 6668",
+      queryLabel: "Drop a Query",
+      queryHref: "/contact-us",
+    },
+  };
+}

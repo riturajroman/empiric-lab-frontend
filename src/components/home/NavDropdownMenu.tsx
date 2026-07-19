@@ -1,0 +1,58 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useRef } from "react";
+import type { NavDropdown } from "@/types/home";
+
+export default function NavDropdownMenu({ dropdown }: { dropdown: NavDropdown }) {
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleEnter = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setOpen(true);
+  };
+
+  const handleLeave = () => {
+    closeTimer.current = setTimeout(() => setOpen(false), 150);
+  };
+
+  return (
+    <div className="relative" onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        className="flex min-w-[106px] cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 py-2.5 font-medium text-black drop-shadow-[5px_5px_10px_rgba(218,188,255,0.2)] hover:text-secondary-700"
+      >
+        {dropdown.label}
+        <svg
+          width="13"
+          height="7"
+          viewBox="0 0 13 7"
+          fill="none"
+          className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        >
+          <path d="M1 1L6.5 6L12 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full z-50 min-w-[220px] rounded-2xl border border-black/5 bg-white p-3 shadow-xl">
+          <ul className="flex flex-col gap-1">
+            {dropdown.items.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={item.href}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium text-black hover:bg-secondary-700/10 hover:text-secondary-700"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

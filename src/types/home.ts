@@ -1,0 +1,175 @@
+export type NavLink = {
+  id: string;
+  label: string;
+  href: string;
+};
+
+export type NavDropdownItem = {
+  id: string;
+  label: string;
+  href: string;
+};
+
+export type NavDropdown = {
+  id: string;
+  label: string;
+  items: NavDropdownItem[];
+};
+
+export type HeroBadgeStat = {
+  id: string;
+  icon: string;
+  value: string;
+  label: string;
+};
+
+export type HeroData = {
+  eyebrow: string;
+  heading: string;
+  subtext: string;
+  ctaLabel: string;
+  ctaHref: string;
+  trustedAvatars: string[];
+  trustedLabel: string;
+  stats: HeroBadgeStat[];
+};
+
+export type ClientLogo = {
+  id: string;
+  name: string;
+  src: string;
+  width: number;
+  height: number;
+};
+
+export type WhoWeAreFeature = {
+  id: string;
+  label: string;
+};
+
+export type WhoWeArePerk = {
+  id: string;
+  icon: string;
+  title: string;
+  subtitle: string;
+};
+
+export type WhoWeAreData = {
+  eyebrow: string;
+  heading: string;
+  description: string;
+  features: WhoWeAreFeature[];
+  ctaLabel: string;
+  ctaHref: string;
+  perks: WhoWeArePerk[];
+  images: {
+    primary: string;
+    secondary: string;
+  };
+};
+
+export type StatItem = {
+  id: string;
+  icon: string;
+  value: string;
+  label: string;
+  variant: "outline" | "solid";
+};
+
+export type CourseCategory = {
+  id: string;
+  label: string;
+};
+
+export type Course = {
+  id: string;
+  title: string;
+  image: string;
+  date: string;
+  bonusLabel: string;
+  trainingDuration: string;
+  rating: number;
+  price: number;
+  originalPrice: number;
+  category: string;
+};
+
+export type TeamMember = {
+  id: string;
+  name: string;
+  role: string;
+  photo: string;
+  companies: { id: string; name: string; logo: string }[];
+  profileHref: string;
+};
+
+export type Expert = TeamMember;
+
+export type Testimonial = {
+  id: string;
+  quote: string;
+  name: string;
+  role: string;
+  avatar: string;
+  linkedinHref: string;
+};
+
+export type TestimonialsData = {
+  heading: string;
+  description: string;
+  joinedAvatars: string[];
+  joinedLabel: string;
+  testimonials: Testimonial[];
+};
+
+export type TrainingPartner = {
+  id: string;
+  name: string;
+  logo: string;
+};
+
+export type FooterLink = {
+  id: string;
+  label: string;
+  href: string;
+};
+
+export type FooterLinkGroup = {
+  id: string;
+  heading: string;
+  links: FooterLink[];
+};
+
+export type FooterSocialLink = {
+  id: string;
+  label: string;
+  href: string;
+  icon: string;
+};
+
+export type PaymentMethod = {
+  id: string;
+  name: string;
+  logo: string;
+};
+
+export type FooterData = {
+  description: string;
+  phone: string;
+  email: string;
+  linkGroups: FooterLinkGroup[];
+  socialLinks: FooterSocialLink[];
+  learningPaths: {
+    id: string;
+    heading: string;
+    links: FooterLink[];
+  }[];
+  activeProgramsLabel: string;
+  paymentMethods: PaymentMethod[];
+  copyrightContacts: {
+    email: string;
+    phone: string;
+    queryLabel: string;
+    queryHref: string;
+  };
+};
