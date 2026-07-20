@@ -76,6 +76,38 @@ export type CourseGuaranteeBarData = {
   partnerLogoAlt: string;
 };
 
+export type CourseHighlightIcon =
+  | "headset"
+  | "box"
+  | "compass"
+  | "headphones"
+  | "guide"
+  | "swap";
+
+export type CourseHighlightItem = {
+  id: string;
+  icon: CourseHighlightIcon;
+  text: string;
+};
+
+export type CourseGlanceRow = {
+  id: string;
+  label: string;
+  value: string;
+};
+
+export type CourseHighlightsData = {
+  badge: string;
+  heading: string;
+  items: CourseHighlightItem[];
+  glance: {
+    title: string;
+    rows: CourseGlanceRow[];
+    ctaLabel: string;
+    ctaHref: string;
+  };
+};
+
 export type CourseHeroData = {
   breadcrumbs: CourseBreadcrumb[];
   badge: string;

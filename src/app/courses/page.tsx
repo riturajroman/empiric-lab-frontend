@@ -3,6 +3,7 @@ import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
 import CourseHeroSection from "@/components/courses/CourseHeroSection";
+import CourseHighlightsSection from "@/components/courses/CourseHighlightsSection";
 
 export const metadata: Metadata = {
   title: "AI-Empowered Leading SAFe® Certification Training | Empiric",
@@ -16,6 +17,7 @@ export default function CoursesPage() {
       <Header />
       <main className="flex-1">
         <CourseHeroSection />
+        <CourseHighlightsSection />
       </main>
       <Footer />
       <ContactBar />

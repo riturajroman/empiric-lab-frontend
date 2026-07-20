@@ -4,7 +4,7 @@
  * Every getter is `async` and returns a `Promise` so each function can later
  * be swapped for a real API call without changing the section components.
  */
-import type { CourseHeroData } from "@/types/courses";
+import type { CourseHeroData, CourseHighlightsData } from "@/types/courses";
 
 export async function getCourseHeroData(): Promise<CourseHeroData> {
   return {
@@ -46,8 +46,6 @@ export async function getCourseHeroData(): Promise<CourseHeroData> {
       "2-day Leading SAFe training designed for SAFe 6.0 Agilist certification preparation",
       "Covers the Scaled Agile Framework, SAFe principles, Lean-Agile mindset, and business agility",
       "Includes SAFe Agilist certification exam fee and SAFe Studio learning access",
-      "Designed for SAFe 6.0 Agilist certification preparation",
-      "Covers the Scaled Agile Framework, SAFe principles, Lean-Agile mindset, and business agility",
     ],
     pricingCard: {
       image: "/images/course-detail/hero.jpg",
@@ -108,10 +106,10 @@ export async function getCourseHeroData(): Promise<CourseHeroData> {
       ],
       trustedLabel: "The most trusted certification by leading organizations",
       logos: [
-        { id: "intel", name: "Intel", src: "" },
-        { id: "dell", name: "Dell", src: "" },
-        { id: "cisco", name: "Cisco", src: "" },
-        { id: "siemens", name: "Siemens", src: "" },
+        { id: "intel", name: "Intel" },
+        { id: "dell", name: "Dell" },
+        { id: "cisco", name: "Cisco" },
+        { id: "siemens", name: "Siemens" },
       ],
     },
     guaranteeBar: {
@@ -120,8 +118,59 @@ export async function getCourseHeroData(): Promise<CourseHeroData> {
         "Not satisfied? Get a full refund within 7 days of your purchase.",
       partnerTitle: "Official SAFe® Partner",
       partnerDescription: "Delivered by experienced SAFe® Program Consultants.",
-      partnerLogo: "",
       partnerLogoAlt: "SAFe Provided by Scaled Agile",
+    },
+  };
+}
+
+export async function getCourseHighlightsData(): Promise<CourseHighlightsData> {
+  return {
+    badge: "AI-Empowered Leading SAFe® Certification",
+    heading: "COURSE HIGHLIGHTS",
+    items: [
+      {
+        id: "live-training",
+        icon: "headset",
+        text: "16 hours Live instructor-led training with certified SAFe® experts",
+      },
+      {
+        id: "leading-safe",
+        icon: "box",
+        text: "2-day, 16-hour live instructor-led Leading SAFe training",
+      },
+      {
+        id: "ai-prompting",
+        icon: "compass",
+        text: "Role-specific AI prompting for leadership, planning, and backlog decisions",
+      },
+      {
+        id: "exam-prep",
+        icon: "headphones",
+        text: "Practice test, exam readiness guidance, and digital learning resources",
+      },
+      {
+        id: "cert-steps",
+        icon: "guide",
+        text: "Clear guidance on exam attempts, credential renewal, and post-course certification steps",
+      },
+      {
+        id: "audience",
+        icon: "swap",
+        text: "Suitable for leaders, managers, Scrum Masters, Product Owners, and Agile practitioners",
+      },
+    ],
+    glance: {
+      title: "SAFe Agilist Certification at a Glance",
+      rows: [
+        { id: "duration", label: "Course duration", value: "2 days / 16 hours" },
+        { id: "certification", label: "Certification", value: "AI-Empowered SAFe Agilist" },
+        { id: "exam-format", label: "Exam format", value: "45 questions / 90 minutes" },
+        { id: "passing-score", label: "Passing score", value: "80%" },
+        { id: "prerequisites", label: "Prerequisites", value: "None required" },
+        { id: "renewal", label: "Credential renewal", value: "Yearly / 20 CEUs" },
+      ],
+      ctaLabel: "Download Curriculum",
+      ctaHref: "#curriculum",
     },
   };
 }
