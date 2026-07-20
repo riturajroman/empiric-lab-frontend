@@ -1,77 +1,174 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import SectionBadge from "@/components/ui/SectionBadge";
 import { getWhoWeAreData } from "@/data/home";
 
-function CheckIcon() {
+/**
+ * Leaf shape from Figma who-we-are.jpg:
+ * large top-left + bottom-right, nearly sharp top-right + bottom-left.
+ */
+const LEAF =
+  "rounded-tl-[120px] rounded-tr-[10px] rounded-br-[120px] rounded-bl-[10px] sm:rounded-tl-[150px] sm:rounded-br-[150px] lg:rounded-tl-[170px] lg:rounded-br-[170px]";
+
+/**
+ * Both portraits share identical frame size (measured from who-we-are.jpg).
+ * Collage reference: 494×457px → each photo ≈ 46% × 76.4%.
+ */
+const PHOTO =
+  "absolute z-10 h-[76.4%] w-[46%] overflow-hidden bg-[#b0b0b0] shadow-[0_18px_40px_rgba(0,0,0,0.25)]";
+
+function FeatureCheckIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" className="shrink-0 text-white">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M8.5 12.5L10.5 14.5L15.5 9.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary-700">
+      <svg width="12" height="10" viewBox="0 0 12 10" fill="none" aria-hidden>
+        <path
+          d="M1 5.2L4.2 8.5L11 1.5"
+          stroke="white"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
+function PerkCard({
+  icon,
+  title,
+  subtitle,
+  className,
+}: {
+  icon: ReactNode;
+  title: string;
+  subtitle: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`absolute z-30 flex h-[18.5%] max-h-[90px] min-h-[64px] w-[43%] max-w-[220px] items-center gap-2.5 rounded-full bg-white py-1.5 pr-4 pl-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.16)] sm:gap-3 sm:pr-5 sm:pl-2 ${className ?? ""}`}
+    >
+      <span className="flex aspect-square h-[78%] shrink-0 items-center justify-center rounded-full bg-[#F1EBFF]">
+        {icon}
+      </span>
+      <span className="min-w-0 text-left leading-[1.1] text-[#141219]">
+        <span className="block font-heading text-[13px] font-bold tracking-wide uppercase sm:text-sm">
+          {title}
+        </span>
+        <span className="block truncate text-[13px] sm:text-sm">{subtitle}</span>
+      </span>
+    </div>
   );
 }
 
 export default async function WhoWeAreSection() {
   const data = await getWhoWeAreData();
+  const [bestMentors, videoLessons] = data.perks;
 
   return (
-    <section className="relative overflow-hidden bg-primary-700 py-16 sm:py-20">
+    <section className="relative overflow-hidden bg-primary-700 py-14 sm:py-16 lg:py-20">
       <div className="absolute inset-0">
-        <Image src="/images/whoweare/bg.jpg" alt="" fill className="object-cover" />
-        <div className="absolute inset-0 bg-primary-700/90" />
+        <Image
+          src="/images/whoweare/bg.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover object-center opacity-35"
+        />
+        <div className="absolute inset-0 bg-primary-700/88" />
       </div>
 
-      <div className="container relative grid items-center gap-12 lg:grid-cols-2">
-        <div className="relative mx-auto aspect-498/496 w-full max-w-[420px] lg:order-1">
-          <div className="absolute top-0 right-[10%] h-[70%] w-[44%] overflow-hidden rounded-tl-[80px] rounded-br-[80px] border-4 border-white bg-[#fafafa] shadow-lg">
-            <Image src={data.images.primary} alt="Instructor holding books and a coffee cup" fill className="object-cover" />
-          </div>
-          <div className="absolute bottom-0 left-0 h-[70%] w-[44%] overflow-hidden rounded-tl-[80px] rounded-br-[80px] bg-[#fafafa] shadow-lg">
-            <Image src={data.images.secondary} alt="Instructor thinking while holding notebooks" fill className="object-cover" />
+      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 md:grid-cols-2 md:gap-14 md:px-10">
+        {/*
+          Pixel-mapped from frontend/who-we-are.jpg (equal photo frames):
+          Bottom  left 7.7%  top 23.2%
+          Top     left 46.2% top 0.4%   + white border
+          BEST    left 0.4%  top 13.6%
+          VIDEO   left 56.7% top 80.1%
+        */}
+        <div className="relative mx-auto aspect-494/457 w-full max-w-[520px] lg:max-w-none">
+          {/* Bottom-left photo */}
+          <div className={`${PHOTO} top-[23.2%] left-[7.7%] z-10 ${LEAF}`}>
+            <Image
+              src={data.images.secondary}
+              alt="Instructor thinking while holding notebooks"
+              fill
+              sizes="(min-width: 1024px) 240px, 46vw"
+              className="object-cover object-[center_12%]"
+            />
           </div>
 
-          <div className="absolute top-[10%] left-0 flex items-center gap-3 rounded-full border border-black/20 bg-white py-3 pr-5 pl-3 shadow-sm">
-            <span className="flex size-[60px] items-center justify-center rounded-full bg-[#f5f2ff]">
-              <Image src={data.perks[0].icon} alt="" width={24} height={24} />
-            </span>
-            <span className="text-left leading-tight text-[#141219]">
-              <span className="block font-bold">{data.perks[0].title}</span>
-              <span className="block">{data.perks[0].subtitle}</span>
-            </span>
+          {/* Top-right photo — same size, white border */}
+          <div
+            className={`${PHOTO} top-[0.4%] left-[46.15%] z-20 border-[5px] border-white sm:border-[6px] ${LEAF}`}
+          >
+            <Image
+              src={data.images.primary}
+              alt="Instructor holding books and a coffee cup"
+              fill
+              sizes="(min-width: 1024px) 240px, 46vw"
+              className="object-cover object-center"
+            />
           </div>
 
-          <div className="absolute bottom-[8%] right-0 flex items-center gap-3 rounded-full border border-black/20 bg-white py-3 pr-5 pl-3 shadow-sm">
-            <span className="flex size-[60px] items-center justify-center rounded-full bg-[#f5f2ff]">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M4 6.5V17.5L10 14V19L20 12.5L10 6V11L4 6.5Z" fill="#7C5DFA" />
-              </svg>
-            </span>
-            <span className="text-left leading-tight text-[#141219]">
-              <span className="block font-bold">{data.perks[1].title}</span>
-              <span className="block">{data.perks[1].subtitle}</span>
-            </span>
-          </div>
+          <PerkCard
+            icon={
+              <Image
+                src={bestMentors.icon}
+                alt=""
+                width={22}
+                height={22}
+                className="size-[22px] object-contain"
+              />
+            }
+            title={bestMentors.title}
+            subtitle={bestMentors.subtitle}
+            className="top-[4%] left-[7%]"
+          />
+
+          <PerkCard
+            icon={
+              <Image
+                src="/images/whoweare/icon-video-1.svg"
+                alt=""
+                width={22}
+                height={22}
+                className="size-[22px] object-contain"
+              />
+            }
+            title={videoLessons.title}
+            subtitle={videoLessons.subtitle}
+            className="top-[80.1%] left-[50.7%]"
+          />
         </div>
 
-        <div className="flex flex-col items-start gap-6 text-white lg:order-2">
-          <SectionBadge variant="solid">{data.eyebrow}</SectionBadge>
+        <div className="flex flex-col items-start gap-5 text-white sm:gap-6">
+          <SectionBadge variant="solid" className="uppercase">
+            {data.eyebrow}
+          </SectionBadge>
 
-          <div className="flex flex-col gap-4">
-            <h2 className="font-heading text-3xl font-bold sm:text-4xl">{data.heading}</h2>
-            <p className="text-lg leading-8 tracking-[-0.36px] text-white/90">{data.description}</p>
+          <div className="flex flex-col gap-3 sm:gap-4">
+            <h2 className="font-heading text-[1.875rem] leading-[1.15] font-bold tracking-wide uppercase sm:text-4xl lg:text-[2.5rem]">
+              {data.heading}
+            </h2>
+            <p className="max-w-136 text-base leading-7 text-white sm:text-lg sm:leading-8">
+              {data.description}
+            </p>
           </div>
 
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-x-8">
+          <ul className="grid w-full max-w-136 grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 sm:gap-y-4">
             {data.features.map((feature) => (
-              <li key={feature.id} className="flex items-center gap-2 text-lg">
-                <CheckIcon />
-                {feature.label}
+              <li key={feature.id} className="flex items-center gap-2.5 text-base sm:text-lg">
+                <FeatureCheckIcon />
+                <span>{feature.label}</span>
               </li>
             ))}
           </ul>
 
-          <Button href={data.ctaHref}>{data.ctaLabel}</Button>
+          <Button href={data.ctaHref} className="mt-1">
+            {data.ctaLabel}
+          </Button>
         </div>
       </div>
     </section>

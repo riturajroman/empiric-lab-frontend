@@ -38,8 +38,6 @@ export type ClientLogo = {
   id: string;
   name: string;
   src: string;
-  width: number;
-  height: number;
 };
 
 export type WhoWeAreFeature = {

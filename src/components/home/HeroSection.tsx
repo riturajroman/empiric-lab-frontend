@@ -44,7 +44,7 @@ export default async function HeroSection() {
       />
 
       <div className="container relative">
-        <div className="relative z-2 flex flex-col items-center pt-8 pb-4 text-center sm:pt-12 sm:pb-6 lg:pt-14 lg:pb-2">
+        <div className="relative z-2 flex flex-col items-center py-8 text-center sm:pt-12 sm:pb-6 lg:pt-14 lg:pb-10">
           <span className="inline-flex items-center justify-center rounded-full border border-white bg-primary-700 px-3 py-1 text-[10px] font-semibold tracking-[0.6px] text-white uppercase sm:px-4 sm:py-1.5 sm:text-xs">
             {hero.eyebrow}
           </span>
@@ -81,7 +81,7 @@ export default async function HeroSection() {
         </div>
 
         <div className="relative mx-auto w-full max-w-[440px] sm:max-w-[640px] lg:max-w-[920px]">
-          <div className="relative aspect-920/700 w-full">
+          <div className="relative aspect-700/600 md:aspect-920/700 w-full">
             <div className="pointer-events-none absolute inset-0 z-0 flex items-end justify-center">
               <Image
                 src="/images/hero/decor-vector.svg"
@@ -122,7 +122,7 @@ export default async function HeroSection() {
               alt=""
               width={87}
               height={87}
-              className="pointer-events-none absolute bottom-[7%] left-[16%] z-15 hidden h-auto w-[87px] rotate-[-8deg] lg:block"
+              className="pointer-events-none absolute bottom-[7%] left-[6%] z-15 hidden h-auto w-[87px] rotate-[-8deg] lg:block"
             />
 
             {/* Mobile stars — only around the photo (never over text) */}

@@ -83,10 +83,10 @@ export async function getHeroData(): Promise<HeroData> {
 
 export async function getClientLogos(): Promise<ClientLogo[]> {
   return [
-    { id: "deloitte", name: "Deloitte", src: "/images/logos/deloitte.png", width: 250, height: 102 },
-    { id: "mercedes-benz", name: "Mercedes-Benz", src: "/images/logos/mercedes.png", width: 250, height: 78 },
-    { id: "cognizant", name: "Cognizant", src: "/images/logos/cognizant.png", width: 250, height: 45 },
-    { id: "tcs", name: "Tata Consultancy Services", src: "/images/logos/tcs.png", width: 250, height: 100 },
+    { id: "deloitte", name: "Deloitte", src: "/images/logos/deloitte.png" },
+    { id: "mercedes-benz", name: "Mercedes-Benz", src: "/images/logos/mercedes.png" },
+    { id: "cognizant", name: "Cognizant", src: "/images/logos/cognizant.png" },
+    { id: "tcs", name: "Tata Consultancy Services", src: "/images/logos/tcs.png" },
   ];
 }
 
@@ -106,11 +106,13 @@ export async function getWhoWeAreData(): Promise<WhoWeAreData> {
     ctaHref: "/become-an-instructor",
     perks: [
       { id: "best-mentors", icon: "/images/whoweare/icon-people.svg", title: "BEST", subtitle: "Mentors" },
-      { id: "video-lessons", icon: "", title: "VIDEO", subtitle: "Lessons" },
+      { id: "video-lessons", icon: "/images/whoweare/icon-video-1.svg", title: "VIDEO", subtitle: "Lessons" },
     ],
     images: {
-      primary: "/images/whoweare/photo-2.png",
-      secondary: "/images/whoweare/photo-3.png",
+      // Top-right overlapping portrait (white border)
+      primary: "/images/whoweare/photo-3.png",
+      // Bottom-left base portrait
+      secondary: "/images/whoweare/photo-2.png",
     },
   };
 }
