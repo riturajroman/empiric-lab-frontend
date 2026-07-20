@@ -1,31 +1,43 @@
 import Image from "next/image";
 import { getTrainingPartners } from "@/data/home";
 
+const LOGO_HEIGHT = 91;
+
 export default async function TrainingPartnersSection() {
   const partners = await getTrainingPartners();
+
+  // Repeat so the track stays wider than large viewports, then duplicate for a seamless -50% loop.
+  const strip = [...partners, ...partners, ...partners];
+  const track = [...strip, ...strip];
 
   return (
     <section className="bg-white pb-20 sm:pb-24">
       <div className="container text-center">
-        <h2 className="font-heading text-2xl font-bold text-black sm:text-[32px]">
+        <h2 className="mx-auto max-w-4xl font-heading text-2xl font-bold text-black sm:text-[32px]">
           Official Training Partner of the World&apos;s Most Trusted Governing Bodies
         </h2>
+      </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-6 sm:gap-10">
-          {partners.map((partner) =>
-            partner.logo ? (
-              <div key={partner.id} className="relative h-[91px] w-[95px]">
-                <Image src={partner.logo} alt={partner.name} fill className="object-contain" />
-              </div>
-            ) : (
-              <div
-                key={partner.id}
-                className="flex h-[91px] w-[95px] items-center justify-center rounded-2xl border border-black/10 bg-[#f8f9ff] p-2 text-center text-xs font-bold text-primary-700"
-              >
-                {partner.name}
-              </div>
-            )
-          )}
+      <div
+        className="group relative mt-12 overflow-hidden mask-[linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]"
+        aria-label="Official training partners"
+      >
+        <div className="flex w-max animate-logo-marquee items-center gap-10 py-3 sm:gap-14 lg:gap-16 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+          {track.map((partner, index) => (
+            <div
+              key={`${partner.id}-${index}`}
+              className="relative h-[91px] w-[110px] shrink-0 sm:w-[120px]"
+            >
+              <Image
+                src={partner.logo}
+                alt={partner.name}
+                fill
+                sizes="120px"
+                className="object-contain object-center"
+                style={{ maxHeight: LOGO_HEIGHT }}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </section>

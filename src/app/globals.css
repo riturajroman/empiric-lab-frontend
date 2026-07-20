@@ -39,6 +39,8 @@
 
   --animate-logo-marquee: logo-marquee 28s linear infinite;
   --animate-person-logo-marquee: person-logo-marquee 8s linear infinite;
+  --animate-testimonial-up: testimonial-up 28s linear infinite;
+  --animate-testimonial-down: testimonial-down 28s linear infinite;
 }
 
 @keyframes logo-marquee {
@@ -56,6 +58,24 @@
   }
   to {
     transform: translateX(-50%);
+  }
+}
+
+@keyframes testimonial-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes testimonial-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
   }
 }
 

@@ -400,22 +400,48 @@ export async function getTestimonialsData(): Promise<TestimonialsData> {
         avatar: "/images/testimonials/avatar-card.jpg",
         linkedinHref: "#",
       },
+      {
+        id: "testimonial-4",
+        quote:
+          "\"These sessions gave me clarity on Agile delivery. I now lead my squad with more confidence and much better outcomes.\"",
+        name: "Aisha Khan",
+        role: "Product Owner",
+        avatar: "/images/testimonials/avatar-strip-1.jpg",
+        linkedinHref: "#",
+      },
+      {
+        id: "testimonial-5",
+        quote:
+          "\"Practical, mentor-led, and career-focused. Empiric helped me land a stronger role within months of finishing.\"",
+        name: "Carlos Mendes",
+        role: "Scrum Master",
+        avatar: "/images/testimonials/avatar-strip-2.jpg",
+        linkedinHref: "#",
+      },
+      {
+        id: "testimonial-6",
+        quote:
+          "\"I finally understood SAFe in a real-world context. The instructors made complex ideas simple and actionable.\"",
+        name: "Priya Nair",
+        role: "Program Analyst",
+        avatar: "/images/testimonials/avatar-strip-3.jpg",
+        linkedinHref: "#",
+      },
     ],
   };
 }
 
 export async function getTrainingPartners(): Promise<TrainingPartner[]> {
   return [
-    { id: "ltp", name: "LTP" },
-    { id: "scrum-alliance", name: "Scrum Alliance" },
-    { id: "ptp", name: "PTP" },
-    { id: "platinum-spct", name: "Platinum SPCT" },
-    { id: "pmi", name: "PMI" },
-    { id: "axelos", name: "Axelos" },
-    { id: "peoplecert", name: "PeopleCert" },
-    { id: "scrum-org", name: "Scrum.org" },
-    { id: "ic-agile", name: "ICAgile" },
-  ].map((partner) => ({ ...partner, logo: "" }));
+    { id: "ltp", name: "Scrum Alliance LTP", logo: "/images/partner/1.png" },
+    { id: "scrum-alliance", name: "Scrum Alliance", logo: "/images/partner/2.png" },
+    { id: "ptp", name: "PTP", logo: "/images/partner/3.png" },
+    { id: "platinum-spct", name: "Platinum SPCT", logo: "/images/partner/4.png" },
+    { id: "pmi", name: "PMI", logo: "/images/partner/5.png" },
+    { id: "axelos", name: "Axelos", logo: "/images/partner/6.png" },
+    { id: "peoplecert", name: "PeopleCert", logo: "/images/partner/7.png" },
+    { id: "scrum-org", name: "Scrum.org", logo: "/images/partner/8.png" },
+  ];
 }
 
 export async function getFooterData(): Promise<FooterData> {

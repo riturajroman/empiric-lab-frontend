@@ -1,74 +1,164 @@
 import Image from "next/image";
 import { getTestimonialsData } from "@/data/home";
+import type { Testimonial } from "@/types/home";
+
+/** Fixed card height so the viewport can show exactly ~2 cards */
+const CARD =
+  "flex h-[200px] shrink-0 flex-col justify-between rounded-[24px] bg-white p-5 shadow-[0px_4px_7.5px_rgba(124,93,250,0.08)] sm:h-[220px] sm:rounded-[28px] sm:p-6";
+
+const GAP = "gap-5";
+
+function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
+  return (
+    <article className={CARD}>
+      <p className="line-clamp-4 text-sm leading-relaxed text-[#484555] sm:text-[15px]">
+        {testimonial.quote}
+      </p>
+
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="relative size-11 shrink-0 overflow-hidden rounded-full sm:size-12">
+            <Image
+              src={testimonial.avatar}
+              alt={testimonial.name}
+              fill
+              sizes="48px"
+              className="object-cover"
+            />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold tracking-wide text-[#181445]">
+              {testimonial.name}
+            </p>
+            <p className="text-xs font-medium text-[#797586]">{testimonial.role}</p>
+          </div>
+        </div>
+
+        <a
+          href={testimonial.linkedinHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${testimonial.name} on LinkedIn`}
+          className="relative size-8 shrink-0 transition-opacity hover:opacity-80 sm:size-9"
+        >
+          <Image
+            src="/images/testimonials/icon-linkedin.svg"
+            alt=""
+            fill
+            sizes="36px"
+            className="object-contain"
+          />
+        </a>
+      </div>
+    </article>
+  );
+}
+
+function MarqueeColumn({
+  items,
+  direction,
+}: {
+  items: Testimonial[];
+  direction: "up" | "down";
+}) {
+  const track = [...items, ...items];
+  const animation =
+    direction === "up" ? "animate-testimonial-up" : "animate-testimonial-down";
+
+  return (
+    <div className="group/col h-full overflow-hidden">
+      <div
+        className={`flex flex-col ${GAP} ${animation} group-hover/col:[animation-play-state:paused] motion-reduce:animate-none`}
+      >
+        {track.map((testimonial, index) => (
+          <TestimonialCard
+            key={`${testimonial.id}-${direction}-${index}`}
+            testimonial={testimonial}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default async function TestimonialsSection() {
   const data = await getTestimonialsData();
+  const [headingFirst, ...headingRest] = data.heading.split(" ");
+  const headingSecond = headingRest.join(" ");
+
+  // Two columns — left scrolls up, right scrolls down
+  const leftColumn = data.testimonials.filter((_, i) => i % 2 === 0);
+  const rightColumn = data.testimonials.filter((_, i) => i % 2 === 1);
 
   return (
-    <section className="bg-white pb-20 sm:pb-28">
+    <section className="bg-white pb-16 sm:pb-24 lg:pb-28">
       <div className="container">
-      <div
-        className="overflow-hidden rounded-3xl px-6 py-12 shadow-[0px_4px_4px_rgba(0,0,0,0.25)] sm:px-10 sm:py-16 lg:px-16"
-        style={{
-          backgroundImage:
-            "linear-gradient(239deg, rgb(59, 117, 196) 7%, rgb(252, 248, 255) 86%)",
-        }}
-      >
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,340px)_1fr] lg:gap-16">
-          <div className="flex flex-col items-start gap-6">
-            <h2 className="font-heading text-3xl font-bold text-[#181445] sm:text-4xl">{data.heading}</h2>
-            <p className="max-w-sm text-[#484555]">{data.description}</p>
+        <div
+          className="relative overflow-hidden rounded-[28px] px-5 py-10 shadow-[0px_4px_4px_rgba(0,0,0,0.25)] sm:rounded-[36px] sm:px-10 sm:py-14 lg:px-12 lg:py-16 xl:px-16"
+          style={{
+            backgroundImage:
+              "linear-gradient(105deg, rgb(252, 248, 255) 8%, rgb(168, 196, 232) 42%, rgb(59, 117, 196) 92%)",
+          }}
+        >
+          {/* Figma star — bottom-left */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/testimonials/bg.svg"
+            alt=""
+            width={644}
+            height={778}
+            aria-hidden
+            className="pointer-events-none absolute bottom-[-28%] left-[-16%] z-0 h-auto w-[min(90vw,520px)] max-w-none select-none sm:bottom-[-32%] sm:left-[-12%] sm:w-[480px] lg:bottom-[-36%] lg:left-[-8%] lg:w-[540px]"
+          />
 
-            <div className="flex items-center gap-2 pt-2">
-              <div className="flex items-center">
-                {data.joinedAvatars.map((avatar, index) => (
-                  <div
-                    key={avatar}
-                    className="relative -ml-2 size-10 overflow-hidden rounded-full border-2 border-[#fcf8ff] bg-[#efebff]"
-                    style={{ zIndex: data.joinedAvatars.length - index }}
-                  >
-                    <Image src={avatar} alt="" fill className="object-cover" />
-                  </div>
-                ))}
+          <div className="relative z-1 grid grid-cols-1 items-center gap-8 md:gap-10 lg:grid-cols-[minmax(0,34%)_1fr] lg:gap-12 xl:gap-16">
+            <div className="flex flex-col items-start gap-5 sm:gap-6">
+              <h2 className="font-heading text-[1.75rem] leading-[1.15] font-bold text-[#181445] sm:text-4xl lg:text-[2.75rem]">
+                <span className="block">{headingFirst}</span>
+                {headingSecond ? <span className="block">{headingSecond}</span> : null}
+              </h2>
+              <p className="max-w-md text-sm leading-relaxed text-[#484555] sm:text-base">
+                {data.description}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex items-center">
+                  {data.joinedAvatars.map((avatar, index) => (
+                    <div
+                      key={`${avatar}-${index}`}
+                      className="relative size-9 overflow-hidden rounded-full border-2 border-white bg-[#efebff] not-first:-ml-2.5 sm:size-10"
+                      style={{ zIndex: data.joinedAvatars.length - index }}
+                    >
+                      <Image src={avatar} alt="" fill sizes="40px" className="object-cover" />
+                    </div>
+                  ))}
+                </div>
+                <p className="text-xs font-semibold text-[#484555] sm:text-sm">
+                  {data.joinedLabel}
+                </p>
               </div>
-              <p className="text-xs font-semibold text-[#484555]">{data.joinedLabel}</p>
+            </div>
+
+            {/*
+              ~2 cards visible per column.
+              Left: autoscroll up, pause on hover (Figma stagger via pt offset).
+              Right: autoscroll down, pause on hover.
+            */}
+            <div className="relative hidden h-[460px] overflow-hidden sm:block lg:h-[500px]">
+              <div className="grid h-full grid-cols-2 gap-4 sm:gap-5 lg:gap-6">
+                <div className="h-full overflow-hidden">
+                  <MarqueeColumn items={leftColumn} direction="up" />
+                </div>
+                <MarqueeColumn items={rightColumn} direction="down" />
+              </div>
+            </div>
+
+            {/* Mobile: one column, scroll up, ~2 cards visible */}
+            <div className="h-[420px] overflow-hidden sm:hidden">
+              <MarqueeColumn items={data.testimonials} direction="up" />
             </div>
           </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {data.testimonials.map((testimonial, index) => (
-              <div
-                key={testimonial.id}
-                className={`flex flex-col justify-between gap-8 rounded-3xl bg-white p-6 shadow-[0px_4px_7.5px_rgba(124,93,250,0.08)] ${
-                  index === 1 ? "sm:-mt-8" : index === 2 ? "sm:mt-8" : ""
-                }`}
-              >
-                <p className="leading-relaxed text-[#484555]">{testimonial.quote}</p>
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    <div className="relative size-12 shrink-0 overflow-hidden rounded-full">
-                      <Image src={testimonial.avatar} alt={testimonial.name} fill className="object-cover" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold tracking-wide text-[#181445]">{testimonial.name}</p>
-                      <p className="text-xs font-medium text-[#797586]">{testimonial.role}</p>
-                    </div>
-                  </div>
-                  <a
-                    href={testimonial.linkedinHref}
-                    aria-label={`${testimonial.name} on LinkedIn`}
-                    className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[#0A66C2] text-white"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 1 1 0-4.125 2.062 2.062 0 0 1 0 4.125zM7.114 20.452H3.56V9h3.554v11.452z" />
-                    </svg>
-                  </a>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
-      </div>
       </div>
     </section>
   );
