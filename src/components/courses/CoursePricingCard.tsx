@@ -1,0 +1,87 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Check, Headphones } from "lucide-react";
+import type { CoursePricingCardData } from "@/types/courses";
+import { COURSE_ICON_MAP, INFO_TONE_STYLES, ORANGE_GRADIENT } from "./courseStyles";
+
+type CoursePricingCardProps = {
+  data: CoursePricingCardData;
+};
+
+export default function CoursePricingCard({ data }: CoursePricingCardProps) {
+  return (
+    <aside className="w-full overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_rgba(15,23,42,0.1)] ring-1 ring-black/5">
+      <div className="relative aspect-16/8 w-full overflow-hidden">
+        <Image
+          src={data.image}
+          alt={data.imageAlt}
+          fill
+          sizes="(min-width: 1024px) 45vw, 100vw"
+          className="object-cover"
+          priority
+        />
+        <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#001533]/90 px-3 py-1.5 text-[10px] font-semibold tracking-[0.04em] text-white uppercase sm:text-[11px]">
+          <span className="relative flex size-2">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-red-400 opacity-50" />
+            <span className="relative inline-flex size-2 rounded-full bg-[#EF4444]" />
+          </span>
+          {data.liveBadge}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-5 p-5 sm:p-6">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.12em] text-[#94A3B8] uppercase">
+            {data.feeLabel}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <p className="font-heading text-[28px] leading-none font-bold text-[#001533] sm:text-[32px]">
+              ₹ {data.price.toLocaleString("en-IN")}
+            </p>
+            <span className="rounded-full border border-[#FFD4B8] bg-[#FFF1E7] px-2.5 py-1 text-xs font-semibold text-[#C2410C]">
+              {data.examFeeBadge}
+            </span>
+          </div>
+        </div>
+
+        <div className="h-px w-full bg-[#EEF2F6]" />
+
+        <ul className="flex flex-col gap-3.5">
+          {data.features.map((feature) => {
+            const Icon = COURSE_ICON_MAP[feature.icon];
+            const tone = INFO_TONE_STYLES[feature.tone];
+            return (
+              <li key={feature.id} className="flex items-start gap-3 text-sm text-[#334155]">
+                <span
+                  className={`mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full ${tone.bg}`}
+                >
+                  {Icon && <Icon className={`size-4 ${tone.icon}`} strokeWidth={2} />}
+                </span>
+                <span className="pt-1 leading-snug">{feature.label}</span>
+              </li>
+            );
+          })}
+        </ul>
+
+        <Link
+          href={data.ctaHref}
+          className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold sm:text-[15px] ${ORANGE_GRADIENT}`}
+        >
+          {data.ctaLabel}
+          <ArrowRight className="size-4" strokeWidth={2.4} />
+        </Link>
+
+        <div className="flex flex-col gap-2.5 text-[12px] text-[#64748B] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 sm:text-[13px]">
+          <span className="inline-flex items-center gap-1.5">
+            <Check className="size-3.5 text-[#FF6B00]" strokeWidth={2.6} />
+            {data.noPrereqLabel}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Headphones className="size-3.5 text-[#FF6B00]" strokeWidth={2.2} />
+            {data.advisorLabel}
+          </span>
+        </div>
+      </div>
+    </aside>
+  );
+}

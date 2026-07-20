@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { ArrowRight, Award, CalendarDays, Download } from "lucide-react";
+import type { CourseHeroData } from "@/types/courses";
+import CourseBreadcrumbs from "./CourseBreadcrumbs";
+import CourseHeroHighlights from "./CourseHeroHighlights";
+import CourseInfoGrid from "./CourseInfoGrid";
+import { ORANGE_GRADIENT } from "./courseStyles";
+
+type CourseHeroContentProps = {
+  data: CourseHeroData;
+};
+
+export default function CourseHeroContent({ data }: CourseHeroContentProps) {
+  return (
+    <div className="flex min-w-0 flex-col gap-5 lg:pr-2 lg:gap-6">
+      <CourseBreadcrumbs items={data.breadcrumbs} />
+
+      <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#FFF1E7] px-3 py-1.5 text-[11px] font-bold tracking-wider text-[#FF6B00] uppercase sm:text-xs">
+        <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#FF6B00]">
+          <Award className="size-3 text-white" strokeWidth={2.4} />
+        </span>
+        {data.badge}
+      </span>
+
+      <div>
+        <h1 className="font-heading text-[26px] leading-[1.15] font-bold tracking-tight text-[#001533] sm:text-[34px] sm:leading-[1.12] lg:text-[40px] lg:leading-[1.1] xl:text-[44px]">
+          {data.titleBefore}
+          <span
+            className="bg-clip-text text-transparent"
+            style={{
+              backgroundImage: "linear-gradient(90deg, #8A3FFC 0%, #E52E71 100%)",
+              WebkitBackgroundClip: "text",
+              backgroundClip: "text",
+            }}
+          >
+            {data.titleHighlight}
+          </span>
+          {data.titleAfter}
+        </h1>
+        <div className="mt-3 h-[3px] w-9 rounded-full bg-[#FF6B00]" aria-hidden />
+      </div>
+
+      <p className="max-w-136 text-[14px] leading-relaxed text-[#64748B] sm:text-[15px] sm:leading-[1.65]">
+        {data.description}
+      </p>
+
+      <CourseInfoGrid items={data.infoItems} />
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
+        <Link
+          href={data.primaryCta.href}
+          className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold whitespace-nowrap sm:text-[15px] ${ORANGE_GRADIENT}`}
+        >
+          <CalendarDays className="size-[18px]" strokeWidth={2.2} />
+          {data.primaryCta.label}
+          <ArrowRight className="size-4" strokeWidth={2.4} />
+        </Link>
+
+        <Link
+          href={data.secondaryCta.href}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#001533] bg-white px-5 py-3.5 text-sm font-bold whitespace-nowrap text-[#001533] transition hover:bg-white/80 sm:text-[15px]"
+        >
+          <Download className="size-[18px]" strokeWidth={2.2} />
+          {data.secondaryCta.label}
+        </Link>
+      </div>
+
+      <CourseHeroHighlights items={data.highlights} />
+    </div>
+  );
+}

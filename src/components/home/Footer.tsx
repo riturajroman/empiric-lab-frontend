@@ -17,6 +17,7 @@ export default async function Footer() {
             sizes="100vw"
             className="object-cover object-center"
             priority={false}
+            loading="eager"
           />
           <div className="absolute inset-0 bg-white/90" />
         </div>
