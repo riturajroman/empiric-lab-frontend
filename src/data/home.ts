@@ -176,7 +176,7 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
     id: `team-${index + 1}`,
     name: person.name,
     role: person.role,
-    photo: "/images/team/photo-overlay.png",
+    photo: "/images/team/photo-cutout.png",
     companies,
     profileHref: `/team/team-${index + 1}`,
   }));
@@ -199,7 +199,7 @@ export async function getExperts(): Promise<Expert[]> {
     id: `expert-${index + 1}`,
     name: person.name,
     role: person.role,
-    photo: "/images/experts/photo-1.png",
+    photo: "/images/experts/photo-cutout.png",
     companies,
     profileHref: `/experts/expert-${index + 1}`,
   }));

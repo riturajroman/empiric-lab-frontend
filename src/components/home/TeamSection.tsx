@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getTeamMembers } from "@/data/home";
 import PersonCard from "./PersonCard";
 
@@ -5,13 +6,27 @@ export default async function TeamSection() {
   const team = await getTeamMembers();
 
   return (
-    <section className="bg-white pt-16 pb-24 sm:pt-20 sm:pb-32">
-      <div className="container">
-        <h2 className="text-center font-heading text-3xl font-bold text-black sm:text-4xl">MEET OUR TEAM</h2>
+    <section className="relative overflow-x-clip bg-white pt-16 pb-10 sm:pt-20 sm:pb-14">
+      {/* Restored visible left star — mid-card, lightly cropped on the left */}
+      <Image
+        src="/images/team/bg-star.png"
+        alt=""
+        width={750}
+        height={630}
+        unoptimized
+        aria-hidden
+        className="pointer-events-none absolute top-[28%] left-[-100px] z-0 h-auto w-[300px] rotate-[22.7deg] opacity-[0.13] select-none sm:left-[-120px] sm:w-[340px] lg:left-[-140px] lg:w-[540px]"
+        sizes="400px"
+      />
 
-        <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-16 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="relative z-1 mx-auto container px-5 sm:px-8 lg:px-10">
+        <h2 className="text-center font-heading text-3xl font-bold tracking-wide text-black uppercase sm:text-4xl">
+          Meet Our Team
+        </h2>
+
+        <div className="mt-14 grid grid-cols-1 gap-x-6 gap-y-16 sm:mt-16 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4 lg:gap-x-4">
           {team.map((member) => (
-            <PersonCard key={member.id} person={member} variant="dashed" />
+            <PersonCard key={member.id} person={member} variant="team" />
           ))}
         </div>
       </div>
