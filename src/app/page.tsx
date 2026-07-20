@@ -1,4 +1,5 @@
 import ClientLogosSection from "@/components/home/ClientLogosSection";
+import ContactBar from "@/components/home/ContactBar";
 import CoursesSection from "@/components/home/CoursesSection";
 import ExpertsSection from "@/components/home/ExpertsSection";
 import Footer from "@/components/home/Footer";
@@ -26,6 +27,7 @@ export default function HomePage() {
         <TrainingPartnersSection />
       </main>
       <Footer />
+      <ContactBar />
     </>
   );
 }

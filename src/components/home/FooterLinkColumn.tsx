@@ -1,21 +1,49 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { FooterLink } from "@/types/home";
 
-export default function FooterLinkColumn({ heading, links }: { heading: string; links: FooterLink[] }) {
+type FooterLinkColumnProps = {
+  heading: string;
+  links: FooterLink[];
+  /** Learning-path columns use uppercase headings */
+  uppercaseHeading?: boolean;
+};
+
+function Chevron() {
   return (
-    <div className="flex flex-col gap-4">
-      <h3 className="border-b border-black/80 pb-2 font-semibold text-black">{heading}</h3>
-      <ul className="flex flex-col gap-3">
+    <Image
+      src="/images/footer/icon-chevron.svg"
+      alt=""
+      width={16}
+      height={16}
+      className="mt-0.5 size-4 shrink-0"
+    />
+  );
+}
+
+export default function FooterLinkColumn({
+  heading,
+  links,
+  uppercaseHeading = false,
+}: FooterLinkColumnProps) {
+  return (
+    <div className="flex flex-col gap-3 sm:gap-4">
+      <h3
+        className={`border-b border-[#131822]/80 pb-2 font-semibold text-black ${
+          uppercaseHeading ? "text-sm tracking-wide uppercase sm:text-base" : "text-base"
+        }`}
+      >
+        {heading}
+      </h3>
+      <ul className="flex flex-col gap-2.5 sm:gap-3">
         {links.map((link) => (
           <li key={link.id}>
             <Link
               href={link.href}
-              className="flex items-start gap-1 text-sm text-black underline decoration-from-font underline-offset-2 hover:text-secondary-700"
+              className="flex items-start gap-1 text-sm text-black transition-colors hover:text-secondary-700"
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" className="mt-0.5 shrink-0">
-                <path d="M9 6L15 12L9 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              {link.label}
+              <Chevron />
+              <span>{link.label}</span>
             </Link>
           </li>
         ))}
