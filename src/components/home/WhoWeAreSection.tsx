@@ -79,7 +79,7 @@ export default async function WhoWeAreSection() {
         <div className="absolute inset-0 bg-primary-700/88" />
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 md:grid-cols-2 md:gap-14 md:px-10">
+      <div className="relative mx-auto grid container items-center gap-10 px-5 sm:px-8 md:grid-cols-2 md:gap-14 md:px-10">
         {/*
           Pixel-mapped from frontend/who-we-are.jpg (equal photo frames):
           Bottom  left 7.7%  top 23.2%
@@ -87,7 +87,7 @@ export default async function WhoWeAreSection() {
           BEST    left 0.4%  top 13.6%
           VIDEO   left 56.7% top 80.1%
         */}
-        <div className="relative mx-auto aspect-494/457 w-full max-w-[520px] lg:max-w-none">
+        <div className="relative mx-auto aspect-494/457 w-full">
           {/* Bottom-left photo */}
           <div className={`${PHOTO} top-[23.2%] left-[7.7%] z-10 ${LEAF}`}>
             <Image
@@ -152,12 +152,12 @@ export default async function WhoWeAreSection() {
             <h2 className="font-heading text-[1.875rem] leading-[1.15] font-bold tracking-wide uppercase sm:text-4xl lg:text-[2.5rem]">
               {data.heading}
             </h2>
-            <p className="max-w-136 text-base leading-7 text-white sm:text-lg sm:leading-8">
+            <p className="text-base leading-7 text-white sm:text-lg sm:leading-8">
               {data.description}
             </p>
           </div>
 
-          <ul className="grid w-full max-w-136 grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 sm:gap-y-4">
+          <ul className="grid w-full grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 sm:gap-y-4">
             {data.features.map((feature) => (
               <li key={feature.id} className="flex items-center gap-2.5 text-base sm:text-lg">
                 <FeatureCheckIcon />

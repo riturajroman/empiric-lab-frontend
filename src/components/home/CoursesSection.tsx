@@ -14,7 +14,7 @@ export default async function CoursesSection() {
         </h2>
       </div>
 
-      <div className="container mt-10">
+      <div className="container mx-auto mt-10">
         <CoursesGrid courses={courses} categories={categories} />
       </div>
     </section>

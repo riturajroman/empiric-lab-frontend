@@ -14,7 +14,7 @@ export default async function StatsSection() {
       <div className="container relative">
         <div className="grid grid-cols-1 gap-8 rounded-2xl border-[3px] border-secondary-700 bg-white p-8 shadow-[0px_1px_2px_rgba(0,0,0,0.3),0px_2px_6px_2px_rgba(0,0,0,0.15)] sm:grid-cols-2 sm:p-10 lg:grid-cols-4 lg:gap-10">
           {stats.map((stat) => (
-            <div key={stat.id} className="flex items-center gap-4">
+            <div key={stat.id} className="flex gap-4">
               {stat.variant === "outline" ? (
                 <Image src={stat.icon} alt="" width={64} height={64} className="size-14 shrink-0 sm:size-16" />
               ) : (
@@ -24,7 +24,7 @@ export default async function StatsSection() {
               )}
               <div>
                 <p className="font-heading text-3xl font-bold text-primary-700 sm:text-4xl">{stat.value}</p>
-                <p className="font-heading text-lg font-bold text-primary-700 sm:text-xl">{stat.label}</p>
+                <p className="font-heading text-base font-bold text-gray-700 sm:text-xl leading-6">{stat.label}</p>
               </div>
             </div>
           ))}

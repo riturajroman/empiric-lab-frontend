@@ -19,7 +19,7 @@ export default function CoursesGrid({ courses, categories }: CoursesGridProps) {
 
   return (
     <div className="flex flex-col gap-10">
-      <div className="-mx-5 flex gap-2 overflow-x-auto border-y border-black/10 px-5 py-1 sm:mx-0 sm:justify-center sm:gap-3 sm:overflow-visible sm:px-0">
+      <div className="-mx-5 flex gap-2 overflow-x-auto border-y border-black/10 px-5 sm:mx-0 sm:justify-center sm:gap-3 sm:overflow-visible sm:px-0">
         {categories.map((category) => {
           const isActive = category.id === activeCategory;
           return (
@@ -27,7 +27,7 @@ export default function CoursesGrid({ courses, categories }: CoursesGridProps) {
               key={category.id}
               type="button"
               onClick={() => setActiveCategory(category.id)}
-              className={`shrink-0 rounded-lg px-4 py-4 font-heading text-base font-bold whitespace-nowrap transition-colors sm:text-lg ${
+              className={`shrink-0 rounded-lg px-4 py-4 font-heading text-base font-bold whitespace-nowrap transition-colors sm:text-lg cursor-pointer ${
                 isActive
                   ? "border-b-4 border-secondary-700 text-secondary-700"
                   : "text-black hover:text-secondary-700"
@@ -39,7 +39,7 @@ export default function CoursesGrid({ courses, categories }: CoursesGridProps) {
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-3">
         {filteredCourses.map((course) => (
           <CourseCard key={course.id} course={course} />
         ))}

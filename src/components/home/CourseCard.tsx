@@ -12,8 +12,8 @@ export default function CourseCard({ course }: { course: Course }) {
       <div className="flex flex-1 flex-col gap-4 p-6">
         <h3 className="font-heading text-xl font-bold text-black">{course.title}</h3>
 
-        <div className="flex flex-col gap-3 text-sm text-black">
-          <div className="flex flex-wrap items-center gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-black">
+          <div className="flex flex-col gap-2">
             <span className="flex items-center gap-1.5 font-medium">
               <Image src="/images/courses/icon-thumbsup.svg" alt="" width={16} height={15} />
               100% assured results
@@ -23,7 +23,7 @@ export default function CourseCard({ course }: { course: Course }) {
               {course.date}
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-col gap-2">
             <span className="flex items-center gap-1.5 font-medium">
               <Image src="/images/courses/icon-bonus.svg" alt="" width={16} height={16} />
               {course.bonusLabel}
@@ -48,9 +48,9 @@ export default function CourseCard({ course }: { course: Course }) {
           ))}
         </div>
 
-        <div className="mt-auto flex items-center justify-between gap-4 pt-2">
+        <div className="mt-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-2 md:gap-4 pt-2">
           <div className="flex items-baseline gap-2">
-            <span className="flex items-center font-heading text-2xl font-bold text-black">
+            <span className="flex items-center font-heading text-xl 2xl:text-2xl font-bold text-black">
               <Image src="/images/courses/icon-rupee-1.svg" alt="" width={20} height={20} />
               {course.price.toLocaleString("en-IN")}
             </span>
