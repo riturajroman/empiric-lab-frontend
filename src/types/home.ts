@@ -92,13 +92,25 @@ export type Course = {
   category: string;
 };
 
+/** Shared person record — same source for PersonCard + PersonDetailModal */
+export type PersonCompany = {
+  id: string;
+  name: string;
+  logo: string;
+};
+
 export type TeamMember = {
   id: string;
   name: string;
-  role: string;
   photo: string;
-  companies: { id: string; name: string; logo: string }[];
-  profileHref: string;
+  currentRole: string;
+  qualification: string;
+  experience: string;
+  linkedInUrl: string;
+  about: string;
+  expertise: string[];
+  workedWithLabel: string;
+  companies: PersonCompany[];
 };
 
 export type Expert = TeamMember;

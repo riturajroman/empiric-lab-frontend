@@ -1,13 +1,12 @@
 import Image from "next/image";
 import { getTeamMembers } from "@/data/home";
-import PersonCard from "./PersonCard";
+import PersonGrid from "./PersonGrid";
 
 export default async function TeamSection() {
   const team = await getTeamMembers();
 
   return (
     <section className="relative overflow-x-clip bg-white pt-16 pb-10 sm:pt-20 sm:pb-14">
-      {/* Restored visible left star — mid-card, lightly cropped on the left */}
       <Image
         src="/images/team/bg-star.png"
         alt=""
@@ -24,11 +23,7 @@ export default async function TeamSection() {
           Meet Our Team
         </h2>
 
-        <div className="mt-14 grid grid-cols-1 gap-x-6 gap-y-16 sm:mt-16 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4 lg:gap-x-4">
-          {team.map((member) => (
-            <PersonCard key={member.id} person={member} variant="team" />
-          ))}
-        </div>
+        <PersonGrid people={team} variant="team" />
       </div>
     </section>
   );

@@ -159,50 +159,206 @@ export async function getCourses(): Promise<Course[]> {
   }));
 }
 
+/** One record powers both the card and the detail modal */
 export async function getTeamMembers(): Promise<TeamMember[]> {
-  const companies = [
-    { id: "deloitte", name: "Deloitte", logo: "/images/team/deloitte-small.png" },
-    { id: "tcs", name: "TCS", logo: "/images/team/tcs-small.png" },
+  return [
+    {
+      id: "team-1",
+      name: "Cristina Shuval",
+      photo: "/images/team/photo-cutout.png",
+      currentRole: "Project Managment",
+      qualification: "PMP, CSM, MBA",
+      experience: "12 Years",
+      linkedInUrl: "https://www.linkedin.com/",
+      about:
+        "Cristina leads delivery programs across global teams, helping organisations adopt modern project practices and ship outcomes with clarity and pace.",
+      expertise: [
+        "Project Portfolio Management",
+        "Agile Methodologies",
+        "Stakeholder Management",
+        "SDLC",
+        "Risk Management",
+      ],
+      workedWithLabel: "He has worked with",
+      companies: [
+        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
+        { id: "tcs", name: "TCS", logo: "/images/logos/tcs.png" },
+        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
+      ],
+    },
+    {
+      id: "team-2",
+      name: "Michael Carter",
+      photo: "/images/team/photo-cutout.png",
+      currentRole: "Agile Coach",
+      qualification: "ICP-ACC, CSP-SM",
+      experience: "15 Years",
+      linkedInUrl: "https://www.linkedin.com/",
+      about:
+        "Michael coaches leadership and delivery teams on Agile ways of working, focusing on sustainable flow, team health, and measurable improvement.",
+      expertise: [
+        "Agile Coaching",
+        "Scrum",
+        "Kanban",
+        "Team Facilitation",
+        "Change Management",
+      ],
+      workedWithLabel: "He has worked with",
+      companies: [
+        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
+        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
+      ],
+    },
+    {
+      id: "team-3",
+      name: "Amara Singh",
+      photo: "/images/team/photo-cutout.png",
+      currentRole: "Scrum Master",
+      qualification: "CSM, CSPO",
+      experience: "9 Years",
+      linkedInUrl: "https://www.linkedin.com/",
+      about:
+        "Amara enables cross-functional squads to deliver iteratively, remove blockers early, and keep product outcomes aligned with business goals.",
+      expertise: [
+        "Scrum",
+        "Sprint Planning",
+        "Retrospectives",
+        "Servant Leadership",
+        "Jira",
+      ],
+      workedWithLabel: "He has worked with",
+      companies: [
+        { id: "tcs", name: "TCS", logo: "/images/logos/tcs.png" },
+        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
+        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
+      ],
+    },
+    {
+      id: "team-4",
+      name: "Daniel Osei",
+      photo: "/images/team/photo-cutout.png",
+      currentRole: "Program Manager",
+      qualification: "PgMP, SAFe SPC",
+      experience: "18 Years",
+      linkedInUrl: "https://www.linkedin.com/",
+      about:
+        "Daniel coordinates multi-team programs, aligning roadmaps, governance, and delivery so complex initiatives stay on track from kickoff to release.",
+      expertise: [
+        "Program Management",
+        "SAFe",
+        "Governance",
+        "Release Train",
+        "Cross-team Coordination",
+      ],
+      workedWithLabel: "He has worked with",
+      companies: [
+        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
+        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
+        { id: "tcs", name: "TCS", logo: "/images/logos/tcs.png" },
+        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
+      ],
+    },
   ];
-
-  const names = [
-    { name: "Cristina Shuval", role: "Project Managment" },
-    { name: "Michael Carter", role: "Agile Coach" },
-    { name: "Amara Singh", role: "Scrum Master" },
-    { name: "Daniel Osei", role: "Program Manager" },
-  ];
-
-  return names.map((person, index) => ({
-    id: `team-${index + 1}`,
-    name: person.name,
-    role: person.role,
-    photo: "/images/team/photo-cutout.png",
-    companies,
-    profileHref: `/team/team-${index + 1}`,
-  }));
 }
 
 export async function getExperts(): Promise<Expert[]> {
-  const companies = [
-    { id: "deloitte", name: "Deloitte", logo: "/images/experts/deloitte-small.png" },
-    { id: "tcs", name: "TCS", logo: "/images/experts/tcs-small.png" },
+  return [
+    {
+      id: "expert-1",
+      name: "Cristina Shuval",
+      photo: "/images/experts/photo-cutout.png",
+      currentRole: "Project Managment",
+      qualification: "PMP, CST",
+      experience: "14 Years",
+      linkedInUrl: "https://www.linkedin.com/",
+      about:
+        "Cristina is a delivery expert who partners with enterprises to modernise project operating models and build high-performing delivery cultures.",
+      expertise: [
+        "Project Portfolio Management",
+        "Agile Methodologies",
+        "Unix",
+        "SDLC",
+        "Agile and Scrum",
+      ],
+      workedWithLabel: "He has worked with",
+      companies: [
+        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
+        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
+      ],
+    },
+    {
+      id: "expert-2",
+      name: "Rohan Mehta",
+      photo: "/images/experts/photo-cutout.png",
+      currentRole: "SAFe Consultant",
+      qualification: "SAFe SPC, SSM",
+      experience: "16 Years",
+      linkedInUrl: "https://www.linkedin.com/",
+      about:
+        "Rohan helps organisations scale Agile with SAFe, standing up ARTs, clarifying roles, and improving value-stream flow across portfolios.",
+      expertise: [
+        "SAFe",
+        "Value Stream Mapping",
+        "ART Launch",
+        "Lean Portfolio",
+        "Agile Leadership",
+      ],
+      workedWithLabel: "He has worked with",
+      companies: [
+        { id: "tcs", name: "TCS", logo: "/images/logos/tcs.png" },
+        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
+        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
+      ],
+    },
+    {
+      id: "expert-3",
+      name: "Elena Fischer",
+      photo: "/images/experts/photo-cutout.png",
+      currentRole: "Kanban Trainer",
+      qualification: "AKT, KMP",
+      experience: "11 Years",
+      linkedInUrl: "https://www.linkedin.com/",
+      about:
+        "Elena trains teams on Kanban systems, visual management, and continuous improvement so work becomes more predictable and transparent.",
+      expertise: [
+        "Kanban",
+        "Flow Metrics",
+        "WIP Limits",
+        "Service Delivery",
+        "Continuous Improvement",
+      ],
+      workedWithLabel: "He has worked with",
+      companies: [
+        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
+        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
+      ],
+    },
+    {
+      id: "expert-4",
+      name: "James Okafor",
+      photo: "/images/experts/photo-cutout.png",
+      currentRole: "DevOps Lead",
+      qualification: "AWS SA, CKA",
+      experience: "13 Years",
+      linkedInUrl: "https://www.linkedin.com/",
+      about:
+        "James designs CI/CD platforms and platform-engineering practices that help product teams ship safely and frequently in cloud environments.",
+      expertise: [
+        "CI/CD",
+        "Kubernetes",
+        "Cloud Architecture",
+        "Infrastructure as Code",
+        "SRE Practices",
+      ],
+      workedWithLabel: "He has worked with",
+      companies: [
+        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
+        { id: "tcs", name: "TCS", logo: "/images/logos/tcs.png" },
+        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
+        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
+      ],
+    },
   ];
-
-  const names = [
-    { name: "Cristina Shuval", role: "Project Managment" },
-    { name: "Rohan Mehta", role: "SAFe Consultant" },
-    { name: "Elena Fischer", role: "Kanban Trainer" },
-    { name: "James Okafor", role: "DevOps Lead" },
-  ];
-
-  return names.map((person, index) => ({
-    id: `expert-${index + 1}`,
-    name: person.name,
-    role: person.role,
-    photo: "/images/experts/photo-cutout.png",
-    companies,
-    profileHref: `/experts/expert-${index + 1}`,
-  }));
 }
 
 export async function getTestimonialsData(): Promise<TestimonialsData> {
