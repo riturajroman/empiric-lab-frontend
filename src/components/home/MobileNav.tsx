@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import type { NavDropdown, NavLink } from "@/types/home";
 
 type MobileNavProps = {
@@ -11,63 +12,162 @@ type MobileNavProps = {
 
 export default function MobileNav({ navLinks, navDropdowns }: MobileNavProps) {
   const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  const close = () => {
+    setOpen(false);
+    setExpanded(null);
+  };
+
+  const toggleSection = (id: string) => {
+    setExpanded((prev) => (prev === id ? null : id));
+  };
 
   return (
     <div className="lg:hidden">
       <button
         type="button"
-        aria-label="Toggle navigation menu"
+        aria-label={open ? "Close navigation menu" : "Open navigation menu"}
         aria-expanded={open}
+        aria-controls={panelId}
         onClick={() => setOpen((prev) => !prev)}
-        className="flex h-10 w-10 flex-col items-center justify-center gap-1.5"
+        className={`relative z-60 flex size-11 cursor-pointer items-center justify-center rounded-2xl border transition duration-300 ${
+          open
+            ? "border-secondary-700/20 bg-secondary-700 text-white shadow-[0_8px_20px_rgba(234,78,26,0.28)]"
+            : "border-black/8 bg-white text-slate-900 shadow-[0_2px_10px_rgba(15,23,42,0.06)] hover:border-black/12 hover:bg-slate-50"
+        }`}
       >
-        <span className={`h-0.5 w-6 bg-black transition-transform ${open ? "translate-y-2 rotate-45" : ""}`} />
-        <span className={`h-0.5 w-6 bg-black transition-opacity ${open ? "opacity-0" : ""}`} />
-        <span className={`h-0.5 w-6 bg-black transition-transform ${open ? "-translate-y-2 -rotate-45" : ""}`} />
+        <span className="relative block h-3.5 w-5" aria-hidden>
+          <span
+            className={`absolute left-0 h-0.5 w-5 rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              open ? "top-1.5 rotate-45" : "top-0"
+            }`}
+          />
+          <span
+            className={`absolute top-1.5 left-0 h-0.5 rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              open ? "w-5 opacity-0" : "w-3.5 opacity-100"
+            }`}
+          />
+          <span
+            className={`absolute left-0 h-0.5 rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              open ? "top-1.5 w-5 -rotate-45" : "top-3 w-5"
+            }`}
+          />
+        </span>
       </button>
 
-      {open && (
-        <div className="absolute left-0 top-full flex max-h-[calc(100vh-93px)] w-full flex-col gap-4 overflow-y-auto border-t border-black/10 bg-white px-5 py-6 shadow-lg">
-          {navLinks.map((link) => (
+      {/* Scrim */}
+      <div
+        aria-hidden
+        onClick={close}
+        className={`fixed inset-0 z-40 bg-slate-950/35 backdrop-blur-[2px] transition-opacity duration-300 ${
+          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+
+      {/* Panel */}
+      <div
+        id={panelId}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation menu"
+        className={`absolute top-full right-0 left-0 z-50 origin-top px-4 pt-3 pb-5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-6 ${
+          open
+            ? "pointer-events-auto translate-y-0 opacity-100"
+            : "pointer-events-none -translate-y-2 opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden rounded-3xl border border-black/6 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.16)]">
+          <div className="h-1 w-full bg-linear-to-r from-[#FB820B] to-[#FD331F]" />
+
+          <div className="max-h-[min(70vh,560px)] overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+            <nav className="flex flex-col gap-1">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.id}
+                  href={link.href}
+                  onClick={close}
+                  className="rounded-2xl px-4 py-3.5 font-medium text-slate-900 transition hover:bg-secondary-700/8 hover:text-secondary-700"
+                >
+                  {link.label}
+                </Link>
+              ))}
+
+              {navDropdowns.map((dropdown) => {
+                const isOpen = expanded === dropdown.id;
+
+                return (
+                  <div key={dropdown.id} className="rounded-2xl">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleSection(dropdown.id)}
+                      className="flex w-full cursor-pointer items-center justify-between rounded-2xl px-4 py-3.5 text-left font-medium text-slate-900 transition hover:bg-secondary-700/8 hover:text-secondary-700"
+                    >
+                      {dropdown.label}
+                      <ChevronDown
+                        className={`size-4 text-slate-500 transition-transform duration-300 ${
+                          isOpen ? "rotate-180 text-secondary-700" : ""
+                        }`}
+                        strokeWidth={2.2}
+                      />
+                    </button>
+
+                    <div
+                      className={`grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="flex flex-col gap-0.5 pb-2 pl-2">
+                          {dropdown.items.map((item) => (
+                            <Link
+                              key={item.id}
+                              href={item.href}
+                              onClick={close}
+                              className="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-primary-700/6 hover:text-primary-700"
+                            >
+                              {item.label}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="border-t border-black/6 bg-slate-50/80 px-4 py-4 sm:px-5">
             <Link
-              key={link.id}
-              href={link.href}
-              onClick={() => setOpen(false)}
-              className="font-medium text-black hover:text-secondary-700"
+              href="/contact-us"
+              onClick={close}
+              className="inline-flex w-full items-center justify-center rounded-full bg-secondary-700 px-8 py-3.5 font-heading text-base font-bold text-white shadow-[0_10px_24px_rgba(234,78,26,0.28)] transition hover:brightness-105"
             >
-              {link.label}
+              Contact
             </Link>
-          ))}
-
-          {navDropdowns.map((dropdown) => (
-            <div key={dropdown.id} className="flex flex-col gap-2">
-              <span className="font-heading text-sm font-bold uppercase tracking-wide text-slate-500">
-                {dropdown.label}
-              </span>
-              <div className="flex flex-col gap-2 pl-2">
-                {dropdown.items.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    className="text-sm font-medium text-black hover:text-secondary-700"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ))}
-
-          <Link
-            href="/contact-us"
-            onClick={() => setOpen(false)}
-            className="mt-2 inline-flex items-center justify-center rounded-[33px] bg-secondary-700 px-10 py-3 font-heading text-lg font-bold text-white"
-          >
-            Contact
-          </Link>
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
