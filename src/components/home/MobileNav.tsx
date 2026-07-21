@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import type { NavDropdown, NavLink } from "@/types/home";
 
@@ -11,9 +12,15 @@ type MobileNavProps = {
 };
 
 export default function MobileNav({ navLinks, navDropdowns }: MobileNavProps) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
   const panelId = useId();
+
+  function isActive(href: string) {
+    if (href === "/") return pathname === "/";
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -74,7 +81,6 @@ export default function MobileNav({ navLinks, navDropdowns }: MobileNavProps) {
         </span>
       </button>
 
-      {/* Scrim */}
       <div
         aria-hidden
         onClick={close}
@@ -83,7 +89,6 @@ export default function MobileNav({ navLinks, navDropdowns }: MobileNavProps) {
         }`}
       />
 
-      {/* Panel */}
       <div
         id={panelId}
         role="dialog"
@@ -100,16 +105,23 @@ export default function MobileNav({ navLinks, navDropdowns }: MobileNavProps) {
 
           <div className="max-h-[min(70vh,560px)] overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
             <nav className="flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.id}
-                  href={link.href}
-                  onClick={close}
-                  className="rounded-2xl px-4 py-3.5 font-medium text-slate-900 transition hover:bg-secondary-700/8 hover:text-secondary-700"
-                >
-                  {link.label}
-                </Link>
-              ))}
+              {navLinks.map((link) => {
+                const active = isActive(link.href);
+                return (
+                  <Link
+                    key={link.id}
+                    href={link.href}
+                    onClick={close}
+                    className={`rounded-2xl px-4 py-3.5 font-medium transition ${
+                      active
+                        ? "bg-secondary-700/10 text-secondary-700"
+                        : "text-slate-900 hover:bg-secondary-700/8 hover:text-secondary-700"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
 
               {navDropdowns.map((dropdown) => {
                 const isOpen = expanded === dropdown.id;

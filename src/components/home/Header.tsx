@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getNavDropdowns, getNavLinks } from "@/data/home";
-import NavDropdownMenu from "./NavDropdownMenu";
+import HeaderNav from "./HeaderNav";
 import MobileNav from "./MobileNav";
 
 export default async function Header() {
@@ -23,30 +23,11 @@ export default async function Header() {
           />
         </Link>
 
-        <div className="hidden items-center gap-6 lg:flex">
-          <Link
-            href={navLinks[0].href}
-            className="border-b-2 border-secondary-700 pb-1.5 font-medium text-secondary-700"
-          >
-            {navLinks[0].label}
-          </Link>
-
-          {coursesDropdown && <NavDropdownMenu dropdown={coursesDropdown} />}
-
-          {navLinks.slice(1, 3).map((link) => (
-            <Link key={link.id} href={link.href} className="pb-1 font-medium text-black hover:text-secondary-700">
-              {link.label}
-            </Link>
-          ))}
-
-          {resourcesDropdown && <NavDropdownMenu dropdown={resourcesDropdown} />}
-
-          {navLinks.slice(3).map((link) => (
-            <Link key={link.id} href={link.href} className="pb-1 font-medium text-black hover:text-secondary-700">
-              {link.label}
-            </Link>
-          ))}
-        </div>
+        <HeaderNav
+          navLinks={navLinks}
+          coursesDropdown={coursesDropdown}
+          resourcesDropdown={resourcesDropdown}
+        />
 
         <Link
           href="/contact-us"

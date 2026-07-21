@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Award, CalendarDays, Download } from "lucide-react";
 import type { CourseHeroData } from "@/types/courses";
-import CourseBreadcrumbs from "./CourseBreadcrumbs";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import CourseHeroHighlights from "./CourseHeroHighlights";
 import CourseInfoGrid from "./CourseInfoGrid";
 import { ORANGE_GRADIENT } from "./courseStyles";
@@ -13,7 +13,7 @@ type CourseHeroContentProps = {
 export default function CourseHeroContent({ data }: CourseHeroContentProps) {
   return (
     <div className="flex min-w-0 flex-col gap-5 lg:pr-2 lg:gap-6">
-      <CourseBreadcrumbs items={data.breadcrumbs} />
+      <Breadcrumbs items={data.breadcrumbs} />
 
       <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#FFF1E7] px-3 py-1.5 text-[11px] font-bold tracking-wider text-[#FF6B00] uppercase sm:text-xs">
         <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#FF6B00]">

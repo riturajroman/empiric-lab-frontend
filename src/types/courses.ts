@@ -1,9 +1,7 @@
-export type CourseBreadcrumb = {
-  id: string;
-  label: string;
-  href?: string;
-  isHome?: boolean;
-};
+import type { BreadcrumbItem } from "@/types/breadcrumb";
+
+/** @deprecated Use BreadcrumbItem from @/types/breadcrumb */
+export type CourseBreadcrumb = BreadcrumbItem;
 
 export type CourseInfoTone = "purple" | "orange" | "blue" | "teal";
 

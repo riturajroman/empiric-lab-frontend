@@ -155,7 +155,7 @@ export default function CourseExploreCard({ course }: { course: Course }) {
       <Link
         href={`/courses/${course.id}`}
         aria-label={`View ${course.title}`}
-        className="absolute right-1 bottom-1 z-20 inline-flex items-center justify-center bg-white text-primary-700 transition hover:bg-primary-700 hover:text-white"
+        className="absolute right-1 bottom-1 z-20 inline-flex cursor-pointer items-center justify-center bg-white text-primary-700 transition hover:bg-primary-700 hover:text-white"
         style={{
           width: buttonSize,
           height: buttonSize,
