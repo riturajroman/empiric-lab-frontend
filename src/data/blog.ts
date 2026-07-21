@@ -5,9 +5,55 @@
  * is static, but each function can be swapped for a real API call later
  * without changing the section components that consume them.
  */
-import type { BlogPageData } from "@/types/blog";
+import type { BlogLeadSectionData, BlogPageData } from "@/types/blog";
+
+export async function getBlogLeadData(): Promise<BlogLeadSectionData> {
+  return {
+    heading: "We have successfully served",
+    description: "",
+    stats: [
+      {
+        id: "members",
+        icon: "users",
+        value: "3,00,000+",
+        label: "Professionals Trained",
+      },
+      {
+        id: "satisfaction",
+        icon: "shield",
+        value: "100%",
+        label: "Success Rate",
+      },
+      {
+        id: "countries",
+        icon: "globe",
+        value: "100+",
+        label: "Countries",
+      },
+    ],
+    form: {
+      title: "Drop A Query",
+      subtitle: "",
+      firstNameLabel: "First name",
+      lastNameLabel: "Last name",
+      emailLabel: "E-mail",
+      phoneLabel: "Phone",
+      courseLabel: "Course Name",
+      messageLabel: "Purpose",
+      submitLabel: "Enroll Now",
+      courseOptions: [
+        { id: "safe", label: "Leading SAFe®" },
+        { id: "csm", label: "Certified Scrum Master" },
+        { id: "pmp", label: "PMP Certification" },
+        { id: "aws", label: "AWS Solutions Architect" },
+      ],
+    },
+  };
+}
 
 export async function getBlogPageData(): Promise<BlogPageData> {
+  const lead = await getBlogLeadData();
+
   return {
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
@@ -164,46 +210,6 @@ export async function getBlogPageData(): Promise<BlogPageData> {
       title: "Discover Our Courses",
       subtitle: "Elevate your career with industry leading certifications.",
     },
-    lead: {
-      heading: "We have successfully served",
-      description: "",
-      stats: [
-        {
-          id: "members",
-          icon: "users",
-          value: "3,00,000+",
-          label: "Professionals Trained",
-        },
-        {
-          id: "satisfaction",
-          icon: "shield",
-          value: "100%",
-          label: "Success Rate",
-        },
-        {
-          id: "countries",
-          icon: "globe",
-          value: "100+",
-          label: "Countries",
-        },
-      ],
-      form: {
-        title: "Drop A Query",
-        subtitle: "",
-        firstNameLabel: "First name",
-        lastNameLabel: "Last name",
-        emailLabel: "E-mail",
-        phoneLabel: "Phone",
-        courseLabel: "Course Name",
-        messageLabel: "Purpose",
-        submitLabel: "Enroll Now",
-        courseOptions: [
-          { id: "safe", label: "Leading SAFe®" },
-          { id: "csm", label: "Certified Scrum Master" },
-          { id: "pmp", label: "PMP Certification" },
-          { id: "aws", label: "AWS Solutions Architect" },
-        ],
-      },
-    },
+    lead,
   };
 }
