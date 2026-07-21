@@ -108,6 +108,204 @@ export type CourseHighlightsData = {
   };
 };
 
+export type CourseBodyTab = {
+  id: string;
+  label: string;
+  targetId: string;
+};
+
+export type CourseOverviewData = {
+  badge: string;
+  title: string;
+  description: string;
+  features: { id: string; icon: string; label: string }[];
+};
+
+export type CourseCurriculumModule = {
+  id: string;
+  title: string;
+  content: string;
+};
+
+export type CourseCurriculumData = {
+  badge: string;
+  title: string;
+  downloadLabel: string;
+  downloadHref: string;
+  modules: CourseCurriculumModule[];
+};
+
+export type CourseAboutCertificationItem = {
+  id: string;
+  title: string;
+  content: string;
+};
+
+export type CourseAboutCertificationData = {
+  badge: string;
+  title: string;
+  items: CourseAboutCertificationItem[];
+};
+
+export type CourseObjectiveItem = {
+  id: string;
+  number: string;
+  icon: string;
+  title: string;
+  description: string;
+};
+
+export type CourseObjectivesData = {
+  badge: string;
+  title: string;
+  items: CourseObjectiveItem[];
+};
+
+export type CourseBatch = {
+  id: string;
+  timingBadge: string;
+  discountBadge: string;
+  dateRange: string;
+  timeRange: string;
+  modeLabel: string;
+  batchTypeLabel: string;
+  price: number;
+  originalPrice: number;
+  emiLabel: string;
+  downloadLabel: string;
+  downloadHref: string;
+  enrollLabel: string;
+  enrollHref: string;
+};
+
+export type CourseBatchesData = {
+  badge: string;
+  title: string;
+  batches: CourseBatch[];
+};
+
+export type CourseExamStat = {
+  id: string;
+  label: string;
+  value: string;
+  hint: string;
+};
+
+export type CourseExamGuideData = {
+  badge: string;
+  title: string;
+  description: string;
+  stats: CourseExamStat[];
+};
+
+export type CourseTestDomain = {
+  id: string;
+  icon: string;
+  title: string;
+  subtitle: string;
+};
+
+export type CourseTestData = {
+  title: string;
+  enrolledLabel: string;
+  enrolledExtra: string;
+  avatars: string[];
+  domains: CourseTestDomain[];
+  mockTestsLabel: string;
+  durationLabel: string;
+  marksLabel: string;
+  ctaLabel: string;
+  ctaHref: string;
+  decorationImage: string;
+};
+
+export type CourseFaqItem = {
+  id: string;
+  question: string;
+  answer: string;
+};
+
+export type CourseFaqData = {
+  badge: string;
+  title: string;
+  items: CourseFaqItem[];
+};
+
+export type CourseCertificateSidebarData = {
+  image: string;
+  imageAlt: string;
+  ctaLabel: string;
+  shareTitle: string;
+  shareMessage: string;
+};
+
+export type CourseInquiryFormData = {
+  title: string;
+  subtitle: string;
+  firstNameLabel: string;
+  firstNamePlaceholder: string;
+  lastNameLabel: string;
+  lastNamePlaceholder: string;
+  emailLabel: string;
+  emailPlaceholder: string;
+  phoneLabel: string;
+  phonePlaceholder: string;
+  countryCode: string;
+  messageLabel: string;
+  messagePlaceholder: string;
+  termsPrefix: string;
+  termsLabel: string;
+  termsHref: string;
+  privacyConnector: string;
+  privacyLabel: string;
+  privacyHref: string;
+  submitLabel: string;
+};
+
+export type CourseNextStepCtaData = {
+  eyebrow: string;
+  titleBefore: string;
+  titleHighlight: string;
+  titleAfter: string;
+  description: string;
+  primaryCta: { label: string; href: string };
+  secondaryCta: { label: string; href: string };
+  image: string;
+  imageAlt: string;
+};
+
+export type CourseBatchSummaryData = {
+  timingBadge: string;
+  discountBadge: string;
+  dateRange: string;
+  timeRange: string;
+  modeLabel: string;
+  batchTypeLabel: string;
+  instructorName: string;
+  price: number;
+  originalPrice: number;
+  emiLabel: string;
+  enrollLabel: string;
+  enrollHref: string;
+  viewDatesLabel: string;
+  viewDatesHref: string;
+};
+
+export type CourseBodyData = {
+  tabs: CourseBodyTab[];
+  overview: CourseOverviewData;
+  curriculum: CourseCurriculumData;
+  aboutCertification: CourseAboutCertificationData;
+  objectives: CourseObjectivesData;
+  batches: CourseBatchesData;
+  examGuide: CourseExamGuideData;
+  test: CourseTestData;
+  faq: CourseFaqData;
+  certificate: CourseCertificateSidebarData;
+  inquiryForm: CourseInquiryFormData;
+  batchSummary: CourseBatchSummaryData;
+};
+
 export type CourseHeroData = {
   breadcrumbs: CourseBreadcrumb[];
   badge: string;

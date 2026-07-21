@@ -65,7 +65,7 @@ export default function PersonDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative z-10 flex max-h-[min(920px,100dvh)] w-full max-w-[920px] flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl"
+        className="relative z-10 flex max-h-[min(920px,100dvh)] w-full max-w-230 flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl"
       >
         <button
           ref={closeRef}
@@ -100,7 +100,7 @@ export default function PersonDetailModal({
               />
 
               <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
-                <div className="relative mx-auto size-[120px] shrink-0 overflow-hidden rounded-2xl bg-white/15 sm:mx-0 sm:size-[140px] lg:size-[156px]">
+                <div className="relative mx-auto size-30 shrink-0 overflow-hidden rounded-2xl bg-white/15 sm:mx-0 sm:size-35 lg:size-39">
                   <Image
                     src={person.photo}
                     alt={person.name}

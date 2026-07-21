@@ -26,7 +26,7 @@ export default async function Footer() {
         <div className="container relative z-1 py-12 sm:py-14 lg:py-16">
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,280px)_repeat(3,minmax(0,1fr))_auto] lg:gap-8 xl:gap-10">
             <div className="flex flex-col gap-4 sm:col-span-2 lg:col-span-1">
-              <div className="relative h-[88px] w-[132px] sm:h-[99px] sm:w-[149px]">
+              <div className="relative h-22 w-33 sm:h-24.75 sm:w-37.25">
                 <Image
                   src="/images/footer/logo.png"
                   alt="Empiric Management Solutions"
@@ -119,7 +119,7 @@ export default async function Footer() {
 
       {/* Payment logos — pixel strip from footer.jpg */}
       <div className="relative bg-white">
-        <div className="mx-auto w-full max-w-[1440px] px-5 py-2 sm:px-8 lg:px-12 xl:px-16">
+        <div className="mx-auto w-full max-w-360 px-5 py-2 sm:px-8 lg:px-12 xl:px-16">
           <Image
             src="/images/footer/payment-methods.png"
             alt="Accepted payment methods: Amex, Apple Pay, Google Pay, Diners Club, Mastercard, Discover, Visa, Shop Pay"

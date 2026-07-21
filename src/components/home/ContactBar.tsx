@@ -31,7 +31,7 @@ export default async function ContactBar() {
         {/* Orange pill — full-bleed to the right edge */}
         <div
           aria-hidden
-          className="absolute inset-y-0 right-0 z-0 w-[42%] max-w-[380px] rounded-l-full sm:w-[28%] sm:min-w-[220px]"
+          className="absolute inset-y-0 right-0 z-0 w-[42%] max-w-95 rounded-l-full sm:min-w-55 sm:w-[28%]"
           style={{ backgroundColor: "#EA4E1B" }}
         >
           <span

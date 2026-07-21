@@ -33,14 +33,14 @@ export default async function HeroSection() {
         alt=""
         width={125}
         height={125}
-        className="pointer-events-none absolute top-[26%] left-[12%] z-1 hidden h-auto w-[150px] rotate-[-14deg] lg:block"
+        className="pointer-events-none absolute top-[26%] left-[12%] z-1 hidden h-auto w-37.5 rotate-[-14deg] lg:block"
       />
       <Image
         src="/images/hero/decor-star.png"
         alt=""
         width={118}
         height={118}
-        className="pointer-events-none absolute top-[16%] right-[9%] z-1 hidden h-auto w-[138px] rotate-18 lg:block"
+        className="pointer-events-none absolute top-[16%] right-[9%] z-1 hidden h-auto w-34.5 rotate-18 lg:block"
       />
 
       <div className="container relative">
@@ -49,7 +49,7 @@ export default async function HeroSection() {
             {hero.eyebrow}
           </span>
 
-          <h1 className="mt-4 max-w-[1000px] font-heading text-[24px] leading-[1.15] font-bold tracking-tight text-balance-tight text-slate-900 uppercase sm:mt-5 sm:text-4xl sm:leading-tight lg:mt-6 lg:text-[48px] lg:leading-[52px]">
+          <h1 className="mt-4 max-w-250 font-heading text-[24px] leading-[1.15] font-bold tracking-tight text-balance-tight text-slate-900 uppercase sm:mt-5 sm:text-4xl sm:leading-tight lg:mt-6 lg:text-[48px] lg:leading-13">
             {hero.heading}
           </h1>
 
@@ -80,7 +80,7 @@ export default async function HeroSection() {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[440px] sm:max-w-[640px] lg:max-w-[920px]">
+        <div className="relative mx-auto w-full max-w-110 sm:max-w-160 lg:max-w-230">
           <div className="relative aspect-700/600 md:aspect-920/700 w-full">
             <div className="pointer-events-none absolute inset-0 z-0 flex items-end justify-center">
               <Image
@@ -115,14 +115,14 @@ export default async function HeroSection() {
               alt=""
               width={117}
               height={117}
-              className="pointer-events-none absolute top-[44%] right-[-3%] z-15 hidden h-auto w-[117px] rotate-20 lg:block"
+              className="pointer-events-none absolute top-[44%] right-[-3%] z-15 hidden h-auto w-29.25 rotate-20 lg:block"
             />
             <Image
               src="/images/hero/decor-star.png"
               alt=""
               width={87}
               height={87}
-              className="pointer-events-none absolute bottom-[7%] left-[6%] z-15 hidden h-auto w-[87px] rotate-[-8deg] lg:block"
+              className="pointer-events-none absolute bottom-[7%] left-[6%] z-15 hidden h-auto w-21.75 rotate-[-8deg] lg:block"
             />
 
             {/* Mobile stars — only around the photo (never over text) */}
@@ -131,28 +131,28 @@ export default async function HeroSection() {
               alt=""
               width={40}
               height={40}
-              className="pointer-events-none absolute top-[6%] left-[0%] z-15 h-auto w-[34px] rotate-[-14deg] sm:w-[42px] lg:hidden"
+              className="pointer-events-none absolute top-[6%] left-[0%] z-15 h-auto w-8.5 rotate-[-14deg] sm:w-10.5 lg:hidden"
             />
             <Image
               src="/images/hero/decor-star.png"
               alt=""
               width={36}
               height={36}
-              className="pointer-events-none absolute top-[10%] right-[0%] z-15 h-auto w-[30px] rotate-18 sm:w-[38px] lg:hidden"
+              className="pointer-events-none absolute top-[10%] right-[0%] z-15 h-auto w-7.5 rotate-18 sm:w-9.5 lg:hidden"
             />
             <Image
               src="/images/hero/decor-star.png"
               alt=""
               width={32}
               height={32}
-              className="pointer-events-none absolute bottom-[8%] left-[2%] z-15 h-auto w-[28px] rotate-[-8deg] sm:w-[34px] lg:hidden"
+              className="pointer-events-none absolute bottom-[8%] left-[2%] z-15 h-auto w-7 rotate-[-8deg] sm:w-8.5 lg:hidden"
             />
             <Image
               src="/images/hero/decor-star.png"
               alt=""
               width={32}
               height={32}
-              className="pointer-events-none absolute right-[2%] bottom-[6%] z-15 h-auto w-[28px] rotate-20 sm:w-[34px] lg:hidden"
+              className="pointer-events-none absolute right-[2%] bottom-[6%] z-15 h-auto w-7 rotate-20 sm:w-8.5 lg:hidden"
             />
           </div>
 

@@ -32,7 +32,7 @@ export default function PersonCard({ person, variant = "team", onOpen }: PersonC
     <button
       type="button"
       onClick={onOpen}
-      className="group relative mx-auto block w-full max-w-[300px] cursor-pointer overflow-visible text-left sm:max-w-[320px]"
+      className="group relative mx-auto block w-full max-w-75 cursor-pointer overflow-visible text-left sm:max-w-[320px]"
     >
       <div className="relative overflow-visible pt-10 pb-8">
         <div className="relative w-[80%] overflow-visible" style={{ aspectRatio: HALO_RATIO }}>

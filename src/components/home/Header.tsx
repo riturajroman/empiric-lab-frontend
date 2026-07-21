@@ -10,9 +10,9 @@ export default async function Header() {
   const resourcesDropdown = navDropdowns.find((d) => d.id === "resources");
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white">
-      <nav className="container flex h-[93px] items-center justify-between gap-6">
-        <Link href="/" className="relative h-[52px] w-[93px] shrink-0 sm:h-[67px] sm:w-[120px]">
+    <header className="relative z-50 w-full bg-white">
+      <nav className="container flex h-23.25 items-center justify-between gap-6">
+        <Link href="/" className="relative h-13 w-23.25 shrink-0 sm:h-16.75 sm:w-30">
           <Image
             src="/images/header/logo.png"
             alt="Empiric Management Solutions"

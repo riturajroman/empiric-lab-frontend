@@ -30,12 +30,12 @@ export default function CourseHighlightList({ items }: CourseHighlightListProps)
         return (
           <li
             key={item.id}
-            className="flex items-center gap-3.5 rounded-2xl bg-white px-4 py-3.5 shadow-[0_4px_18px_rgba(15,23,42,0.08)] sm:gap-4 sm:rounded-[20px] sm:px-5 sm:py-4"
+            className="flex items-center gap-4 rounded-2xl bg-white p-1 shadow-[-1px_5px_2.5px_rgba(0,0,0,0.25)]"
           >
-            <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-700 shadow-[0_4px_14px_rgba(29,89,171,0.35)] sm:size-11">
-              <Icon className="size-5 text-white sm:size-[22px]" strokeWidth={2} />
+            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[#1D349A] shadow-[0_4px_8px_3px_rgba(0,0,0,0.15),0_1px_3px_rgba(0,0,0,0.3)]">
+              <Icon className="size-6 text-white" strokeWidth={2} />
             </span>
-            <p className="text-sm leading-snug font-semibold text-slate-900 sm:text-[15px] sm:leading-relaxed">
+            <p className="pr-3 font-heading text-base font-bold leading-snug text-black sm:text-lg">
               {item.text}
             </p>
           </li>

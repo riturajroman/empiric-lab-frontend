@@ -1,0 +1,110 @@
+"use client";
+
+import Link from "next/link";
+import { ChevronRight, Globe, Info, Minus, Plus, Sun, User } from "lucide-react";
+import type { CourseBatchSummaryData } from "@/types/courses";
+import { ORANGE_GRADIENT } from "./courseBodyStyles";
+
+type CourseBatchSummaryCardProps = {
+  data: CourseBatchSummaryData;
+  quantity: number;
+  onQuantityChange: (value: number) => void;
+};
+
+export default function CourseBatchSummaryCard({
+  data,
+  quantity,
+  onQuantityChange,
+}: CourseBatchSummaryCardProps) {
+  return (
+    <aside
+      className="overflow-hidden rounded-[23px] p-5 shadow-[-1px_4px_4px_rgba(0,0,0,0.25)] sm:p-6"
+      style={{
+        backgroundImage: "linear-gradient(180deg, #FFFFFF 11.54%, #C2DCFF 100%)",
+      }}
+    >
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-700 px-3.5 py-1.5 text-sm font-bold text-white">
+          <Sun className="size-4" strokeWidth={2.4} />
+          {data.timingBadge}
+        </span>
+        <span className="rounded-full bg-[#5995e7] px-3.5 py-1.5 text-sm font-bold text-white">
+          {data.discountBadge}
+        </span>
+      </div>
+
+      <p className="mt-5 font-heading text-2xl font-bold text-black">{data.dateRange}</p>
+      <p className="mt-1.5 text-base font-medium text-[#575757]">{data.timeRange}</p>
+
+      <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm font-medium text-[#575757]">
+        <span className="inline-flex items-center gap-2">
+          <Globe className="size-4 shrink-0 text-[#323232]" strokeWidth={2} />
+          {data.modeLabel}
+        </span>
+        <span className="size-1.5 rounded-full bg-[#C3C3C3]" aria-hidden />
+        <span>{data.batchTypeLabel}</span>
+      </div>
+
+      <p className="mt-2.5 flex items-center gap-2 text-sm font-medium text-[#575757]">
+        <User className="size-4 shrink-0 text-[#323232]" strokeWidth={2} />
+        {data.instructorName}
+      </p>
+
+      <div className="mt-5 border-t border-black/10 pt-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+          <div className="min-w-0">
+            <p className="flex items-center gap-0.5 font-heading text-[28px] leading-none font-bold text-black sm:text-[32px]">
+              <span className="text-2xl sm:text-[28px]">₹</span>
+              {data.price.toLocaleString("en-IN")}
+            </p>
+            <p className="mt-2 flex items-center gap-0.5 text-xl font-bold text-[#575757] line-through sm:text-2xl">
+              <span className="text-lg sm:text-xl">₹</span>
+              {data.originalPrice.toLocaleString("en-IN")}
+            </p>
+            <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-[#575757]">
+              {data.emiLabel}
+              <Info className="size-4 shrink-0 text-[#575757]" strokeWidth={2.2} />
+            </p>
+          </div>
+
+          <div className="inline-flex h-12 w-full max-w-54 items-center overflow-hidden rounded-[9px] border border-black bg-white sm:h-14.75 sm:w-38.25 sm:max-w-none sm:shrink-0">
+            <button
+              type="button"
+              aria-label="Decrease quantity"
+              onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
+              className="flex h-full cursor-pointer items-center border-r border-black px-4 text-black transition hover:bg-gray-50 sm:px-3.5"
+            >
+              <Minus className="size-5" strokeWidth={2.4} />
+            </button>
+            <span className="flex-1 text-center font-heading text-[28px] font-bold text-black sm:text-[32px]">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              aria-label="Increase quantity"
+              onClick={() => onQuantityChange(quantity + 1)}
+              className="flex h-full cursor-pointer items-center border-l border-black px-4 text-black transition hover:bg-gray-50 sm:px-3.5"
+            >
+              <Plus className="size-5" strokeWidth={2.4} />
+            </button>
+          </div>
+        </div>
+
+        <Link
+          href={data.enrollHref}
+          className={`mt-5 inline-flex h-13.5 w-full items-center justify-center rounded-xl text-lg font-bold ${ORANGE_GRADIENT}`}
+        >
+          {data.enrollLabel}
+        </Link>
+
+        <Link
+          href={data.viewDatesHref}
+          className="mt-4 flex items-center justify-center gap-1 text-base font-normal text-[#5995e7] transition hover:underline"
+        >
+          {data.viewDatesLabel}
+          <ChevronRight className="size-4" strokeWidth={2.4} />
+        </Link>
+      </div>
+    </aside>
+  );
+}

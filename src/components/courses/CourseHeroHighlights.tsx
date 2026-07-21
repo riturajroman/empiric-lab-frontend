@@ -12,7 +12,7 @@ export default function CourseHeroHighlights({ items }: CourseHeroHighlightsProp
           key={`highlight-${index}`}
           className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#475569] sm:text-sm"
         >
-          <span className="mt-0.5 inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-[#7C3AED]">
+          <span className="mt-0.5 inline-flex size-4.5 shrink-0 items-center justify-center rounded-full bg-[#7C3AED]">
             <Check className="size-3 text-white" strokeWidth={3} />
           </span>
           <span>{item}</span>

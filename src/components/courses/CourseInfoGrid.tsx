@@ -20,7 +20,7 @@ export default function CourseInfoGrid({ items }: CourseInfoGridProps) {
             <span
               className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10 ${tone.bg}`}
             >
-              {Icon && <Icon className={`size-4 sm:size-[18px] ${tone.icon}`} strokeWidth={2} />}
+              {Icon && <Icon className={`size-4 sm:size-4.5 ${tone.icon}`} strokeWidth={2} />}
             </span>
             <div className="min-w-0">
               <p className="text-[11px] leading-tight text-[#64748B] sm:text-[12px]">{item.label}</p>

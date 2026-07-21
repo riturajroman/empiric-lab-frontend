@@ -14,7 +14,7 @@ export default async function TeamSection() {
         height={630}
         unoptimized
         aria-hidden
-        className="pointer-events-none absolute top-[28%] left-[-100px] z-0 h-auto w-[300px] rotate-[22.7deg] opacity-[0.13] select-none sm:left-[-120px] sm:w-[340px] lg:left-[-140px] lg:w-[540px]"
+        className="pointer-events-none absolute top-[28%] -left-25 z-0 h-auto w-75 rotate-[22.7deg] opacity-[0.13] select-none sm:-left-30 sm:w-85 lg:-left-35 lg:w-135"
         sizes="400px"
       />
 

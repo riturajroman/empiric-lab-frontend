@@ -37,7 +37,7 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
           </span>
           {data.titleAfter}
         </h1>
-        <div className="mt-3 h-[3px] w-9 rounded-full bg-[#FF6B00]" aria-hidden />
+        <div className="mt-3 h-0.75 w-9 rounded-full bg-[#FF6B00]" aria-hidden />
       </div>
 
       <p className="max-w-136 text-[14px] leading-relaxed text-[#64748B] sm:text-[15px] sm:leading-[1.65]">
@@ -51,7 +51,7 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
           href={data.primaryCta.href}
           className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold whitespace-nowrap sm:text-[15px] ${ORANGE_GRADIENT}`}
         >
-          <CalendarDays className="size-[18px]" strokeWidth={2.2} />
+          <CalendarDays className="size-4.5" strokeWidth={2.2} />
           {data.primaryCta.label}
           <ArrowRight className="size-4" strokeWidth={2.4} />
         </Link>
@@ -60,7 +60,7 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
           href={data.secondaryCta.href}
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#001533] bg-white px-5 py-3.5 text-sm font-bold whitespace-nowrap text-[#001533] transition hover:bg-white/80 sm:text-[15px]"
         >
-          <Download className="size-[18px]" strokeWidth={2.2} />
+          <Download className="size-4.5" strokeWidth={2.2} />
           {data.secondaryCta.label}
         </Link>
       </div>

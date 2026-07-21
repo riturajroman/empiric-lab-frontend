@@ -26,7 +26,7 @@ export default async function TrainingPartnersSection() {
           {track.map((partner, index) => (
             <div
               key={`${partner.id}-${index}`}
-              className="relative h-[91px] w-[110px] shrink-0 sm:w-[120px]"
+              className="relative h-22.75 w-27.5 shrink-0 sm:w-30"
             >
               <Image
                 src={partner.logo}

@@ -10,7 +10,7 @@ export default async function CourseHighlightsSection() {
       {/* Left decorative background from Figma */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-full max-w-[720px] bg-left bg-no-repeat bg-cover lg:w-[58%]"
+        className="pointer-events-none absolute inset-y-0 left-0 w-full max-w-180 bg-left bg-no-repeat bg-cover lg:w-[58%]"
         style={{ backgroundImage: "url(/images/course-detail/bg.svg)" }}
       />
 

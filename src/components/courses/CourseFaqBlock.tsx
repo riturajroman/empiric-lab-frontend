@@ -1,0 +1,58 @@
+"use client";
+
+import { useState } from "react";
+import { Plus, X } from "lucide-react";
+import type { CourseFaqData } from "@/types/courses";
+import {
+  ACCORDION_CONTENT,
+  ACCORDION_ICON_WRAP,
+  ACCORDION_ITEM,
+  ACCORDION_LIST,
+  ACCORDION_PANEL,
+  ACCORDION_PANEL_INNER,
+  ACCORDION_TITLE,
+  ACCORDION_TRIGGER,
+  CARD_SHELL,
+  SECTION_LABEL_BLUE,
+} from "./courseBodyStyles";
+
+export default function CourseFaqBlock({ data }: { data: CourseFaqData }) {
+  const [openId, setOpenId] = useState(data.items[1]?.id ?? data.items[0]?.id ?? "");
+
+  return (
+    <section id="faq" className={CARD_SHELL}>
+      <p className={SECTION_LABEL_BLUE}>{data.badge}</p>
+      <h2 className="mt-3 font-heading text-xl font-bold text-slate-900 sm:text-2xl lg:text-[26px] lg:leading-snug">
+        {data.title}
+      </h2>
+
+      <ul className={ACCORDION_LIST}>
+        {data.items.map((item) => {
+          const isOpen = openId === item.id;
+          return (
+            <li key={item.id} className={ACCORDION_ITEM}>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setOpenId(isOpen ? "" : item.id)}
+                className={ACCORDION_TRIGGER}
+              >
+                <span className={ACCORDION_ICON_WRAP}>
+                  {isOpen ? <X className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" strokeWidth={2.4} />}
+                </span>
+                <span className={ACCORDION_TITLE}>{item.question}</span>
+              </button>
+              <div
+                className={`${ACCORDION_PANEL} ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+              >
+                <div className={ACCORDION_PANEL_INNER}>
+                  <div className={ACCORDION_CONTENT}>{item.answer}</div>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

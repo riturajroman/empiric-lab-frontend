@@ -108,7 +108,7 @@ export default async function TestimonialsSection() {
             width={644}
             height={778}
             aria-hidden
-            className="pointer-events-none absolute bottom-[-28%] left-[-16%] z-0 h-auto w-[min(90vw,520px)] max-w-none select-none sm:bottom-[-32%] sm:left-[-12%] sm:w-[480px] lg:bottom-[-36%] lg:left-[-8%] lg:w-[540px]"
+            className="pointer-events-none absolute bottom-[-28%] left-[-16%] z-0 h-auto w-[min(90vw,520px)] max-w-none select-none sm:bottom-[-32%] sm:left-[-12%] sm:w-120 lg:bottom-[-36%] lg:left-[-8%] lg:w-135"
           />
 
           <div className="relative z-1 grid grid-cols-1 items-center gap-8 md:gap-10 lg:grid-cols-[minmax(0,34%)_1fr] lg:gap-12 xl:gap-16">
@@ -144,7 +144,7 @@ export default async function TestimonialsSection() {
               Left: autoscroll up, pause on hover (Figma stagger via pt offset).
               Right: autoscroll down, pause on hover.
             */}
-            <div className="relative hidden h-[460px] overflow-hidden sm:block lg:h-[500px]">
+            <div className="relative hidden h-115 overflow-hidden sm:block lg:h-125">
               <div className="grid h-full grid-cols-2 gap-4 sm:gap-5 lg:gap-6">
                 <div className="h-full overflow-hidden">
                   <MarqueeColumn items={leftColumn} direction="up" />
@@ -154,7 +154,7 @@ export default async function TestimonialsSection() {
             </div>
 
             {/* Mobile: one column, scroll up, ~2 cards visible */}
-            <div className="h-[420px] overflow-hidden sm:hidden">
+            <div className="h-105 overflow-hidden sm:hidden">
               <MarqueeColumn items={data.testimonials} direction="up" />
             </div>
           </div>

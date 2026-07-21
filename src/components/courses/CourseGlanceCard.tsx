@@ -9,25 +9,23 @@ type CourseGlanceCardProps = {
 export default function CourseGlanceCard({ data }: CourseGlanceCardProps) {
   return (
     <aside
-      className="flex h-full flex-col rounded-2xl p-6 shadow-[0_16px_40px_rgba(15,23,42,0.16)] sm:rounded-3xl sm:p-7 lg:p-8"
+      className="flex flex-col rounded-2xl p-6 shadow-[0_16px_40px_rgba(15,23,42,0.16)] sm:p-7"
       style={{
         backgroundImage: "linear-gradient(180deg, var(--color-primary-700) 0%, #0C2445 100%)",
       }}
     >
-      <h3 className="font-heading text-xl leading-snug font-bold text-white sm:text-[22px] lg:text-2xl">
-        {data.title}
-      </h3>
+      <h3 className="font-heading text-2xl font-bold text-white">{data.title}</h3>
 
-      <dl className="mt-6 flex flex-1 flex-col sm:mt-7">
+      <dl className="mt-6 flex flex-col">
         {data.rows.map((row, index) => (
           <div
             key={row.id}
-            className={`flex items-start justify-between gap-4 py-3.5 sm:py-4 ${
-              index < data.rows.length - 1 ? "border-b border-white/15" : ""
+            className={`flex items-start justify-between gap-4 py-3.5 ${
+              index < data.rows.length - 1 ? "border-b border-white/20" : ""
             }`}
           >
-            <dt className="text-sm text-white/95 sm:text-[15px]">{row.label}</dt>
-            <dd className="max-w-[55%] text-right text-sm font-semibold text-secondary-300 sm:text-[15px]">
+            <dt className="text-base font-bold text-white">{row.label}</dt>
+            <dd className="max-w-[55%] text-right text-base font-bold text-secondary-300">
               {row.value}
             </dd>
           </div>
@@ -36,7 +34,7 @@ export default function CourseGlanceCard({ data }: CourseGlanceCardProps) {
 
       <Link
         href={data.ctaHref}
-        className={`mt-7 inline-flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-bold sm:mt-8 sm:text-base ${ORANGE_GRADIENT}`}
+        className={`mt-6 inline-flex w-full items-center justify-center rounded-xl px-6 py-3.5 text-lg font-bold ${ORANGE_GRADIENT}`}
       >
         {data.ctaLabel}
       </Link>

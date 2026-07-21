@@ -44,7 +44,7 @@ function StatCell({ stat }: { stat: CourseTrustStat }) {
         ) : (
           Icon && (
             <Icon
-              className={isGreen ? "size-[18px] text-[#16A34A]" : "size-[18px] text-[#7C3AED]"}
+              className={isGreen ? "size-4.5 text-[#16A34A]" : "size-4.5 text-[#7C3AED]"}
               strokeWidth={2}
               fill={stat.icon === "star" ? "currentColor" : "none"}
             />
@@ -109,7 +109,7 @@ export default function CourseTrustBar({ data }: CourseTrustBarProps) {
         ))}
 
         <div className="flex h-full min-w-0 items-center gap-5 border-l border-[#EEF2F6] px-5 py-5 xl:gap-6 xl:px-7">
-          <p className="w-[140px] shrink-0 text-[12px] leading-snug text-[#64748B] xl:w-[156px] xl:text-[13px]">
+          <p className="w-35 shrink-0 text-[12px] leading-snug text-[#64748B] xl:w-39 xl:text-[13px]">
             {data.trustedLabel}
           </p>
 

@@ -47,7 +47,7 @@ function PerkCard({
 }) {
   return (
     <div
-      className={`absolute z-30 flex h-[18.5%] max-h-[90px] min-h-[64px] w-[43%] max-w-[220px] items-center gap-2.5 rounded-full bg-white py-1.5 pr-4 pl-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.16)] sm:gap-3 sm:pr-5 sm:pl-2 ${className ?? ""}`}
+      className={`absolute z-30 flex h-[18.5%] max-h-22.5 min-h-16 w-[43%] max-w-55 items-center gap-2.5 rounded-full bg-white py-1.5 pr-4 pl-1.5 shadow-[0_10px_28px_rgba(0,0,0,0.16)] sm:gap-3 sm:pr-5 sm:pl-2 ${className ?? ""}`}
     >
       <span className="flex aspect-square h-[78%] shrink-0 items-center justify-center rounded-full bg-[#F1EBFF]">
         {icon}
@@ -119,7 +119,7 @@ export default async function WhoWeAreSection() {
                 alt=""
                 width={22}
                 height={22}
-                className="size-[22px] object-contain"
+                className="size-5.5 object-contain"
               />
             }
             title={bestMentors.title}
@@ -134,7 +134,7 @@ export default async function WhoWeAreSection() {
                 alt=""
                 width={22}
                 height={22}
-                className="size-[22px] object-contain"
+                className="size-5.5 object-contain"
               />
             }
             title={videoLessons.title}

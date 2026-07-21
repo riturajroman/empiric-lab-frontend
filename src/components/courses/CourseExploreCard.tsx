@@ -1,0 +1,242 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import type { Course } from "@/types/home";
+
+const BLUE = "#1D59AB";
+
+/** Figma 414:5622 reference (736×996 export) */
+const FIGMA_CARD_WIDTH = 736;
+const FIGMA_CARD_RADIUS = 66;
+const FIGMA_BUTTON_SIZE = 209;
+const FIGMA_BUTTON_RADIUS = 39;
+const FIGMA_OUTER_SCOOP = 66;
+const STROKE = 2;
+
+/**
+ * Notched card + nested CTA (Figma 414:5622).
+ *
+ * - White fill is notched and wraps behind the CTA (inner scoop).
+ * - Blue stroke only follows the outer perimeter + outer scoops —
+ *   never along the CTA's top/left. The CTA's own border is the single
+ *   line there (no double border).
+ * - Height hugs content; price shares a bottom row with the CTA.
+ */
+export default function CourseExploreCard({ course }: { course: Course }) {
+  const wrapRef = useRef<HTMLElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+
+  const scale = box.w > 0 ? box.w / FIGMA_CARD_WIDTH : 0.55;
+  const cardRadius = Math.max(20, FIGMA_CARD_RADIUS * scale);
+  const buttonSize = Math.max(64, FIGMA_BUTTON_SIZE * scale);
+  const buttonRadius = Math.max(14, FIGMA_BUTTON_RADIUS * scale);
+  const outerScoop = Math.max(16, FIGMA_OUTER_SCOOP * scale);
+  const arrowSize = Math.max(22, 48 * scale);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+
+    const measure = () => setBox({ w: el.offsetWidth, h: el.offsetHeight });
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const geom =
+    box.w > 0 && box.h > 0
+      ? getNotchGeom(
+          box.w,
+          box.h,
+          cardRadius,
+          buttonSize,
+          outerScoop,
+          buttonRadius + STROKE,
+          STROKE,
+        )
+      : null;
+
+  return (
+    <article
+      ref={wrapRef}
+      className="relative isolate flex flex-col"
+      style={{ filter: "drop-shadow(0 12px 28px rgba(15, 23, 42, 0.12))" }}
+    >
+      {geom ? (
+        <svg
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+          width={box.w}
+          height={box.h}
+          viewBox={`0 0 ${box.w} ${box.h}`}
+          aria-hidden
+        >
+          <path d={geom.fillPath} fill="#fff" />
+          <path
+            d={geom.strokePath}
+            fill="none"
+            stroke={BLUE}
+            strokeWidth={STROKE}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : (
+        <div
+          aria-hidden
+          className="absolute inset-0 z-0 bg-white"
+          style={{
+            border: `${STROKE}px solid ${BLUE}`,
+            borderRadius: cardRadius,
+          }}
+        />
+      )}
+
+      <div className="relative z-10 flex flex-col p-5">
+        <div
+          className="relative aspect-3/2 w-full overflow-hidden"
+          style={{
+            borderRadius: Math.max(18, 48 * scale),
+            boxShadow: "0 10px 24px rgba(15, 23, 42, 0.16)",
+          }}
+        >
+          <Image
+            src={course.image}
+            alt={course.title}
+            fill
+            sizes="(min-width: 1280px) 400px, (min-width: 768px) 45vw, 100vw"
+            className="object-cover grayscale"
+          />
+        </div>
+
+        <h3 className="mt-5 font-heading text-xl leading-tight font-bold text-primary-700 sm:text-[22px]">
+          {course.title}
+        </h3>
+
+        <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-sm font-medium text-black">
+          <MetaRow icon="/images/courses/icon-thumbsup.svg" label="100% assured results" />
+          <MetaRow icon="/images/courses/icon-calendar.svg" label={course.date} />
+          <MetaRow icon="/images/courses/icon-bonus.svg" label={course.bonusLabel} />
+          <MetaRow icon="/images/courses/icon-training.svg" label={course.trainingDuration} />
+        </div>
+
+        <div className="mt-4 flex items-center gap-1">
+          {Array.from({ length: course.rating }).map((_, index) => (
+            <Image
+              key={index}
+              src="/images/courses/icon-star.svg"
+              alt=""
+              width={24}
+              height={24}
+            />
+          ))}
+        </div>
+
+        {/* Price shares the bottom row with the CTA — no extra blank height */}
+        <div
+          className="relative mt-4 flex items-end"
+          style={{ minHeight: buttonSize / 2 , paddingRight: buttonSize + 8 }}
+        >
+          <div className="flex flex-wrap items-baseline gap-2.5 pb-1">
+            <span className="inline-flex items-center gap-0.5 font-heading text-2xl font-bold text-black">
+              <Image src="/images/courses/icon-rupee-1.svg" alt="" width={20} height={20} />
+              {course.price.toLocaleString("en-IN")}
+            </span>
+            <span className="font-heading text-base text-[#9CA3AF] line-through">
+              ₹ {course.originalPrice.toLocaleString("en-IN")}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <Link
+        href={`/courses/${course.id}`}
+        aria-label={`View ${course.title}`}
+        className="absolute right-1 bottom-1 z-20 inline-flex items-center justify-center bg-white text-primary-700 transition hover:bg-primary-700 hover:text-white"
+        style={{
+          width: buttonSize,
+          height: buttonSize,
+          border: `${STROKE}px solid ${BLUE}`,
+          borderRadius: buttonRadius,
+        }}
+      >
+        <ArrowRight style={{ width: arrowSize, height: arrowSize }} strokeWidth={2.75} />
+      </Link>
+    </article>
+  );
+}
+
+type NotchGeom = { fillPath: string; strokePath: string };
+
+function getNotchGeom(
+  W: number,
+  H: number,
+  R: number,
+  S: number,
+  G: number,
+  innerG: number,
+  stroke: number,
+): NotchGeom {
+  const o = stroke / 2;
+  const L = o;
+  const T = o;
+  const Rt = W - o;
+  const B = H - o;
+
+  const s = Math.min(S, W * 0.45, H * 0.45);
+  const r = Math.min(R, (W - s) / 2, (H - s) / 2);
+  const g = Math.min(G, s * 0.4);
+  const ig = Math.min(innerG, (s - g) * 0.45, s * 0.3);
+
+  const nx = Rt - s;
+  const ny = B - s;
+
+  // Fill: full notch + inner scoop (white wraps behind CTA, no gray gap)
+  const fillPath = [
+    `M ${L + r} ${T}`,
+    `L ${Rt - r} ${T}`,
+    `A ${r} ${r} 0 0 1 ${Rt} ${T + r}`,
+    `L ${Rt} ${ny - g}`,
+    `A ${g} ${g} 0 0 1 ${Rt - g} ${ny}`,
+    `L ${nx + ig} ${ny}`,
+    `A ${ig} ${ig} 0 0 0 ${nx} ${ny + ig}`,
+    `L ${nx} ${B - g}`,
+    `A ${g} ${g} 0 0 1 ${nx - g} ${B}`,
+    `L ${L + r} ${B}`,
+    `A ${r} ${r} 0 0 1 ${L} ${B - r}`,
+    `L ${L} ${T + r}`,
+    `A ${r} ${r} 0 0 1 ${L + r} ${T}`,
+    "Z",
+  ].join(" ");
+
+  // Stroke: outer edges + outer scoops only.
+  // CTA top/left borders are owned by the button → single border in Figma.
+  const strokePath = [
+    `M ${L + r} ${T}`,
+    `L ${Rt - r} ${T}`,
+    `A ${r} ${r} 0 0 1 ${Rt} ${T + r}`,
+    `L ${Rt} ${ny - g}`,
+    `A ${g} ${g} 0 0 1 ${Rt - g} ${ny}`,
+    // stop — CTA border continues from here
+    `M ${nx} ${B - g}`,
+    `A ${g} ${g} 0 0 1 ${nx - g} ${B}`,
+    `L ${L + r} ${B}`,
+    `A ${r} ${r} 0 0 1 ${L} ${B - r}`,
+    `L ${L} ${T + r}`,
+    `A ${r} ${r} 0 0 1 ${L + r} ${T}`,
+  ].join(" ");
+
+  return { fillPath, strokePath };
+}
+
+function MetaRow({ icon, label }: { icon: string; label: string }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2">
+      <Image src={icon} alt="" width={16} height={16} className="shrink-0" />
+      <span className="leading-snug">{label}</span>
+    </span>
+  );
+}

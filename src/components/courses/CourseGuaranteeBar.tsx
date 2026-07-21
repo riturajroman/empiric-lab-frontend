@@ -8,7 +8,7 @@ type CourseGuaranteeBarProps = {
 function SafeProvidedLogo({ alt }: { alt: string }) {
   return (
     <div
-      className="flex h-[52px] w-[168px] shrink-0 flex-col justify-center rounded-md bg-[#0B3D4A] px-3 py-2 text-white sm:h-[56px] sm:w-[180px]"
+      className="flex h-13 w-42 shrink-0 flex-col justify-center rounded-md bg-[#0B3D4A] px-3 py-2 text-white sm:h-14 sm:w-45"
       role="img"
       aria-label={alt}
     >
