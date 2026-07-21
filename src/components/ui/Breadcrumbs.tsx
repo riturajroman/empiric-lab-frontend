@@ -5,14 +5,22 @@ import type { BreadcrumbItem } from "@/types/breadcrumb";
 type BreadcrumbsProps = {
   items: BreadcrumbItem[];
   className?: string;
+  variant?: "default" | "light";
 };
 
-export default function Breadcrumbs({ items, className = "" }: BreadcrumbsProps) {
+export default function Breadcrumbs({
+  items,
+  className = "",
+  variant = "default",
+}: BreadcrumbsProps) {
+  const isLight = variant === "light";
+  const base = isLight ? "text-white/80" : "text-slate-500";
+  const hover = isLight ? "hover:text-white" : "hover:text-secondary-700";
+  const last = isLight ? "font-medium text-white" : "font-medium text-secondary-700";
+  const chevron = isLight ? "text-white/50" : "text-slate-400";
+
   return (
-    <nav
-      aria-label="Breadcrumb"
-      className={`flex flex-wrap items-center gap-1.5 text-sm text-slate-500 ${className}`}
-    >
+    <nav aria-label="Breadcrumb" className={`flex flex-wrap items-center gap-1.5 text-sm ${base} ${className}`}>
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
         const isHome = item.isHome || item.id === "home" || index === 0;
@@ -20,23 +28,19 @@ export default function Breadcrumbs({ items, className = "" }: BreadcrumbsProps)
         return (
           <span key={item.id} className="inline-flex max-w-full items-center gap-1.5">
             {index > 0 && (
-              <ChevronRight className="size-3.5 shrink-0 text-slate-400" strokeWidth={2} />
+              <ChevronRight className={`size-3.5 shrink-0 ${chevron}`} strokeWidth={2} />
             )}
 
             {item.href && !isLast ? (
               <Link
                 href={item.href}
-                className="inline-flex cursor-pointer items-center gap-1.5 transition hover:text-secondary-700"
+                className={`inline-flex cursor-pointer items-center gap-1.5 transition ${hover}`}
               >
                 {isHome && <Home className="size-4 shrink-0" strokeWidth={2} />}
                 <span className="truncate">{item.label}</span>
               </Link>
             ) : (
-              <span
-                className={`inline-flex max-w-full items-center gap-1.5 ${
-                  isLast ? "font-medium text-secondary-700" : ""
-                }`}
-              >
+              <span className={`inline-flex max-w-full items-center gap-1.5 ${isLast ? last : ""}`}>
                 {isHome && <Home className="size-4 shrink-0" strokeWidth={2} />}
                 <span className="truncate">{item.label}</span>
               </span>

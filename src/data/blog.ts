@@ -23,7 +23,7 @@ export async function getBlogPageData(): Promise<BlogPageData> {
         excerpt:
           "Agentic AI is reshaping how teams design, execute, and maintain automated tests inside modern CI pipelines — with faster feedback and fewer brittle suites.",
         image: "/images/blog/featured.jpg",
-        href: "/blog/automation-testing-agentic-ai",
+        href: "/blog/how-to-pass-itil-4-foundation",
         author: {
           name: "Renuka Prasad",
           avatar: "/images/blog/avatar-1.jpg",
@@ -54,7 +54,7 @@ export async function getBlogPageData(): Promise<BlogPageData> {
           excerpt:
             "A practical walkthrough of ITIL practices that reduce incident noise and improve service outcomes across hybrid teams.",
           image: "/images/blog/post-1.jpg",
-          href: "/blog/itil-4-digital-services",
+          href: "/blog/how-to-pass-itil-4-foundation",
           category: "ITIL",
           author: { name: "John Doe", avatar: "/images/blog/avatar-2.jpg" },
           date: "12 Jul, 2023",
@@ -67,7 +67,7 @@ export async function getBlogPageData(): Promise<BlogPageData> {
           excerpt:
             "From OKRs to portfolio themes — frameworks that keep strategy visible while teams ship iteratively.",
           image: "/images/blog/post-2.jpg",
-          href: "/blog/strategy-frameworks",
+          href: "/blog/how-to-pass-itil-4-foundation",
           category: "STRATEGY",
           author: { name: "Priya Nair", avatar: "/images/blog/avatar-3.jpg" },
           date: "04 Aug, 2023",
