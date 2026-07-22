@@ -1,40 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown, Mail, Phone, Search } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, Mail, Phone } from "lucide-react";
+import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
+import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import type { BlogLeadSectionData } from "@/types/blog";
-
-type CountryDialCode = {
-  name: string;
-  code: string;
-  dialCode: string;
-};
-
-const COUNTRIES_API = "https://countriesnow.space/api/v0.1/countries/codes";
-
-/** Fallback so the dropdown always works if the API is slow/blocked. */
-const FALLBACK_COUNTRIES: CountryDialCode[] = [
-  { name: "India", code: "IN", dialCode: "+91" },
-  { name: "United States", code: "US", dialCode: "+1" },
-  { name: "United Kingdom", code: "GB", dialCode: "+44" },
-  { name: "United Arab Emirates", code: "AE", dialCode: "+971" },
-  { name: "Singapore", code: "SG", dialCode: "+65" },
-  { name: "Australia", code: "AU", dialCode: "+61" },
-  { name: "Canada", code: "CA", dialCode: "+1" },
-  { name: "Germany", code: "DE", dialCode: "+49" },
-  { name: "France", code: "FR", dialCode: "+33" },
-  { name: "Netherlands", code: "NL", dialCode: "+31" },
-  { name: "Saudi Arabia", code: "SA", dialCode: "+966" },
-  { name: "Qatar", code: "QA", dialCode: "+974" },
-  { name: "South Africa", code: "ZA", dialCode: "+27" },
-  { name: "Japan", code: "JP", dialCode: "+81" },
-  { name: "South Korea", code: "KR", dialCode: "+82" },
-  { name: "China", code: "CN", dialCode: "+86" },
-  { name: "Brazil", code: "BR", dialCode: "+55" },
-  { name: "Mexico", code: "MX", dialCode: "+52" },
-  { name: "Nigeria", code: "NG", dialCode: "+234" },
-  { name: "Philippines", code: "PH", dialCode: "+63" },
-].sort((a, b) => a.name.localeCompare(b.name));
 
 export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["form"] }) {
   const [form, setForm] = useState({
@@ -45,59 +15,17 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
     course: "",
     message: "",
   });
-  const [countries, setCountries] = useState<CountryDialCode[]>(FALLBACK_COUNTRIES);
-  const [selectedCountry, setSelectedCountry] = useState("IN");
-  const [loadingCountries, setLoadingCountries] = useState(true);
-
-  const activeCountry =
-    countries.find((c) => c.code === selectedCountry) ?? countries[0] ?? null;
-  const countryCode = activeCountry?.dialCode ?? "+91";
+  const {
+    countries,
+    selectedCountry,
+    setSelectedCountry,
+    loading,
+    dialCode,
+  } = useCountryDialCodes();
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
   }
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadCountries() {
-      try {
-        const res = await fetch(COUNTRIES_API);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = (await res.json()) as {
-          error?: boolean;
-          data?: { name: string; code: string; dial_code: string }[];
-        };
-
-        if (json.error || !json.data?.length) throw new Error("Invalid country payload");
-
-        const mapped = json.data
-          .map((item) => ({
-            name: item.name.trim(),
-            code: item.code.trim().toUpperCase(),
-            dialCode: normalizeDialCode(item.dial_code),
-          }))
-          .filter((item) => item.dialCode && item.code)
-          .sort((a, b) => a.name.localeCompare(b.name));
-
-        if (cancelled || !mapped.length) return;
-        setCountries(mapped);
-
-        const india = mapped.find((c) => c.code === "IN");
-        if (india) setSelectedCountry(india.code);
-        else if (mapped[0]) setSelectedCountry(mapped[0].code);
-      } catch {
-        // Keep FALLBACK_COUNTRIES — dropdown stays usable
-      } finally {
-        if (!cancelled) setLoadingCountries(false);
-      }
-    }
-
-    void loadCountries();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   return (
     <div className="w-full rounded-3xl bg-white p-5 shadow-[0_20px_50px_rgba(0,0,0,0.28)] sm:p-6 lg:p-7">
@@ -154,12 +82,12 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
             <span className="text-red-500">*</span>
           </span>
           <div className="flex h-11.5 items-center gap-2 rounded-lg border border-[#D2D5DA] bg-white px-2.5 shadow-[0_2px_2px_rgba(0,0,0,0.05)] focus-within:border-primary-700 sm:gap-2.5 sm:px-3">
-            <input type="hidden" name="countryCode" value={countryCode} />
+            <input type="hidden" name="countryCode" value={dialCode} />
 
             <CountryCodeSelect
               countries={countries}
               selectedCode={selectedCountry}
-              loading={loadingCountries}
+              loading={loading}
               onSelect={setSelectedCountry}
             />
 
@@ -222,174 +150,6 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
   );
 }
 
-function CountryCodeSelect({
-  countries,
-  selectedCode,
-  loading,
-  onSelect,
-}: {
-  countries: CountryDialCode[];
-  selectedCode: string;
-  loading: boolean;
-  onSelect: (code: string) => void;
-}) {
-  const listId = useId();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const searchRef = useRef<HTMLInputElement>(null);
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-
-  const active =
-    countries.find((c) => c.code === selectedCode) ?? countries[0] ?? null;
-
-  const filtered = query.trim()
-    ? countries.filter((c) => {
-        const q = query.trim().toLowerCase();
-        return (
-          c.name.toLowerCase().includes(q) ||
-          c.dialCode.toLowerCase().includes(q) ||
-          c.code.toLowerCase().includes(q)
-        );
-      })
-    : countries;
-
-  useEffect(() => {
-    if (!open) return;
-
-    function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-        setQuery("");
-      }
-    }
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-        setQuery("");
-      }
-    }
-
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (open) {
-      const frame = requestAnimationFrame(() => searchRef.current?.focus());
-      return () => cancelAnimationFrame(frame);
-    }
-  }, [open]);
-
-  return (
-    <div ref={rootRef} className="relative shrink-0">
-      <button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listId}
-        disabled={!active}
-        onClick={() => setOpen((prev) => !prev)}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2 text-sm font-semibold text-[#121826] transition hover:bg-[#F1F5F9] disabled:cursor-wait disabled:opacity-70"
-      >
-        {active ? (
-          <>
-            <CountryFlag code={active.code} name={active.name} />
-            <span>{active.dialCode}</span>
-          </>
-        ) : (
-          <span>{loading ? "…" : "+91"}</span>
-        )}
-        <ChevronDown
-          className={`size-3.5 text-[#6C727F] transition ${open ? "rotate-180" : ""}`}
-          strokeWidth={2}
-        />
-      </button>
-
-      {open && (
-        <div
-          id={listId}
-          role="listbox"
-          aria-label="Country dialing code"
-          className="absolute top-[calc(100%+6px)] left-0 z-50 w-[min(18.5rem,calc(100vw-3rem))] overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-[0_12px_40px_rgba(15,23,42,0.16)]"
-        >
-          <div className="border-b border-[#EEF2F7] p-2">
-            <label className="relative block">
-              <span className="sr-only">Search countries</span>
-              <Search
-                className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#94A3B8]"
-                strokeWidth={2}
-              />
-              <input
-                ref={searchRef}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search country or code"
-                className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] pr-3 pl-8 text-sm text-[#121826] outline-none placeholder:text-[#94A3B8] focus:border-primary-700"
-              />
-            </label>
-          </div>
-
-          <ul className="max-h-56 overflow-y-auto py-1">
-            {filtered.length === 0 && (
-              <li className="px-3 py-3 text-sm text-[#64748B]">No countries found</li>
-            )}
-            {filtered.map((country) => {
-              const selected = country.code === selectedCode;
-              return (
-                <li key={country.code}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={selected}
-                    onClick={() => {
-                      onSelect(country.code);
-                      setOpen(false);
-                      setQuery("");
-                    }}
-                    className={`flex w-full cursor-pointer items-center gap-2.5 px-3 py-2.5 text-left text-sm transition hover:bg-[#F1F5F9] ${
-                      selected ? "bg-[#EEF5FF] font-semibold text-primary-700" : "text-[#0F172A]"
-                    }`}
-                  >
-                    <CountryFlag code={country.code} name={country.name} />
-                    <span className="min-w-0 flex-1 truncate font-medium">
-                      {country.name}
-                    </span>
-                    <span className="shrink-0 tabular-nums text-[#475569]">
-                      {country.dialCode}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function CountryFlag({ code, name }: { code: string; name: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- remote flag CDN; sizes are tiny
-    <img
-      src={`https://flagcdn.com/w40/${code.toLowerCase()}.png`}
-      alt=""
-      width={20}
-      height={14}
-      loading="lazy"
-      decoding="async"
-      title={name}
-      className="h-3.5 w-5 shrink-0 rounded-xs object-cover shadow-[0_0_0_1px_rgba(15,23,42,0.08)]"
-    />
-  );
-}
-
 function FloatingField({
   label,
   required,
@@ -408,12 +168,6 @@ function FloatingField({
       {children}
     </label>
   );
-}
-
-function normalizeDialCode(raw: string) {
-  const cleaned = raw.replace(/\s+/g, "").trim();
-  if (!cleaned) return "";
-  return cleaned.startsWith("+") ? cleaned : `+${cleaned}`;
 }
 
 const inputClass =

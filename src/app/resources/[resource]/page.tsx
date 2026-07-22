@@ -6,8 +6,8 @@ import Header from "@/components/home/Header";
 import PageHeroSection from "@/components/page-hero/PageHeroSection";
 import {
   getResourcePageData,
-  getResourceSlugs,
-  isResourceSlug,
+  getGenericResourceSlugs,
+  isGenericResourceSlug,
 } from "@/data/resource";
 
 type PageProps = {
@@ -15,7 +15,7 @@ type PageProps = {
 };
 
 export async function generateStaticParams() {
-  const slugs = await getResourceSlugs();
+  const slugs = await getGenericResourceSlugs();
   return slugs.map((resource) => ({ resource }));
 }
 
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ResourcePage({ params }: PageProps) {
   const { resource } = await params;
-  if (!isResourceSlug(resource)) notFound();
+  if (!isGenericResourceSlug(resource)) notFound();
 
   const pageData = await getResourcePageData(resource);
   if (!pageData) notFound();

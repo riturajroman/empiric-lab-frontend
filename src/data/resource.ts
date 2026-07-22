@@ -20,8 +20,25 @@ export const RESOURCE_SLUGS = [
 
 export type ResourceSlug = (typeof RESOURCE_SLUGS)[number];
 
+export type GenericResourceSlug = Exclude<ResourceSlug, "interview-questions">;
+
+/** Resources handled by `/resources/[resource]` (dedicated folders excluded). */
+export const GENERIC_RESOURCE_SLUGS: readonly GenericResourceSlug[] = [
+  "reference-books",
+  "webinars",
+  "practice-exams",
+  "placements",
+  "meetups",
+  "workshops",
+  "conferences",
+];
+
 export function isResourceSlug(value: string): value is ResourceSlug {
   return (RESOURCE_SLUGS as readonly string[]).includes(value);
+}
+
+export function isGenericResourceSlug(value: string): value is GenericResourceSlug {
+  return (GENERIC_RESOURCE_SLUGS as readonly string[]).includes(value);
 }
 
 const RESOURCE_META: Record<ResourceSlug, ResourceMeta> = {
@@ -186,6 +203,10 @@ const RESOURCE_HERO_OVERRIDES: Partial<
 
 export async function getResourceSlugs(): Promise<ResourceSlug[]> {
   return [...RESOURCE_SLUGS];
+}
+
+export async function getGenericResourceSlugs(): Promise<GenericResourceSlug[]> {
+  return [...GENERIC_RESOURCE_SLUGS];
 }
 
 export async function getResourceMeta(
