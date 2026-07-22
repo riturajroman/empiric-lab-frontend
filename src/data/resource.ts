@@ -22,13 +22,12 @@ export type ResourceSlug = (typeof RESOURCE_SLUGS)[number];
 
 export type GenericResourceSlug = Exclude<
   ResourceSlug,
-  "interview-questions" | "practice-exams"
+  "interview-questions" | "practice-exams" | "webinars"
 >;
 
 /** Resources handled by `/resources/[resource]` (dedicated folders excluded). */
 export const GENERIC_RESOURCE_SLUGS: readonly GenericResourceSlug[] = [
   "reference-books",
-  "webinars",
   "placements",
   "meetups",
   "workshops",
