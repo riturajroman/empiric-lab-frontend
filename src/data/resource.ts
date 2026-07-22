@@ -1,0 +1,249 @@
+/**
+ * Resources catalog + listing hero data.
+ *
+ * Async getters so each can later swap to a real API without changing pages.
+ * Hero layout is shared via PageHeroSection — only copy/images change per slug.
+ */
+import type { ResourceMeta, ResourcePageData } from "@/types/resource";
+import type { PageHeroStat } from "@/types/page-hero";
+
+export const RESOURCE_SLUGS = [
+  "reference-books",
+  "interview-questions",
+  "webinars",
+  "practice-exams",
+  "placements",
+  "meetups",
+  "workshops",
+  "conferences",
+] as const;
+
+export type ResourceSlug = (typeof RESOURCE_SLUGS)[number];
+
+export function isResourceSlug(value: string): value is ResourceSlug {
+  return (RESOURCE_SLUGS as readonly string[]).includes(value);
+}
+
+const RESOURCE_META: Record<ResourceSlug, ResourceMeta> = {
+  "reference-books": {
+    id: "reference-books",
+    slug: "reference-books",
+    label: "Reference Books",
+    description:
+      "Curated reference books and study materials to deepen your certification readiness.",
+  },
+  "interview-questions": {
+    id: "interview-questions",
+    slug: "interview-questions",
+    label: "Interview Questions",
+    description:
+      "Role-ready interview questions and answers to help you prepare with confidence.",
+  },
+  webinars: {
+    id: "webinars",
+    slug: "webinars",
+    label: "Webinars",
+    description:
+      "Live and on-demand webinars led by industry practitioners and certified trainers.",
+  },
+  "practice-exams": {
+    id: "practice-exams",
+    slug: "practice-exams",
+    label: "Practice Exams",
+    description:
+      "Exam-style practice tests designed to build speed, accuracy, and exam confidence.",
+  },
+  placements: {
+    id: "placements",
+    slug: "placements",
+    label: "Placements",
+    description:
+      "Career support and placement pathways connected to our training programs.",
+  },
+  meetups: {
+    id: "meetups",
+    slug: "meetups",
+    label: "Meetups",
+    description:
+      "Community meetups to network, learn, and exchange practical delivery insights.",
+  },
+  workshops: {
+    id: "workshops",
+    slug: "workshops",
+    label: "Workshops",
+    description:
+      "Hands-on workshops focused on real-world skills, tools, and team practices.",
+  },
+  conferences: {
+    id: "conferences",
+    slug: "conferences",
+    label: "Conferences",
+    description:
+      "Conference sessions and talks featuring leaders across Agile, SAFe, and beyond.",
+  },
+};
+
+const DEFAULT_STATS: PageHeroStat[] = [
+  {
+    id: "enrolled",
+    value: "500,000+",
+    label: "Professional Enrolled",
+    icon: "user",
+    tone: "green",
+  },
+  {
+    id: "trainers",
+    value: "150+",
+    label: "Global Trainers",
+    icon: "users",
+    tone: "amber",
+  },
+  {
+    id: "workshops",
+    value: "300+",
+    label: "Workshops Every Month",
+    icon: "building",
+    tone: "pink",
+  },
+  {
+    id: "countries",
+    value: "130+",
+    label: "Countries",
+    icon: "globe",
+    tone: "blue",
+  },
+];
+
+const DEFAULT_AVATARS = [
+  "/user1.jpg",
+  "/user2.jpg",
+  "/user3.jpg",
+  "/user4.jpg",
+  "/user5.jpg",
+];
+
+/** Per-resource hero overrides (content + image). Unlisted fields use shared defaults. */
+const RESOURCE_HERO_OVERRIDES: Partial<
+  Record<
+    ResourceSlug,
+    Partial<
+      Pick<
+        ResourcePageData,
+        | "heading"
+        | "subtext"
+        | "heroImage"
+        | "heroImageAlt"
+        | "features"
+        | "primaryCta"
+        | "secondaryCta"
+        | "enrolled"
+        | "stats"
+      >
+    >
+  >
+> = {
+  "reference-books": {
+    heading: "Reference Books to Accelerate Your Learning Journey",
+    subtext:
+      "Explore expert-curated reference books that support certification prep and long-term skill growth.",
+  },
+  "interview-questions": {
+    heading: "Interview Questions to Crack Your Next Opportunity",
+    subtext:
+      "Practice with curated interview questions mapped to real roles and hiring expectations.",
+  },
+  webinars: {
+    heading: "Webinars with Practitioners Who Deliver Results",
+    subtext:
+      "Join live and recorded webinars covering frameworks, tools, and career-ready insights.",
+  },
+  "practice-exams": {
+    heading: "Practice Exams Built for Real Certification Success",
+    subtext:
+      "Test your readiness with practice exams that mirror real exam patterns and difficulty.",
+  },
+  placements: {
+    heading: "Placements Support That Moves Your Career Forward",
+    subtext:
+      "Get guidance, visibility, and pathways that connect your training to career outcomes.",
+  },
+  meetups: {
+    heading: "Meetups to Learn, Connect, and Grow Together",
+    subtext:
+      "Attend community meetups designed for networking and practical knowledge exchange.",
+  },
+  workshops: {
+    heading: "Workshops Focused on Hands-on Skill Building",
+    subtext:
+      "Build applied skills through interactive workshops led by experienced facilitators.",
+  },
+  conferences: {
+    heading: "Conferences Featuring Industry Voices and Insights",
+    subtext:
+      "Discover conference sessions that bring global perspectives on delivery and leadership.",
+  },
+};
+
+export async function getResourceSlugs(): Promise<ResourceSlug[]> {
+  return [...RESOURCE_SLUGS];
+}
+
+export async function getResourceMeta(
+  slug: string,
+): Promise<ResourceMeta | null> {
+  if (!isResourceSlug(slug)) return null;
+  return RESOURCE_META[slug];
+}
+
+export async function getResourcePageData(
+  slug: string,
+): Promise<ResourcePageData | null> {
+  const resource = await getResourceMeta(slug);
+  if (!resource) return null;
+
+  const overrides = RESOURCE_HERO_OVERRIDES[resource.slug as ResourceSlug] ?? {};
+
+  return {
+    resource,
+    breadcrumbs: [
+      { id: "home", label: "Home", href: "/", isHome: true },
+      { id: "resources", label: "Resources", href: "/resources" },
+      { id: "current", label: resource.label },
+    ],
+    heading:
+      overrides.heading ??
+      `${resource.label} — Learn, Practice, and Grow with Empiric`,
+    subtext: overrides.subtext ?? resource.description,
+    enrolled: overrides.enrolled ?? {
+      avatars: DEFAULT_AVATARS,
+      label: "144,000+ Learners",
+    },
+    features: overrides.features ?? [
+      {
+        id: "curated",
+        label: `Access carefully curated ${resource.label.toLowerCase()} from industry experts.`,
+      },
+      {
+        id: "practical",
+        label: "Learn with practical, career-focused content you can apply immediately.",
+      },
+      {
+        id: "trusted",
+        label: "Trusted by professionals across 130+ countries worldwide.",
+      },
+    ],
+    primaryCta: overrides.primaryCta ?? {
+      label: "Contact Learning Advisor",
+      href: "/contact-us",
+    },
+    secondaryCta: overrides.secondaryCta ?? {
+      label: "Explore Resources",
+      href: "#resources",
+    },
+    heroImage:
+      overrides.heroImage ?? "/images/course-detail/hero-course-inner.webp",
+    heroImageAlt:
+      overrides.heroImageAlt ?? `${resource.label} resources at Empiric`,
+    stats: overrides.stats ?? DEFAULT_STATS,
+  };
+}

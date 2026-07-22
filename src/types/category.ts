@@ -1,27 +1,12 @@
-import type { BreadcrumbItem } from "@/types/breadcrumb";
+import type { PageHeroData } from "@/types/page-hero";
 
-export type CategoryFeature = {
-  id: string;
-  label: string;
-};
-
-export type CategoryCta = {
-  label: string;
-  href: string;
-};
-
-export type CategoryEnrolled = {
-  avatars: string[];
-  label: string;
-};
-
-export type CategoryStat = {
-  id: string;
-  value: string;
-  label: string;
-  icon: "user" | "users" | "building" | "globe";
-  tone: "green" | "amber" | "pink" | "blue";
-};
+/** Re-export shared hero piece types under category names for existing data code. */
+export type {
+  PageHeroFeature as CategoryFeature,
+  PageHeroCta as CategoryCta,
+  PageHeroSocialProof as CategoryEnrolled,
+  PageHeroStat as CategoryStat,
+} from "@/types/page-hero";
 
 export type CategoryMeta = {
   id: string;
@@ -41,17 +26,7 @@ export type CategoryMentorshipCtaData = {
   imageAlt: string;
 };
 
-export type CategoryPageData = {
+export type CategoryPageData = PageHeroData & {
   category: CategoryMeta;
-  breadcrumbs: BreadcrumbItem[];
-  heading: string;
-  subtext: string;
-  enrolled: CategoryEnrolled;
-  features: CategoryFeature[];
-  primaryCta: CategoryCta;
-  secondaryCta: CategoryCta;
-  heroImage: string;
-  heroImageAlt: string;
-  stats: CategoryStat[];
   mentorshipCta: CategoryMentorshipCtaData;
 };
