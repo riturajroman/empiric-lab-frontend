@@ -37,12 +37,12 @@ export async function getNavDropdowns(): Promise<NavDropdown[]> {
       id: "courses",
       label: "Courses",
       items: [
-        { id: "agile", label: "Agile", href: "/courses/agile" },
-        { id: "scrum", label: "Scrum", href: "/courses/scrum" },
-        { id: "safe", label: "SAFe®", href: "/courses/safe" },
-        { id: "devops", label: "DevOps", href: "/courses/devops" },
-        { id: "project-management", label: "Project Management", href: "/courses/project-management" },
-        { id: "cloud", label: "Cloud", href: "/courses/cloud" },
+        { id: "agile", label: "Agile", href: "/agile" },
+        { id: "scrum", label: "Scrum", href: "/scrum" },
+        { id: "safe", label: "SAFe®", href: "/safe" },
+        { id: "devops", label: "DevOps", href: "/devops" },
+        { id: "project-management", label: "Project Management", href: "/project-management" },
+        { id: "cloud", label: "Cloud", href: "/cloud" },
       ],
     },
     {
@@ -64,7 +64,7 @@ export async function getHeroData(): Promise<HeroData> {
     subtext:
       "Knowledge is the foundation of your future, and skills will elevate you to greater heights.",
     ctaLabel: "Explore Our Courses",
-    ctaHref: "/courses",
+    ctaHref: "/safe",
     trustedAvatars: [
       "/images/hero/avatar-1.jpg",
       "/images/hero/avatar-2.jpg",
@@ -139,24 +139,10 @@ export async function getCourseCategories(): Promise<CourseCategory[]> {
 }
 
 export async function getCourses(): Promise<Course[]> {
-  const base: Omit<Course, "id" | "category"> = {
-    title: "AI Empowered SAFe Product Owner/Product Manager",
-    image: "/images/courses/course-photo.jpg",
-    date: "15 February 2025",
-    bonusLabel: "Bonus:",
-    trainingDuration: "2 Days Training",
-    rating: 4,
-    price: 35400,
-    originalPrice: 65999,
-  };
-
-  const categories: Course["category"][] = ["agile", "scrum", "safe", "devops", "project-management", "cloud"];
-
-  return categories.map((category, index) => ({
-    ...base,
-    id: `course-${index + 1}`,
-    category,
-  }));
+  const { getCategoryCourses, getCourseCategorySlugs } = await import("@/data/category");
+  const categories = await getCourseCategorySlugs();
+  const nested = await Promise.all(categories.map((c) => getCategoryCourses(c)));
+  return nested.flat();
 }
 
 /** One record powers both the card and the detail modal */
@@ -498,54 +484,126 @@ export async function getFooterData(): Promise<FooterData> {
         id: "safe",
         heading: "SAFe",
         links: [
-          { id: "leading-safe", label: "Leading SAFe Certification", href: "/courses/leading-safe" },
-          { id: "safe-popm", label: "SAFe POPM Certification", href: "/courses/safe-popm" },
-          { id: "safe-scrum-master", label: "SAFe Scrum Master", href: "/courses/safe-scrum-master" },
-          { id: "safe-advanced-scrum-master", label: "SAFe Advanced Scrum Master", href: "/courses/safe-advanced-scrum-master" },
-          { id: "release-train-engineer", label: "Release Train Engineer", href: "/courses/release-train-engineer" },
-          { id: "pi-planning", label: "PI Planning Training", href: "/courses/pi-planning" },
+          { id: "leading-safe", label: "Leading SAFe Certification", href: "/safe/leading-safe" },
+          { id: "safe-popm", label: "SAFe POPM Certification", href: "/safe/safe-popm" },
+          { id: "safe-scrum-master", label: "SAFe Scrum Master", href: "/safe/safe-scrum-master" },
+          {
+            id: "safe-advanced-scrum-master",
+            label: "SAFe Advanced Scrum Master",
+            href: "/safe/safe-advanced-scrum-master",
+          },
+          {
+            id: "release-train-engineer",
+            label: "Release Train Engineer",
+            href: "/safe/release-train-engineer",
+          },
+          { id: "pi-planning", label: "PI Planning Training", href: "/safe/pi-planning" },
         ],
       },
       {
         id: "scrum-and-agile",
         heading: "Scrum and Agile",
         links: [
-          { id: "certified-scrum-master", label: "Certified Scrum Master", href: "/courses/certified-scrum-master" },
-          { id: "cspo", label: "CSPO Certification", href: "/courses/cspo" },
-          { id: "professional-scrum-master", label: "Professional Scrum Master", href: "/courses/professional-scrum-master" },
-          { id: "professional-scrum-product-owner", label: "Professional Scrum Product Owner", href: "/courses/professional-scrum-product-owner" },
-          { id: "icp-acc", label: "ICP-ACC Agile Coaching", href: "/courses/icp-acc" },
-          { id: "scrum-master-career-accelerator", label: "Scrum Master Career Accelerator", href: "/courses/scrum-master-career-accelerator" },
-          { id: "product-owner-career-accelerator", label: "Product Owner Career Accelerator", href: "/courses/product-owner-career-accelerator" },
+          {
+            id: "certified-scrum-master",
+            label: "Certified Scrum Master",
+            href: "/scrum/certified-scrum-master",
+          },
+          { id: "cspo", label: "CSPO Certification", href: "/scrum/cspo" },
+          {
+            id: "professional-scrum-master",
+            label: "Professional Scrum Master",
+            href: "/scrum/professional-scrum-master",
+          },
+          {
+            id: "professional-scrum-product-owner",
+            label: "Professional Scrum Product Owner",
+            href: "/scrum/professional-scrum-product-owner",
+          },
+          { id: "icp-acc", label: "ICP-ACC Agile Coaching", href: "/agile/icp-acc" },
+          {
+            id: "scrum-master-career-accelerator",
+            label: "Scrum Master Career Accelerator",
+            href: "/scrum/scrum-master-career-accelerator",
+          },
+          {
+            id: "product-owner-career-accelerator",
+            label: "Product Owner Career Accelerator",
+            href: "/scrum/product-owner-career-accelerator",
+          },
         ],
       },
       {
         id: "project-management",
         heading: "Project Management",
         links: [
-          { id: "pmp-certification", label: "PMP Certification Training", href: "/courses/pmp-certification" },
+          {
+            id: "pmp-certification",
+            label: "PMP Certification Training",
+            href: "/project-management/pmp-certification",
+          },
         ],
       },
       {
         id: "kanban",
         heading: "Kanban",
         links: [
-          { id: "kanban-system-design", label: "Kanban System Design", href: "/courses/kanban-system-design" },
-          { id: "kanban-systems-improvement", label: "Kanban Systems Improvement", href: "/courses/kanban-systems-improvement" },
-          { id: "team-kanban-practitioner", label: "Team Kanban Practitioner", href: "/courses/team-kanban-practitioner" },
-          { id: "scrum-better-with-kanban", label: "Scrum Better with Kanban", href: "/courses/scrum-better-with-kanban" },
+          {
+            id: "kanban-system-design",
+            label: "Kanban System Design",
+            href: "/agile/kanban-system-design",
+          },
+          {
+            id: "kanban-systems-improvement",
+            label: "Kanban Systems Improvement",
+            href: "/agile/kanban-systems-improvement",
+          },
+          {
+            id: "team-kanban-practitioner",
+            label: "Team Kanban Practitioner",
+            href: "/agile/team-kanban-practitioner",
+          },
+          {
+            id: "scrum-better-with-kanban",
+            label: "Scrum Better with Kanban",
+            href: "/agile/scrum-better-with-kanban",
+          },
         ],
       },
       {
         id: "ai-courses",
         heading: "AI Courses",
         links: [
-          { id: "ai-powered-product-manager", label: "AI Powered Product Manager", href: "/courses/ai-powered-product-manager" },
-          { id: "ai-for-scrum-masters", label: "AI for Scrum Masters", href: "/courses/ai-for-scrum-masters" },
-          { id: "ai-for-product-owners", label: "AI for Product Owners", href: "/courses/ai-for-product-owners" },
-          { id: "ai-for-project-managers", label: "AI for Project Managers", href: "/courses/ai-for-project-managers" },
-          { id: "ai-driven-sprint-planning", label: "AI-Driven Sprint Planning", href: "/courses/ai-driven-sprint-planning" },
-          { id: "ai-for-agile-leaders", label: "AI for Agile Leaders", href: "/courses/ai-for-agile-leaders" },
+          {
+            id: "ai-powered-product-manager",
+            label: "AI Powered Product Manager",
+            href: "/cloud/ai-powered-product-manager",
+          },
+          {
+            id: "ai-for-scrum-masters",
+            label: "AI for Scrum Masters",
+            href: "/cloud/ai-for-scrum-masters",
+          },
+          {
+            id: "ai-for-product-owners",
+            label: "AI for Product Owners",
+            href: "/cloud/ai-for-product-owners",
+          },
+          {
+            id: "ai-for-project-managers",
+            label: "AI for Project Managers",
+            href: "/cloud/ai-for-project-managers",
+          },
+          {
+            id: "ai-driven-sprint-planning",
+            label: "AI-Driven Sprint Planning",
+            href: "/cloud/ai-driven-sprint-planning",
+          },
+          {
+            id: "ai-for-agile-leaders",
+            label: "AI for Agile Leaders",
+            href: "/cloud/ai-for-agile-leaders",
+          },
         ],
       },
     ],

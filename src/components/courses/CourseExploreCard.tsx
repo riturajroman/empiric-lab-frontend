@@ -25,7 +25,13 @@ const STROKE = 2;
  *   line there (no double border).
  * - Height hugs content; price shares a bottom row with the CTA.
  */
-export default function CourseExploreCard({ course }: { course: Course }) {
+export default function CourseExploreCard({
+  course,
+  priority = false,
+}: {
+  course: Course;
+  priority?: boolean;
+}) {
   const wrapRef = useRef<HTMLElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
 
@@ -109,6 +115,8 @@ export default function CourseExploreCard({ course }: { course: Course }) {
             fill
             sizes="(min-width: 1280px) 400px, (min-width: 768px) 45vw, 100vw"
             className="object-cover grayscale"
+            loading={priority ? "eager" : "lazy"}
+            priority={priority}
           />
         </div>
 
@@ -153,7 +161,7 @@ export default function CourseExploreCard({ course }: { course: Course }) {
       </div>
 
       <Link
-        href={`/courses/${course.id}`}
+        href={`/${course.category}/${course.slug}`}
         aria-label={`View ${course.title}`}
         className="absolute right-1 bottom-1 z-20 inline-flex cursor-pointer items-center justify-center bg-white text-primary-700 transition hover:bg-primary-700 hover:text-white"
         style={{

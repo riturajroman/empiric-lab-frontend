@@ -59,7 +59,7 @@ export default function CourseCard({ course }: { course: Course }) {
             </span>
           </div>
           <Link
-            href={`/courses/${course.id}`}
+            href={`/${course.category}/${course.slug}`}
             className="inline-flex items-center justify-center rounded-full bg-primary-700 px-8 py-3 font-medium text-white transition hover:bg-primary-500"
           >
             Buy Course

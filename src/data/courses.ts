@@ -11,14 +11,22 @@ import type {
   CourseNextStepCtaData,
 } from "@/types/courses";
 
-export async function getCourseHeroData(): Promise<CourseHeroData> {
+export async function getCourseHeroData(
+  category = "safe",
+  courseLabel = "AI-Empowered Leading SAFe Certification Training",
+): Promise<CourseHeroData> {
+  const { getCategoryMeta } = await import("@/data/category");
+  const categoryMeta = await getCategoryMeta(category);
+  const categoryLabel = categoryMeta?.label ?? category;
+  const categoryHref = `/${category}`;
+
   return {
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
-      { id: "safe", label: "SAFe", href: "/courses/safe" },
+      { id: category, label: categoryLabel, href: categoryHref },
       {
         id: "current",
-        label: "AI-Empowered Leading SAFe Certification Training",
+        label: courseLabel,
       },
     ],
     badge: "OFFICIAL SAFe® CERTIFICATION COURSE",

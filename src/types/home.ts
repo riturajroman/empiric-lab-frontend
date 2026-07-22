@@ -81,6 +81,8 @@ export type CourseCategory = {
 
 export type Course = {
   id: string;
+  /** URL slug used in /{category}/{slug} */
+  slug: string;
   title: string;
   image: string;
   date: string;

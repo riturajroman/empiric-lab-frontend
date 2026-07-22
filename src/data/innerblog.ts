@@ -26,8 +26,8 @@ export async function getInnerBlogPageData(slug: string): Promise<InnerBlogPageD
       description:
         "Customized training solutions that build deep capabilities, boost organizational performance, and accelerate growth at scale.",
       backgroundImage: "/images/innerblog/hero-bg.jpg",
-      primaryCta: { label: "Request a Corporate Plan", href: "/courses" },
-      secondaryCta: { label: "Download Brochure", href: "/courses" },
+      primaryCta: { label: "Request a Corporate Plan", href: "/safe" },
+      secondaryCta: { label: "Download Brochure", href: "/safe" },
     },
     article: {
       title: "How to Pass the ITIL 4 Foundation Level Certification Exam",
@@ -58,7 +58,7 @@ export async function getInnerBlogPageData(slug: string): Promise<InnerBlogPageD
           type: "cta",
           id: "c1",
           label: "Register For Foundation Plus",
-          href: "/courses",
+          href: "/safe",
         },
         {
           type: "heading",
@@ -130,7 +130,7 @@ export async function getInnerBlogPageData(slug: string): Promise<InnerBlogPageD
       heading: "Master the Right Skills & Boost Your Career",
       subtitle: "Avail your free 1:1 mentorship session",
       ctaLabel: "Schedule Free Call!",
-      ctaHref: "/courses",
+      ctaHref: "/safe",
       image: "/images/experts/photo-cutout.png",
       imageAlt: "Mentor ready to help you grow your career",
     },
