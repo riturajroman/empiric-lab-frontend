@@ -8,7 +8,7 @@ import CategoryStatsBar from "./CategoryStatsBar";
 export default function CategoryHeroSection({ data }: { data: CategoryPageData }) {
   return (
     <section className="relative z-0 bg-[#EEF5FF]">
-      <div className="container pt-8 pb-20 sm:pt-10 sm:pb-24 lg:pt-12 lg:pb-28">
+      <div className="container pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-12 lg:pb-28">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-16">
           <div className="min-w-0">
             <Breadcrumbs items={data.breadcrumbs} />
@@ -90,9 +90,9 @@ export default function CategoryHeroSection({ data }: { data: CategoryPageData }
         </div>
       </div>
 
-      {/* Half sits on hero, half on the next section */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 translate-y-1/2">
-        <div className="pointer-events-auto">
+      {/* Mobile: in-flow. Desktop: straddles hero / courses */}
+      <div className="relative z-10 -mb-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-20 lg:mb-0 lg:translate-y-1/2">
+        <div className="lg:pointer-events-auto">
           <CategoryStatsBar stats={data.stats} />
         </div>
       </div>

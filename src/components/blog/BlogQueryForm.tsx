@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChevronDown, Mail, Phone } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChevronDown, Mail, Phone, Search } from "lucide-react";
 import type { BlogLeadSectionData } from "@/types/blog";
 
 type CountryDialCode = {
@@ -12,6 +12,30 @@ type CountryDialCode = {
 
 const COUNTRIES_API = "https://countriesnow.space/api/v0.1/countries/codes";
 
+/** Fallback so the dropdown always works if the API is slow/blocked. */
+const FALLBACK_COUNTRIES: CountryDialCode[] = [
+  { name: "India", code: "IN", dialCode: "+91" },
+  { name: "United States", code: "US", dialCode: "+1" },
+  { name: "United Kingdom", code: "GB", dialCode: "+44" },
+  { name: "United Arab Emirates", code: "AE", dialCode: "+971" },
+  { name: "Singapore", code: "SG", dialCode: "+65" },
+  { name: "Australia", code: "AU", dialCode: "+61" },
+  { name: "Canada", code: "CA", dialCode: "+1" },
+  { name: "Germany", code: "DE", dialCode: "+49" },
+  { name: "France", code: "FR", dialCode: "+33" },
+  { name: "Netherlands", code: "NL", dialCode: "+31" },
+  { name: "Saudi Arabia", code: "SA", dialCode: "+966" },
+  { name: "Qatar", code: "QA", dialCode: "+974" },
+  { name: "South Africa", code: "ZA", dialCode: "+27" },
+  { name: "Japan", code: "JP", dialCode: "+81" },
+  { name: "South Korea", code: "KR", dialCode: "+82" },
+  { name: "China", code: "CN", dialCode: "+86" },
+  { name: "Brazil", code: "BR", dialCode: "+55" },
+  { name: "Mexico", code: "MX", dialCode: "+52" },
+  { name: "Nigeria", code: "NG", dialCode: "+234" },
+  { name: "Philippines", code: "PH", dialCode: "+63" },
+].sort((a, b) => a.name.localeCompare(b.name));
+
 export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["form"] }) {
   const [form, setForm] = useState({
     firstName: "",
@@ -21,7 +45,7 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
     course: "",
     message: "",
   });
-  const [countries, setCountries] = useState<CountryDialCode[]>([]);
+  const [countries, setCountries] = useState<CountryDialCode[]>(FALLBACK_COUNTRIES);
   const [selectedCountry, setSelectedCountry] = useState("IN");
   const [loadingCountries, setLoadingCountries] = useState(true);
 
@@ -56,14 +80,14 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
           .filter((item) => item.dialCode && item.code)
           .sort((a, b) => a.name.localeCompare(b.name));
 
-        if (cancelled) return;
+        if (cancelled || !mapped.length) return;
         setCountries(mapped);
 
         const india = mapped.find((c) => c.code === "IN");
         if (india) setSelectedCountry(india.code);
         else if (mapped[0]) setSelectedCountry(mapped[0].code);
       } catch {
-        if (!cancelled) setCountries([]);
+        // Keep FALLBACK_COUNTRIES — dropdown stays usable
       } finally {
         if (!cancelled) setLoadingCountries(false);
       }
@@ -124,35 +148,22 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
           </div>
         </FloatingField>
 
-        <FloatingField label={data.phoneLabel} required>
-          <div className="flex h-11.5 items-center rounded-lg border border-[#D2D5DA] bg-white px-3 shadow-[0_2px_2px_rgba(0,0,0,0.05)] focus-within:border-primary-700 sm:px-3.5">
+        <div className="relative block">
+          <span className="absolute -top-2 left-3 z-20 inline-flex gap-0.5 bg-white px-1.5 text-xs font-semibold text-[#121826]">
+            {data.phoneLabel}
+            <span className="text-red-500">*</span>
+          </span>
+          <div className="flex h-11.5 items-center gap-2 rounded-lg border border-[#D2D5DA] bg-white px-2.5 shadow-[0_2px_2px_rgba(0,0,0,0.05)] focus-within:border-primary-700 sm:gap-2.5 sm:px-3">
             <input type="hidden" name="countryCode" value={countryCode} />
 
-            <label className="relative flex shrink-0 items-center gap-1">
-              <span className="sr-only">Country code</span>
-              <select
-                value={selectedCountry}
-                disabled={loadingCountries || countries.length === 0}
-                onChange={(e) => setSelectedCountry(e.target.value)}
-                className="max-w-28 cursor-pointer appearance-none bg-transparent py-0 pr-5 text-sm font-medium text-[#121826] outline-none disabled:opacity-70"
-              >
-                {loadingCountries && <option value={selectedCountry}>…</option>}
-                {!loadingCountries && countries.length === 0 && (
-                  <option value="IN">IN +91</option>
-                )}
-                {countries.map((country) => (
-                  <option key={country.code} value={country.code}>
-                    {country.code} {country.dialCode}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="pointer-events-none absolute top-1/2 right-0 size-3.5 -translate-y-1/2 text-[#6C727F]"
-                strokeWidth={2}
-              />
-            </label>
+            <CountryCodeSelect
+              countries={countries}
+              selectedCode={selectedCountry}
+              loading={loadingCountries}
+              onSelect={setSelectedCountry}
+            />
 
-            <span className="mx-2 h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
+            <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
 
             <input
               type="tel"
@@ -160,12 +171,12 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
               autoComplete="tel-national"
               value={form.phone}
               onChange={(e) => update("phone", e.target.value)}
-              placeholder="(555) 000-0000"
-              className="min-w-0 flex-1 bg-transparent text-sm text-[#121826] outline-none placeholder:text-[#6C727F]"
+              placeholder="Phone Number"
+              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#121826] outline-none placeholder:text-[#6C727F]"
             />
-            <Phone className="ml-2 size-4.5 shrink-0 text-[#6C727F]" strokeWidth={1.8} />
+            <Phone className="mr-1 size-4.5 shrink-0 text-[#6C727F]" strokeWidth={1.8} />
           </div>
-        </FloatingField>
+        </div>
 
         <FloatingField label={data.courseLabel} required>
           <div className="relative">
@@ -208,6 +219,174 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
         </button>
       </form>
     </div>
+  );
+}
+
+function CountryCodeSelect({
+  countries,
+  selectedCode,
+  loading,
+  onSelect,
+}: {
+  countries: CountryDialCode[];
+  selectedCode: string;
+  loading: boolean;
+  onSelect: (code: string) => void;
+}) {
+  const listId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const active =
+    countries.find((c) => c.code === selectedCode) ?? countries[0] ?? null;
+
+  const filtered = query.trim()
+    ? countries.filter((c) => {
+        const q = query.trim().toLowerCase();
+        return (
+          c.name.toLowerCase().includes(q) ||
+          c.dialCode.toLowerCase().includes(q) ||
+          c.code.toLowerCase().includes(q)
+        );
+      })
+    : countries;
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onPointerDown(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+        setQuery("");
+      }
+    }
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        setQuery("");
+      }
+    }
+
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      const frame = requestAnimationFrame(() => searchRef.current?.focus());
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative shrink-0">
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        disabled={!active}
+        onClick={() => setOpen((prev) => !prev)}
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#E5E7EB] bg-[#F8FAFC] px-2 text-sm font-semibold text-[#121826] transition hover:bg-[#F1F5F9] disabled:cursor-wait disabled:opacity-70"
+      >
+        {active ? (
+          <>
+            <CountryFlag code={active.code} name={active.name} />
+            <span>{active.dialCode}</span>
+          </>
+        ) : (
+          <span>{loading ? "…" : "+91"}</span>
+        )}
+        <ChevronDown
+          className={`size-3.5 text-[#6C727F] transition ${open ? "rotate-180" : ""}`}
+          strokeWidth={2}
+        />
+      </button>
+
+      {open && (
+        <div
+          id={listId}
+          role="listbox"
+          aria-label="Country dialing code"
+          className="absolute top-[calc(100%+6px)] left-0 z-50 w-[min(18.5rem,calc(100vw-3rem))] overflow-hidden rounded-xl border border-[#E5E7EB] bg-white shadow-[0_12px_40px_rgba(15,23,42,0.16)]"
+        >
+          <div className="border-b border-[#EEF2F7] p-2">
+            <label className="relative block">
+              <span className="sr-only">Search countries</span>
+              <Search
+                className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#94A3B8]"
+                strokeWidth={2}
+              />
+              <input
+                ref={searchRef}
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search country or code"
+                className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] pr-3 pl-8 text-sm text-[#121826] outline-none placeholder:text-[#94A3B8] focus:border-primary-700"
+              />
+            </label>
+          </div>
+
+          <ul className="max-h-56 overflow-y-auto py-1">
+            {filtered.length === 0 && (
+              <li className="px-3 py-3 text-sm text-[#64748B]">No countries found</li>
+            )}
+            {filtered.map((country) => {
+              const selected = country.code === selectedCode;
+              return (
+                <li key={country.code}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={selected}
+                    onClick={() => {
+                      onSelect(country.code);
+                      setOpen(false);
+                      setQuery("");
+                    }}
+                    className={`flex w-full cursor-pointer items-center gap-2.5 px-3 py-2.5 text-left text-sm transition hover:bg-[#F1F5F9] ${
+                      selected ? "bg-[#EEF5FF] font-semibold text-primary-700" : "text-[#0F172A]"
+                    }`}
+                  >
+                    <CountryFlag code={country.code} name={country.name} />
+                    <span className="min-w-0 flex-1 truncate font-medium">
+                      {country.name}
+                    </span>
+                    <span className="shrink-0 tabular-nums text-[#475569]">
+                      {country.dialCode}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CountryFlag({ code, name }: { code: string; name: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- remote flag CDN; sizes are tiny
+    <img
+      src={`https://flagcdn.com/w40/${code.toLowerCase()}.png`}
+      alt=""
+      width={20}
+      height={14}
+      loading="lazy"
+      decoding="async"
+      title={name}
+      className="h-3.5 w-5 shrink-0 rounded-xs object-cover shadow-[0_0_0_1px_rgba(15,23,42,0.08)]"
+    />
   );
 }
 

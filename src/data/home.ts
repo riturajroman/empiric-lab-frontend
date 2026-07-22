@@ -49,9 +49,14 @@ export async function getNavDropdowns(): Promise<NavDropdown[]> {
       id: "resources",
       label: "Resources",
       items: [
-        { id: "blogs", label: "Blogs", href: "/resources/blogs" },
-        { id: "guides", label: "Guides", href: "/resources/guides" },
+        { id: "reference-books", label: "Reference Books", href: "/resources/reference-books" },
+        { id: "interview-questions", label: "Interview Questions", href: "/resources/interview-questions" },
         { id: "webinars", label: "Webinars", href: "/resources/webinars" },
+        { id: "practice-exams", label: "Practice Exams", href: "/resources/practice-exams" },
+        { id: "placements", label: "Placements", href: "/resources/placements" },
+        { id: "meetups", label: "Meetups", href: "/resources/meetups" },
+        { id: "workshops", label: "Workshops", href: "/resources/workshops" },
+        { id: "conferences", label: "Conferences", href: "/resources/conferences" },
       ],
     },
   ];

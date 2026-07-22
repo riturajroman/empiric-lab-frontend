@@ -53,7 +53,7 @@ export default async function CategoryPage({ params }: PageProps) {
         <CategoryHeroSection data={pageData} />
         <section
           id="courses"
-          className="scroll-mt-24 pt-20 pb-12 sm:pt-24 sm:pb-14 lg:pt-28 lg:pb-16"
+          className="scroll-mt-24 pt-14 pb-12 sm:pt-16 sm:pb-14 lg:pt-28 lg:pb-16"
         >
           <div className="container">
             <CategoryCoursesGrid
