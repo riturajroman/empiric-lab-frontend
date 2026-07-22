@@ -173,7 +173,7 @@ function RecordedWebinarCard({
   onWatch: () => void;
 }) {
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_32px_rgba(15,23,42,0.1)]">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white transition duration-300 hover:-translate-y-0.5 hover:border-[#D7E4F4]">
       <button
         type="button"
         onClick={onWatch}
@@ -241,7 +241,7 @@ function RecordedWebinarCard({
           <button
             type="button"
             onClick={onWatch}
-            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D7E4F4] bg-[#F4F8FD] text-sm font-bold text-primary-700 transition duration-300 hover:border-primary-700/30 hover:bg-[#EEF5FF] hover:shadow-[0_6px_16px_rgba(29,89,171,0.12)]"
+            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D7E4F4] bg-[#F4F8FD] text-sm font-bold text-primary-700 transition duration-300 hover:border-primary-700/30 hover:bg-[#EEF5FF]"
           >
             Watch Video
             <ArrowRight className="size-4" strokeWidth={2.5} />

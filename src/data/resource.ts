@@ -14,24 +14,22 @@ export const RESOURCE_SLUGS = [
   "practice-exams",
   "placements",
   "meetups",
-  "workshops",
-  "conferences",
 ] as const;
 
 export type ResourceSlug = (typeof RESOURCE_SLUGS)[number];
 
 export type GenericResourceSlug = Exclude<
   ResourceSlug,
-  "interview-questions" | "practice-exams" | "webinars" | "reference-books"
+  | "interview-questions"
+  | "practice-exams"
+  | "webinars"
+  | "reference-books"
+  | "placements"
+  | "meetups"
 >;
 
 /** Resources handled by `/resources/[resource]` (dedicated folders excluded). */
-export const GENERIC_RESOURCE_SLUGS: readonly GenericResourceSlug[] = [
-  "placements",
-  "meetups",
-  "workshops",
-  "conferences",
-];
+export const GENERIC_RESOURCE_SLUGS: readonly GenericResourceSlug[] = [];
 
 export function isResourceSlug(value: string): value is ResourceSlug {
   return (RESOURCE_SLUGS as readonly string[]).includes(value);
@@ -83,20 +81,6 @@ const RESOURCE_META: Record<ResourceSlug, ResourceMeta> = {
     label: "Meetups",
     description:
       "Community meetups to network, learn, and exchange practical delivery insights.",
-  },
-  workshops: {
-    id: "workshops",
-    slug: "workshops",
-    label: "Workshops",
-    description:
-      "Hands-on workshops focused on real-world skills, tools, and team practices.",
-  },
-  conferences: {
-    id: "conferences",
-    slug: "conferences",
-    label: "Conferences",
-    description:
-      "Conference sessions and talks featuring leaders across Agile, SAFe, and beyond.",
   },
 };
 
@@ -183,21 +167,41 @@ const RESOURCE_HERO_OVERRIDES: Partial<
     heading: "Placements Support That Moves Your Career Forward",
     subtext:
       "Get guidance, visibility, and pathways that connect your training to career outcomes.",
+    stats: [
+      {
+        id: "placed",
+        value: "12,000+",
+        label: "Learners Guided",
+        icon: "user",
+        tone: "green",
+      },
+      {
+        id: "partners",
+        value: "180+",
+        label: "Hiring Partners",
+        icon: "building",
+        tone: "amber",
+      },
+      {
+        id: "roles",
+        value: "40+",
+        label: "Role Pathways",
+        icon: "users",
+        tone: "pink",
+      },
+      {
+        id: "countries",
+        value: "25+",
+        label: "Countries Reached",
+        icon: "globe",
+        tone: "blue",
+      },
+    ],
   },
   meetups: {
     heading: "Meetups to Learn, Connect, and Grow Together",
     subtext:
       "Attend community meetups designed for networking and practical knowledge exchange.",
-  },
-  workshops: {
-    heading: "Workshops Focused on Hands-on Skill Building",
-    subtext:
-      "Build applied skills through interactive workshops led by experienced facilitators.",
-  },
-  conferences: {
-    heading: "Conferences Featuring Industry Voices and Insights",
-    subtext:
-      "Discover conference sessions that bring global perspectives on delivery and leadership.",
   },
 };
 
