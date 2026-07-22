@@ -11,7 +11,7 @@ import PageStatsBar from "./PageStatsBar";
  */
 export default function PageHeroSection({ data }: { data: PageHeroData }) {
   return (
-    <section className="relative z-0 bg-[#EEF5FF]">
+    <section className="relative z-10 bg-[#EEF5FF]">
       <div className="container pt-8 pb-10 sm:pt-10 sm:pb-12 lg:pt-12 lg:pb-28">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-16">
           <div className="min-w-0">

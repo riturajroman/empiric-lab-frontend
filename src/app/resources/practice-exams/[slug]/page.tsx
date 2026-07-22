@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import ContactBar from "@/components/home/ContactBar";
+import Footer from "@/components/home/Footer";
+import Header from "@/components/home/Header";
+import PracticeExamDetailBody from "@/components/practice-exams/PracticeExamDetailBody";
+import PracticeExamDetailHero from "@/components/practice-exams/PracticeExamDetailHero";
+import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
+import FeaturedCoursesStrip from "@/components/shared/FeaturedCoursesStrip";
+import { getCourses } from "@/data/home";
+import {
+  getPracticeExamBySlug,
+  getPracticeExamSlugs,
+} from "@/data/practice-exams";
+
+type PageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateStaticParams() {
+  const slugs = await getPracticeExamSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const data = await getPracticeExamBySlug(slug);
+  if (!data) return { title: "Practice Exams | Empiric" };
+
+  return {
+    title: `${data.title} | Empiric Management Solutions`,
+    description: data.description,
+  };
+}
+
+export default async function PracticeExamDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const [data, courses] = await Promise.all([
+    getPracticeExamBySlug(slug),
+    getCourses(),
+  ]);
+  if (!data) notFound();
+
+  return (
+    <>
+      <Header />
+      <main className="flex-1 bg-[#F8F9FB]">
+        <PracticeExamDetailHero data={data} />
+        <PracticeExamDetailBody data={data} />
+        <FeaturedCoursesStrip
+          courses={courses}
+          limit={3}
+          heading="Explore Related Courses"
+          subtext="Turn practice into certification success with guided training programs."
+        />
+        <CounsellingCtaBanner />
+      </main>
+      <Footer />
+      <ContactBar />
+    </>
+  );
+}

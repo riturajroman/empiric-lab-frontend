@@ -60,7 +60,7 @@ export default function CourseCard({ course }: { course: Course }) {
           </div>
           <Link
             href={`/${course.category}/${course.slug}`}
-            className="inline-flex items-center justify-center rounded-full bg-primary-700 px-8 py-3 font-medium text-white transition hover:bg-primary-500"
+            className="inline-flex items-center justify-center rounded-full bg-primary-700 px-6 py-3 font-medium text-white transition hover:bg-primary-500"
           >
             Buy Course
           </Link>
