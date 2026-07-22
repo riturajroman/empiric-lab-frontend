@@ -15,8 +15,14 @@ import type { WebinarEvent } from "@/types/webinars";
 
 export default function RelatedUpcomingWebinars({
   webinars,
+  heading = "Upcoming Webinars",
+  subtext = "Explore other live sessions you can join next.",
+  eyebrow = "More Sessions",
 }: {
   webinars: WebinarEvent[];
+  heading?: string;
+  subtext?: string;
+  eyebrow?: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
@@ -59,13 +65,13 @@ export default function RelatedUpcomingWebinars({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-[0.16em] text-primary-700 uppercase sm:text-[13px]">
-              More Sessions
+              {eyebrow}
             </p>
             <h2 className="mt-2 font-heading text-[26px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-3xl">
-              Upcoming Webinars
+              {heading}
             </h2>
             <p className="mt-2 text-sm text-[#64748B] sm:text-base">
-              Explore other live sessions you can join next.
+              {subtext}
             </p>
           </div>
 

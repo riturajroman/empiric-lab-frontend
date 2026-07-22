@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, Award, CalendarDays, Download } from "lucide-react";
+import { ArrowRight, Award, CalendarDays } from "lucide-react";
 import type { CourseHeroData } from "@/types/courses";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import DownloadBrochureButton from "@/components/shared/DownloadBrochureButton";
 import CourseHeroHighlights from "./CourseHeroHighlights";
 import CourseInfoGrid from "./CourseInfoGrid";
 import { ORANGE_GRADIENT } from "./courseStyles";
@@ -56,13 +57,11 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
           <ArrowRight className="size-4" strokeWidth={2.4} />
         </Link>
 
-        <Link
-          href={data.secondaryCta.href}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#001533] bg-white px-5 py-3.5 text-sm font-bold whitespace-nowrap text-[#001533] transition hover:bg-white/80 sm:text-[15px]"
-        >
-          <Download className="size-4.5" strokeWidth={2.2} />
-          {data.secondaryCta.label}
-        </Link>
+        <DownloadBrochureButton
+          label={data.secondaryCta.label}
+          resourceTitle={`${data.titleBefore}${data.titleHighlight}${data.titleAfter}`}
+          className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#001533] bg-white px-5 py-3.5 text-sm font-bold whitespace-nowrap text-[#001533] transition hover:bg-white/80 sm:text-[15px]"
+        />
       </div>
 
       <CourseHeroHighlights items={data.highlights} />
