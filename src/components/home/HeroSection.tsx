@@ -29,14 +29,14 @@ export default async function HeroSection() {
 
       {/* Desktop stars beside heading/CTA — +50% size vs previous */}
       <Image
-        src="/images/hero/decor-star.png"
+        src="/star.svg"
         alt=""
-        width={125}
-        height={125}
+        width={155}
+        height={155}
         className="pointer-events-none absolute top-[26%] left-[12%] z-1 hidden h-auto w-37.5 rotate-[-14deg] lg:block"
       />
       <Image
-        src="/images/hero/decor-star.png"
+        src="/star.svg"
         alt=""
         width={118}
         height={118}
@@ -112,14 +112,14 @@ export default async function HeroSection() {
 
             {/* Desktop photo stars — +50% size */}
             <Image
-              src="/images/hero/decor-star.png"
+              src="/star.svg"
               alt=""
               width={117}
               height={117}
               className="pointer-events-none absolute top-[44%] right-[-3%] z-15 hidden h-auto w-29.25 rotate-20 lg:block"
             />
             <Image
-              src="/images/hero/decor-star.png"
+              src="/star.svg"
               alt=""
               width={87}
               height={87}
@@ -128,28 +128,28 @@ export default async function HeroSection() {
 
             {/* Mobile stars — only around the photo (never over text) */}
             <Image
-              src="/images/hero/decor-star.png"
+              src="/star.svg"
               alt=""
               width={40}
               height={40}
               className="pointer-events-none absolute top-[6%] left-[0%] z-15 h-auto w-8.5 rotate-[-14deg] sm:w-10.5 lg:hidden"
             />
             <Image
-              src="/images/hero/decor-star.png"
+              src="/star.svg"
               alt=""
               width={36}
               height={36}
               className="pointer-events-none absolute top-[10%] right-[0%] z-15 h-auto w-7.5 rotate-18 sm:w-9.5 lg:hidden"
             />
             <Image
-              src="/images/hero/decor-star.png"
+              src="/star.svg"
               alt=""
               width={32}
               height={32}
               className="pointer-events-none absolute bottom-[8%] left-[2%] z-15 h-auto w-7 rotate-[-8deg] sm:w-8.5 lg:hidden"
             />
             <Image
-              src="/images/hero/decor-star.png"
+              src="/star.svg"
               alt=""
               width={32}
               height={32}

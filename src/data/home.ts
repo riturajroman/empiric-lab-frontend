@@ -438,7 +438,7 @@ export async function getFooterData(): Promise<FooterData> {
     description:
       "Instructor-led Agile, SAFe, Scrum, PMP, Kanban and AI training for professionals, teams, and organizations. Reliable. Every Time.",
     phone: "+91 73 38 38 6668",
-    email: "info@contact.com",
+    email: "info@empiriclab.in",
     linkGroups: [
       {
         id: "company",
@@ -622,7 +622,7 @@ export async function getFooterData(): Promise<FooterData> {
       { id: "shop", name: "Shop Pay", logo: "/images/footer/pay-shop-clean.png" },
     ],
     copyrightContacts: {
-      email: "info@contact.com",
+      email: "info@empiriclab.in",
       phone: "+91 73 38 38 6668",
       queryLabel: "Drop a Query",
       queryHref: "/contact-us",
