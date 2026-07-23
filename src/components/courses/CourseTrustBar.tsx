@@ -56,7 +56,7 @@ function StatCell({ stat }: { stat: CourseTrustStat }) {
           <span className="text-[15px] font-bold text-[#001533]">{stat.value}</span>
           {stat.showStars && <RatingStars />}
         </div>
-        <p className="text-[12px] text-[#64748B]">{stat.label}</p>
+        <p className="text-[12px] text-black">{stat.label}</p>
       </div>
     </div>
   );
@@ -74,7 +74,7 @@ export default function CourseTrustBar({ data }: CourseTrustBarProps) {
         </div>
 
         <div className="border-t border-[#EEF2F6] pt-4">
-          <p className="text-[13px] leading-snug text-[#64748B]">{data.trustedLabel}</p>
+          <p className="text-[13px] leading-snug text-black">{data.trustedLabel}</p>
           <div className="mt-4 grid grid-cols-4 items-center gap-3">
             {data.logos.map((logo) => {
               const brand = BRAND_ICONS[logo.id];
@@ -109,7 +109,7 @@ export default function CourseTrustBar({ data }: CourseTrustBarProps) {
         ))}
 
         <div className="flex h-full min-w-0 items-center gap-5 border-l border-[#EEF2F6] px-5 py-5 xl:gap-6 xl:px-7">
-          <p className="w-35 shrink-0 text-[12px] leading-snug text-[#64748B] xl:w-39 xl:text-[13px]">
+          <p className="w-35 shrink-0 text-[12px] leading-snug text-black xl:w-39 xl:text-[13px]">
             {data.trustedLabel}
           </p>
 

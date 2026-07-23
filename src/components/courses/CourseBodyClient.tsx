@@ -25,7 +25,6 @@ const SIDEBAR_TOP_GAP = 20;
 const SIDEBAR_CARD_GAP = 20;
 
 export default function CourseBodyClient({ data }: CourseBodyClientProps) {
-  const [quantity, setQuantity] = useState(1);
   const [isSticky, setIsSticky] = useState(false);
   const [exitOffset, setExitOffset] = useState(0);
   const [formBlockHeight, setFormBlockHeight] = useState(0);
@@ -133,29 +132,20 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
     isSticky && stackHeight > 0 ? Math.max(batchHeight, stackHeight - exitOffset) : undefined;
 
   return (
-    <section className="relative bg-gray-50">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 z-0 w-full max-w-180 bg-cover bg-left bg-no-repeat lg:w-[58%]"
-        style={{ backgroundImage: "url(/images/course-detail/bg.svg)" }}
-      />
+    <section className="relative bg-gray-100">
 
       <CourseStickyTabs tabs={data.tabs} />
 
-      <div className="container relative pt-7 pb-10 sm:pt-8 sm:pb-12 lg:pt-10 lg:pb-16">
-        <div className="grid grid-cols-1 items-start gap-5 sm:gap-6 md:grid-cols-[minmax(0,1.65fr)_minmax(260px,0.9fr)] md:gap-6 lg:gap-7 xl:gap-8">
+      <div className="container relative pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-12 lg:pb-18">
+        <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-[minmax(0,1.65fr)_minmax(260px,0.9fr)] md:gap-8 lg:gap-10 xl:gap-12">
           <CourseOverviewBlock data={data.overview} />
           <CourseCertificateCard data={data.certificate} />
         </div>
 
-        <div className="mt-6 grid grid-cols-1 items-start gap-6 sm:mt-7 lg:mt-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.85fr)] lg:items-stretch lg:gap-7 xl:gap-8">
-          <div ref={leftColRef} className="flex min-w-0 flex-col gap-6 sm:gap-7">
+        <div className="mt-12 grid grid-cols-1 items-start gap-10 sm:mt-14 lg:mt-16 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.85fr)] lg:items-stretch lg:gap-10 xl:gap-12">
+          <div ref={leftColRef} className="flex min-w-0 flex-col gap-12 sm:gap-14 lg:gap-16">
             <CourseCurriculumBlock data={data.curriculum} />
-            <CourseBatchesBlock
-              data={data.batches}
-              quantity={quantity}
-              onQuantityChange={setQuantity}
-            />
+            <CourseBatchesBlock data={data.batches} />
             <CourseAboutCertificationBlock data={data.aboutCertification} />
             <CourseObjectivesBlock data={data.objectives} />
             <CourseExamGuideBlock data={data.examGuide} />
@@ -169,7 +159,11 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
           */}
           <aside className="relative min-w-0 lg:h-full">
             <div
-              className={isSticky ? "lg:sticky lg:z-30 lg:overflow-hidden" : ""}
+              className={
+                isSticky
+                  ? `lg:sticky lg:z-30 ${exitOffset > 0 ? "lg:overflow-hidden" : "lg:overflow-visible"}`
+                  : ""
+              }
               style={
                 isSticky
                   ? {
@@ -193,11 +187,7 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
                   <CourseInquiryForm data={data.inquiryForm} />
                 </div>
                 <div ref={batchWrapRef} className="mt-5">
-                  <CourseBatchSummaryCard
-                    data={data.batchSummary}
-                    quantity={quantity}
-                    onQuantityChange={setQuantity}
-                  />
+                  <CourseBatchSummaryCard data={data.batchSummary} />
                 </div>
               </div>
             </div>

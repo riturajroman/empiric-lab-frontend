@@ -6,16 +6,9 @@ export default async function CourseHighlightsSection() {
   const data = await getCourseHighlightsData();
 
   return (
-    <section className="relative overflow-hidden bg-gray-50">
-      {/* Left decorative background from Figma */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-y-0 left-0 w-full max-w-180 bg-left bg-no-repeat bg-cover lg:w-[58%]"
-        style={{ backgroundImage: "url(/images/course-detail/bg.svg)" }}
-      />
-
-      <div className="container relative py-12 sm:py-14 lg:py-16 xl:py-20">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)] lg:gap-8 xl:gap-10">
+    <section className="relative overflow-hidden bg-gray-100">
+      <div className="container relative py-12 sm:py-14 lg:py-16">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)] lg:gap-10 xl:gap-12">
           <div className="relative min-w-0">
             <span className="inline-flex w-fit items-center rounded-full border border-primary-700 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-primary-700 sm:text-xs">
               {data.badge}

@@ -14,10 +14,10 @@ export default function Breadcrumbs({
   variant = "default",
 }: BreadcrumbsProps) {
   const isLight = variant === "light";
-  const base = isLight ? "text-white/80" : "text-slate-500";
+  const base = isLight ? "text-white/80" : "text-black";
   const hover = isLight ? "hover:text-white" : "hover:text-secondary-700";
   const last = isLight ? "font-medium text-white" : "font-medium text-secondary-700";
-  const chevron = isLight ? "text-white/50" : "text-slate-400";
+  const chevron = isLight ? "text-white/50" : "text-black/45";
 
   return (
     <nav aria-label="Breadcrumb" className={`flex flex-wrap items-center gap-1.5 text-sm ${base} ${className}`}>

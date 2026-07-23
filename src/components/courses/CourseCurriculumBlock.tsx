@@ -47,10 +47,10 @@ export default function CourseCurriculumBlock({ data }: { data: CourseCurriculum
                 onClick={() => setOpenId(isOpen ? "" : module.id)}
                 className={ACCORDION_TRIGGER}
               >
+                <span className={ACCORDION_TITLE}>{module.title}</span>
                 <span className={ACCORDION_ICON_WRAP}>
                   {isOpen ? <X className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" strokeWidth={2.4} />}
                 </span>
-                <span className={ACCORDION_TITLE}>{module.title}</span>
               </button>
               <div
                 className={`${ACCORDION_PANEL} ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}

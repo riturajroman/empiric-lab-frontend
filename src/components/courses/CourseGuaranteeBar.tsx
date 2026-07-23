@@ -33,7 +33,7 @@ export default function CourseGuaranteeBar({ data }: CourseGuaranteeBarProps) {
           </span>
           <div className="min-w-0">
             <p className="text-sm font-bold text-[#001533] sm:text-[15px]">{data.guaranteeTitle}</p>
-            <p className="mt-0.5 text-[12px] leading-relaxed text-[#64748B] sm:text-[13px]">
+            <p className="mt-0.5 text-[12px] leading-relaxed text-black sm:text-[13px]">
               {data.guaranteeDescription}
             </p>
           </div>
@@ -43,7 +43,7 @@ export default function CourseGuaranteeBar({ data }: CourseGuaranteeBarProps) {
 
         <div className="min-w-0 flex-1 border-t border-[#E4E0F5] pt-4 lg:border-t-0 lg:pt-0">
           <p className="text-sm font-bold text-[#001533] sm:text-[15px]">{data.partnerTitle}</p>
-          <p className="mt-0.5 text-[12px] leading-relaxed text-[#64748B] sm:text-[13px]">
+          <p className="mt-0.5 text-[12px] leading-relaxed text-black sm:text-[13px]">
             {data.partnerDescription}
           </p>
         </div>

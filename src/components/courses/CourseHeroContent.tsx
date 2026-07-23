@@ -41,7 +41,7 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
         <div className="mt-3 h-0.75 w-9 rounded-full bg-[#FF6B00]" aria-hidden />
       </div>
 
-      <p className="max-w-136 text-[14px] leading-relaxed text-[#64748B] sm:text-[15px] sm:leading-[1.65]">
+      <p className="max-w-136 text-[14px] leading-relaxed text-black sm:text-[15px] sm:leading-[1.65]">
         {data.description}
       </p>
 

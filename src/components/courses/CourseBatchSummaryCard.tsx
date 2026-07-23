@@ -1,21 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Globe, Info, Minus, Plus, Sun, User } from "lucide-react";
+import { ChevronRight, Globe, Minus, Plus, Sun, User } from "lucide-react";
 import type { CourseBatchSummaryData } from "@/types/courses";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
 
 type CourseBatchSummaryCardProps = {
   data: CourseBatchSummaryData;
-  quantity: number;
-  onQuantityChange: (value: number) => void;
 };
 
-export default function CourseBatchSummaryCard({
-  data,
-  quantity,
-  onQuantityChange,
-}: CourseBatchSummaryCardProps) {
+export default function CourseBatchSummaryCard({ data }: CourseBatchSummaryCardProps) {
+  const [quantity, setQuantity] = useState(1);
+
   return (
     <aside
       className="overflow-hidden rounded-[23px] p-5 shadow-[-1px_4px_4px_rgba(0,0,0,0.25)] sm:p-6"
@@ -61,17 +58,14 @@ export default function CourseBatchSummaryCard({
               <span className="text-lg sm:text-xl">₹</span>
               {data.originalPrice.toLocaleString("en-IN")}
             </p>
-            <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-[#575757]">
-              {data.emiLabel}
-              <Info className="size-4 shrink-0 text-[#575757]" strokeWidth={2.2} />
-            </p>
+            <p className="mt-3 text-sm font-medium text-[#575757]">{data.emiLabel}</p>
           </div>
 
           <div className="inline-flex h-12 w-full max-w-54 items-center overflow-hidden rounded-[9px] border border-black bg-white sm:h-14.75 sm:w-38.25 sm:max-w-none sm:shrink-0">
             <button
               type="button"
               aria-label="Decrease quantity"
-              onClick={() => onQuantityChange(Math.max(1, quantity - 1))}
+              onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
               className="flex h-full cursor-pointer items-center border-r border-black px-4 text-black transition hover:bg-gray-50 sm:px-3.5"
             >
               <Minus className="size-5" strokeWidth={2.4} />
@@ -82,7 +76,7 @@ export default function CourseBatchSummaryCard({
             <button
               type="button"
               aria-label="Increase quantity"
-              onClick={() => onQuantityChange(quantity + 1)}
+              onClick={() => setQuantity((prev) => prev + 1)}
               className="flex h-full cursor-pointer items-center border-l border-black px-4 text-black transition hover:bg-gray-50 sm:px-3.5"
             >
               <Plus className="size-5" strokeWidth={2.4} />

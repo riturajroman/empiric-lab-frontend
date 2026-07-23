@@ -45,8 +45,7 @@ export const BATCH_CARD_SHELL =
 export const DOWNLOAD_CURRICULUM_BTN =
   "inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-linear-to-r from-primary-700 to-[#141b34] px-6 py-3 text-sm font-bold text-white transition hover:brightness-110";
 
-export const CARD_SHELL =
-  "scroll-mt-[98px] rounded-3xl border border-black/[0.04] bg-white p-5 shadow-[-1px_4px_6px_rgba(0,0,0,0.25)] sm:p-6 lg:p-8";
+export const CARD_SHELL = "scroll-mt-[98px]";
 
 export const SECTION_BADGE =
   "inline-flex w-fit items-center rounded-full border px-3 py-1 text-sm font-medium sm:text-base";
@@ -57,14 +56,15 @@ export const SECTION_LABEL_BLUE = `${SECTION_BADGE} border-primary-700 text-prim
 
 export const SECTION_LABEL_NEUTRAL = `${SECTION_BADGE} border-black/40 text-slate-800`;
 
-export const ACCORDION_LIST = "mt-6 flex flex-col gap-2";
+export const ACCORDION_LIST = "mt-6 flex flex-col";
 
-export const ACCORDION_ITEM = "overflow-hidden rounded-2xl bg-white";
+/** Flat accordion rows — no card chrome (batch schedule keeps its own cards). */
+export const ACCORDION_ITEM = "overflow-hidden border-b border-black/10 last:border-b-0";
 
 export const ACCORDION_TRIGGER =
-  "flex w-full cursor-pointer items-center gap-4 rounded-2xl p-4 text-left transition-colors duration-200 hover:bg-gray-50";
+  "flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors duration-200 hover:text-secondary-700 sm:py-5";
 
-export const ACCORDION_TITLE = "font-heading text-base font-bold text-slate-900 sm:text-lg";
+export const ACCORDION_TITLE = "min-w-0 flex-1 font-heading text-base font-bold text-slate-900 sm:text-lg";
 
 export const ACCORDION_ICON_WRAP =
   "flex size-6 shrink-0 items-center justify-center text-slate-900 transition-transform duration-300";
@@ -75,4 +75,4 @@ export const ACCORDION_PANEL =
 export const ACCORDION_PANEL_INNER = "min-h-0 overflow-hidden";
 
 export const ACCORDION_CONTENT =
-  "px-4 pb-4 pl-[56px] text-sm leading-relaxed text-slate-600";
+  "pb-4 pr-10 text-sm leading-relaxed text-slate-700";

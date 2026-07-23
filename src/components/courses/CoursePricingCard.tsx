@@ -31,7 +31,7 @@ export default function CoursePricingCard({ data }: CoursePricingCardProps) {
 
       <div className="flex flex-col gap-5 p-5 sm:p-6">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.12em] text-[#94A3B8] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.12em] text-black uppercase">
             {data.feeLabel}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
@@ -51,7 +51,7 @@ export default function CoursePricingCard({ data }: CoursePricingCardProps) {
             const Icon = COURSE_ICON_MAP[feature.icon];
             const tone = INFO_TONE_STYLES[feature.tone];
             return (
-              <li key={feature.id} className="flex items-start gap-3 text-sm text-[#334155]">
+              <li key={feature.id} className="flex items-start gap-3 text-sm text-black">
                 <span
                   className={`mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full ${tone.bg}`}
                 >
@@ -71,7 +71,7 @@ export default function CoursePricingCard({ data }: CoursePricingCardProps) {
           <ArrowRight className="size-4" strokeWidth={2.4} />
         </Link>
 
-        <div className="flex flex-col gap-2.5 text-[12px] text-[#64748B] sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 sm:text-[13px]">
+        <div className="flex flex-col gap-2.5 text-[12px] text-black sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 sm:text-[13px]">
           <span className="inline-flex items-center gap-1.5">
             <Check className="size-3.5 text-[#FF6B00]" strokeWidth={2.6} />
             {data.noPrereqLabel}

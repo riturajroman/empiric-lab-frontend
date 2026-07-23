@@ -1,24 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { Download, Globe, Info, Minus, Plus, Sun, User } from "lucide-react";
+import { Clock, Download, Minus, Monitor, Plus, Sun, User } from "lucide-react";
 import type { CourseBatchesData } from "@/types/courses";
 import { ORANGE_GRADIENT, SECTION_LABEL_NEUTRAL } from "./courseBodyStyles";
 
 type CourseBatchesBlockProps = {
   data: CourseBatchesData;
-  quantity: number;
-  onQuantityChange: (value: number) => void;
 };
 
-export default function CourseBatchesBlock({
-  data,
-  quantity,
-  onQuantityChange,
-}: CourseBatchesBlockProps) {
+export default function CourseBatchesBlock({ data }: CourseBatchesBlockProps) {
   const [selectedId, setSelectedId] = useState(data.batches[0]?.id ?? "");
+  const [quantities, setQuantities] = useState<Record<string, number>>(() =>
+    Object.fromEntries(data.batches.map((batch) => [batch.id, 1])),
+  );
+
+  function setQuantity(batchId: string, value: number) {
+    setQuantities((prev) => ({ ...prev, [batchId]: Math.max(1, value) }));
+  }
 
   return (
     <section id="batches" className="scroll-mt-24.5">
@@ -30,6 +30,8 @@ export default function CourseBatchesBlock({
       <div className="mt-6 flex flex-col gap-5">
         {data.batches.map((batch) => {
           const isSelected = selectedId === batch.id;
+          const quantity = quantities[batch.id] ?? 1;
+
           return (
             <article
               key={batch.id}
@@ -38,17 +40,6 @@ export default function CourseBatchesBlock({
               }`}
               onClick={() => setSelectedId(batch.id)}
             >
-              {/* Star/diamond watermark behind Enroll — processed from bg2.png */}
-              <Image
-                aria-hidden
-                src="/images/course-detail/bg-new.svg"
-                alt=""
-                width={480}
-                height={565}
-                unoptimized
-                className="pointer-events-none absolute top-1/2 right-[-5%] z-0 h-[115%] w-auto max-w-none -translate-y-1/2 object-contain object-right opacity-70 sm:right-[-4%]"
-              />
-
               <div className="relative z-10 flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-700 px-3.5 py-1.5 text-sm font-bold text-white">
                   <Sun className="size-4" strokeWidth={2.4} />
@@ -59,21 +50,35 @@ export default function CourseBatchesBlock({
                 </span>
               </div>
 
-              <div className="relative z-10 mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.95fr_auto] lg:items-center">
-                <div>
+              <div className="relative z-10 mt-5 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 xl:gap-8">
+                <div className="min-w-0 shrink lg:max-w-[46%]">
                   <p className="font-heading text-2xl font-bold text-black">
                     {batch.dateRange}
                   </p>
-                  <p className="mt-1.5 text-base font-medium text-[#575757]">{batch.timeRange}</p>
 
                   <ul className="mt-4 flex flex-col gap-2.5">
-                    <li className="flex items-center gap-2 text-sm font-medium text-[#575757]">
-                      <Globe className="size-4 shrink-0 text-[#575757]" strokeWidth={2} />
-                      {batch.modeLabel}
+                    <li className="flex items-center gap-2.5 text-sm font-bold text-black">
+                      <User
+                        className="size-4 shrink-0 text-secondary-700"
+                        strokeWidth={2.2}
+                      />
+                      {batch.trainerName}
                     </li>
-                    <li className="flex items-center gap-2 text-sm font-medium text-[#575757]">
-                      <User className="size-4 shrink-0 text-[#575757]" strokeWidth={2} />
-                      {batch.batchTypeLabel}
+                    <li className="flex items-center gap-2.5 text-sm font-bold whitespace-nowrap text-black">
+                      <Monitor
+                        className="size-4 shrink-0 text-secondary-700"
+                        strokeWidth={2.2}
+                      />
+                      <span>
+                        {batch.modeLabel} - {batch.batchTypeLabel}
+                      </span>
+                    </li>
+                    <li className="flex items-center gap-2.5 text-sm font-bold text-black">
+                      <Clock
+                        className="size-4 shrink-0 text-secondary-700"
+                        strokeWidth={2.2}
+                      />
+                      {batch.timeRange}
                     </li>
                     <li>
                       <Link
@@ -88,17 +93,14 @@ export default function CourseBatchesBlock({
                   </ul>
                 </div>
 
-                <div>
+                <div className="shrink-0">
                   <p className="font-heading text-[28px] leading-none font-bold text-black sm:text-[32px]">
                     ₹ {batch.price.toLocaleString("en-IN")}
                   </p>
                   <p className="mt-1.5 text-base font-bold text-[#575757] line-through">
                     ₹ {batch.originalPrice.toLocaleString("en-IN")}
                   </p>
-                  <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-[#575757]">
-                    {batch.emiLabel}
-                    <Info className="size-3.5 shrink-0 text-[#575757]" strokeWidth={2.2} />
-                  </p>
+                  <p className="mt-2 text-sm font-medium text-[#575757]">{batch.emiLabel}</p>
 
                   <div className="mt-4 inline-flex h-8.5 items-center overflow-hidden rounded-lg border border-black bg-white sm:h-9">
                     <button
@@ -106,7 +108,7 @@ export default function CourseBatchesBlock({
                       aria-label="Decrease quantity"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onQuantityChange(Math.max(1, quantity - 1));
+                        setQuantity(batch.id, quantity - 1);
                       }}
                       className="flex h-full cursor-pointer items-center border-r border-black px-2.5 text-black transition hover:bg-gray-50"
                     >
@@ -120,7 +122,7 @@ export default function CourseBatchesBlock({
                       aria-label="Increase quantity"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onQuantityChange(quantity + 1);
+                        setQuantity(batch.id, quantity + 1);
                       }}
                       className="flex h-full cursor-pointer items-center border-l border-black px-2.5 text-black transition hover:bg-gray-50"
                     >
@@ -129,13 +131,15 @@ export default function CourseBatchesBlock({
                   </div>
                 </div>
 
-                <Link
-                  href={batch.enrollHref}
-                  onClick={(e) => e.stopPropagation()}
-                  className={`relative z-10 inline-flex min-w-50 items-center justify-center rounded-xl px-10 py-3.5 text-base font-bold sm:min-w-60 ${ORANGE_GRADIENT}`}
-                >
-                  {batch.enrollLabel}
-                </Link>
+                <div className="shrink-0">
+                  <Link
+                    href={batch.enrollHref}
+                    onClick={(e) => e.stopPropagation()}
+                    className={`relative z-10 inline-flex w-full items-center justify-center rounded-xl px-6 py-3 text-sm font-bold sm:w-auto sm:min-w-36 sm:px-7 sm:py-3.5 sm:text-base ${ORANGE_GRADIENT}`}
+                  >
+                    {batch.enrollLabel}
+                  </Link>
+                </div>
               </div>
             </article>
           );

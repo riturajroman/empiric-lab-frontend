@@ -109,7 +109,9 @@ export type CourseHighlightsData = {
 export type CourseBodyTab = {
   id: string;
   label: string;
-  targetId: string;
+  /** Section id to scroll to. Omit when `href` is a direct link (e.g. tel:). */
+  targetId?: string;
+  href?: string;
 };
 
 export type CourseOverviewData = {
@@ -167,6 +169,7 @@ export type CourseBatch = {
   timeRange: string;
   modeLabel: string;
   batchTypeLabel: string;
+  trainerName: string;
   price: number;
   originalPrice: number;
   emiLabel: string;

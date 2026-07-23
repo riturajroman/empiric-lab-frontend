@@ -106,7 +106,7 @@ export default function CourseCertificateCard({ data }: { data: CourseCertificat
   }
 
   return (
-    <aside className="flex w-full flex-col overflow-hidden rounded-[21px] bg-linear-to-b from-[#CDE2FF]/55 via-white to-white shadow-[0_8px_28px_rgba(15,23,42,0.12)]">
+    <aside className="flex w-full flex-col overflow-hidden rounded-[21px] bg-linear-to-b from-[#CDE2FF]/55 via-white to-white">
       <div className="relative aspect-410/308 w-full shrink-0">
         <Image
           src={data.image}

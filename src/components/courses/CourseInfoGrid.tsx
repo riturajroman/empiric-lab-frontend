@@ -15,7 +15,7 @@ export default function CourseInfoGrid({ items }: CourseInfoGridProps) {
         return (
           <div
             key={item.id}
-            className="flex min-w-0 items-center gap-2.5 rounded-xl border border-[#EEF2F6] bg-white px-2.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:gap-3 sm:rounded-2xl sm:px-3 sm:py-3.5"
+            className="flex min-w-0 items-start gap-2.5 rounded-xl border border-[#EEF2F6] bg-white px-2.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:gap-3 sm:rounded-2xl sm:px-3 sm:py-3.5"
           >
             <span
               className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10 ${tone.bg}`}
@@ -23,8 +23,8 @@ export default function CourseInfoGrid({ items }: CourseInfoGridProps) {
               {Icon && <Icon className={`size-4 sm:size-4.5 ${tone.icon}`} strokeWidth={2} />}
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] leading-tight text-[#64748B] sm:text-[12px]">{item.label}</p>
-              <p className="mt-0.5 truncate text-[13px] font-bold text-[#001533] sm:text-[14px]">
+              <p className="text-[11px] leading-tight text-black sm:text-[12px]">{item.label}</p>
+              <p className="mt-0.5 text-[13px] font-bold leading-snug text-[#001533] sm:text-[14px]">
                 {item.value}
               </p>
             </div>
