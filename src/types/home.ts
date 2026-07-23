@@ -1,3 +1,5 @@
+import type { CoursesMegaMenuData } from "@/types/category";
+
 export type NavLink = {
   id: string;
   label: string;
@@ -14,6 +16,12 @@ export type NavDropdown = {
   id: string;
   label: string;
   items: NavDropdownItem[];
+};
+
+export type MobileNavProps = {
+  navLinks: NavLink[];
+  navDropdowns: NavDropdown[];
+  coursesMegaMenu: CoursesMegaMenuData;
 };
 
 export type HeroBadgeStat = {

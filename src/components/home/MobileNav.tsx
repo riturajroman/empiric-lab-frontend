@@ -4,17 +4,17 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
-import type { NavDropdown, NavLink } from "@/types/home";
+import type { MobileNavProps } from "@/types/home";
 
-type MobileNavProps = {
-  navLinks: NavLink[];
-  navDropdowns: NavDropdown[];
-};
-
-export default function MobileNav({ navLinks, navDropdowns }: MobileNavProps) {
+export default function MobileNav({
+  navLinks,
+  navDropdowns,
+  coursesMegaMenu,
+}: MobileNavProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const panelId = useId();
 
   function isActive(href: string) {
@@ -42,11 +42,18 @@ export default function MobileNav({ navLinks, navDropdowns }: MobileNavProps) {
   const close = () => {
     setOpen(false);
     setExpanded(null);
+    setExpandedCategory(null);
   };
 
   const toggleSection = (id: string) => {
     setExpanded((prev) => (prev === id ? null : id));
   };
+
+  const toggleCategory = (id: string) => {
+    setExpandedCategory((prev) => (prev === id ? null : id));
+  };
+
+  const coursesOpen = expanded === "courses";
 
   return (
     <div className="lg:hidden">
@@ -105,23 +112,134 @@ export default function MobileNav({ navLinks, navDropdowns }: MobileNavProps) {
 
           <div className="max-h-[min(70vh,560px)] overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
             <nav className="flex flex-col gap-1">
-              {navLinks.map((link) => {
-                const active = isActive(link.href);
-                return (
-                  <Link
-                    key={link.id}
-                    href={link.href}
-                    onClick={close}
-                    className={`rounded-2xl px-4 py-3.5 font-medium transition ${
-                      active
-                        ? "bg-secondary-700/10 text-secondary-700"
-                        : "text-slate-900 hover:bg-secondary-700/8 hover:text-secondary-700"
+              {/* Match desktop order: All Courses first, then nav links + Resources */}
+              <div className="rounded-2xl">
+                <button
+                  type="button"
+                  aria-expanded={coursesOpen}
+                  onClick={() => toggleSection("courses")}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-2xl px-4 py-3.5 text-left font-medium text-slate-900 transition hover:bg-secondary-700/8 hover:text-secondary-700"
+                >
+                  All Courses
+                  <ChevronDown
+                    className={`size-4 text-slate-500 transition-transform duration-300 ${
+                      coursesOpen ? "rotate-180 text-secondary-700" : ""
                     }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
+                    strokeWidth={2.2}
+                  />
+                </button>
+
+                <div
+                  className={`grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    coursesOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="flex flex-col gap-0.5 pb-2 pl-1">
+                      {coursesMegaMenu.categories.map((category) => {
+                        const categoryOpen = expandedCategory === category.id;
+
+                        return (
+                          <div key={category.id}>
+                            <button
+                              type="button"
+                              aria-expanded={categoryOpen}
+                              onClick={() => toggleCategory(category.id)}
+                              className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition hover:bg-primary-700/6 hover:text-primary-700"
+                            >
+                              <span className="min-w-0 truncate">
+                                {category.label}
+                                <span className="ml-1.5 font-medium text-slate-400">
+                                  ({category.courseCount})
+                                </span>
+                              </span>
+                              <ChevronDown
+                                className={`size-3.5 shrink-0 text-slate-400 transition-transform duration-300 ${
+                                  categoryOpen ? "rotate-180 text-primary-700" : ""
+                                }`}
+                                strokeWidth={2.2}
+                              />
+                            </button>
+
+                            <div
+                              className={`grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                categoryOpen
+                                  ? "grid-rows-[1fr]"
+                                  : "grid-rows-[0fr]"
+                              }`}
+                            >
+                              <div className="overflow-hidden">
+                                <div className="flex flex-col gap-0.5 pb-2 pl-3">
+                                  <Link
+                                    href={category.href}
+                                    onClick={close}
+                                    className="rounded-lg px-3 py-2 text-xs font-semibold text-secondary-700 transition hover:bg-secondary-700/8"
+                                  >
+                                    View {category.label} overview
+                                  </Link>
+                                  {category.courses.map((course) => (
+                                    <Link
+                                      key={course.id}
+                                      href={course.href}
+                                      onClick={close}
+                                      className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-primary-700/6 hover:text-primary-700"
+                                    >
+                                      {course.title}
+                                    </Link>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {navLinks
+                .filter((link) => link.id === "home")
+                .map((link) => {
+                  const active = isActive(link.href);
+                  return (
+                    <Link
+                      key={link.id}
+                      href={link.href}
+                      onClick={close}
+                      className={`rounded-2xl px-4 py-3.5 font-medium transition ${
+                        active
+                          ? "bg-secondary-700/10 text-secondary-700"
+                          : "text-slate-900 hover:bg-secondary-700/8 hover:text-secondary-700"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
+
+              {navLinks
+                .filter(
+                  (link) =>
+                    link.id === "corporate-training" || link.id === "consulting",
+                )
+                .map((link) => {
+                  const active = isActive(link.href);
+                  return (
+                    <Link
+                      key={link.id}
+                      href={link.href}
+                      onClick={close}
+                      className={`rounded-2xl px-4 py-3.5 font-medium transition ${
+                        active
+                          ? "bg-secondary-700/10 text-secondary-700"
+                          : "text-slate-900 hover:bg-secondary-700/8 hover:text-secondary-700"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
 
               {navDropdowns.map((dropdown) => {
                 const isOpen = expanded === dropdown.id;
@@ -166,6 +284,31 @@ export default function MobileNav({ navLinks, navDropdowns }: MobileNavProps) {
                   </div>
                 );
               })}
+
+              {navLinks
+                .filter(
+                  (link) =>
+                    link.id !== "home" &&
+                    link.id !== "corporate-training" &&
+                    link.id !== "consulting",
+                )
+                .map((link) => {
+                  const active = isActive(link.href);
+                  return (
+                    <Link
+                      key={link.id}
+                      href={link.href}
+                      onClick={close}
+                      className={`rounded-2xl px-4 py-3.5 font-medium transition ${
+                        active
+                          ? "bg-secondary-700/10 text-secondary-700"
+                          : "text-slate-900 hover:bg-secondary-700/8 hover:text-secondary-700"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  );
+                })}
             </nav>
           </div>
 

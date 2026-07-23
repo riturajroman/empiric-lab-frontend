@@ -15,6 +15,30 @@ export type CategoryMeta = {
   description: string;
 };
 
+/** Course row inside the header All Courses mega menu. */
+export type MegaMenuCourse = {
+  id: string;
+  slug: string;
+  title: string;
+  href: string;
+  duration: string;
+};
+
+/** Category column + its live courses for the mega menu. */
+export type MegaMenuCategory = {
+  id: string;
+  slug: string;
+  label: string;
+  description: string;
+  href: string;
+  courseCount: number;
+  courses: MegaMenuCourse[];
+};
+
+export type CoursesMegaMenuData = {
+  categories: MegaMenuCategory[];
+};
+
 export type CategoryMentorshipCtaData = {
   titleBefore: string;
   titleHighlight: string;

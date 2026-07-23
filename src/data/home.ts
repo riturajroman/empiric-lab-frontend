@@ -34,18 +34,6 @@ export async function getNavLinks(): Promise<NavLink[]> {
 export async function getNavDropdowns(): Promise<NavDropdown[]> {
   return [
     {
-      id: "courses",
-      label: "Courses",
-      items: [
-        { id: "agile", label: "Agile", href: "/agile" },
-        { id: "scrum", label: "Scrum", href: "/scrum" },
-        { id: "safe", label: "SAFe®", href: "/safe" },
-        { id: "devops", label: "DevOps", href: "/devops" },
-        { id: "project-management", label: "Project Management", href: "/project-management" },
-        { id: "cloud", label: "Cloud", href: "/cloud" },
-      ],
-    },
-    {
       id: "resources",
       label: "Resources",
       items: [

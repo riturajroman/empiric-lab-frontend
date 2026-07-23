@@ -3,7 +3,11 @@
  *
  * Async getters so each can later swap to a real API without changing pages.
  */
-import type { CategoryMeta, CategoryPageData } from "@/types/category";
+import type {
+  CategoryMeta,
+  CategoryPageData,
+  CoursesMegaMenuData,
+} from "@/types/category";
 import type { Course } from "@/types/home";
 
 export const COURSE_CATEGORY_SLUGS = [
@@ -198,6 +202,34 @@ export async function getCourseInCategory(
   if (!isCourseCategorySlug(category)) return null;
   const courses = await getCategoryCourses(category);
   return courses.find((c) => c.slug === courseSlug) ?? null;
+}
+
+/** Live All Courses mega menu — categories + courses from the catalog. */
+export async function getCoursesMegaMenuData(): Promise<CoursesMegaMenuData> {
+  const categories = await Promise.all(
+    COURSE_CATEGORY_SLUGS.map(async (slug) => {
+      const meta = CATEGORY_META[slug];
+      const courses = await getCategoryCourses(slug);
+
+      return {
+        id: meta.id,
+        slug: meta.slug,
+        label: meta.label,
+        description: meta.description,
+        href: `/${meta.slug}`,
+        courseCount: courses.length,
+        courses: courses.map((course) => ({
+          id: course.id,
+          slug: course.slug,
+          title: course.title,
+          href: courseHref(course.category, course.slug),
+          duration: course.trainingDuration,
+        })),
+      };
+    }),
+  );
+
+  return { categories };
 }
 
 export async function getAllCourseParams(): Promise<

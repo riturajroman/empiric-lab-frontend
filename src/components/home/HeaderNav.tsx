@@ -7,7 +7,6 @@ import NavDropdownMenu from "./NavDropdownMenu";
 
 type HeaderNavProps = {
   navLinks: NavLink[];
-  coursesDropdown?: NavDropdown;
   resourcesDropdown?: NavDropdown;
 };
 
@@ -16,7 +15,6 @@ const IDLE = "pb-1.5 font-medium text-black transition hover:text-secondary-700"
 
 export default function HeaderNav({
   navLinks,
-  coursesDropdown,
   resourcesDropdown,
 }: HeaderNavProps) {
   const pathname = usePathname();
@@ -41,8 +39,6 @@ export default function HeaderNav({
           {home.label}
         </Link>
       )}
-
-      {coursesDropdown && <NavDropdownMenu dropdown={coursesDropdown} />}
 
       {midLinks.map((link) => (
         <Link
