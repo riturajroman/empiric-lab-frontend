@@ -23,7 +23,7 @@ export default function NavDropdownMenu({ dropdown }: { dropdown: NavDropdown })
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="flex min-w-26.5 cursor-pointer items-center gap-2.5 rounded-[10px] px-2.5 py-2.5 font-medium text-black drop-shadow-[5px_5px_10px_rgba(218,188,255,0.2)] hover:text-secondary-700"
+        className="flex cursor-pointer items-center gap-1.5 pb-1.5 font-medium text-black transition hover:text-secondary-700"
       >
         {dropdown.label}
         <svg
