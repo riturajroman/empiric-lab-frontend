@@ -150,10 +150,10 @@ export async function getInnerBlogPageData(slug: string): Promise<InnerBlogPageD
       messagePlaceholder: "Your message",
       termsPrefix: "By Signing up, you agree to our ",
       termsLabel: "Terms & Conditions",
-      termsHref: "/terms",
+      termsHref: "/terms-conditions",
       privacyConnector: " and our ",
       privacyLabel: "Privacy and Policy",
-      privacyHref: "/privacy",
+      privacyHref: "/privacy-policy",
       submitLabel: "Submit Now",
     },
     recommended: {

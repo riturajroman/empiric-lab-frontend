@@ -11,14 +11,15 @@ export default async function Header() {
 
   return (
     <header className="relative z-50 w-full bg-white">
-      <nav className="container flex h-23.25 items-center justify-between gap-6">
-        <Link href="/" className="relative h-13 w-23.25 shrink-0 sm:h-16.75 sm:w-30">
+      <nav className="container flex h-24 items-center justify-between gap-6 sm:h-28">
+        <Link href="/" className="shrink-0">
           <Image
-            src="/images/header/logo.png"
+            src="/logo.png"
             alt="Empiric Management Solutions"
-            fill
-            sizes="120px"
-            className="object-contain"
+            width={2752}
+            height={1536}
+            sizes="(max-width: 640px) 275px, 300px"
+            className="h-20 w-auto sm:h-22"
             priority
           />
         </Link>

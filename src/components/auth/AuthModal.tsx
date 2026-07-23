@@ -201,14 +201,14 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
               <p className="mt-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs leading-relaxed text-[#64748B] sm:mt-6">
                 By tapping submit, you agree to Empiric{" "}
                 <Link
-                  href="/privacy"
+                  href="/privacy-policy"
                   className="font-semibold text-primary-700 underline-offset-2 hover:underline"
                 >
                   Privacy Policy
                 </Link>{" "}
                 and{" "}
                 <Link
-                  href="/terms"
+                  href="/terms-conditions"
                   className="font-semibold text-primary-700 underline-offset-2 hover:underline"
                 >
                   Terms & Conditions

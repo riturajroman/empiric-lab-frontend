@@ -91,7 +91,7 @@ export default async function TestimonialsSection() {
   const rightColumn = data.testimonials.filter((_, i) => i % 2 === 1);
 
   return (
-    <section className="bg-white pb-16 sm:pb-24 lg:pb-28">
+    <section className="bg-white pb-16 sm:pb-24">
       <div className="container">
         <div
           className="relative overflow-hidden rounded-[28px] px-5 py-10 shadow-[0px_4px_4px_rgba(0,0,0,0.25)] sm:rounded-[36px] sm:px-10 sm:py-14 lg:px-12 lg:py-16 xl:px-16"

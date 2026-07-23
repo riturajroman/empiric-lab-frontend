@@ -17,6 +17,12 @@ const ALLOWED_PREFIXES = [
 ];
 
 export function proxy(request: NextRequest) {
+  const host = request.nextUrl.hostname;
+  // Skip preview gate on local dev
+  if (host === "localhost" || host === "127.0.0.1") {
+    return NextResponse.next();
+  }
+
   const { pathname } = request.nextUrl;
 
   if (pathname === "/") return NextResponse.next();

@@ -6,7 +6,7 @@ export default async function ExpertsSection() {
   const experts = await getExperts();
 
   return (
-    <section className="relative overflow-x-clip bg-white pt-6 pb-16 sm:pt-8 sm:pb-24">
+    <section className="relative overflow-x-clip bg-white pt-6 pb-16">
       <Image
         src="/images/team/bg-2-star.png"
         alt=""

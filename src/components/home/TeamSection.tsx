@@ -6,7 +6,7 @@ export default async function TeamSection() {
   const team = await getTeamMembers();
 
   return (
-    <section className="relative overflow-x-clip bg-white pt-16 pb-10 sm:pt-20 sm:pb-14">
+    <section className="relative overflow-x-clip bg-white pt-16 pb-10">
       <Image
         src="/images/team/bg-star.png"
         alt=""
