@@ -29,7 +29,7 @@ const WHY_TONES = [
 ] as const;
 
 export default function WebinarDetailBody({ data }: { data: WebinarEvent }) {
-  const [openOutline, setOpenOutline] = useState(
+  const [openOutline, setOpenOutline] = useState<string | null>(
     data.programOutline[0]?.id ?? null,
   );
 
