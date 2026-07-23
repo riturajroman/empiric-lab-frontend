@@ -194,9 +194,9 @@ export async function getCourseBodyData(): Promise<CourseBodyData> {
     tabs: [
       { id: "tab-overview", label: "Overview", targetId: "overview" },
       { id: "tab-curriculum", label: "Course Curriculum", targetId: "curriculum" },
+      { id: "tab-batches", label: "Schedule", targetId: "batches" },
       { id: "tab-certification", label: "About Certification", targetId: "about-certification" },
       { id: "tab-objectives", label: "Learning Objectives", targetId: "learning-objectives" },
-      { id: "tab-batches", label: "Schedule", targetId: "batches" },
       { id: "tab-exam", label: "Exam Guide", targetId: "exam-guide" },
       { id: "tab-faq", label: "FAQ", targetId: "faq" },
     ],

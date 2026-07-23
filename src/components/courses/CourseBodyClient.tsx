@@ -31,6 +31,7 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
   const [formBlockHeight, setFormBlockHeight] = useState(0);
   const [batchHeight, setBatchHeight] = useState(0);
 
+  const leftColRef = useRef<HTMLDivElement>(null);
   const formWrapRef = useRef<HTMLDivElement>(null);
   const batchWrapRef = useRef<HTMLDivElement>(null);
 
@@ -56,14 +57,14 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
       }
 
       const curriculum = document.getElementById("curriculum");
-      const batches = document.getElementById("batches");
-      if (!curriculum || !batches) return;
+      const leftCol = leftColRef.current;
+      if (!curriculum || !leftCol) return;
 
       const curriculumTop = curriculum.getBoundingClientRect().top;
-      const batchesTop = batches.getBoundingClientRect().top;
       const measuredForm = formWrapRef.current?.offsetHeight ?? 0;
       const formH =
         measuredForm > 0 ? measuredForm + SIDEBAR_CARD_GAP : formBlockHeight;
+      const measuredBatch = batchWrapRef.current?.offsetHeight ?? batchHeight;
 
       // Before curriculum: sidebar scrolls normally
       if (curriculumTop > stickyTop) {
@@ -79,13 +80,28 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
         return;
       }
 
-      // Scroll-linked handoff: form slides up as left-side batches approach sticky top
-      if (batchesTop >= stickyTop + formH) {
+      /*
+        50/50 handoff across the left column scroll range:
+        - First half → inquiry form stays in the sticky slot
+        - Second half → form slides up; batch summary settles in
+        Independent of where #batches sits in the left column.
+      */
+      const leftRect = leftCol.getBoundingClientRect();
+      const stickyTravel = Math.max(
+        1,
+        leftCol.offsetHeight - Math.max(measuredBatch, formH),
+      );
+      const scrolledPast = Math.min(
+        stickyTravel,
+        Math.max(0, stickyTop - leftRect.top),
+      );
+      const progress = scrolledPast / stickyTravel;
+
+      if (progress <= 0.5) {
         setExitOffset(0);
-      } else if (batchesTop <= stickyTop) {
-        setExitOffset(formH);
       } else {
-        setExitOffset(stickyTop + formH - batchesTop);
+        const handoff = (progress - 0.5) / 0.5;
+        setExitOffset(formH * Math.min(1, Math.max(0, handoff)));
       }
     }
 
@@ -98,6 +114,7 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
     });
     if (formWrapRef.current) ro.observe(formWrapRef.current);
     if (batchWrapRef.current) ro.observe(batchWrapRef.current);
+    if (leftColRef.current) ro.observe(leftColRef.current);
 
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
@@ -109,7 +126,7 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
       window.removeEventListener("resize", update);
       mq.removeEventListener("change", update);
     };
-  }, [stickyTop, formBlockHeight]);
+  }, [stickyTop, formBlockHeight, batchHeight]);
 
   const stackHeight = formBlockHeight + batchHeight;
   const visibleHeight =
@@ -132,23 +149,23 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
         </div>
 
         <div className="mt-6 grid grid-cols-1 items-start gap-6 sm:mt-7 lg:mt-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.85fr)] lg:items-stretch lg:gap-7 xl:gap-8">
-          <div className="flex min-w-0 flex-col gap-6 sm:gap-7">
+          <div ref={leftColRef} className="flex min-w-0 flex-col gap-6 sm:gap-7">
             <CourseCurriculumBlock data={data.curriculum} />
-            <CourseAboutCertificationBlock data={data.aboutCertification} />
-            <CourseObjectivesBlock data={data.objectives} />
             <CourseBatchesBlock
               data={data.batches}
               quantity={quantity}
               onQuantityChange={setQuantity}
             />
+            <CourseAboutCertificationBlock data={data.aboutCertification} />
+            <CourseObjectivesBlock data={data.objectives} />
             <CourseExamGuideBlock data={data.examGuide} />
             <CourseTestBlock data={data.test} />
             <CourseFaqBlock data={data.faq} />
           </div>
 
           {/*
-            Form sticks until left-side batches approach, then scrolls up in sync
-            with page scroll; batch card settles into the sticky slot.
+            Form sticks for the first ~50% of left-column scroll, then hands
+            off to the batch summary for the remaining ~50%.
           */}
           <aside className="relative min-w-0 lg:h-full">
             <div
