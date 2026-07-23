@@ -80,8 +80,9 @@ export default async function HeroSection() {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-110 sm:max-w-160 lg:max-w-230">
-          <div className="relative aspect-700/600 md:aspect-920/700 w-full">
+        {/* mt + image top inset absorb scale-[1.08] upward overflow so head clears trusted row */}
+        <div className="relative mx-auto mt-6 w-full max-w-110 sm:mt-8 sm:max-w-160 lg:mt-10 lg:max-w-230">
+          <div className="relative aspect-700/600 w-full md:aspect-920/700">
             <div className="pointer-events-none absolute inset-0 z-0 flex items-end justify-center">
               <Image
                 src="/images/hero/decor-vector.svg"
@@ -92,7 +93,7 @@ export default async function HeroSection() {
               />
             </div>
 
-            <div className="absolute inset-x-[12%] bottom-0 top-0 z-10 flex items-end justify-center sm:inset-x-[14%] lg:inset-x-[15%]">
+            <div className="absolute inset-x-[12%] top-[8%] bottom-0 z-10 flex items-end justify-center sm:inset-x-[14%] lg:inset-x-[15%]">
               <Image
                 src="/images/hero/hero-img.png"
                 alt="Smiling student pointing upward while wearing a backpack"

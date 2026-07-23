@@ -60,7 +60,6 @@ export async function getCourseHeroData(
       "Covers the Scaled Agile Framework, SAFe principles, Lean-Agile mindset, and business agility",
       "Includes SAFe Agilist certification exam fee and SAFe Studio learning access",
       "Expert-led training by SAFe certified instructors",
-      "Hands-on AI-powered learning experience",
     ],
     pricingCard: {
       image: "/images/course-detail/hero.jpg",

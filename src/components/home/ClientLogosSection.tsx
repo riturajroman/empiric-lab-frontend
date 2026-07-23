@@ -1,7 +1,9 @@
 import Image from "next/image";
 import { getClientLogos } from "@/data/home";
 
+/** Display size — keep width/height props in sync so Next.js won’t warn. */
 const LOGO_WIDTH = 250;
+const LOGO_HEIGHT = 80;
 
 export default async function ClientLogosSection() {
   const logos = await getClientLogos();
@@ -21,10 +23,9 @@ export default async function ClientLogosSection() {
               src={logo.src}
               alt={logo.name}
               width={LOGO_WIDTH}
-              height={LOGO_WIDTH}
+              height={LOGO_HEIGHT}
               sizes={`${LOGO_WIDTH}px`}
-              className="h-auto shrink-0 object-contain object-center"
-              style={{ width: LOGO_WIDTH, height: "auto" }}
+              className="shrink-0 object-contain object-center"
             />
           ))}
         </div>
