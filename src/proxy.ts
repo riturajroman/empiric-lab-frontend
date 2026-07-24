@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { getLegacyCourseRedirects } from "@/data/courseIdentity";
 
 /**
  * TEMP — client preview only.
  * Keeps home + course pages public; everything else → `/`.
  * Delete this file later to restore all pages.
+ *
+ * IMPORTANT: Do not use hostname === "localhost" to skip the gate.
+ * Behind nginx/PM2 the app often receives Host 127.0.0.1, which
+ * incorrectly disabled the gate on production (bhavyawebteam.com).
  */
 const ALLOWED_PREFIXES = [
   "/courses",
@@ -15,21 +18,34 @@ const ALLOWED_PREFIXES = [
   "/kanban",
 ];
 
-const LEGACY_COURSE_REDIRECTS = new Map(
-  getLegacyCourseRedirects().map((entry) => [entry.from, entry.to]),
-);
+/** Old short course URLs → SEO-friendly canonical paths */
+const LEGACY_COURSE_REDIRECTS: Record<string, string> = {
+  "/safe/ai-empowered-safe-agilist":
+    "/safe/ai-empowered-leading-safe-agilist-certification-training",
+  "/safe/ai-empowered-safe-scrum-master":
+    "/safe/ai-empowered-safe-scrum-master-certification-training",
+  "/safe/ai-empowered-popm":
+    "/safe/ai-empowered-safe-popm-certification-training",
+  "/pmi/pmp": "/pmi/pmp-certification-training",
+  "/pmi/dal": "/pmi/disciplined-agile-leadership-dal-certification-training",
+  "/pmi/daf": "/pmi/disciplined-agile-foundations-daf-certification-training",
+  "/kanban/kanban-system-design":
+    "/kanban/kanban-system-design-ksd-certification-training",
+  "/kanban/scrum-better-with-kanban":
+    "/kanban/scrum-better-with-kanban-sbk-certification-training",
+  "/agile/icp-acc": "/agile/agile-coaching-icp-acc-certification-training",
+};
 
 export function proxy(request: NextRequest) {
-  const host = request.nextUrl.hostname;
   const { pathname } = request.nextUrl;
 
-  const legacyTarget = LEGACY_COURSE_REDIRECTS.get(pathname);
+  const legacyTarget = LEGACY_COURSE_REDIRECTS[pathname];
   if (legacyTarget) {
     return NextResponse.redirect(new URL(legacyTarget, request.url), 308);
   }
 
-  // Skip preview gate on local dev
-  if (host === "localhost" || host === "127.0.0.1") {
+  // Only skip the preview gate during local `next dev`
+  if (process.env.NODE_ENV === "development") {
     return NextResponse.next();
   }
 
