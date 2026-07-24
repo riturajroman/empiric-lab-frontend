@@ -40,7 +40,7 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
       }}
     >
       <div className="px-5 pt-7 pb-5 sm:px-6">
-        <h3 className="text-center font-heading text-2xl font-bold text-black">
+        <h3 className="text-center font-heading text-xl font-bold text-black">
           {data.title}
         </h3>
 

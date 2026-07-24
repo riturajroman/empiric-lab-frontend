@@ -90,7 +90,7 @@ export default async function Footer() {
             </span>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-8 sm:mt-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 lg:gap-6 xl:gap-8">
+          <div className="mt-8 grid grid-cols-1 gap-8 sm:mt-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 xl:gap-8">
             {data.learningPaths.map((group) => (
               <FooterLinkColumn
                 key={group.id}
