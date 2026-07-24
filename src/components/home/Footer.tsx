@@ -49,7 +49,7 @@ export default async function Footer() {
             <h3 className="border-b border-[#131822]/80 pb-2 text-base font-semibold text-black">
               Connect
             </h3>
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+            <div className="flex flex-wrap gap-2.5 sm:gap-3">
               {data.socialLinks.map((social) => (
                 <a
                   key={social.id}
@@ -57,7 +57,7 @@ export default async function Footer() {
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex size-10 items-center justify-center rounded-xl bg-[#E7E8E9] transition hover:bg-secondary-300/40 sm:size-11"
+                  className="flex size-10 items-center justify-center rounded-xl bg-[#E7E8E9] transition hover:bg-secondary-300/40 hover:scale-105 sm:size-11"
                 >
                   <Image
                     src={social.icon}

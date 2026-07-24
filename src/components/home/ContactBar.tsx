@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getFooterData } from "@/data/home";
+import FloatingActions from "./FloatingActions";
 
 /**
  * Fixed bottom contact strip — 3 equal columns in the container.
@@ -13,6 +14,8 @@ export default async function ContactBar() {
     <>
       {/* Reserve space so page content isn’t covered by the fixed bar */}
       <div className="h-10 sm:h-11" aria-hidden />
+
+      <FloatingActions />
 
       <section
         aria-label="Contact"
@@ -29,10 +32,10 @@ export default async function ContactBar() {
           }}
         />
 
-        <div className="container relative z-1 grid h-full grid-cols-3">
+        <div className="container relative z-1 grid h-full grid-cols-2 sm:grid-cols-3">
           <a
             href={`mailto:${copyrightContacts.email}`}
-            className="flex min-w-0 items-center gap-1.5 text-xs font-bold transition hover:opacity-85 sm:gap-2.5 sm:text-sm"
+            className="hidden min-w-0 items-center gap-1.5 text-xs font-bold transition hover:opacity-85 sm:flex sm:gap-2.5 sm:text-sm"
           >
             <Image
               src="/images/footer/icon-mail.svg"

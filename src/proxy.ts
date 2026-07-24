@@ -16,6 +16,8 @@ const ALLOWED_PREFIXES = [
   "/safe",
   "/pmi",
   "/kanban",
+  "/about-us",
+  "/about-founder",
 ];
 
 /** Old short course URLs → SEO-friendly canonical paths */
@@ -34,6 +36,7 @@ const LEGACY_COURSE_REDIRECTS: Record<string, string> = {
   "/kanban/scrum-better-with-kanban":
     "/kanban/scrum-better-with-kanban-sbk-certification-training",
   "/agile/icp-acc": "/agile/agile-coaching-icp-acc-certification-training",
+  "/Customer-Grievance": "/customer-grievance",
 };
 
 export function proxy(request: NextRequest) {
