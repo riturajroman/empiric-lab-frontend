@@ -8,6 +8,8 @@ import type {
   CategoryPageData,
   CoursesMegaMenuData,
 } from "@/types/category";
+import { COURSE_IDENTITIES } from "@/data/courseIdentity";
+import { getCourseListingDate, getCourseOffer } from "@/data/courseOffers";
 import type { Course } from "@/types/home";
 
 export const COURSE_CATEGORY_SLUGS = [
@@ -68,75 +70,17 @@ type CatalogCourse = {
   originalPrice?: number;
 };
 
-const COURSE_CATALOG: CatalogCourse[] = [
-  // SAFe
-  {
-    slug: "ai-empowered-safe-agilist",
-    title: "AI-Empowered SAFe Agilist Certification",
-    category: "safe",
-    trainingDuration: "2 Days Training",
-  },
-  {
-    slug: "ai-empowered-safe-scrum-master",
-    title: "AI-Empowered SAFe Scrum Master (SSM) Certification",
-    category: "safe",
-    trainingDuration: "2 Days Training",
-  },
-  {
-    slug: "ai-empowered-popm",
-    title: "AI-Empowered POPM Certification Training",
-    category: "safe",
-    trainingDuration: "2 Days Training",
-  },
-  // PMI
-  {
-    slug: "pmp",
-    title: "PMP Certification Training",
-    category: "pmi",
-    trainingDuration: "35 Hours Training",
-  },
-  {
-    slug: "dal",
-    title: "Disciplined Agile Leadership (DAL) Certification",
-    category: "pmi",
-    trainingDuration: "2 Days Training",
-  },
-  {
-    slug: "daf",
-    title: "Disciplined Agile Foundations (DAF) Certification",
-    category: "pmi",
-    trainingDuration: "2 Days Training",
-  },
-  // Kanban
-  {
-    slug: "kanban-system-design",
-    title: "Kanban System Design",
-    category: "kanban",
-    trainingDuration: "2 Days Training",
-  },
-  {
-    slug: "scrum-better-with-kanban",
-    title: "Scrum Better with Kanban",
-    category: "kanban",
-    trainingDuration: "1 Day Training",
-  },
-  // Agile
-  {
-    slug: "icp-acc",
-    title: "ICP-ACC Agile Coaching",
-    category: "agile",
-    trainingDuration: "3 Days Training",
-  },
-];
+const COURSE_CATALOG: CatalogCourse[] = COURSE_IDENTITIES.map((course) => ({
+  slug: course.slug,
+  title: course.title,
+  category: course.category,
+  trainingDuration: course.trainingDuration,
+}));
 
 const DEFAULT_COURSE_META = {
   image: "/images/courses/course-photo.jpg",
-  date: "15 February 2025",
-  bonusLabel: "Bonus:",
   trainingDuration: "2 Days Training",
-  rating: 4,
-  price: 35400,
-  originalPrice: 65999,
+  rating: 5,
 };
 
 export function courseHref(category: string, slug: string): string {
@@ -157,19 +101,22 @@ export async function getCategoryMeta(
 export async function getCategoryCourses(category: string): Promise<Course[]> {
   if (!isCourseCategorySlug(category)) return [];
 
-  return COURSE_CATALOG.filter((c) => c.category === category).map((c) => ({
-    id: c.slug,
-    slug: c.slug,
-    title: c.title,
-    category: c.category,
-    image: c.image ?? DEFAULT_COURSE_META.image,
-    date: c.date ?? DEFAULT_COURSE_META.date,
-    bonusLabel: c.bonusLabel ?? DEFAULT_COURSE_META.bonusLabel,
-    trainingDuration: c.trainingDuration ?? DEFAULT_COURSE_META.trainingDuration,
-    rating: c.rating ?? DEFAULT_COURSE_META.rating,
-    price: c.price ?? DEFAULT_COURSE_META.price,
-    originalPrice: c.originalPrice ?? DEFAULT_COURSE_META.originalPrice,
-  }));
+  return COURSE_CATALOG.filter((c) => c.category === category).map((c) => {
+    const offer = getCourseOffer(c.slug);
+    return {
+      id: c.slug,
+      slug: c.slug,
+      title: c.title,
+      category: c.category,
+      image: c.image ?? DEFAULT_COURSE_META.image,
+      date: c.date ?? getCourseListingDate(c.slug),
+      bonusLabel: c.bonusLabel ?? offer.bonusLabel,
+      trainingDuration: c.trainingDuration ?? DEFAULT_COURSE_META.trainingDuration,
+      rating: c.rating ?? DEFAULT_COURSE_META.rating,
+      price: c.price ?? offer.price,
+      originalPrice: c.originalPrice ?? offer.originalPrice,
+    };
+  });
 }
 
 export async function getCourseInCategory(
@@ -177,8 +124,10 @@ export async function getCourseInCategory(
   courseSlug: string,
 ): Promise<Course | null> {
   if (!isCourseCategorySlug(category)) return null;
+  const { resolveCourseSlug } = await import("@/data/courseIdentity");
+  const canonicalSlug = resolveCourseSlug(courseSlug);
   const courses = await getCategoryCourses(category);
-  return courses.find((c) => c.slug === courseSlug) ?? null;
+  return courses.find((c) => c.slug === canonicalSlug) ?? null;
 }
 
 /** Live All Courses mega menu — categories + courses from the catalog. */

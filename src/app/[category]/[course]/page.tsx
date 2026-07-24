@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
@@ -13,6 +13,8 @@ import {
   getCourseInCategory,
   isCourseCategorySlug,
 } from "@/data/category";
+import { getCourseContentBySlug } from "@/data/courseContentBySlug";
+import { getCourseIdentity, resolveCourseSlug } from "@/data/courseIdentity";
 
 type PageProps = {
   params: Promise<{ category: string; course: string }>;
@@ -24,17 +26,36 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category, course: courseSlug } = await params;
+  const identity = getCourseIdentity(courseSlug);
   const course = await getCourseInCategory(category, courseSlug);
-  if (!course) {
+  if (!course || !identity) {
     return {
-      title: "Course | Empiric",
+      title: "Course | Empiric Management Solutions",
       description: "Explore Empiric certification training courses.",
     };
   }
 
+  const content = getCourseContentBySlug(course.slug);
+
   return {
-    title: `${course.title} | Empiric Management Solutions`,
-    description: `Enroll in ${course.title} with Empiric Management Solutions.`,
+    title: `${identity.title} | Empiric Management Solutions`,
+    description: identity.seoDescription,
+    alternates: {
+      canonical: `/${identity.category}/${identity.slug}`,
+    },
+    openGraph: {
+      title: identity.title,
+      description: identity.seoDescription,
+      url: `/${identity.category}/${identity.slug}`,
+      type: "website",
+      images: [{ url: identity.certificateImage, alt: identity.certificateImageAlt }],
+    },
+    keywords: [
+      identity.title,
+      content?.credential,
+      `${identity.category} certification training`,
+      "Empiric Management Solutions",
+    ].filter(Boolean) as string[],
   };
 }
 
@@ -42,7 +63,15 @@ export default async function CourseInnerPage({ params }: PageProps) {
   const { category, course: courseSlug } = await params;
   if (!isCourseCategorySlug(category)) notFound();
 
-  const course = await getCourseInCategory(category, courseSlug);
+  const identity = getCourseIdentity(courseSlug);
+  if (!identity || identity.category !== category) notFound();
+
+  const canonicalSlug = resolveCourseSlug(courseSlug);
+  if (courseSlug !== canonicalSlug) {
+    redirect(`/${category}/${canonicalSlug}`);
+  }
+
+  const course = await getCourseInCategory(category, canonicalSlug);
   if (!course) notFound();
 
   return (

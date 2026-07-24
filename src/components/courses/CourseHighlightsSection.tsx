@@ -12,13 +12,13 @@ export default async function CourseHighlightsSection({
   return (
     <section className="relative overflow-hidden bg-gray-100">
       <div className="container relative py-12 sm:py-14 lg:py-16">
-        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)] lg:gap-10 xl:gap-12">
+        <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]">
           <div className="relative min-w-0">
             <span className="inline-flex w-fit items-center rounded-full border border-primary-700 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-primary-700 sm:text-xs">
               {data.badge}
             </span>
 
-            <h2 className="mt-4 font-heading text-[28px] leading-none font-bold tracking-tight text-base-700 uppercase sm:mt-5 sm:text-4xl lg:text-[42px] xl:text-[46px]">
+            <h2 className="mt-4 font-heading text-[28px] leading-none font-bold tracking-tight capitalize text-base-700 sm:mt-5 sm:text-4xl">
               {data.heading}
             </h2>
 

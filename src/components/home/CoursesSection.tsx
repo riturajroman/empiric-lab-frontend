@@ -10,7 +10,7 @@ export default async function CoursesSection() {
       <div className="container flex flex-col items-center gap-4 text-center">
         <SectionBadge>OUR COURSES</SectionBadge>
         <h2 className="font-heading text-3xl font-bold text-black sm:text-4xl">
-          EXPLORE OUR ALL POPULAR COURSES
+          Explore Our All Popular Courses
         </h2>
       </div>
 

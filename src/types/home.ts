@@ -63,7 +63,8 @@ export type WhoWeArePerk = {
 export type WhoWeAreData = {
   eyebrow: string;
   heading: string;
-  description: string;
+  paragraphs: string[];
+  featuresHeading: string;
   features: WhoWeAreFeature[];
   ctaLabel: string;
   ctaHref: string;

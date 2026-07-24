@@ -50,7 +50,9 @@ export default function CourseCertificateCard({ data }: { data: CourseCertificat
     setHint("");
 
     const pageUrl = window.location.href;
-    const fileName = "safe-agilist-certificate.png";
+    const fileName =
+      data.image.split("/").pop()?.replace(/\s+/g, "-") ||
+      "course-certificate.png";
 
     try {
       const file = await getCertificateFile(data.image, fileName);
@@ -107,16 +109,18 @@ export default function CourseCertificateCard({ data }: { data: CourseCertificat
 
   return (
     <aside className="flex w-full flex-col overflow-hidden rounded-[21px] bg-linear-to-b from-[#CDE2FF]/55 via-white to-white">
-      <div className="relative aspect-410/308 w-full shrink-0">
-        <Image
-          src={data.image}
-          alt={data.imageAlt}
-          fill
-          sizes="(min-width: 1024px) 410px, (min-width: 768px) 40vw, 100vw"
-          className="object-cover object-top"
-          priority={false}
-          loading="eager"
-        />
+      <div className="relative aspect-410/308 w-full shrink-0 bg-[#E8F1FC]">
+        <div className="absolute inset-3 sm:inset-4">
+          <Image
+            src={data.image}
+            alt={data.imageAlt}
+            fill
+            sizes="(min-width: 1024px) 410px, (min-width: 768px) 40vw, 100vw"
+            className="object-contain object-center"
+            priority={false}
+            loading="eager"
+          />
+        </div>
       </div>
 
       <div className="flex flex-col gap-2 px-5 pt-4 pb-5 sm:px-6 sm:pt-5 sm:pb-6">

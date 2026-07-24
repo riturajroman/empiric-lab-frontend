@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import Button from "@/components/ui/Button";
 import SectionBadge from "@/components/ui/SectionBadge";
+import WhoWeAreDescription from "@/components/home/WhoWeAreDescription";
 import { getWhoWeAreData } from "@/data/home";
 
 /**
@@ -79,7 +80,7 @@ export default async function WhoWeAreSection() {
         <div className="absolute inset-0 bg-primary-700/88" />
       </div>
 
-      <div className="relative mx-auto grid container items-center gap-10 px-5 sm:px-8 md:grid-cols-2 md:gap-14 md:px-10">
+      <div className="relative mx-auto grid container gap-4 px-5 sm:px-8 md:grid-cols-2 md:px-10">
         {/*
           Pixel-mapped from frontend/who-we-are.jpg (equal photo frames):
           Bottom  left 7.7%  top 23.2%
@@ -149,22 +150,25 @@ export default async function WhoWeAreSection() {
           </SectionBadge>
 
           <div className="flex flex-col gap-3 sm:gap-4">
-            <h2 className="font-heading text-[1.875rem] leading-[1.15] font-bold tracking-wide uppercase sm:text-4xl lg:text-[2.5rem]">
+            <h2 className="font-heading text-[1.875rem] leading-[1.15] font-bold tracking-wide sm:text-4xl lg:text-[2.5rem]">
               {data.heading}
             </h2>
-            <p className="text-base leading-7 text-white sm:text-lg sm:leading-8">
-              {data.description}
-            </p>
+            <WhoWeAreDescription paragraphs={data.paragraphs} />
           </div>
 
-          <ul className="grid w-full grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 sm:gap-y-4">
-            {data.features.map((feature) => (
-              <li key={feature.id} className="flex items-center gap-2.5 text-base sm:text-lg">
-                <FeatureCheckIcon />
-                <span>{feature.label}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="flex w-full flex-col gap-3 sm:gap-4">
+            <h3 className="font-heading text-lg leading-snug font-semibold tracking-wide sm:text-xl">
+              {data.featuresHeading}
+            </h3>
+            <ul className="grid w-full grid-cols-1 gap-y-3">
+              {data.features.map((feature) => (
+                <li key={feature.id} className="flex items-start gap-2.5 text-base sm:items-center sm:text-lg">
+                  <FeatureCheckIcon />
+                  <span>{feature.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
           <Button href={data.ctaHref} className="mt-1">
             {data.ctaLabel}

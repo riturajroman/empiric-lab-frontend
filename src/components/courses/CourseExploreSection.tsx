@@ -13,7 +13,7 @@ export default async function CourseExploreSection() {
         </span>
 
         <h2 className="mt-5 font-heading text-3xl font-bold tracking-tight text-black sm:text-4xl">
-          EXPLORE OUR ALL POPULAR COURSES
+          Explore Our All Popular Courses
         </h2>
 
         <div className="mt-10 grid grid-cols-1 items-start gap-6 sm:mt-12 md:grid-cols-2 md:gap-7 xl:grid-cols-3 xl:gap-8">

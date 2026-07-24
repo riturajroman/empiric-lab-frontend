@@ -2,10 +2,16 @@
  * Course page content getters.
  *
  * Per-course copy comes from `courseContentBySlug.ts` (docs + missing sections).
- * Shared chrome (batches, inquiry form, certificate shell, SAFe exam/test defaults)
- * stays here so layout/components do not change.
+ * Per-course price / trainer / batch schedules come from `courseOffers.ts`.
+ * Shared chrome (inquiry form, certificate shell, SAFe exam defaults) stays here.
  */
 import { getCourseContentBySlug, type CoursePageContent } from "@/data/courseContentBySlug";
+import {
+  buildCourseBatchesSection,
+  buildCourseBatchSummary,
+  getCourseOffer,
+} from "@/data/courseOffers";
+import { getCourseCertificateMedia, resolveCourseSlug } from "@/data/courseIdentity";
 import type {
   CourseBodyData,
   CourseHeroData,
@@ -13,54 +19,8 @@ import type {
   CourseNextStepCtaData,
 } from "@/types/courses";
 
-const SHARED_BATCHES = {
-  badge: "Batch Schedule",
-  title: "RUNNING BATCHES",
-  batches: [
-    {
-      id: "batch-1",
-      timingBadge: "Weekday",
-      discountBadge: "46% OFF",
-      dateRange: "Aug 11 – Aug 12",
-      timeRange: "IST 10:00 AM – 06:00 PM",
-      modeLabel: "Online Classroom",
-      batchTypeLabel: "Weekday Batch",
-      trainerName: "Surya R Gandi",
-      price: 35400,
-      originalPrice: 65999,
-      emiLabel: "EMI from ₹5,900/month",
-      downloadLabel: "Download Curriculum",
-      downloadHref: "#curriculum-download",
-      enrollLabel: "Enroll Now",
-      enrollHref: "#enroll",
-    },
-    {
-      id: "batch-2",
-      timingBadge: "Weekend",
-      discountBadge: "46% OFF",
-      dateRange: "Aug 16 – Aug 17",
-      timeRange: "IST 09:30 AM – 05:30 PM",
-      modeLabel: "Online Classroom",
-      batchTypeLabel: "Weekend Batch",
-      trainerName: "Surya R Gandi",
-      price: 35400,
-      originalPrice: 65999,
-      emiLabel: "EMI from ₹5,900/month",
-      downloadLabel: "Download Curriculum",
-      downloadHref: "#curriculum-download",
-      enrollLabel: "Enroll Now",
-      enrollHref: "#enroll",
-    },
-  ],
-} as const;
-
 const SHARED_CERTIFICATE = {
-  image: "/images/course-detail/certificate.png",
-  imageAlt: "Course completion certificate preview",
   ctaLabel: "Shareable on LinkedIn",
-  shareTitle: "Certification Achieved",
-  shareMessage:
-    "Proud to share my certification from Empiric Management Solutions! #Agile #Certification #Learning",
 };
 
 const SHARED_INQUIRY = {
@@ -84,23 +44,6 @@ const SHARED_INQUIRY = {
   privacyLabel: "Privacy and Policy",
   privacyHref: "/privacy-policy",
   submitLabel: "Talk to advisor",
-};
-
-const SHARED_BATCH_SUMMARY = {
-  timingBadge: "Weekday",
-  discountBadge: "46% OFF",
-  dateRange: "Aug 11 – Aug 12",
-  timeRange: "10:00 AM – 06:00 PM IST",
-  modeLabel: "Online Classroom",
-  batchTypeLabel: "Weekday Batch",
-  instructorName: "Surya R Gandi",
-  price: 35400,
-  originalPrice: 65999,
-  emiLabel: "EMI from ₹5,900/month",
-  enrollLabel: "Enroll Now",
-  enrollHref: "#enroll",
-  viewDatesLabel: "View all Schedules",
-  viewDatesHref: "#batches",
 };
 
 /** SAFe exam guide — shared across all SAFe courses (client reply). */
@@ -315,6 +258,7 @@ export async function getCourseHeroData(
   const content =
     (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
     fallbackContent(courseLabel);
+  const offer = getCourseOffer(resolveCourseSlug(courseSlug));
 
   return {
     breadcrumbs: [
@@ -322,7 +266,7 @@ export async function getCourseHeroData(
       { id: category, label: categoryLabel, href: categoryHref },
       {
         id: "current",
-        label: courseLabel,
+        label: content.title || courseLabel,
       },
     ],
     badge: content.badge,
@@ -374,8 +318,8 @@ export async function getCourseHeroData(
       imageAlt: "Professional reviewing analytics during live training",
       liveBadge: "LIVE, PRACTITIONER-LED TRAINING",
       feeLabel: "COURSE FEE",
-      price: 35400,
-      examFeeBadge: content.isSafe ? "Exam fee included" : "Certification pathway included",
+      price: offer.price,
+      examFeeBadge: offer.examFeeBadge,
       features: content.pricingFeatures,
       ctaLabel: "Check Schedule & Enroll",
       ctaHref: "#enroll",
@@ -435,7 +379,7 @@ export async function getCourseHighlightsData(
 
   return {
     badge: content.highlightBadge,
-    heading: "COURSE HIGHLIGHTS",
+    heading: "Course Highlights",
     items: content.highlightItems,
     glance: {
       title: content.glanceTitle,
@@ -449,23 +393,24 @@ export async function getCourseHighlightsData(
 export async function getCourseBodyData(
   courseSlug = "",
 ): Promise<CourseBodyData> {
+  const canonicalSlug = resolveCourseSlug(courseSlug);
   const content =
     (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
     fallbackContent("Certification Course");
+  const offer = getCourseOffer(canonicalSlug);
+  const certificateMedia = getCourseCertificateMedia(canonicalSlug);
 
   const examGuide = content.isSafe
     ? SAFE_EXAM_GUIDE
     : (content.examGuide ?? SAFE_EXAM_GUIDE);
 
-  const test = content.isSafe
-    ? SAFE_TEST
-    : {
-        ...SAFE_TEST,
-        ...(content.test ?? {}),
-        avatars: SAFE_TEST.avatars,
-        decorationImage: SAFE_TEST.decorationImage,
-        ctaHref: "#start-quiz",
-      };
+  const test = {
+    ...SAFE_TEST,
+    ...(content.test ?? {}),
+    avatars: SAFE_TEST.avatars,
+    decorationImage: SAFE_TEST.decorationImage,
+    ctaHref: "#start-quiz",
+  };
 
   return {
     tabs: BODY_TABS,
@@ -492,10 +437,7 @@ export async function getCourseBodyData(
       title: content.objectivesTitle,
       items: content.objectives,
     },
-    batches: {
-      ...SHARED_BATCHES,
-      batches: [...SHARED_BATCHES.batches],
-    },
+    batches: buildCourseBatchesSection(canonicalSlug),
     examGuide,
     test,
     faq: {
@@ -505,11 +447,13 @@ export async function getCourseBodyData(
     },
     certificate: {
       ...SHARED_CERTIFICATE,
-      shareTitle: content.shortTitle,
-      shareMessage: `Proud to share my ${content.shortTitle} credential from Empiric Management Solutions!`,
+      image: certificateMedia.image,
+      imageAlt: certificateMedia.imageAlt,
+      shareTitle: content.title,
+      shareMessage: `Proud to share my ${content.title} credential from Empiric Management Solutions! ${offer.shareHashtags}`,
     },
     inquiryForm: SHARED_INQUIRY,
-    batchSummary: SHARED_BATCH_SUMMARY,
+    batchSummary: buildCourseBatchSummary(canonicalSlug),
   };
 }
 
@@ -519,14 +463,14 @@ export async function getCourseNextStepCtaData(
   const content =
     (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
     fallbackContent("Certification");
+  const offer = getCourseOffer(courseSlug);
 
   return {
     eyebrow: "TAKE THE NEXT STEP",
     titleBefore: "Ready to Prepare for Your ",
     titleHighlight: content.nextStepHighlight,
     titleAfter: " Certification?",
-    description:
-      "Explore upcoming live batches or speak with a course advisor to find the right schedule for your goals.",
+    description: offer.nextStepDescription,
     primaryCta: { label: "View Upcoming Batch", href: "#batches" },
     secondaryCta: { label: "View all Schedules", href: "#batches" },
     image: "/images/course-detail/cta-person-original.png",

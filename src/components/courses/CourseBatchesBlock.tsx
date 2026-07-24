@@ -23,7 +23,7 @@ export default function CourseBatchesBlock({ data }: CourseBatchesBlockProps) {
   return (
     <section id="batches" className="scroll-mt-24.5">
       <span className={SECTION_LABEL_NEUTRAL}>{data.badge}</span>
-      <h2 className="mt-3 font-heading text-2xl font-bold tracking-tight text-black uppercase sm:text-[28px] lg:text-[32px]">
+      <h2 className="mt-3 font-heading text-2xl font-bold tracking-tight text-black sm:text-[28px] lg:text-[32px]">
         {data.title}
       </h2>
 

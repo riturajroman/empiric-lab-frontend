@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getLegacyCourseRedirects } from "@/data/courseIdentity";
 
 /**
  * TEMP — client preview only.
@@ -14,14 +15,23 @@ const ALLOWED_PREFIXES = [
   "/kanban",
 ];
 
+const LEGACY_COURSE_REDIRECTS = new Map(
+  getLegacyCourseRedirects().map((entry) => [entry.from, entry.to]),
+);
+
 export function proxy(request: NextRequest) {
   const host = request.nextUrl.hostname;
+  const { pathname } = request.nextUrl;
+
+  const legacyTarget = LEGACY_COURSE_REDIRECTS.get(pathname);
+  if (legacyTarget) {
+    return NextResponse.redirect(new URL(legacyTarget, request.url), 308);
+  }
+
   // Skip preview gate on local dev
   if (host === "localhost" || host === "127.0.0.1") {
     return NextResponse.next();
   }
-
-  const { pathname } = request.nextUrl;
 
   if (pathname === "/") return NextResponse.next();
 

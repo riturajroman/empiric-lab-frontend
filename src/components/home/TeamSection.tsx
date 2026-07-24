@@ -19,7 +19,7 @@ export default async function TeamSection() {
       />
 
       <div className="relative z-1 mx-auto container px-5 sm:px-8 lg:px-10">
-        <h2 className="text-center font-heading text-3xl font-bold tracking-wide text-black uppercase sm:text-4xl">
+        <h2 className="text-center font-heading text-3xl font-bold tracking-wide text-black sm:text-4xl">
           Meet Our Team
         </h2>
 

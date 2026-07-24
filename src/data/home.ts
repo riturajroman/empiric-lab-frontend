@@ -84,17 +84,22 @@ export async function getClientLogos(): Promise<ClientLogo[]> {
 export async function getWhoWeAreData(): Promise<WhoWeAreData> {
   return {
     eyebrow: "About Us",
-    heading: "Who Are We ?",
-    description:
-      "Become a part of our passionate educator community and share your expertise with learners worldwide. As an instructor, you’ll create engaging courses, guide students, and help shape their personal and professional success",
-    features: [
-      { id: "flexible-hours", label: "Flexible Teaching Hours" },
-      { id: "work-remotely", label: "Work Remotely" },
-      { id: "global-learners", label: "Access to Global Learners" },
-      { id: "compensation", label: "Competitive Compensation" },
+    heading: "Who Are We?",
+    paragraphs: [
+      "Empiric Management Solutions is a trusted global provider of professional training, certification, and consulting services. We help individuals, teams, and organizations build future-ready skills through internationally recognized certification programs, practical learning experiences, and expert-led coaching.",
+      "Our mission is to bridge the gap between knowledge and real-world application by delivering high-quality learning solutions that drive career advancement, organizational agility, and business transformation.",
+      "From Agile and Project Management to Leadership, AI, DevOps, and Digital Transformation, our programs are designed to deliver measurable business value and lasting professional growth.",
     ],
-    ctaLabel: "Join Now",
-    ctaHref: "/become-an-instructor",
+    featuresHeading: "Globally Recognized Certification Training",
+    features: [
+      { id: "expertise", label: "25+ Years of Combined Industry Expertise" },
+      { id: "trainers", label: "Certified Trainers & Industry Consultants" },
+      { id: "corporate", label: "Corporate Learning & Digital Transformation" },
+      { id: "flexible", label: "Flexible Online, Classroom & Onsite Training" },
+      { id: "hands-on", label: "Practical, Hands-on Learning Experience" },
+    ],
+    ctaLabel: "Contact Us",
+    ctaHref: "/contact-us",
     perks: [
       { id: "best-mentors", icon: "/images/whoweare/icon-people.svg", title: "BEST", subtitle: "Mentors" },
       { id: "video-lessons", icon: "/images/whoweare/icon-video-1.svg", title: "VIDEO", subtitle: "Lessons" },
@@ -475,19 +480,20 @@ export async function getFooterData(): Promise<FooterData> {
         heading: "SAFe",
         links: [
           {
-            id: "ai-empowered-safe-agilist",
-            label: "AI-Empowered SAFe Agilist Certification",
-            href: "/safe/ai-empowered-safe-agilist",
+            id: "ai-empowered-leading-safe-agilist-certification-training",
+            label: "AI-Empowered Leading SAFe® Agilist Certification Training",
+            href: "/safe/ai-empowered-leading-safe-agilist-certification-training",
           },
           {
-            id: "ai-empowered-safe-scrum-master",
-            label: "AI-Empowered SAFe Scrum Master (SSM)",
-            href: "/safe/ai-empowered-safe-scrum-master",
+            id: "ai-empowered-safe-scrum-master-certification-training",
+            label: "AI-Empowered SAFe® Scrum Master (SSM) Certification Training",
+            href: "/safe/ai-empowered-safe-scrum-master-certification-training",
           },
           {
-            id: "ai-empowered-popm",
-            label: "AI-Empowered POPM Certification Training",
-            href: "/safe/ai-empowered-popm",
+            id: "ai-empowered-safe-popm-certification-training",
+            label:
+              "AI-Empowered SAFe® Product Owner / Product Manager (POPM) Certification Training",
+            href: "/safe/ai-empowered-safe-popm-certification-training",
           },
         ],
       },
@@ -495,16 +501,20 @@ export async function getFooterData(): Promise<FooterData> {
         id: "pmi",
         heading: "PMI",
         links: [
-          { id: "pmp", label: "PMP Certification Training", href: "/pmi/pmp" },
           {
-            id: "dal",
-            label: "Disciplined Agile Leadership (DAL)",
-            href: "/pmi/dal",
+            id: "pmp-certification-training",
+            label: "Project Management Professional (PMP®) Certification Training",
+            href: "/pmi/pmp-certification-training",
           },
           {
-            id: "daf",
-            label: "Disciplined Agile Foundations (DAF)",
-            href: "/pmi/daf",
+            id: "disciplined-agile-leadership-dal-certification-training",
+            label: "Disciplined Agile® Leadership (DAL®) Certification Training",
+            href: "/pmi/disciplined-agile-leadership-dal-certification-training",
+          },
+          {
+            id: "disciplined-agile-foundations-daf-certification-training",
+            label: "Disciplined Agile® Foundations (DAF®) Certification Training",
+            href: "/pmi/disciplined-agile-foundations-daf-certification-training",
           },
         ],
       },
@@ -513,14 +523,14 @@ export async function getFooterData(): Promise<FooterData> {
         heading: "Kanban",
         links: [
           {
-            id: "kanban-system-design",
-            label: "Kanban System Design",
-            href: "/kanban/kanban-system-design",
+            id: "kanban-system-design-ksd-certification-training",
+            label: "Kanban System Design (KSD) Certification Training",
+            href: "/kanban/kanban-system-design-ksd-certification-training",
           },
           {
-            id: "scrum-better-with-kanban",
-            label: "Scrum Better with Kanban",
-            href: "/kanban/scrum-better-with-kanban",
+            id: "scrum-better-with-kanban-sbk-certification-training",
+            label: "Scrum Better with Kanban (SBK) Certification Training",
+            href: "/kanban/scrum-better-with-kanban-sbk-certification-training",
           },
         ],
       },
@@ -528,7 +538,11 @@ export async function getFooterData(): Promise<FooterData> {
         id: "agile",
         heading: "Agile",
         links: [
-          { id: "icp-acc", label: "ICP-ACC Agile Coaching", href: "/agile/icp-acc" },
+          {
+            id: "agile-coaching-icp-acc-certification-training",
+            label: "Agile Coaching (ICP-ACC) Certification Training",
+            href: "/agile/agile-coaching-icp-acc-certification-training",
+          },
         ],
       },
     ],
