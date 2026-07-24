@@ -13,6 +13,9 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in",
+  ),
   title: "Empiric Management Solutions | Educate. Empower. Enrich.",
   description:
     "Empiric offers instructor-led Agile, SAFe, Scrum, PMP, Kanban and AI training for professionals, teams, and organizations.",
