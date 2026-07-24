@@ -2,8 +2,12 @@ import { getCourseHighlightsData } from "@/data/courses";
 import CourseGlanceCard from "./CourseGlanceCard";
 import CourseHighlightList from "./CourseHighlightList";
 
-export default async function CourseHighlightsSection() {
-  const data = await getCourseHighlightsData();
+export default async function CourseHighlightsSection({
+  courseSlug = "",
+}: {
+  courseSlug?: string;
+}) {
+  const data = await getCourseHighlightsData(courseSlug);
 
   return (
     <section className="relative overflow-hidden bg-gray-100">

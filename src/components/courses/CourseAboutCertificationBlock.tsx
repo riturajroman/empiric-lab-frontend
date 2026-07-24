@@ -4,6 +4,10 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import type { CourseAboutCertificationData } from "@/types/courses";
 import {
+  AccordionViewMoreButton,
+  useExpandableItems,
+} from "./AccordionViewMore";
+import {
   ACCORDION_CONTENT,
   ACCORDION_ICON_WRAP,
   ACCORDION_ITEM,
@@ -22,6 +26,8 @@ export default function CourseAboutCertificationBlock({
   data: CourseAboutCertificationData;
 }) {
   const [openId, setOpenId] = useState(data.items[1]?.id ?? data.items[0]?.id ?? "");
+  const { visibleItems, expanded, needsToggle, remaining, toggle } =
+    useExpandableItems(data.items, 7);
 
   return (
     <section id="about-certification" className={CARD_SHELL}>
@@ -31,7 +37,7 @@ export default function CourseAboutCertificationBlock({
       </h2>
 
       <ul className={ACCORDION_LIST}>
-        {data.items.map((item) => {
+        {visibleItems.map((item) => {
           const isOpen = openId === item.id;
           return (
             <li key={item.id} className={ACCORDION_ITEM}>
@@ -43,11 +49,17 @@ export default function CourseAboutCertificationBlock({
               >
                 <span className={ACCORDION_TITLE}>{item.title}</span>
                 <span className={ACCORDION_ICON_WRAP}>
-                  {isOpen ? <X className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" strokeWidth={2.4} />}
+                  {isOpen ? (
+                    <X className="size-5" strokeWidth={2.4} />
+                  ) : (
+                    <Plus className="size-5" strokeWidth={2.4} />
+                  )}
                 </span>
               </button>
               <div
-                className={`${ACCORDION_PANEL} ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                className={`${ACCORDION_PANEL} ${
+                  isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                }`}
               >
                 <div className={ACCORDION_PANEL_INNER}>
                   <div className={ACCORDION_CONTENT}>{item.content}</div>
@@ -57,6 +69,14 @@ export default function CourseAboutCertificationBlock({
           );
         })}
       </ul>
+
+      {needsToggle && (
+        <AccordionViewMoreButton
+          expanded={expanded}
+          remaining={remaining}
+          onToggle={toggle}
+        />
+      )}
     </section>
   );
 }

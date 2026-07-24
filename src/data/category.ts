@@ -11,12 +11,10 @@ import type {
 import type { Course } from "@/types/home";
 
 export const COURSE_CATEGORY_SLUGS = [
-  "agile",
-  "scrum",
   "safe",
-  "devops",
-  "project-management",
-  "cloud",
+  "pmi",
+  "kanban",
+  "agile",
 ] as const;
 
 export type CourseCategorySlug = (typeof COURSE_CATEGORY_SLUGS)[number];
@@ -26,47 +24,33 @@ export function isCourseCategorySlug(value: string): value is CourseCategorySlug
 }
 
 const CATEGORY_META: Record<CourseCategorySlug, CategoryMeta> = {
-  agile: {
-    id: "agile",
-    slug: "agile",
-    label: "Agile",
-    description:
-      "Build agility across teams with practical Agile frameworks, coaching, and delivery practices.",
-  },
-  scrum: {
-    id: "scrum",
-    slug: "scrum",
-    label: "Scrum",
-    description:
-      "Master Scrum roles, events, and artifacts with industry-recognized certification training.",
-  },
   safe: {
     id: "safe",
     slug: "safe",
     label: "SAFe®",
     description:
-      "Scale Agile across the enterprise with official SAFe® certification courses.",
+      "Scale Agile across the enterprise with AI-empowered SAFe® certification courses.",
   },
-  devops: {
-    id: "devops",
-    slug: "devops",
-    label: "DevOps",
+  pmi: {
+    id: "pmi",
+    slug: "pmi",
+    label: "PMI",
     description:
-      "Accelerate delivery with DevOps culture, automation, and continuous improvement skills.",
+      "Lead projects and Agile transformations with PMI PMP®, DAF®, and DAL® certifications.",
   },
-  "project-management": {
-    id: "project-management",
-    slug: "project-management",
-    label: "Project Management",
+  kanban: {
+    id: "kanban",
+    slug: "kanban",
+    label: "Kanban",
     description:
-      "Lead projects with confidence through PMP and modern project management training.",
+      "Improve flow and delivery predictability with Kanban System Design and Scrum Better with Kanban.",
   },
-  cloud: {
-    id: "cloud",
-    slug: "cloud",
-    label: "Cloud",
+  agile: {
+    id: "agile",
+    slug: "agile",
+    label: "Agile",
     description:
-      "Upskill for cloud and AI-powered roles with practical, career-focused programs.",
+      "Build professional coaching skills with ICAgile ICP-ACC certification training.",
   },
 };
 
@@ -86,70 +70,63 @@ type CatalogCourse = {
 
 const COURSE_CATALOG: CatalogCourse[] = [
   // SAFe
-  { slug: "leading-safe", title: "Leading SAFe Certification", category: "safe" },
-  { slug: "safe-popm", title: "SAFe POPM Certification", category: "safe" },
-  { slug: "safe-scrum-master", title: "SAFe Scrum Master", category: "safe" },
   {
-    slug: "safe-advanced-scrum-master",
-    title: "SAFe Advanced Scrum Master",
+    slug: "ai-empowered-safe-agilist",
+    title: "AI-Empowered SAFe Agilist Certification",
     category: "safe",
-  },
-  { slug: "release-train-engineer", title: "Release Train Engineer", category: "safe" },
-  { slug: "pi-planning", title: "PI Planning Training", category: "safe" },
-  // Scrum
-  { slug: "certified-scrum-master", title: "Certified Scrum Master", category: "scrum" },
-  { slug: "cspo", title: "CSPO Certification", category: "scrum" },
-  { slug: "professional-scrum-master", title: "Professional Scrum Master", category: "scrum" },
-  {
-    slug: "professional-scrum-product-owner",
-    title: "Professional Scrum Product Owner",
-    category: "scrum",
+    trainingDuration: "2 Days Training",
   },
   {
-    slug: "scrum-master-career-accelerator",
-    title: "Scrum Master Career Accelerator",
-    category: "scrum",
+    slug: "ai-empowered-safe-scrum-master",
+    title: "AI-Empowered SAFe Scrum Master (SSM) Certification",
+    category: "safe",
+    trainingDuration: "2 Days Training",
   },
   {
-    slug: "product-owner-career-accelerator",
-    title: "Product Owner Career Accelerator",
-    category: "scrum",
+    slug: "ai-empowered-popm",
+    title: "AI-Empowered POPM Certification Training",
+    category: "safe",
+    trainingDuration: "2 Days Training",
+  },
+  // PMI
+  {
+    slug: "pmp",
+    title: "PMP Certification Training",
+    category: "pmi",
+    trainingDuration: "35 Hours Training",
+  },
+  {
+    slug: "dal",
+    title: "Disciplined Agile Leadership (DAL) Certification",
+    category: "pmi",
+    trainingDuration: "2 Days Training",
+  },
+  {
+    slug: "daf",
+    title: "Disciplined Agile Foundations (DAF) Certification",
+    category: "pmi",
+    trainingDuration: "2 Days Training",
+  },
+  // Kanban
+  {
+    slug: "kanban-system-design",
+    title: "Kanban System Design",
+    category: "kanban",
+    trainingDuration: "2 Days Training",
+  },
+  {
+    slug: "scrum-better-with-kanban",
+    title: "Scrum Better with Kanban",
+    category: "kanban",
+    trainingDuration: "1 Day Training",
   },
   // Agile
-  { slug: "icp-acc", title: "ICP-ACC Agile Coaching", category: "agile" },
-  { slug: "kanban-system-design", title: "Kanban System Design", category: "agile" },
   {
-    slug: "kanban-systems-improvement",
-    title: "Kanban Systems Improvement",
+    slug: "icp-acc",
+    title: "ICP-ACC Agile Coaching",
     category: "agile",
+    trainingDuration: "3 Days Training",
   },
-  { slug: "team-kanban-practitioner", title: "Team Kanban Practitioner", category: "agile" },
-  { slug: "scrum-better-with-kanban", title: "Scrum Better with Kanban", category: "agile" },
-  { slug: "agile-inner", title: "AI Empowered Agile Fundamentals", category: "agile" },
-  // Project Management
-  {
-    slug: "pmp-certification",
-    title: "PMP Certification Training",
-    category: "project-management",
-  },
-  // Cloud / AI
-  {
-    slug: "ai-powered-product-manager",
-    title: "AI Powered Product Manager",
-    category: "cloud",
-  },
-  { slug: "ai-for-scrum-masters", title: "AI for Scrum Masters", category: "cloud" },
-  { slug: "ai-for-product-owners", title: "AI for Product Owners", category: "cloud" },
-  { slug: "ai-for-project-managers", title: "AI for Project Managers", category: "cloud" },
-  {
-    slug: "ai-driven-sprint-planning",
-    title: "AI-Driven Sprint Planning",
-    category: "cloud",
-  },
-  { slug: "ai-for-agile-leaders", title: "AI for Agile Leaders", category: "cloud" },
-  // DevOps placeholders
-  { slug: "devops-fundamentals", title: "DevOps Fundamentals", category: "devops" },
-  { slug: "devops-inner", title: "DevOps Practitioner Training", category: "devops" },
 ];
 
 const DEFAULT_COURSE_META = {

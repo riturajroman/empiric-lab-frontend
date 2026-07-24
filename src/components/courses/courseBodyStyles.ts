@@ -64,7 +64,8 @@ export const ACCORDION_ITEM = "overflow-hidden border-b border-black/10 last:bor
 export const ACCORDION_TRIGGER =
   "flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors duration-200 hover:text-secondary-700 sm:py-5";
 
-export const ACCORDION_TITLE = "min-w-0 flex-1 font-heading text-base font-bold text-slate-900 sm:text-lg";
+export const ACCORDION_TITLE =
+  "min-w-0 flex-1 font-heading text-lg font-bold text-slate-900 sm:text-xl";
 
 export const ACCORDION_ICON_WRAP =
   "flex size-6 shrink-0 items-center justify-center text-slate-900 transition-transform duration-300";
@@ -75,4 +76,4 @@ export const ACCORDION_PANEL =
 export const ACCORDION_PANEL_INNER = "min-h-0 overflow-hidden";
 
 export const ACCORDION_CONTENT =
-  "pb-4 pr-10 text-sm leading-relaxed text-slate-700";
+  "pb-5 pr-10 text-base leading-7 text-slate-700 sm:text-[17px] sm:leading-8";

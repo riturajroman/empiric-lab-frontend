@@ -1,9 +1,11 @@
 /**
- * Course page content.
+ * Course page content getters.
  *
- * Every getter is `async` and returns a `Promise` so each function can later
- * be swapped for a real API call without changing the section components.
+ * Per-course copy comes from `courseContentBySlug.ts` (docs + missing sections).
+ * Shared chrome (batches, inquiry form, certificate shell, SAFe exam/test defaults)
+ * stays here so layout/components do not change.
  */
+import { getCourseContentBySlug, type CoursePageContent } from "@/data/courseContentBySlug";
 import type {
   CourseBodyData,
   CourseHeroData,
@@ -11,14 +13,308 @@ import type {
   CourseNextStepCtaData,
 } from "@/types/courses";
 
+const SHARED_BATCHES = {
+  badge: "Batch Schedule",
+  title: "RUNNING BATCHES",
+  batches: [
+    {
+      id: "batch-1",
+      timingBadge: "Weekday",
+      discountBadge: "46% OFF",
+      dateRange: "Aug 11 – Aug 12",
+      timeRange: "IST 10:00 AM – 06:00 PM",
+      modeLabel: "Online Classroom",
+      batchTypeLabel: "Weekday Batch",
+      trainerName: "Surya R Gandi",
+      price: 35400,
+      originalPrice: 65999,
+      emiLabel: "EMI from ₹5,900/month",
+      downloadLabel: "Download Curriculum",
+      downloadHref: "#curriculum-download",
+      enrollLabel: "Enroll Now",
+      enrollHref: "#enroll",
+    },
+    {
+      id: "batch-2",
+      timingBadge: "Weekend",
+      discountBadge: "46% OFF",
+      dateRange: "Aug 16 – Aug 17",
+      timeRange: "IST 09:30 AM – 05:30 PM",
+      modeLabel: "Online Classroom",
+      batchTypeLabel: "Weekend Batch",
+      trainerName: "Surya R Gandi",
+      price: 35400,
+      originalPrice: 65999,
+      emiLabel: "EMI from ₹5,900/month",
+      downloadLabel: "Download Curriculum",
+      downloadHref: "#curriculum-download",
+      enrollLabel: "Enroll Now",
+      enrollHref: "#enroll",
+    },
+  ],
+} as const;
+
+const SHARED_CERTIFICATE = {
+  image: "/images/course-detail/certificate.png",
+  imageAlt: "Course completion certificate preview",
+  ctaLabel: "Shareable on LinkedIn",
+  shareTitle: "Certification Achieved",
+  shareMessage:
+    "Proud to share my certification from Empiric Management Solutions! #Agile #Certification #Learning",
+};
+
+const SHARED_INQUIRY = {
+  title: "Request More Information",
+  subtitle: "Share your details and our learning advisor will get back to you shortly.",
+  firstNameLabel: "First name",
+  firstNamePlaceholder: "First name",
+  lastNameLabel: "Last name",
+  lastNamePlaceholder: "Last name",
+  emailLabel: "E-mail",
+  emailPlaceholder: "you@company.com",
+  phoneLabel: "Phone",
+  phonePlaceholder: "98765 43210",
+  countryCode: "+91",
+  messageLabel: "Message",
+  messagePlaceholder: "Tell us about your learning goals",
+  termsPrefix: "By Signing up, you agree to our ",
+  termsLabel: "Terms & Conditions",
+  termsHref: "/terms-conditions",
+  privacyConnector: " and our ",
+  privacyLabel: "Privacy and Policy",
+  privacyHref: "/privacy-policy",
+  submitLabel: "Talk to advisor",
+};
+
+const SHARED_BATCH_SUMMARY = {
+  timingBadge: "Weekday",
+  discountBadge: "46% OFF",
+  dateRange: "Aug 11 – Aug 12",
+  timeRange: "10:00 AM – 06:00 PM IST",
+  modeLabel: "Online Classroom",
+  batchTypeLabel: "Weekday Batch",
+  instructorName: "Surya R Gandi",
+  price: 35400,
+  originalPrice: 65999,
+  emiLabel: "EMI from ₹5,900/month",
+  enrollLabel: "Enroll Now",
+  enrollHref: "#enroll",
+  viewDatesLabel: "View all Schedules",
+  viewDatesHref: "#batches",
+};
+
+/** SAFe exam guide — shared across all SAFe courses (client reply). */
+const SAFE_EXAM_GUIDE = {
+  badge: "Exam Guide",
+  title: "Prepare for the SAFe Certification Exam with Confidence",
+  description:
+    "Use this summary to plan your preparation, understand the exam structure, and avoid surprises after completing the course.",
+  stats: [
+    {
+      id: "format",
+      label: "FORMAT",
+      value: "45 questions",
+      hint: "90 minutes, closed book",
+    },
+    {
+      id: "delivery",
+      label: "DELIVERY",
+      value: "Web-based",
+      hint: "Closed book, no outside assistance",
+    },
+    {
+      id: "attempts",
+      label: "ATTEMPTS",
+      value: "First two included",
+      hint: "Use within the access window",
+    },
+    {
+      id: "renewal",
+      label: "RENEWAL",
+      value: "Yearly",
+      hint: "Membership + continuing education",
+    },
+  ],
+};
+
+/** SAFe test block — shared across all SAFe courses (client reply). */
+const SAFE_TEST = {
+  title: "AI-Empowered SAFe Practice Test",
+  enrolledLabel: "Enrolled students this week",
+  enrolledExtra: "+42",
+  avatars: [
+    "/images/course-detail/avatar1.png",
+    "/images/course-detail/avatar2.png",
+  ],
+  domains: [
+    {
+      id: "d1",
+      icon: "shield",
+      title: "SAFe Principles Application",
+      subtitle: "Master the core agile values at scale.",
+    },
+    {
+      id: "d2",
+      icon: "train",
+      title: "Agile Release Train (ART) Coordination",
+      subtitle: "Syncing multi-team delivery cycles.",
+    },
+    {
+      id: "d3",
+      icon: "calendar",
+      title: "Program Increment (PI) Planning",
+      subtitle: "Strategic alignment and execution.",
+    },
+  ],
+  mockTestsLabel: "4 Mock Tests",
+  durationLabel: "15 Mins",
+  marksLabel: "80 Marks",
+  ctaLabel: "Start Test Now",
+  ctaHref: "#start-quiz",
+  decorationImage: "/images/course-detail/test-bg.svg",
+};
+
+const BODY_TABS = [
+  { id: "tab-overview", label: "Overview", targetId: "overview" },
+  { id: "tab-curriculum", label: "Course Curriculum", targetId: "curriculum" },
+  { id: "tab-batches", label: "Schedule", targetId: "batches" },
+  {
+    id: "tab-certification",
+    label: "About Certification",
+    targetId: "about-certification",
+  },
+  {
+    id: "tab-objectives",
+    label: "Learning Objectives",
+    targetId: "learning-objectives",
+  },
+  { id: "tab-exam", label: "Exam Guide", targetId: "exam-guide" },
+  { id: "tab-faq", label: "FAQ", targetId: "faq" },
+  {
+    id: "tab-phone",
+    label: "+91 73 38 38 6668",
+    href: "tel:+917338386668",
+  },
+];
+
+function fallbackContent(courseLabel: string): CoursePageContent {
+  return {
+    slug: "",
+    category: "safe",
+    isSafe: true,
+    title: courseLabel,
+    shortTitle: courseLabel,
+    badge: "OFFICIAL CERTIFICATION COURSE",
+    titleBefore: courseLabel,
+    titleHighlight: "",
+    titleAfter: "",
+    description: "Explore this certification training with Empiric Management Solutions.",
+    duration: "2 Days",
+    credential: "Certification",
+    heroBullets: [
+      "Live instructor-led certification training",
+      "Official learning materials included",
+      "Expert mentoring and exam preparation support",
+      "Career-focused outcomes for practitioners and leaders",
+    ],
+    pricingFeatures: [
+      {
+        id: "workbook",
+        icon: "book",
+        tone: "purple",
+        label: "Official course materials included",
+      },
+      {
+        id: "practice",
+        icon: "users",
+        tone: "orange",
+        label: "Practice support and guided preparation",
+      },
+      {
+        id: "pathway",
+        icon: "shield",
+        tone: "teal",
+        label: "Recognized credential pathway",
+      },
+    ],
+    partnerTitle: "Trusted Training Partner",
+    partnerDescription: "Delivered by experienced industry instructors.",
+    highlightBadge: courseLabel,
+    highlightItems: [
+      {
+        id: "h1",
+        icon: "headset",
+        text: "Live instructor-led training with certified experts",
+      },
+    ],
+    glanceTitle: "Course at a Glance",
+    glanceRows: [
+      { id: "duration", label: "Course duration", value: "2 days / 16 hours" },
+      { id: "certification", label: "Certification", value: courseLabel },
+      { id: "exam-format", label: "Exam format", value: "See exam guide" },
+      { id: "passing-score", label: "Passing score", value: "See exam guide" },
+      { id: "prerequisites", label: "Prerequisites", value: "None required" },
+      { id: "renewal", label: "Credential renewal", value: "See exam guide" },
+    ],
+    overviewTitle: `${courseLabel} Overview`,
+    overviewDescription:
+      "This course helps professionals build practical skills and prepare for a globally recognized certification.",
+    overviewFeatures: [
+      { id: "f1", icon: "check", label: "Instructor-led learning" },
+      { id: "f2", icon: "check", label: "Practical exercises" },
+      { id: "f3", icon: "check", label: "Certification preparation" },
+    ],
+    curriculumTitle: `${courseLabel} Curriculum`,
+    modules: [
+      {
+        id: "mod-1",
+        title: "Module 1: Foundations",
+        content: "Core concepts, principles, and practices covered in this course.",
+      },
+    ],
+    aboutTitle: "About the Course",
+    aboutItems: [
+      {
+        id: "c1",
+        title: "What you will learn",
+        content: "Practical skills and frameworks aligned to the certification outcomes.",
+      },
+    ],
+    objectivesTitle: "What You Will Learn",
+    objectives: [
+      {
+        id: "o1",
+        number: "01",
+        icon: "lightbulb",
+        title: "Build Core Skills",
+        description: "Apply the course framework with confidence in real-world scenarios.",
+      },
+    ],
+    faqTitle: `${courseLabel} FAQs`,
+    faqs: [
+      {
+        id: "faq-1",
+        question: "Who should attend this course?",
+        answer:
+          "Professionals who want to strengthen their skills and earn a recognized certification.",
+      },
+    ],
+    nextStepHighlight: courseLabel,
+  };
+}
+
 export async function getCourseHeroData(
   category = "safe",
-  courseLabel = "AI-Empowered Leading SAFe Certification Training",
+  courseLabel = "AI-Empowered SAFe Agilist Certification",
+  courseSlug = "",
 ): Promise<CourseHeroData> {
   const { getCategoryMeta } = await import("@/data/category");
   const categoryMeta = await getCategoryMeta(category);
   const categoryLabel = categoryMeta?.label ?? category;
   const categoryHref = `/${category}`;
+  const content =
+    (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
+    fallbackContent(courseLabel);
 
   return {
     breadcrumbs: [
@@ -29,22 +325,39 @@ export async function getCourseHeroData(
         label: courseLabel,
       },
     ],
-    badge: "OFFICIAL SAFe® CERTIFICATION COURSE",
-    titleBefore: "AI-Empowered Leading ",
-    titleHighlight: "SAFe®",
-    titleAfter: " Certification Training",
-    description:
-      "Connect strategy with execution. Lead with agility. Future-proof your career with the SAFe® Agilist credential.",
+    badge: content.badge,
+    titleBefore: content.titleBefore,
+    titleHighlight: content.titleHighlight,
+    titleAfter: content.titleAfter,
+    description: content.description,
     infoItems: [
-      { id: "duration", icon: "clock", tone: "purple", label: "Duration", value: "2 Days" },
-      { id: "format", icon: "monitor", tone: "orange", label: "Format", value: "Live Online" },
-      { id: "learning", icon: "user", tone: "blue", label: "Learning", value: "Instructor-led" },
+      {
+        id: "duration",
+        icon: "clock",
+        tone: "purple",
+        label: "Duration",
+        value: content.duration,
+      },
+      {
+        id: "format",
+        icon: "monitor",
+        tone: "orange",
+        label: "Format",
+        value: "Live Online",
+      },
+      {
+        id: "learning",
+        icon: "user",
+        tone: "blue",
+        label: "Learning",
+        value: "Instructor-led",
+      },
       {
         id: "credential",
         icon: "shield",
         tone: "teal",
         label: "Credential",
-        value: "SAFe® Agilist",
+        value: content.credential,
       },
     ],
     primaryCta: {
@@ -55,39 +368,15 @@ export async function getCourseHeroData(
       label: "Download Course Brochure",
       href: "#brochure",
     },
-    highlights: [
-      "2-day Leading SAFe training designed for SAFe 6.0 Agilist certification preparation",
-      "Covers the Scaled Agile Framework, SAFe principles, Lean-Agile mindset, and business agility",
-      "Includes SAFe Agilist certification exam fee and SAFe Studio learning access",
-      "Expert-led training by SAFe certified instructors",
-    ],
+    highlights: content.heroBullets,
     pricingCard: {
       image: "/images/course-detail/hero.jpg",
       imageAlt: "Professional reviewing analytics during live training",
       liveBadge: "LIVE, PRACTITIONER-LED TRAINING",
       feeLabel: "COURSE FEE",
       price: 35400,
-      examFeeBadge: "Exam fee included",
-      features: [
-        {
-          id: "workbook",
-          icon: "book",
-          tone: "purple",
-          label: "Official course workbook and SAFe Studio access",
-        },
-        {
-          id: "practice",
-          icon: "users",
-          tone: "orange",
-          label: "Practice support and guided learning preparation",
-        },
-        {
-          id: "pathway",
-          icon: "shield",
-          tone: "teal",
-          label: "SAFe Agilist credential pathway",
-        },
-      ],
+      examFeeBadge: content.isSafe ? "Exam fee included" : "Certification pathway included",
+      features: content.pricingFeatures,
       ctaLabel: "Check Schedule & Enroll",
       ctaHref: "#enroll",
       noPrereqLabel: "No prerequisites required",
@@ -130,425 +419,111 @@ export async function getCourseHeroData(
       guaranteeTitle: "7-Day Learning Guarantee",
       guaranteeDescription:
         "Not satisfied? Get a full refund within 7 days of your purchase.",
-      partnerTitle: "Official SAFe® Partner",
-      partnerDescription: "Delivered by experienced SAFe® Program Consultants.",
-      partnerLogoAlt: "SAFe Provided by Scaled Agile",
+      partnerTitle: content.partnerTitle,
+      partnerDescription: content.partnerDescription,
+      partnerLogoAlt: content.partnerTitle,
     },
   };
 }
 
-export async function getCourseHighlightsData(): Promise<CourseHighlightsData> {
+export async function getCourseHighlightsData(
+  courseSlug = "",
+): Promise<CourseHighlightsData> {
+  const content =
+    (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
+    fallbackContent("Certification Course");
+
   return {
-    badge: "AI-Empowered Leading SAFe® Certification",
+    badge: content.highlightBadge,
     heading: "COURSE HIGHLIGHTS",
-    items: [
-      {
-        id: "live-training",
-        icon: "headset",
-        text: "16 hours Live instructor-led training with certified SAFe® experts",
-      },
-      {
-        id: "leading-safe",
-        icon: "box",
-        text: "2-day, 16-hour live instructor-led Leading SAFe training",
-      },
-      {
-        id: "ai-prompting",
-        icon: "compass",
-        text: "Role-specific AI prompting for leadership, planning, and backlog decisions",
-      },
-      {
-        id: "exam-prep",
-        icon: "headphones",
-        text: "Practice test, exam readiness guidance, and digital learning resources",
-      },
-      {
-        id: "cert-steps",
-        icon: "guide",
-        text: "Clear guidance on exam attempts, credential renewal, and post-course certification steps",
-      },
-      {
-        id: "audience",
-        icon: "swap",
-        text: "Suitable for leaders, managers, Scrum Masters, Product Owners, and Agile practitioners",
-      },
-    ],
+    items: content.highlightItems,
     glance: {
-      title: "SAFe Agilist Certification at a Glance",
-      rows: [
-        { id: "duration", label: "Course duration", value: "2 days / 16 hours" },
-        { id: "certification", label: "Certification", value: "AI-Empowered SAFe Agilist" },
-        { id: "exam-format", label: "Exam format", value: "45 questions / 90 minutes" },
-        { id: "passing-score", label: "Passing score", value: "80%" },
-        { id: "prerequisites", label: "Prerequisites", value: "None required" },
-        { id: "renewal", label: "Credential renewal", value: "Yearly / 20 CEUs" },
-      ],
+      title: content.glanceTitle,
+      rows: content.glanceRows,
       ctaLabel: "Download Curriculum",
       ctaHref: "#curriculum",
     },
   };
 }
 
-export async function getCourseBodyData(): Promise<CourseBodyData> {
+export async function getCourseBodyData(
+  courseSlug = "",
+): Promise<CourseBodyData> {
+  const content =
+    (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
+    fallbackContent("Certification Course");
+
+  const examGuide = content.isSafe
+    ? SAFE_EXAM_GUIDE
+    : (content.examGuide ?? SAFE_EXAM_GUIDE);
+
+  const test = content.isSafe
+    ? SAFE_TEST
+    : {
+        ...SAFE_TEST,
+        ...(content.test ?? {}),
+        avatars: SAFE_TEST.avatars,
+        decorationImage: SAFE_TEST.decorationImage,
+        ctaHref: "#start-quiz",
+      };
+
   return {
-    tabs: [
-      { id: "tab-overview", label: "Overview", targetId: "overview" },
-      { id: "tab-curriculum", label: "Course Curriculum", targetId: "curriculum" },
-      { id: "tab-batches", label: "Schedule", targetId: "batches" },
-      { id: "tab-certification", label: "About Certification", targetId: "about-certification" },
-      { id: "tab-objectives", label: "Learning Objectives", targetId: "learning-objectives" },
-      { id: "tab-exam", label: "Exam Guide", targetId: "exam-guide" },
-      { id: "tab-faq", label: "FAQ", targetId: "faq" },
-      {
-        id: "tab-phone",
-        label: "+91 73 38 38 6668",
-        href: "tel:+917338386668",
-      },
-    ],
+    tabs: BODY_TABS,
     overview: {
       badge: "Course Overview",
-      title: "AI-Empowered SAFe Scrum Master Certification Course Overview",
-      description:
-        "This SAFe Scrum Master (SSM) Certificate provides professionals with the knowledge to lead agile teams in a corporate environment. Except for the traditional Scrum Master training, this training focuses on the application of Scrum in the Scaled Agile Framework that allows the individuals to lead team activities and facilitate PI planning as well as facilitate cross-team collaboration.",
-      features: [
-        { id: "f1", icon: "check", label: "Agile & Scrum Practices" },
-        { id: "f2", icon: "check", label: "Agile Release Train (ART) Coordination" },
-        { id: "f3", icon: "check", label: "SAFe Principles Application" },
-        { id: "f4", icon: "check", label: "AI fundamentals specific to Scrum Masters" },
-        { id: "f5", icon: "check", label: "Program Increment (PI) Planning" },
-      ],
+      title: content.overviewTitle,
+      description: content.overviewDescription,
+      features: content.overviewFeatures,
     },
     curriculum: {
       badge: "Course Curriculum",
-      title: "AI-Empowered SAFe Scrum Master Certification Course Curriculum",
+      title: content.curriculumTitle,
       downloadLabel: "Download Curriculum",
       downloadHref: "#curriculum-download",
-      modules: [
-        {
-          id: "mod-1",
-          title: "Module 1: Introducing Scaled Agile",
-          content:
-            "Explore SAFe foundations, Lean-Agile principles, and how leadership behaviors unlock business agility across teams and trains.",
-        },
-        {
-          id: "mod-2",
-          title: "Module 2: Understanding SAFe Principles",
-          content:
-            "Deep dive into the SAFe House of Lean, Agile Manifesto values, and the ten SAFe principles that guide decision-making.",
-        },
-        {
-          id: "mod-3",
-          title: "Module 3: Establishing Team and Technical Agility",
-          content:
-            "Learn built-in quality practices, ScrumXP and Kanban team patterns, and how cross-functional teams deliver increments.",
-        },
-        {
-          id: "mod-4",
-          title: "Module 4: Building Solutions with Agile Product Delivery",
-          content:
-            "Cover customer centricity, design thinking, continuous delivery pipelines, and release on demand with AI-assisted insights.",
-        },
-        {
-          id: "mod-5",
-          title: "Module 5: Exploring Lean Portfolio Management",
-          content:
-            "Connect strategy to funding, prioritize epics, and apply lean governance for predictable value stream outcomes.",
-        },
-        {
-          id: "mod-6",
-          title: "Module 6: Leading the Change with AI Empowerment",
-          content:
-            "Practice role-specific AI prompting for planning, facilitation, and backlog refinement while preparing for the SAFe Agilist exam.",
-        },
-      ],
+      modules: content.modules,
     },
     aboutCertification: {
       badge: "About Certification",
-      title: "About the SAFe Agilist Certification",
-      items: [
-        {
-          id: "c1",
-          title: "What is AI-empowered Leading SAFe training?",
-          content:
-            "Earn the globally recognized SAFe® Agilist credential after completing training and passing the exam. Learn how AI supports planning, prioritization, and delivery decisions.",
-        },
-        {
-          id: "c2",
-          title: "Who should take this certification?",
-          content:
-            "Ideal for leaders, managers, Scrum Masters, Product Owners, consultants, and Agile practitioners driving Lean-Agile change.",
-        },
-        {
-          id: "c3",
-          title: "What is included with enrollment?",
-          content:
-            "Exam fee and one-year SAFe Studio membership are included with the course registration, plus guided exam preparation support.",
-        },
-        {
-          id: "c4",
-          title: "How long is the credential valid?",
-          content:
-            "Credential renewal requires yearly membership and continuing education units (CEUs) to stay current with SAFe practices.",
-        },
-        {
-          id: "c5",
-          title: "What outcomes can I expect?",
-          content:
-            "Demonstrate ability to lead Lean-Agile transformations and align execution with business strategy across the enterprise.",
-        },
-      ],
+      title: content.aboutTitle,
+      items: content.aboutItems,
     },
     objectives: {
       badge: "Learning Objectives",
-      title: "What You Will Learn in SAFe Agilist Training",
-      items: [
-        {
-          id: "o1",
-          number: "01",
-          icon: "lightbulb",
-          title: "Lead with a Lean-Agile Mindset",
-          description:
-            "Apply SAFe values and principles to leadership, alignment, and organizational change.",
-        },
-        {
-          id: "o2",
-          number: "02",
-          icon: "network",
-          title: "Connect Strategy to Execution",
-          description:
-            "Understand how portfolios, value streams, Agile Release Trains, and teams work together.",
-        },
-        {
-          id: "o3",
-          number: "03",
-          icon: "target",
-          title: "Participate Effectively in PI Planning",
-          description: "Align around objectives, dependencies, risks, capacity, and the flow of value.",
-        },
-        {
-          id: "o4",
-          number: "04",
-          icon: "sparkles",
-          title: "Improve Product Development Flow",
-          description:
-            "Use customer centricity, prioritization, DevOps, and continuous delivery practices.",
-        },
-        {
-          id: "o5",
-          number: "05",
-          icon: "layers",
-          title: "Apply AI Responsibly",
-          description:
-            "Use role-specific prompts to accelerate preparation and analysis while retaining human accountability.",
-        },
-        {
-          id: "o6",
-          number: "06",
-          icon: "badge",
-          title: "Guide Lean-Agile Change",
-          description:
-            "Communicate direction, enable decentralized decisions, and build a culture of continuous learning.",
-        },
-      ],
+      title: content.objectivesTitle,
+      items: content.objectives,
     },
     batches: {
-      badge: "Batch Schedule",
-      title: "RUNNING BATCHES",
-      batches: [
-        {
-          id: "batch-1",
-          timingBadge: "Afternoon",
-          discountBadge: "46% OFF",
-          dateRange: "Jul 00- Jul 00",
-          timeRange: "IST 12:30 PM - 08:30 PM",
-          modeLabel: "Online Classroom",
-          batchTypeLabel: "Weekday Batch",
-          trainerName: "Surya R Gandi",
-          price: 30000,
-          originalPrice: 40000,
-          emiLabel: "As Low as Rs.0,000/month",
-          downloadLabel: "Download Curriculum",
-          downloadHref: "#curriculum-download",
-          enrollLabel: "Enroll Now",
-          enrollHref: "#enroll",
-        },
-        {
-          id: "batch-2",
-          timingBadge: "Afternoon",
-          discountBadge: "46% OFF",
-          dateRange: "Jul 00- Jul 00",
-          timeRange: "IST 12:30 PM - 08:30 PM",
-          modeLabel: "Online Classroom",
-          batchTypeLabel: "Weekday Batch",
-          trainerName: "Surya R Gandi",
-          price: 30000,
-          originalPrice: 40000,
-          emiLabel: "As Low as Rs.0,000/month",
-          downloadLabel: "Download Curriculum",
-          downloadHref: "#curriculum-download",
-          enrollLabel: "Enroll Now",
-          enrollHref: "#enroll",
-        },
-      ],
+      ...SHARED_BATCHES,
+      batches: [...SHARED_BATCHES.batches],
     },
-    examGuide: {
-      badge: "Exam Guide",
-      title: "Prepare for the SAFe Agilist Exam with Confidence",
-      description:
-        "Use this summary to plan your preparation, understand the exam structure, and avoid surprises after completing the course.",
-      stats: [
-        {
-          id: "format",
-          label: "FORMAT",
-          value: "45 questions",
-          hint: "90 minutes, 80% to pass",
-        },
-        {
-          id: "delivery",
-          label: "DELIVERY",
-          value: "Web-based",
-          hint: "Closed book, no outside assistance",
-        },
-        {
-          id: "attempts",
-          label: "ATTEMPTS",
-          value: "First two included",
-          hint: "Use within the 30-day access window",
-        },
-        {
-          id: "renewal",
-          label: "RENEWAL",
-          value: "Yearly",
-          hint: "Minimum 20 CEUs",
-        },
-      ],
-    },
-    test: {
-      title: "AI-Empowered SAFe Scrum Master Test",
-      enrolledLabel: "Enrolled students this week",
-      enrolledExtra: "+42",
-      avatars: [
-        "/images/course-detail/avatar1.png",
-        "/images/course-detail/avatar2.png",
-      ],
-      domains: [
-        {
-          id: "d1",
-          icon: "shield",
-          title: "SAFe Principles Application",
-          subtitle: "Master the core agile values at scale.",
-        },
-        {
-          id: "d2",
-          icon: "train",
-          title: "Agile Release Train (ART) Coordination",
-          subtitle: "Syncing multi-team delivery cycles.",
-        },
-        {
-          id: "d3",
-          icon: "calendar",
-          title: "Program Increment (PI) Planning",
-          subtitle: "Strategic alignment and execution.",
-        },
-      ],
-      mockTestsLabel: "4 Mock Tests",
-      durationLabel: "15 Mins",
-      marksLabel: "80 Marks",
-      ctaLabel: "Start Test Now",
-      ctaHref: "#start-quiz",
-      decorationImage: "/images/course-detail/test-bg.svg",
-    },
+    examGuide,
+    test,
     faq: {
       badge: "Frequently Asked Questions",
-      title: "Leading SAFe Agilist Certification FAQs",
-      items: [
-        {
-          id: "faq-1",
-          question: "Who should attend this SAFe Agilist training?",
-          answer:
-            "Leaders, managers, Scrum Masters, Product Owners, consultants, and practitioners who want to lead Lean-Agile change with SAFe.",
-        },
-        {
-          id: "faq-2",
-          question: "Is the exam fee included in the course price?",
-          answer:
-            "Yes. The SAFe Agilist exam fee and one-year SAFe Studio access are included with your enrollment.",
-        },
-        {
-          id: "faq-3",
-          question: "Are there any prerequisites?",
-          answer:
-            "No formal prerequisites are required. Familiarity with Agile concepts is helpful but not mandatory.",
-        },
-        {
-          id: "faq-4",
-          question: "How long is the certification valid?",
-          answer:
-            "The credential is valid for one year and can be renewed annually with membership and continuing education units.",
-        },
-        {
-          id: "faq-5",
-          question: "Do you offer weekend and weekday batches?",
-          answer:
-            "Yes. We run both weekend and weekday live online and classroom batches. Check Running Batches for upcoming dates.",
-        },
-      ],
+      title: content.faqTitle,
+      items: content.faqs,
     },
     certificate: {
-      image: "/images/course-detail/certificate.png",
-      imageAlt: "Certified SAFe 6 Agilist certificate preview",
-      ctaLabel: "Shareable on LinkedIn",
-      shareTitle: "Certified SAFe 6 Agilist",
-      shareMessage:
-        "Proud to share my Certified SAFe® 6 Agilist credential from Empiric Lab! Excited to apply Lean-Agile leadership and AI-empowered practices. #SAFe #Agile #Leadership",
+      ...SHARED_CERTIFICATE,
+      shareTitle: content.shortTitle,
+      shareMessage: `Proud to share my ${content.shortTitle} credential from Empiric Management Solutions!`,
     },
-    inquiryForm: {
-      title: "Request More Information",
-      subtitle:
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
-      firstNameLabel: "First name",
-      firstNamePlaceholder: "Name",
-      lastNameLabel: "Last name",
-      lastNamePlaceholder: "Lastname",
-      emailLabel: "E-mail",
-      emailPlaceholder: "yourmail@gmail.com",
-      phoneLabel: "Phone",
-      phonePlaceholder: "(555) 000-0000",
-      countryCode: "+1",
-      messageLabel: "Message",
-      messagePlaceholder: "Your message",
-      termsPrefix: "By Signing up, you agree to our ",
-      termsLabel: "Terms & Conditions",
-      termsHref: "/terms-conditions",
-      privacyConnector: " and our ",
-      privacyLabel: "Privacy and Policy",
-      privacyHref: "/privacy-policy",
-      submitLabel: "Talk to advisor",
-    },
-    batchSummary: {
-      timingBadge: "Afternoon",
-      discountBadge: "46% OFF",
-      dateRange: "Jul 00- Jul 00",
-      timeRange: "12:30PM - 08:30 IST",
-      modeLabel: "Online Classroom",
-      batchTypeLabel: "Weekday Batch",
-      instructorName: "Rituraaj",
-      price: 30000,
-      originalPrice: 40000,
-      emiLabel: "As Low as Rs.0,000/month",
-      enrollLabel: "Enroll Now",
-      enrollHref: "#enroll",
-      viewDatesLabel: "View all Schedules",
-      viewDatesHref: "#batches",
-    },
+    inquiryForm: SHARED_INQUIRY,
+    batchSummary: SHARED_BATCH_SUMMARY,
   };
 }
 
-export async function getCourseNextStepCtaData(): Promise<CourseNextStepCtaData> {
+export async function getCourseNextStepCtaData(
+  courseSlug = "",
+): Promise<CourseNextStepCtaData> {
+  const content =
+    (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
+    fallbackContent("Certification");
+
   return {
     eyebrow: "TAKE THE NEXT STEP",
     titleBefore: "Ready to Prepare for Your ",
-    titleHighlight: "SAFe Agilist",
+    titleHighlight: content.nextStepHighlight,
     titleAfter: " Certification?",
     description:
       "Explore upcoming live batches or speak with a course advisor to find the right schedule for your goals.",

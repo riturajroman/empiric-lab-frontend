@@ -5,6 +5,10 @@ import Link from "next/link";
 import { Download, Plus, X } from "lucide-react";
 import type { CourseCurriculumData } from "@/types/courses";
 import {
+  AccordionViewMoreButton,
+  useExpandableItems,
+} from "./AccordionViewMore";
+import {
   ACCORDION_CONTENT,
   ACCORDION_ICON_WRAP,
   ACCORDION_ITEM,
@@ -20,6 +24,8 @@ import {
 
 export default function CourseCurriculumBlock({ data }: { data: CourseCurriculumData }) {
   const [openId, setOpenId] = useState(data.modules[1]?.id ?? data.modules[0]?.id ?? "");
+  const { visibleItems, expanded, needsToggle, remaining, toggle } =
+    useExpandableItems(data.modules, 7);
 
   return (
     <section id="curriculum" className={CARD_SHELL}>
@@ -37,7 +43,7 @@ export default function CourseCurriculumBlock({ data }: { data: CourseCurriculum
       </div>
 
       <ul className={ACCORDION_LIST}>
-        {data.modules.map((module) => {
+        {visibleItems.map((module) => {
           const isOpen = openId === module.id;
           return (
             <li key={module.id} className={ACCORDION_ITEM}>
@@ -49,11 +55,17 @@ export default function CourseCurriculumBlock({ data }: { data: CourseCurriculum
               >
                 <span className={ACCORDION_TITLE}>{module.title}</span>
                 <span className={ACCORDION_ICON_WRAP}>
-                  {isOpen ? <X className="size-5" strokeWidth={2.4} /> : <Plus className="size-5" strokeWidth={2.4} />}
+                  {isOpen ? (
+                    <X className="size-5" strokeWidth={2.4} />
+                  ) : (
+                    <Plus className="size-5" strokeWidth={2.4} />
+                  )}
                 </span>
               </button>
               <div
-                className={`${ACCORDION_PANEL} ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                className={`${ACCORDION_PANEL} ${
+                  isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                }`}
               >
                 <div className={ACCORDION_PANEL_INNER}>
                   <div className={ACCORDION_CONTENT}>{module.content}</div>
@@ -63,6 +75,14 @@ export default function CourseCurriculumBlock({ data }: { data: CourseCurriculum
           );
         })}
       </ul>
+
+      {needsToggle && (
+        <AccordionViewMoreButton
+          expanded={expanded}
+          remaining={remaining}
+          onToggle={toggle}
+        />
+      )}
     </section>
   );
 }

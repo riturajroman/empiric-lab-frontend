@@ -5,11 +5,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
-  BookOpen,
   Brain,
   ChevronDown,
   ChevronRight,
-  Cloud,
   Layers,
   Menu,
   RefreshCw,
@@ -19,12 +17,10 @@ import {
 import type { CoursesMegaMenuData, MegaMenuCategory } from "@/types/category";
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  agile: RefreshCw,
-  scrum: Layers,
   safe: Rocket,
-  devops: BookOpen,
-  "project-management": Brain,
-  cloud: Cloud,
+  pmi: Brain,
+  kanban: Layers,
+  agile: RefreshCw,
 };
 
 function resolveActiveSlug(
@@ -140,7 +136,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                       {data.categories.map((category) => {
                         const isActive = category.slug === activeCategory.slug;
                         const Icon =
-                          CATEGORY_ICONS[category.slug] ?? BookOpen;
+                          CATEGORY_ICONS[category.slug] ?? Layers;
 
                         return (
                           <li key={category.id}>
@@ -226,7 +222,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                         <ul className="grid grid-cols-2 gap-3">
                           {activeCategory.courses.map((course) => {
                             const Icon =
-                              CATEGORY_ICONS[activeCategory.slug] ?? BookOpen;
+                              CATEGORY_ICONS[activeCategory.slug] ?? Layers;
 
                             return (
                               <li key={course.id}>

@@ -9,11 +9,9 @@ import type { NextRequest } from "next/server";
 const ALLOWED_PREFIXES = [
   "/courses",
   "/agile",
-  "/scrum",
   "/safe",
-  "/devops",
-  "/project-management",
-  "/cloud",
+  "/pmi",
+  "/kanban",
 ];
 
 export function proxy(request: NextRequest) {

@@ -7,13 +7,15 @@ import CourseTrustBar from "./CourseTrustBar";
 type Props = {
   category?: string;
   courseLabel?: string;
+  courseSlug?: string;
 };
 
 export default async function CourseHeroSection({
   category = "safe",
   courseLabel,
+  courseSlug = "",
 }: Props) {
-  const data = await getCourseHeroData(category, courseLabel);
+  const data = await getCourseHeroData(category, courseLabel, courseSlug);
 
   return (
     <section className="bg-[#FAFBFC]">

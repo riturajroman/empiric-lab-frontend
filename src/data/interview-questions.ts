@@ -16,12 +16,10 @@ const CATEGORY_UI: Record<
   CourseCategorySlug,
   Pick<InterviewCategoryFilter, "icon" | "tone">
 > = {
-  agile: { icon: "zap", tone: "blue" },
-  scrum: { icon: "refresh", tone: "sky" },
   safe: { icon: "rocket", tone: "orange" },
-  devops: { icon: "git", tone: "navy" },
-  "project-management": { icon: "briefcase", tone: "teal" },
-  cloud: { icon: "cloud", tone: "slate" },
+  pmi: { icon: "briefcase", tone: "teal" },
+  kanban: { icon: "layers", tone: "sky" },
+  agile: { icon: "zap", tone: "blue" },
 };
 
 const INTERVIEW_CARDS: Omit<InterviewQuestionCard, "href">[] = [

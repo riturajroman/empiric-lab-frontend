@@ -49,10 +49,14 @@ export default async function CourseInnerPage({ params }: PageProps) {
     <>
       <Header />
       <main className="flex-1">
-        <CourseHeroSection category={category} courseLabel={course.title} />
-        <CourseHighlightsSection />
-        <CourseBodySection />
-        <CourseNextStepSection />
+        <CourseHeroSection
+          category={category}
+          courseLabel={course.title}
+          courseSlug={course.slug}
+        />
+        <CourseHighlightsSection courseSlug={course.slug} />
+        <CourseBodySection courseSlug={course.slug} />
+        <CourseNextStepSection courseSlug={course.slug} />
         <CourseExploreSection />
       </main>
       <Footer />

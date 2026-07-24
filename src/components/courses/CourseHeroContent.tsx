@@ -24,7 +24,7 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
       </span>
 
       <div>
-        <h1 className="font-heading text-[26px] leading-[1.15] font-bold tracking-tight text-[#001533] sm:text-[34px] sm:leading-[1.12] lg:text-[40px] lg:leading-[1.1] xl:text-[44px]">
+        <h1 className="font-heading text-[24px] leading-[1.2] font-bold tracking-tight text-balance text-[#001533] sm:text-[30px] sm:leading-[1.18] lg:text-[34px] lg:leading-[1.15] xl:text-[36px]">
           {data.titleBefore}
           <span
             className="bg-clip-text text-transparent"

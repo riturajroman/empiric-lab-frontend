@@ -120,12 +120,10 @@ export async function getStats(): Promise<StatItem[]> {
 export async function getCourseCategories(): Promise<CourseCategory[]> {
   return [
     { id: "all", label: "All Courses" },
-    { id: "agile", label: "Agile" },
-    { id: "scrum", label: "Scrum" },
     { id: "safe", label: "SAFe®" },
-    { id: "devops", label: "DevOps" },
-    { id: "project-management", label: "Project Management" },
-    { id: "cloud", label: "Cloud" },
+    { id: "pmi", label: "PMI" },
+    { id: "kanban", label: "Kanban" },
+    { id: "agile", label: "Agile" },
   ];
 }
 
@@ -476,63 +474,37 @@ export async function getFooterData(): Promise<FooterData> {
         id: "safe",
         heading: "SAFe",
         links: [
-          { id: "leading-safe", label: "Leading SAFe Certification", href: "/safe/leading-safe" },
-          { id: "safe-popm", label: "SAFe POPM Certification", href: "/safe/safe-popm" },
-          { id: "safe-scrum-master", label: "SAFe Scrum Master", href: "/safe/safe-scrum-master" },
           {
-            id: "safe-advanced-scrum-master",
-            label: "SAFe Advanced Scrum Master",
-            href: "/safe/safe-advanced-scrum-master",
+            id: "ai-empowered-safe-agilist",
+            label: "AI-Empowered SAFe Agilist Certification",
+            href: "/safe/ai-empowered-safe-agilist",
           },
           {
-            id: "release-train-engineer",
-            label: "Release Train Engineer",
-            href: "/safe/release-train-engineer",
-          },
-          { id: "pi-planning", label: "PI Planning Training", href: "/safe/pi-planning" },
-        ],
-      },
-      {
-        id: "scrum-and-agile",
-        heading: "Scrum and Agile",
-        links: [
-          {
-            id: "certified-scrum-master",
-            label: "Certified Scrum Master",
-            href: "/scrum/certified-scrum-master",
-          },
-          { id: "cspo", label: "CSPO Certification", href: "/scrum/cspo" },
-          {
-            id: "professional-scrum-master",
-            label: "Professional Scrum Master",
-            href: "/scrum/professional-scrum-master",
+            id: "ai-empowered-safe-scrum-master",
+            label: "AI-Empowered SAFe Scrum Master (SSM)",
+            href: "/safe/ai-empowered-safe-scrum-master",
           },
           {
-            id: "professional-scrum-product-owner",
-            label: "Professional Scrum Product Owner",
-            href: "/scrum/professional-scrum-product-owner",
-          },
-          { id: "icp-acc", label: "ICP-ACC Agile Coaching", href: "/agile/icp-acc" },
-          {
-            id: "scrum-master-career-accelerator",
-            label: "Scrum Master Career Accelerator",
-            href: "/scrum/scrum-master-career-accelerator",
-          },
-          {
-            id: "product-owner-career-accelerator",
-            label: "Product Owner Career Accelerator",
-            href: "/scrum/product-owner-career-accelerator",
+            id: "ai-empowered-popm",
+            label: "AI-Empowered POPM Certification Training",
+            href: "/safe/ai-empowered-popm",
           },
         ],
       },
       {
-        id: "project-management",
-        heading: "Project Management",
+        id: "pmi",
+        heading: "PMI",
         links: [
+          { id: "pmp", label: "PMP Certification Training", href: "/pmi/pmp" },
           {
-            id: "pmp-certification",
-            label: "PMP Certification Training",
-            href: "/project-management/pmp-certification",
+            id: "dal",
+            label: "Disciplined Agile Leadership (DAL)",
+            href: "/pmi/dal",
+          },
+          {
+            id: "daf",
+            label: "Disciplined Agile Foundations (DAF)",
+            href: "/pmi/daf",
           },
         ],
       },
@@ -543,59 +515,20 @@ export async function getFooterData(): Promise<FooterData> {
           {
             id: "kanban-system-design",
             label: "Kanban System Design",
-            href: "/agile/kanban-system-design",
-          },
-          {
-            id: "kanban-systems-improvement",
-            label: "Kanban Systems Improvement",
-            href: "/agile/kanban-systems-improvement",
-          },
-          {
-            id: "team-kanban-practitioner",
-            label: "Team Kanban Practitioner",
-            href: "/agile/team-kanban-practitioner",
+            href: "/kanban/kanban-system-design",
           },
           {
             id: "scrum-better-with-kanban",
             label: "Scrum Better with Kanban",
-            href: "/agile/scrum-better-with-kanban",
+            href: "/kanban/scrum-better-with-kanban",
           },
         ],
       },
       {
-        id: "ai-courses",
-        heading: "AI Courses",
+        id: "agile",
+        heading: "Agile",
         links: [
-          {
-            id: "ai-powered-product-manager",
-            label: "AI Powered Product Manager",
-            href: "/cloud/ai-powered-product-manager",
-          },
-          {
-            id: "ai-for-scrum-masters",
-            label: "AI for Scrum Masters",
-            href: "/cloud/ai-for-scrum-masters",
-          },
-          {
-            id: "ai-for-product-owners",
-            label: "AI for Product Owners",
-            href: "/cloud/ai-for-product-owners",
-          },
-          {
-            id: "ai-for-project-managers",
-            label: "AI for Project Managers",
-            href: "/cloud/ai-for-project-managers",
-          },
-          {
-            id: "ai-driven-sprint-planning",
-            label: "AI-Driven Sprint Planning",
-            href: "/cloud/ai-driven-sprint-planning",
-          },
-          {
-            id: "ai-for-agile-leaders",
-            label: "AI for Agile Leaders",
-            href: "/cloud/ai-for-agile-leaders",
-          },
+          { id: "icp-acc", label: "ICP-ACC Agile Coaching", href: "/agile/icp-acc" },
         ],
       },
     ],
