@@ -25,13 +25,15 @@ export default function HeroStatBadge({
           compact ? "size-10 p-1 sm:size-11 sm:p-1.5" : "size-14 p-1.5"
         }`}
       >
-        <Image
-          src={stat.icon}
-          alt=""
-          width={40}
-          height={40}
-          className={compact ? "size-6 sm:size-7" : "size-10"}
-        />
+        {stat.icon ? (
+          <Image
+            src={stat.icon}
+            alt=""
+            width={40}
+            height={40}
+            className={compact ? "size-6 sm:size-7" : "size-10"}
+          />
+        ) : null}
       </div>
       <div className="min-w-0">
         <p

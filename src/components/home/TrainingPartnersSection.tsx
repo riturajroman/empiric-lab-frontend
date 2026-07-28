@@ -5,6 +5,7 @@ const LOGO_HEIGHT = 91;
 
 export default async function TrainingPartnersSection() {
   const partners = await getTrainingPartners();
+  if (partners.length === 0) return null;
 
   // Repeat so the track stays wider than large viewports, then duplicate for a seamless -50% loop.
   const strip = [...partners, ...partners, ...partners];

@@ -1,12 +1,7 @@
 /**
- * Fail-open, request-memoized public GET for the `frontend/src/data/*.ts`
- * getters being incrementally wired to the backend CMS (plan's
- * "frontend-data-wiring" todo). Every caller MUST treat a `null` return as
- * "fall back to the existing static default for this field" — never as an
- * error to surface — since these getters back marketing pages that must
- * never break or visibly regress if the backend is briefly unreachable or a
- * field hasn't been populated by an admin yet. Mirrors the same
- * timeout/revalidate/fail-open pattern already used by `site-settings.ts`.
+ * Request-memoized public GET for `frontend/src/data/*.ts` getters.
+ * Returns `null` on timeout/error/non-OK. Home CMS treats `null` as
+ * maintenance; other modules may still fall back to local defaults.
  */
 import { cache } from "react";
 

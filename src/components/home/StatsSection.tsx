@@ -4,6 +4,7 @@ import StatsCounterGrid from "./StatsCounterGrid";
 
 export default async function StatsSection() {
   const stats = await getStats();
+  if (stats.length === 0) return null;
 
   return (
     <section className="relative overflow-hidden bg-primary-700 py-16">

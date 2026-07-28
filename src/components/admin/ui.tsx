@@ -203,10 +203,10 @@ export function Pagination({
   total: number;
   onPageChange: (page: number) => void;
 }) {
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  if (totalPages <= 1) return null;
+  const totalPages = Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
+  if (total === 0) return null;
   return (
-    <div className="mt-4 flex items-center justify-between text-sm text-slate-600">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
       <span>
         Page {page} of {totalPages} · {total} total
       </span>

@@ -64,17 +64,19 @@ export default function PersonCard({ person, variant = "team", onOpen }: PersonC
               borderBottomRightRadius: "9999px",
             }}
           >
-            <Image
-              src={person.photo}
-              alt={person.name}
-              fill
-              sizes="(min-width: 1024px) 240px, 55vw"
-              className={
-                isTeam
-                  ? "origin-bottom scale-[1.12] object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.16]"
-                  : "origin-bottom scale-[1.2] object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.24]"
-              }
-            />
+            {person.photo ? (
+              <Image
+                src={person.photo}
+                alt={person.name}
+                fill
+                sizes="(min-width: 1024px) 240px, 55vw"
+                className={
+                  isTeam
+                    ? "origin-bottom scale-[1.12] object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.16]"
+                    : "origin-bottom scale-[1.2] object-contain object-bottom transition-transform duration-300 group-hover:scale-[1.24]"
+                }
+              />
+            ) : null}
           </div>
 
           <div className="absolute top-[38%] left-[50%] z-10 w-[58%]">

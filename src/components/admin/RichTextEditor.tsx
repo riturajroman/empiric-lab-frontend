@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
-import Link from "@tiptap/extension-link";
 import {
   Bold,
   Italic,
@@ -40,8 +39,10 @@ export function RichTextEditor({
 
   const editor = useEditor({
     extensions: [
-      StarterKit,
-      Link.configure({ openOnClick: false, autolink: true }),
+      // TipTap v3 StarterKit already includes Link — configure it here, don't add Link twice.
+      StarterKit.configure({
+        link: { openOnClick: false, autolink: true },
+      }),
       Image.configure({ inline: false, HTMLAttributes: { class: "rounded-lg" } }),
     ],
     content: value || "",
@@ -126,14 +127,17 @@ export function RichTextEditor({
       </div>
       <EditorContent editor={editor} placeholder={placeholder} />
 
-      <MediaPickerModal
-        open={mediaOpen}
-        onClose={() => setMediaOpen(false)}
-        onSelect={(asset) => {
-          editor.chain().focus().setImage({ src: asset.url, alt: asset.altText ?? "" }).run();
-          setMediaOpen(false);
-        }}
-      />
+      {mediaOpen ? (
+        <MediaPickerModal
+          key="richtext-media-picker"
+          open
+          onClose={() => setMediaOpen(false)}
+          onSelect={(asset) => {
+            editor.chain().focus().setImage({ src: asset.url, alt: asset.altText ?? "" }).run();
+            setMediaOpen(false);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

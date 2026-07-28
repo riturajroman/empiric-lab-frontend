@@ -137,16 +137,26 @@ export const adminHome = {
   getWhoWeAre: () => apiGet<AdminHomeWhoWeAre>("/admin/home/who-we-are", token()),
   updateWhoWeAre: (id: string, data: Partial<AdminHomeWhoWeAre> & { version: number }) =>
     apiPatch<AdminHomeWhoWeAre>(`/admin/home/who-we-are/${id}`, data, token()),
-  listCollection: <T = Record<string, unknown>>(collection: string) =>
-    apiGetList<T>(`/admin/home/${collection}`, token()),
+  listCollection: <T = Record<string, unknown>>(
+    collection: string,
+    opts?: { trashed?: boolean; page?: number; pageSize?: number },
+  ) =>
+    apiGetList<T>(
+      `/admin/home/${collection}${qs({
+        trashed: opts?.trashed ? "true" : undefined,
+        page: opts?.page,
+        pageSize: opts?.pageSize,
+      })}`,
+      token(),
+    ),
   createCollectionItem: <T = Record<string, unknown>>(collection: string, data: Partial<T>) =>
     apiPost<T>(`/admin/home/${collection}`, data, token()),
   updateCollectionItem: <T = Record<string, unknown>>(collection: string, id: string, data: Partial<T>) =>
     apiPatch<T>(`/admin/home/${collection}/${id}`, data, token()),
   softDeleteCollectionItem: (collection: string, id: string) =>
     apiDelete(`/admin/home/${collection}/${id}`, token()),
-  restoreCollectionItem: (collection: string, id: string) =>
-    apiPost(`/admin/home/${collection}/${id}/restore`, undefined, token()),
+  restoreCollectionItem: <T = Record<string, unknown>>(collection: string, id: string) =>
+    apiPost<T>(`/admin/home/${collection}/${id}/restore`, undefined, token()),
   permanentDeleteCollectionItem: (collection: string, id: string) =>
     apiDelete(`/admin/home/${collection}/${id}/permanent`, token()),
 };
@@ -166,32 +176,75 @@ export type AdminMediaAsset = {
   height?: number | null;
   createdAt: string;
   deletedAt?: string | null;
+  /** Raw backend fields (optional — present when API returns unmapped Prisma rows). */
+  cloudfrontUrl?: string;
+  cloudfrontUrlThumb?: string | null;
+  alt?: string | null;
+  size?: number;
+  s3Key?: string;
 };
 
+function normalizeMediaAsset(raw: AdminMediaAsset & Record<string, unknown>): AdminMediaAsset {
+  const url = (raw.url || raw.cloudfrontUrl || "") as string;
+  const thumbnailUrl = (raw.thumbnailUrl || raw.cloudfrontUrlThumb || url || null) as string | null;
+  const fileName =
+    (raw.fileName as string) ||
+    (typeof raw.s3Key === "string" ? raw.s3Key.split("/").pop() : "") ||
+    raw.id;
+  return {
+    ...raw,
+    url,
+    thumbnailUrl,
+    fileName,
+    altText: (raw.altText ?? raw.alt ?? null) as string | null,
+    sizeBytes: (raw.sizeBytes ?? raw.size ?? 0) as number,
+    folder: (raw.folder as string) || "temp",
+  };
+}
+
 export const adminMedia = {
-  list: (params?: { page?: number; pageSize?: number; folder?: string; includeDeleted?: boolean }) =>
-    apiGetList<AdminMediaAsset>(`/admin/media${qs(params)}`, token()),
+  list: async (params?: { page?: number; pageSize?: number; folder?: string; includeDeleted?: boolean }) => {
+    const res = await apiGetList<AdminMediaAsset>(
+      `/admin/media${qs({
+        page: params?.page,
+        pageSize: params?.pageSize,
+        folder: params?.folder,
+        trashed: params?.includeDeleted ? "true" : undefined,
+      })}`,
+      token(),
+    );
+    return { ...res, items: res.items.map((item) => normalizeMediaAsset(item as AdminMediaAsset & Record<string, unknown>)) };
+  },
   usage: (id: string) => apiGet<{ model: string; id: string; field: string }[]>(`/admin/media/${id}/usage`, token()),
   upload: async (file: File, folder: string, altText?: string) => {
     const form = new FormData();
     form.append("file", file);
     form.append("folder", folder);
-    if (altText) form.append("altText", altText);
+    if (altText) form.append("alt", altText);
     const t = token();
     const res = await fetch(`${resolveApiBase()}/admin/media/upload`, {
       method: "POST",
       body: form,
+      cache: "no-store",
       credentials: "include",
       headers: t ? { Authorization: `Bearer ${t}` } : undefined,
     });
     const json = await res.json();
     if (!res.ok || json.success === false) throw new Error(json?.error?.message ?? "Upload failed");
-    return json.data as AdminMediaAsset;
+    return normalizeMediaAsset(json.data as AdminMediaAsset & Record<string, unknown>);
   },
-  rename: (id: string, data: { fileName?: string; altText?: string }) =>
-    apiPatch<AdminMediaAsset>(`/admin/media/${id}`, data, token()),
-  softDelete: (id: string) => apiDelete<AdminMediaAsset>(`/admin/media/${id}`, token()),
-  restore: (id: string) => apiPost<AdminMediaAsset>(`/admin/media/${id}/restore`, undefined, token()),
+  rename: async (id: string, data: { fileName?: string; altText?: string }) => {
+    const updated = await apiPatch<AdminMediaAsset>(`/admin/media/${id}`, { alt: data.altText }, token());
+    return normalizeMediaAsset(updated as AdminMediaAsset & Record<string, unknown>);
+  },
+  softDelete: async (id: string) => {
+    const updated = await apiDelete<AdminMediaAsset>(`/admin/media/${id}`, token());
+    return normalizeMediaAsset(updated as AdminMediaAsset & Record<string, unknown>);
+  },
+  restore: async (id: string) => {
+    const updated = await apiPost<AdminMediaAsset>(`/admin/media/${id}/restore`, undefined, token());
+    return normalizeMediaAsset(updated as AdminMediaAsset & Record<string, unknown>);
+  },
   permanentDelete: (id: string) => apiDelete<{ deleted: boolean }>(`/admin/media/${id}/permanent`, token()),
 };
 

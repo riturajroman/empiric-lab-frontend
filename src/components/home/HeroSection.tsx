@@ -16,6 +16,7 @@ const DESKTOP_BADGE_CLASS = [
 
 export default async function HeroSection() {
   const hero = await getHeroData();
+  if (!hero) return null;
 
   return (
     <section className="relative overflow-hidden bg-[#fff8f4]">

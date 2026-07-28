@@ -6,6 +6,22 @@ import { ChevronsDown } from "lucide-react";
 const PARA =
   "text-base leading-7 text-white/95 sm:text-lg sm:leading-8";
 
+function looksLikeHtml(value: string) {
+  return /<\/?[a-z][\s\S]*>/i.test(value);
+}
+
+function Paragraph({ html }: { html: string }) {
+  if (looksLikeHtml(html)) {
+    return (
+      <div
+        className={`prose prose-invert prose-p:my-0 max-w-none ${PARA}`}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  }
+  return <p className={PARA}>{html}</p>;
+}
+
 export default function WhoWeAreDescription({
   paragraphs,
 }: {
@@ -18,7 +34,7 @@ export default function WhoWeAreDescription({
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <p className={PARA}>{first}</p>
+      <Paragraph html={first} />
 
       {rest.length > 0 ? (
         <>
@@ -34,9 +50,7 @@ export default function WhoWeAreDescription({
                 }`}
               >
                 {rest.map((paragraph, index) => (
-                  <p key={index} className={PARA}>
-                    {paragraph}
-                  </p>
+                  <Paragraph key={index} html={paragraph} />
                 ))}
               </div>
             </div>

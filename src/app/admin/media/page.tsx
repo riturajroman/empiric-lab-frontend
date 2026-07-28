@@ -8,7 +8,17 @@ import { Button, EmptyState, Field, Input, PageHeader, Pagination, Select, Spinn
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
 
-const FOLDERS = ["all", "home", "courses", "blog", "resources", "misc"];
+const FOLDERS = [
+  { key: "all", label: "All folders" },
+  { key: "home", label: "Home" },
+  { key: "courses", label: "Courses" },
+  { key: "course-categories", label: "Course categories" },
+  { key: "blogs", label: "Blog" },
+  { key: "resources", label: "Resources" },
+  { key: "certificates", label: "Certificates" },
+  { key: "users", label: "Users" },
+  { key: "temp", label: "Temp / Misc" },
+];
 
 function formatBytes(bytes: number) {
   if (!bytes) return "0 B";
@@ -24,7 +34,7 @@ export default function AdminMediaPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [folder, setFolder] = useState("all");
-  const [uploadFolder, setUploadFolder] = useState("misc");
+  const [uploadFolder, setUploadFolder] = useState("temp");
   const [uploading, setUploading] = useState(false);
   const [selected, setSelected] = useState<AdminMediaAsset | null>(null);
   const [usage, setUsage] = useState<{ model: string; id: string; field: string }[] | null>(null);
@@ -123,17 +133,17 @@ export default function AdminMediaPage() {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <Select value={folder} onChange={(e) => { setFolder(e.target.value); setPage(1); }} className="w-auto">
           {FOLDERS.map((f) => (
-            <option key={f} value={f}>
-              {f === "all" ? "All folders" : f}
+            <option key={f.key} value={f.key}>
+              {f.label}
             </option>
           ))}
         </Select>
 
         <div className="ml-auto flex items-center gap-2">
           <Select value={uploadFolder} onChange={(e) => setUploadFolder(e.target.value)} className="w-auto">
-            {FOLDERS.filter((f) => f !== "all").map((f) => (
-              <option key={f} value={f}>
-                Upload to: {f}
+            {FOLDERS.filter((f) => f.key !== "all").map((f) => (
+              <option key={f.key} value={f.key}>
+                Upload to: {f.label}
               </option>
             ))}
           </Select>
@@ -172,9 +182,9 @@ export default function AdminMediaPage() {
               }`}
               title={asset.fileName}
             >
-              {asset.mimeType?.startsWith("image/") ? (
-                <Image src={asset.thumbnailUrl || asset.url} alt={asset.altText ?? asset.fileName} fill sizes="200px" className="object-cover" />
-              ) : (
+{asset.mimeType?.startsWith("image/") && (asset.thumbnailUrl || asset.url) ? (
+                  <Image src={asset.thumbnailUrl || asset.url} alt={asset.altText || asset.fileName || "Media"} fill sizes="200px" className="object-cover" unoptimized />
+                ) : (
                 <span className="flex h-full items-center justify-center text-slate-400">
                   <ImageOff className="size-6" strokeWidth={1.5} />
                 </span>
@@ -193,7 +203,7 @@ export default function AdminMediaPage() {
       <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
 
       {selected ? (
-        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-180 flex items-center justify-center p-4">
           <button type="button" aria-label="Close" className="absolute inset-0 cursor-pointer bg-slate-900/50" onClick={() => setSelected(null)} />
           <div role="dialog" aria-modal="true" className="relative z-10 flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">

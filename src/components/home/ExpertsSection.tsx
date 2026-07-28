@@ -4,6 +4,7 @@ import PersonGrid from "./PersonGrid";
 
 export default async function ExpertsSection() {
   const experts = await getExperts();
+  if (experts.length === 0) return null;
 
   return (
     <section className="relative overflow-x-clip bg-white pt-6 pb-16">

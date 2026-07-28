@@ -1,10 +1,6 @@
 /**
- * Homepage content.
- *
- * Every getter here is `async` and returns a `Promise` on purpose: today the
- * data is static, but each function is meant to be swapped out for a real
- * network call (e.g. `fetch('/api/...')`) once the backend endpoints exist,
- * without needing to change any of the section components that consume them.
+ * Homepage content — CMS sections are backend-only via `GET /home`.
+ * Header/footer nav + popular courses stay local until those modules are wired.
  */
 import type {
   ClientLogo,
@@ -25,35 +21,6 @@ import type {
 } from "@/types/home";
 import { getBackendJson, str, strArray } from "@/lib/backend-content";
 
-/**
- * Backend wiring (plan "frontend-data-wiring" todo) — `GET /home` (see
- * `backend/src/modules/home/home.service.ts` `getPublicHome()`) backs every
- * getter in this file. Two safety principles hold throughout:
- *
- * 1. Every scalar field is read with a static fallback (`str`/`strArray`
- *    below) — a missing/null backend value renders exactly the original
- *    static string, never blank.
- * 2. Collections (stats/team/experts/testimonials/trainingPartners/
- *    clientLogos) are matched back to their static counterpart by the SAME
- *    natural key the seed script upserts by (`name`/`label`, or
- *    `name`+`quote` for testimonials) — never by array index or backend id
- *    (seed rows get fresh generated UUIDs, not the static "team-1"-style
- *    ids). This means reordering in the Admin Panel is reflected correctly,
- *    and a backend row that doesn't match any known static entry (i.e. an
- *    admin-added new item) still renders using generic fallbacks instead of
- *    being dropped.
- *
- * Images specifically: `HomeWhoWeAre`/`HomeTeamMember`/etc. store media as a
- * bare `mediaId` (MediaAsset FK-by-convention — see `backend/src/lib/
- * media.ts`), which `getPublicHome()` now resolves server-side to a
- * `*Url` field (e.g. `photoUrl`) via `resolveMediaUrls()`. Until
- * `npm run backfill:home-media` has actually been run against the shared
- * Aurora database (uploads the original static images through the real S3 +
- * MediaAsset pipeline once — see that script's header comment), every
- * `*MediaId` is null and every `*Url` resolves to `null`, so images fall
- * back to their static path exactly as before — this file never regresses
- * visually whether or not that backfill has run yet.
- */
 type BackendHero = {
   eyebrow: string | null;
   heading: string | null;
@@ -103,8 +70,22 @@ type BackendTestimonial = {
 type BackendTrainingPartner = { name: string; logoUrl: string | null };
 type BackendClientLogo = { name: string; url: string | null };
 
-type BackendHome = {
-  hero: BackendHero;
+type BackendSeo = {
+  title: string | null;
+  description: string | null;
+  canonicalUrl: string | null;
+  robotsIndex: boolean | null;
+  robotsFollow: boolean | null;
+  ogTitle: string | null;
+  ogDescription: string | null;
+  ogType: string | null;
+  twitterCard: string | null;
+  twitterTitle: string | null;
+  twitterDescription: string | null;
+} | null;
+
+export type PublicHome = {
+  hero: (NonNullable<BackendHero> & { seo?: BackendSeo }) | null;
   whoWeAre: BackendWhoWeAre;
   stats: BackendStat[];
   team: BackendPerson[];
@@ -114,98 +95,140 @@ type BackendHome = {
   clientLogos: BackendClientLogo[];
 };
 
-function getBackendHome() {
-  return getBackendJson<BackendHome>("/home");
+/** Cached `GET /home` — `null` means the CMS is unreachable / unhealthy. */
+export function getPublicHome() {
+  return getBackendJson<PublicHome>("/home");
 }
 
-/** Matches backend collection rows back to their static counterpart by a natural key
- * (never array index / backend id — see the file-level comment above). Backend order
- * always wins (so Admin Panel add/remove/reorder is reflected); a backend row with no
- * static match still renders, backfilled with `emptyFallback` for missing sub-fields. */
-function mergeByKey<TBackend, TStatic extends { id: string }>(
-  backendItems: TBackend[],
-  staticItems: TStatic[],
-  keyOf: (item: TBackend | TStatic) => string,
-  merge: (backend: TBackend, fallback: TStatic) => TStatic,
-  emptyFallback: (backend: TBackend, index: number) => TStatic,
-): TStatic[] {
-  if (backendItems.length === 0) return staticItems;
-  const staticByKey = new Map(staticItems.map((item) => [keyOf(item), item]));
-  return backendItems.map((backend, index) => {
-    const fallback = staticByKey.get(keyOf(backend));
-    return fallback ? merge(backend, fallback) : emptyFallback(backend, index);
-  });
+function personCompanies(value: unknown): PersonCompany[] {
+  if (!Array.isArray(value) || value.length === 0) return [];
+  return value
+    .filter(
+      (v): v is Record<string, unknown> =>
+        Boolean(v) &&
+        typeof v === "object" &&
+        typeof (v as Record<string, unknown>).name === "string" &&
+        typeof (v as Record<string, unknown>).logo === "string" &&
+        Boolean((v as Record<string, unknown>).logo),
+    )
+    .map((v, i) => ({
+      id: typeof v.id === "string" && v.id ? v.id : `company-${i}`,
+      name: v.name as string,
+      logo: v.logo as string,
+    }));
 }
 
-function personCompanies(value: unknown, fallback: PersonCompany[]): PersonCompany[] {
-  if (!Array.isArray(value) || value.length === 0) return fallback;
-  const valid = value.every(
-    (v) =>
-      v && typeof v === "object" && typeof (v as Record<string, unknown>).id === "string" &&
-      typeof (v as Record<string, unknown>).name === "string" && (v as Record<string, unknown>).name &&
-      typeof (v as Record<string, unknown>).logo === "string" && (v as Record<string, unknown>).logo,
-  );
-  return valid ? (value as PersonCompany[]) : fallback;
+function mapPerson(backend: BackendPerson, index: number, kind: "team" | "expert"): TeamMember {
+  return {
+    id: `${kind}-${index}`,
+    name: backend.name,
+    photo: backend.photoUrl ?? "",
+    currentRole: backend.currentRole ?? "",
+    qualification: backend.qualification ?? "",
+    experience: backend.experience ?? "",
+    linkedInUrl: backend.linkedInUrl ?? "",
+    about: backend.about ?? "",
+    expertise: strArray(backend.expertiseJson, []),
+    workedWithLabel: backend.workedWithLabel ?? "",
+    companies: personCompanies(backend.companiesJson),
+  };
 }
 
-/** Shared by `getTeamMembers()`/`getExperts()` — both back onto the same `BackendPerson` shape. */
-function wirePeople(backendItems: BackendPerson[], staticItems: TeamMember[], defaultPhoto: string): TeamMember[] {
-  return mergeByKey(
-    backendItems,
-    staticItems,
-    (item) => item.name,
-    (backend, fallback) => ({
-      ...fallback,
-      name: str(backend.name, fallback.name),
-      photo: str(backend.photoUrl, fallback.photo),
-      currentRole: str(backend.currentRole, fallback.currentRole),
-      qualification: str(backend.qualification, fallback.qualification),
-      experience: str(backend.experience, fallback.experience),
-      linkedInUrl: str(backend.linkedInUrl, fallback.linkedInUrl),
-      about: str(backend.about, fallback.about),
-      expertise: strArray(backend.expertiseJson, fallback.expertise),
-      workedWithLabel: str(backend.workedWithLabel, fallback.workedWithLabel),
-      companies: personCompanies(backend.companiesJson, fallback.companies),
-    }),
-    (backend, index) => ({
-      id: `person-${index}`,
-      name: backend.name,
-      photo: backend.photoUrl ?? defaultPhoto,
-      currentRole: backend.currentRole ?? "",
-      qualification: backend.qualification ?? "",
-      experience: backend.experience ?? "",
-      linkedInUrl: backend.linkedInUrl ?? "",
-      about: backend.about ?? "",
-      expertise: strArray(backend.expertiseJson, []),
-      workedWithLabel: backend.workedWithLabel ?? "",
-      companies: personCompanies(backend.companiesJson, []),
-    }),
-  );
+function heroStats(value: unknown): HeroBadgeStat[] {
+  if (!Array.isArray(value) || value.length === 0) return [];
+  return value
+    .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object")
+    .map((v, i) => ({
+      id: typeof v.id === "string" && v.id ? v.id : `hero-stat-${i}`,
+      icon: typeof v.icon === "string" ? v.icon : "",
+      value: typeof v.value === "string" ? v.value : "",
+      label: typeof v.label === "string" ? v.label : "",
+    }))
+    .filter((s) => s.value && s.label);
 }
 
-/** Backend `statsJson`/`featuresJson` are admin-editable free-form JSON (see
- * `JsonField` in the Admin Panel) — validate the full shape before trusting
- * it, otherwise fall back entirely rather than rendering a stat with a
- * missing icon or a feature with no label. */
-function heroStats(value: unknown, fallback: HeroBadgeStat[]): HeroBadgeStat[] {
-  if (!Array.isArray(value) || value.length === 0) return fallback;
-  const valid = value.every(
-    (v) =>
-      v && typeof v === "object" && typeof (v as Record<string, unknown>).id === "string" &&
-      typeof (v as Record<string, unknown>).icon === "string" && (v as Record<string, unknown>).icon &&
-      typeof (v as Record<string, unknown>).value === "string" && (v as Record<string, unknown>).value &&
-      typeof (v as Record<string, unknown>).label === "string" && (v as Record<string, unknown>).label,
-  );
-  return valid ? (value as HeroBadgeStat[]) : fallback;
+function whoWeAreFeatures(value: unknown): WhoWeAreData["features"] {
+  if (!Array.isArray(value) || value.length === 0) return [];
+  return value
+    .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object")
+    .map((v, i) => ({
+      id: typeof v.id === "string" && v.id ? v.id : `feature-${i}`,
+      label:
+        typeof v.label === "string"
+          ? v.label
+          : typeof v.title === "string"
+            ? v.title
+            : "",
+    }))
+    .filter((f) => f.label);
 }
 
-function whoWeAreFeatures(value: unknown, fallback: WhoWeAreData["features"]): WhoWeAreData["features"] {
-  if (!Array.isArray(value) || value.length === 0) return fallback;
-  const valid = value.every(
-    (v) => v && typeof v === "object" && typeof (v as Record<string, unknown>).id === "string" && typeof (v as Record<string, unknown>).label === "string" && (v as Record<string, unknown>).label,
-  );
-  return valid ? (value as WhoWeAreData["features"]) : fallback;
+function trustedAvatars(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((v) => {
+      if (typeof v === "string" && v.trim()) return v.trim();
+      if (v && typeof v === "object") {
+        const o = v as Record<string, unknown>;
+        if (typeof o.url === "string" && o.url.trim()) return o.url.trim();
+        if (typeof o.src === "string" && o.src.trim()) return o.src.trim();
+      }
+      return "";
+    })
+    .filter(Boolean);
 }
+
+/** Public homepage SEO from `HomeHero.seo`. */
+export async function getHomeSeo() {
+  const FALLBACK = {
+    title: "Empiric Management Solutions | Educate. Empower. Enrich.",
+    description:
+      "Empiric offers instructor-led Agile, SAFe, Scrum, PMP, Kanban and AI training for professionals, teams, and organizations.",
+    canonicalUrl: "/",
+    robotsIndex: true,
+    robotsFollow: true,
+    ogTitle: "Empiric Management Solutions | Educate. Empower. Enrich.",
+    ogDescription:
+      "Empiric offers instructor-led Agile, SAFe, Scrum, PMP, Kanban and AI training for professionals, teams, and organizations.",
+    ogType: "website",
+    twitterCard: "summary_large_image" as string,
+    twitterTitle: null as string | null,
+    twitterDescription: null as string | null,
+  };
+
+  try {
+    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
+    const res = await fetch(`${API_BASE_URL}/home`, {
+      signal: AbortSignal.timeout(2500),
+      next: { revalidate: 10 },
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { success: boolean; data?: PublicHome };
+      const seo = json.success ? json.data?.hero?.seo : null;
+      if (seo) {
+        return {
+          title: str(seo.title, FALLBACK.title),
+          description: str(seo.description, FALLBACK.description),
+          canonicalUrl: str(seo.canonicalUrl, FALLBACK.canonicalUrl),
+          robotsIndex: seo.robotsIndex ?? FALLBACK.robotsIndex,
+          robotsFollow: seo.robotsFollow ?? FALLBACK.robotsFollow,
+          ogTitle: str(seo.ogTitle, str(seo.title, FALLBACK.ogTitle)),
+          ogDescription: str(seo.ogDescription, str(seo.description, FALLBACK.ogDescription)),
+          ogType: str(seo.ogType, FALLBACK.ogType),
+          twitterCard: str(seo.twitterCard, FALLBACK.twitterCard),
+          twitterTitle: seo.twitterTitle,
+          twitterDescription: seo.twitterDescription,
+        };
+      }
+    }
+  } catch {
+    // fall through
+  }
+
+  return FALLBACK;
+}
+
+// ---- Header / footer (still local until navigation module is public-wired) ----
 
 export async function getNavLinks(): Promise<NavLink[]> {
   return [
@@ -233,145 +256,68 @@ export async function getNavDropdowns(): Promise<NavDropdown[]> {
   ];
 }
 
-export async function getHeroData(): Promise<HeroData> {
-  const STATIC: HeroData = {
-    eyebrow: "Your Trusted Global Learning Partner",
-    heading: "The only way to win is to learn faster than anyone else",
-    subtext:
-      "Knowledge is the foundation of your future, and skills will elevate you to greater heights.",
-    ctaLabel: "Explore Our Courses",
-    ctaHref: "/safe",
-    trustedAvatars: [
-      "/images/hero/avatar-1.jpg",
-      "/images/hero/avatar-2.jpg",
-      "/images/hero/avatar-3.jpg",
-      "/images/hero/avatar-4.jpg",
-    ],
-    trustedLabel: "Trusted by 3k+ Students Globally",
-    stats: [
-      { id: "success-rate", icon: "/images/hero/icon-medal.svg", value: "100%", label: "Success rate" },
-      { id: "careers", icon: "/images/hero/icon-bag.svg", value: "4,00,000+", label: "Careers advanced" },
-      { id: "hiring-partners", icon: "/images/hero/icon-people.svg", value: "1,000 +", label: "Hiring partners" },
-      { id: "average-hike", icon: "/images/hero/icon-graph.svg", value: "45 %", label: "Average Hike" },
-    ],
-  };
+// ---- CMS sections (backend only — no static marketing fallbacks) ----
 
-  const home = await getBackendHome();
+export async function getHeroData(): Promise<HeroData | null> {
+  const home = await getPublicHome();
   const hero = home?.hero;
-  if (!hero) return STATIC;
+  if (!hero) return null;
 
   return {
-    eyebrow: str(hero.eyebrow, STATIC.eyebrow),
-    heading: str(hero.heading, STATIC.heading),
-    subtext: str(hero.subtext, STATIC.subtext),
-    ctaLabel: str(hero.ctaLabel, STATIC.ctaLabel),
-    ctaHref: str(hero.ctaHref, STATIC.ctaHref),
-    trustedAvatars: strArray(hero.trustedAvatarsJson, STATIC.trustedAvatars),
-    trustedLabel: str(hero.trustedLabel, STATIC.trustedLabel),
-    stats: heroStats(hero.statsJson, STATIC.stats),
+    eyebrow: hero.eyebrow?.trim() || "",
+    heading: hero.heading?.trim() || "",
+    subtext: hero.subtext?.trim() || "",
+    ctaLabel: hero.ctaLabel?.trim() || "",
+    ctaHref: hero.ctaHref?.trim() || "/",
+    trustedAvatars: trustedAvatars(hero.trustedAvatarsJson),
+    trustedLabel: hero.trustedLabel?.trim() || "",
+    stats: heroStats(hero.statsJson),
   };
 }
 
 export async function getClientLogos(): Promise<ClientLogo[]> {
-  const STATIC: ClientLogo[] = [
-    { id: "deloitte", name: "Deloitte", src: "/images/logos/deloitte.png" },
-    { id: "mercedes-benz", name: "Mercedes-Benz", src: "/images/logos/mercedes.png" },
-    { id: "cognizant", name: "Cognizant", src: "/images/logos/cognizant.png" },
-    { id: "tcs", name: "Tata Consultancy Services", src: "/images/logos/tcs.png" },
-  ];
-
-  const home = await getBackendHome();
-  if (!home) return STATIC;
-  return mergeByKey(
-    home.clientLogos,
-    STATIC,
-    (item) => item.name,
-    (backend, fallback) => ({ ...fallback, name: str(backend.name, fallback.name), src: str(backend.url, fallback.src) }),
-    (backend, index) => ({ id: `client-logo-${index}`, name: backend.name, src: backend.url ?? "" }),
-  );
+  const home = await getPublicHome();
+  if (!home) return [];
+  return home.clientLogos
+    .map((logo, index) => ({
+      id: `client-logo-${index}`,
+      name: logo.name,
+      src: logo.url?.trim() || "",
+    }))
+    .filter((logo) => logo.src);
 }
 
-export async function getWhoWeAreData(): Promise<WhoWeAreData> {
-  const STATIC: WhoWeAreData = {
-    eyebrow: "About Us",
-    heading: "Who Are We?",
-    paragraphs: [
-      "Empiric Management Solutions is a trusted global provider of professional training, certification, and consulting services. We help individuals, teams, and organizations build future-ready skills through internationally recognized certification programs, practical learning experiences, and expert-led coaching.",
-      "Our mission is to bridge the gap between knowledge and real-world application by delivering high-quality learning solutions that drive career advancement, organizational agility, and business transformation.",
-      "From Agile and Project Management to Leadership, AI, DevOps, and Digital Transformation, our programs are designed to deliver measurable business value and lasting professional growth.",
-    ],
-    featuresHeading: "Globally Recognized Certification Training",
-    features: [
-      { id: "expertise", label: "25+ Years of Combined Industry Expertise" },
-      { id: "trainers", label: "Certified Trainers & Industry Consultants" },
-      { id: "corporate", label: "Corporate Learning & Digital Transformation" },
-      { id: "flexible", label: "Flexible Online, Classroom & Onsite Training" },
-      { id: "hands-on", label: "Practical, Hands-on Learning Experience" },
-    ],
-    ctaLabel: "Contact Us",
-    ctaHref: "/contact-us",
-    perks: [
-      { id: "best-mentors", icon: "/images/whoweare/icon-people.svg", title: "BEST", subtitle: "Mentors" },
-      { id: "video-lessons", icon: "/images/whoweare/icon-video-1.svg", title: "VIDEO", subtitle: "Lessons" },
-    ],
-    images: {
-      // Top-right overlapping portrait (white border)
-      primary: "/images/whoweare/photo-3.png",
-      // Bottom-left base portrait
-      secondary: "/images/whoweare/photo-2.png",
-    },
-  };
-
-  const home = await getBackendHome();
+export async function getWhoWeAreData(): Promise<WhoWeAreData | null> {
+  const home = await getPublicHome();
   const whoWeAre = home?.whoWeAre;
-  if (!whoWeAre) return STATIC;
+  if (!whoWeAre) return null;
 
   return {
-    eyebrow: str(whoWeAre.eyebrow, STATIC.eyebrow),
-    heading: str(whoWeAre.heading, STATIC.heading),
-    paragraphs: strArray(whoWeAre.paragraphsJson, STATIC.paragraphs),
-    featuresHeading: str(whoWeAre.featuresHeading, STATIC.featuresHeading),
-    features: whoWeAreFeatures(whoWeAre.featuresJson, STATIC.features),
-    ctaLabel: str(whoWeAre.ctaLabel, STATIC.ctaLabel),
-    ctaHref: str(whoWeAre.ctaHref, STATIC.ctaHref),
-    // perks stay static — no backend field for these yet (tracked as a follow-up).
-    perks: STATIC.perks,
+    eyebrow: whoWeAre.eyebrow?.trim() || "",
+    heading: whoWeAre.heading?.trim() || "",
+    paragraphs: strArray(whoWeAre.paragraphsJson, []),
+    featuresHeading: whoWeAre.featuresHeading?.trim() || "",
+    features: whoWeAreFeatures(whoWeAre.featuresJson),
+    ctaLabel: whoWeAre.ctaLabel?.trim() || "",
+    ctaHref: whoWeAre.ctaHref?.trim() || "/contact-us",
+    perks: [],
     images: {
-      primary: str(whoWeAre.primaryImageUrl, STATIC.images.primary),
-      secondary: str(whoWeAre.secondaryImageUrl, STATIC.images.secondary),
+      primary: whoWeAre.primaryImageUrl?.trim() || "",
+      secondary: whoWeAre.secondaryImageUrl?.trim() || "",
     },
   };
 }
 
 export async function getStats(): Promise<StatItem[]> {
-  const STATIC: StatItem[] = [
-    { id: "people-trained", icon: "/images/stats/icon-people-star.svg", value: "5000+", label: "Number of people trained", variant: "outline" },
-    { id: "countries", icon: "/images/stats/icon-flag.svg", value: "20+", label: "Countries Covered", variant: "outline" },
-    { id: "pass-rate", icon: "/images/stats/icon-certificate.svg", value: "99%", label: "Certification pass rate", variant: "solid" },
-    { id: "experience", icon: "/images/stats/icon-bag.svg", value: "23+", label: "Year of experience", variant: "solid" },
-  ];
-
-  const home = await getBackendHome();
-  if (!home) return STATIC;
-  return mergeByKey(
-    home.stats,
-    STATIC,
-    (item) => item.label,
-    (backend, fallback) => ({
-      ...fallback,
-      icon: str(backend.icon, fallback.icon),
-      value: str(backend.value, fallback.value),
-      label: str(backend.label, fallback.label),
-      variant: backend.variant === "outline" || backend.variant === "solid" ? backend.variant : fallback.variant,
-    }),
-    (backend, index) => ({
-      id: `stat-${index}`,
-      icon: backend.icon ?? "",
-      value: backend.value,
-      label: backend.label,
-      variant: backend.variant === "outline" || backend.variant === "solid" ? backend.variant : "outline",
-    }),
-  );
+  const home = await getPublicHome();
+  if (!home) return [];
+  return home.stats.map((stat, index) => ({
+    id: `stat-${index}`,
+    icon: stat.icon?.trim() || "",
+    value: stat.value,
+    label: stat.label,
+    variant: stat.variant === "solid" ? "solid" : "outline",
+  }));
 }
 
 export async function getCourseCategories(): Promise<CourseCategory[]> {
@@ -391,336 +337,50 @@ export async function getCourses(): Promise<Course[]> {
   return nested.flat();
 }
 
-/** One record powers both the card and the detail modal */
 export async function getTeamMembers(): Promise<TeamMember[]> {
-  const STATIC: TeamMember[] = [
-    {
-      id: "team-1",
-      name: "Cristina Shuval",
-      photo: "/images/team/photo-cutout.png",
-      currentRole: "Project Managment",
-      qualification: "PMP, CSM, MBA",
-      experience: "12 Years",
-      linkedInUrl: "https://www.linkedin.com/",
-      about:
-        "Cristina leads delivery programs across global teams, helping organisations adopt modern project practices and ship outcomes with clarity and pace.",
-      expertise: [
-        "Project Portfolio Management",
-        "Agile Methodologies",
-        "Stakeholder Management",
-        "SDLC",
-        "Risk Management",
-      ],
-      workedWithLabel: "He has worked with",
-      companies: [
-        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
-        { id: "tcs", name: "TCS", logo: "/images/logos/tcs.png" },
-        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
-      ],
-    },
-    {
-      id: "team-2",
-      name: "Michael Carter",
-      photo: "/images/team/photo-cutout.png",
-      currentRole: "Agile Coach",
-      qualification: "ICP-ACC, CSP-SM",
-      experience: "15 Years",
-      linkedInUrl: "https://www.linkedin.com/",
-      about:
-        "Michael coaches leadership and delivery teams on Agile ways of working, focusing on sustainable flow, team health, and measurable improvement.",
-      expertise: [
-        "Agile Coaching",
-        "Scrum",
-        "Kanban",
-        "Team Facilitation",
-        "Change Management",
-      ],
-      workedWithLabel: "He has worked with",
-      companies: [
-        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
-        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
-      ],
-    },
-    {
-      id: "team-3",
-      name: "Amara Singh",
-      photo: "/images/team/photo-cutout.png",
-      currentRole: "Scrum Master",
-      qualification: "CSM, CSPO",
-      experience: "9 Years",
-      linkedInUrl: "https://www.linkedin.com/",
-      about:
-        "Amara enables cross-functional squads to deliver iteratively, remove blockers early, and keep product outcomes aligned with business goals.",
-      expertise: [
-        "Scrum",
-        "Sprint Planning",
-        "Retrospectives",
-        "Servant Leadership",
-        "Jira",
-      ],
-      workedWithLabel: "He has worked with",
-      companies: [
-        { id: "tcs", name: "TCS", logo: "/images/logos/tcs.png" },
-        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
-        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
-      ],
-    },
-    {
-      id: "team-4",
-      name: "Daniel Osei",
-      photo: "/images/team/photo-cutout.png",
-      currentRole: "Program Manager",
-      qualification: "PgMP, SAFe SPC",
-      experience: "18 Years",
-      linkedInUrl: "https://www.linkedin.com/",
-      about:
-        "Daniel coordinates multi-team programs, aligning roadmaps, governance, and delivery so complex initiatives stay on track from kickoff to release.",
-      expertise: [
-        "Program Management",
-        "SAFe",
-        "Governance",
-        "Release Train",
-        "Cross-team Coordination",
-      ],
-      workedWithLabel: "He has worked with",
-      companies: [
-        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
-        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
-        { id: "tcs", name: "TCS", logo: "/images/logos/tcs.png" },
-        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
-      ],
-    },
-  ];
-
-  const home = await getBackendHome();
-  if (!home) return STATIC;
-  return wirePeople(home.team, STATIC, "/images/team/photo-cutout.png");
+  const home = await getPublicHome();
+  if (!home) return [];
+  return home.team.map((person, index) => mapPerson(person, index, "team"));
 }
 
 export async function getExperts(): Promise<Expert[]> {
-  const STATIC: TeamMember[] = [
-    {
-      id: "expert-1",
-      name: "Cristina Shuval",
-      photo: "/images/experts/photo-cutout.png",
-      currentRole: "Project Managment",
-      qualification: "PMP, CST",
-      experience: "14 Years",
-      linkedInUrl: "https://www.linkedin.com/",
-      about:
-        "Cristina is a delivery expert who partners with enterprises to modernise project operating models and build high-performing delivery cultures.",
-      expertise: [
-        "Project Portfolio Management",
-        "Agile Methodologies",
-        "Unix",
-        "SDLC",
-        "Agile and Scrum",
-      ],
-      workedWithLabel: "He has worked with",
-      companies: [
-        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
-        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
-      ],
-    },
-    {
-      id: "expert-2",
-      name: "Rohan Mehta",
-      photo: "/images/experts/photo-cutout.png",
-      currentRole: "SAFe Consultant",
-      qualification: "SAFe SPC, SSM",
-      experience: "16 Years",
-      linkedInUrl: "https://www.linkedin.com/",
-      about:
-        "Rohan helps organisations scale Agile with SAFe, standing up ARTs, clarifying roles, and improving value-stream flow across portfolios.",
-      expertise: [
-        "SAFe",
-        "Value Stream Mapping",
-        "ART Launch",
-        "Lean Portfolio",
-        "Agile Leadership",
-      ],
-      workedWithLabel: "He has worked with",
-      companies: [
-        { id: "tcs", name: "TCS", logo: "/images/logos/tcs.png" },
-        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
-        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
-      ],
-    },
-    {
-      id: "expert-3",
-      name: "Elena Fischer",
-      photo: "/images/experts/photo-cutout.png",
-      currentRole: "Kanban Trainer",
-      qualification: "AKT, KMP",
-      experience: "11 Years",
-      linkedInUrl: "https://www.linkedin.com/",
-      about:
-        "Elena trains teams on Kanban systems, visual management, and continuous improvement so work becomes more predictable and transparent.",
-      expertise: [
-        "Kanban",
-        "Flow Metrics",
-        "WIP Limits",
-        "Service Delivery",
-        "Continuous Improvement",
-      ],
-      workedWithLabel: "He has worked with",
-      companies: [
-        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
-        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
-      ],
-    },
-    {
-      id: "expert-4",
-      name: "James Okafor",
-      photo: "/images/experts/photo-cutout.png",
-      currentRole: "DevOps Lead",
-      qualification: "AWS SA, CKA",
-      experience: "13 Years",
-      linkedInUrl: "https://www.linkedin.com/",
-      about:
-        "James designs CI/CD platforms and platform-engineering practices that help product teams ship safely and frequently in cloud environments.",
-      expertise: [
-        "CI/CD",
-        "Kubernetes",
-        "Cloud Architecture",
-        "Infrastructure as Code",
-        "SRE Practices",
-      ],
-      workedWithLabel: "He has worked with",
-      companies: [
-        { id: "cognizant", name: "Cognizant", logo: "/images/logos/cognizant.png" },
-        { id: "tcs", name: "TCS", logo: "/images/logos/tcs.png" },
-        { id: "mercedes", name: "Mercedes-Benz", logo: "/images/logos/mercedes.png" },
-        { id: "deloitte", name: "Deloitte", logo: "/images/logos/deloitte.png" },
-      ],
-    },
-  ];
-
-  const home = await getBackendHome();
-  if (!home) return STATIC;
-  return wirePeople(home.experts, STATIC, "/images/experts/photo-cutout.png");
+  const home = await getPublicHome();
+  if (!home) return [];
+  return home.experts.map((person, index) => mapPerson(person, index, "expert"));
 }
 
 export async function getTestimonialsData(): Promise<TestimonialsData> {
-  const STATIC: TestimonialsData = {
-    heading: "Students Testimonials",
-    description:
-      "Discover how thousands of learners are transforming their educational journeys through EduFlow’s immersive platform.",
-    joinedAvatars: [
-      "/images/testimonials/avatar-strip-1.jpg",
-      "/images/testimonials/avatar-strip-2.jpg",
-      "/images/testimonials/avatar-strip-3.jpg",
-    ],
-    joinedLabel: "Join 12k+ other students",
-    testimonials: [
-      {
-        id: "testimonial-1",
-        quote:
-          "\"Hi, I'm Jordan. Since taking these online courses, it helped me to change my life forever. I can learn new skills more easily and quickly.\"",
-        name: "Jordan Smith",
-        role: "Math Student",
-        avatar: "/images/testimonials/avatar-card.jpg",
-        linkedinHref: "#",
-      },
-      {
-        id: "testimonial-2",
-        quote:
-          "\"Hi, I'm Taylor, and these courses have really helped me improve my work. They saved me time and refreshed my knowledge.\"",
-        name: "Taylor Brooks",
-        role: "Math Student",
-        avatar: "/images/testimonials/avatar-card.jpg",
-        linkedinHref: "#",
-      },
-      {
-        id: "testimonial-3",
-        quote:
-          "\"Hello! My name is Ming-er. I absolutely love these online courses. They have improved my learning experience to new heights.\"",
-        name: "Ming-er Chen",
-        role: "Math Student",
-        avatar: "/images/testimonials/avatar-card.jpg",
-        linkedinHref: "#",
-      },
-      {
-        id: "testimonial-4",
-        quote:
-          "\"These sessions gave me clarity on Agile delivery. I now lead my squad with more confidence and much better outcomes.\"",
-        name: "Aisha Khan",
-        role: "Product Owner",
-        avatar: "/images/testimonials/avatar-strip-1.jpg",
-        linkedinHref: "#",
-      },
-      {
-        id: "testimonial-5",
-        quote:
-          "\"Practical, mentor-led, and career-focused. Empiric helped me land a stronger role within months of finishing.\"",
-        name: "Carlos Mendes",
-        role: "Scrum Master",
-        avatar: "/images/testimonials/avatar-strip-2.jpg",
-        linkedinHref: "#",
-      },
-      {
-        id: "testimonial-6",
-        quote:
-          "\"I finally understood SAFe in a real-world context. The instructors made complex ideas simple and actionable.\"",
-        name: "Priya Nair",
-        role: "Program Analyst",
-        avatar: "/images/testimonials/avatar-strip-3.jpg",
-        linkedinHref: "#",
-      },
-    ],
-  };
+  const home = await getPublicHome();
+  const testimonials = (home?.testimonials ?? []).map((t, index) => ({
+    id: `testimonial-${index}`,
+    quote: t.quote,
+    name: t.name,
+    role: t.role ?? "",
+    avatar: t.avatarUrl?.trim() || "",
+    linkedinHref: t.linkedinHref?.trim() || "#",
+  }));
 
-  const home = await getBackendHome();
-  if (!home) return STATIC;
+  const joinedAvatars = testimonials.map((t) => t.avatar).filter(Boolean).slice(0, 3);
+
   return {
-    // No backend field yet for the wrapper heading/description/joined-avatars copy
-    // (tracked as a follow-up) — only the per-testimonial cards below are wired.
-    ...STATIC,
-    testimonials: mergeByKey(
-      home.testimonials,
-      STATIC.testimonials,
-      (item) => item.name,
-      (backend, fallback) => ({
-        ...fallback,
-        quote: str(backend.quote, fallback.quote),
-        name: str(backend.name, fallback.name),
-        role: str(backend.role, fallback.role),
-        avatar: str(backend.avatarUrl, fallback.avatar),
-        linkedinHref: str(backend.linkedinHref, fallback.linkedinHref),
-      }),
-      (backend, index) => ({
-        id: `testimonial-${index}`,
-        quote: backend.quote,
-        name: backend.name,
-        role: backend.role ?? "",
-        avatar: backend.avatarUrl ?? "",
-        linkedinHref: backend.linkedinHref ?? "#",
-      }),
-    ),
+    heading: "Students Testimonials",
+    description: "",
+    joinedAvatars,
+    joinedLabel: testimonials.length ? `Join ${testimonials.length}+ other students` : "",
+    testimonials,
   };
 }
 
 export async function getTrainingPartners(): Promise<TrainingPartner[]> {
-  const STATIC: TrainingPartner[] = [
-    { id: "ltp", name: "Scrum Alliance LTP", logo: "/images/partner/1.png" },
-    { id: "scrum-alliance", name: "Scrum Alliance", logo: "/images/partner/2.png" },
-    { id: "ptp", name: "PTP", logo: "/images/partner/3.png" },
-    { id: "platinum-spct", name: "Platinum SPCT", logo: "/images/partner/4.png" },
-    { id: "pmi", name: "PMI", logo: "/images/partner/5.png" },
-    { id: "axelos", name: "Axelos", logo: "/images/partner/6.png" },
-    { id: "peoplecert", name: "PeopleCert", logo: "/images/partner/7.png" },
-    { id: "scrum-org", name: "Scrum.org", logo: "/images/partner/8.png" },
-  ];
-
-  const home = await getBackendHome();
-  if (!home) return STATIC;
-  return mergeByKey(
-    home.trainingPartners,
-    STATIC,
-    (item) => item.name,
-    (backend, fallback) => ({ ...fallback, name: str(backend.name, fallback.name), logo: str(backend.logoUrl, fallback.logo) }),
-    (backend, index) => ({ id: `training-partner-${index}`, name: backend.name, logo: backend.logoUrl ?? "" }),
-  );
+  const home = await getPublicHome();
+  if (!home) return [];
+  return home.trainingPartners
+    .map((partner, index) => ({
+      id: `training-partner-${index}`,
+      name: partner.name,
+      logo: partner.logoUrl?.trim() || "",
+    }))
+    .filter((p) => p.logo);
 }
 
 export async function getFooterData(): Promise<FooterData> {

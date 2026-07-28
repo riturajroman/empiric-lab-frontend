@@ -7,6 +7,7 @@ const LOGO_HEIGHT = 80;
 
 export default async function ClientLogosSection() {
   const logos = await getClientLogos();
+  if (logos.length === 0) return null;
 
   // Repeat enough times so the track stays wider than large viewports,
   // then duplicate the strip for a seamless -50% loop.

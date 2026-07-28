@@ -17,14 +17,16 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="relative size-11 shrink-0 overflow-hidden rounded-full sm:size-12">
-            <Image
-              src={testimonial.avatar}
-              alt={testimonial.name}
-              fill
-              sizes="48px"
-              className="object-cover"
-            />
+          <div className="relative size-11 shrink-0 overflow-hidden rounded-full bg-slate-200 sm:size-12">
+            {testimonial.avatar ? (
+              <Image
+                src={testimonial.avatar}
+                alt={testimonial.name}
+                fill
+                sizes="48px"
+                className="object-cover"
+              />
+            ) : null}
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold tracking-wide text-[#181445]">
@@ -83,6 +85,8 @@ function MarqueeColumn({
 
 export default async function TestimonialsSection() {
   const data = await getTestimonialsData();
+  if (data.testimonials.length === 0) return null;
+
   const [headingFirst, ...headingRest] = data.heading.split(" ");
   const headingSecond = headingRest.join(" ");
 
@@ -117,26 +121,32 @@ export default async function TestimonialsSection() {
                 <span className="block">{headingFirst}</span>
                 {headingSecond ? <span className="block">{headingSecond}</span> : null}
               </h2>
-              <p className="max-w-md text-sm leading-relaxed text-[#484555] sm:text-base">
-                {data.description}
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <div className="flex items-center">
-                  {data.joinedAvatars.map((avatar, index) => (
-                    <div
-                      key={`${avatar}-${index}`}
-                      className="relative size-9 overflow-hidden rounded-full border-2 border-white bg-[#efebff] not-first:-ml-2.5 sm:size-10"
-                      style={{ zIndex: data.joinedAvatars.length - index }}
-                    >
-                      <Image src={avatar} alt="" fill sizes="40px" className="object-cover" />
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs font-semibold text-[#484555] sm:text-sm">
-                  {data.joinedLabel}
+              {data.description ? (
+                <p className="max-w-md text-sm leading-relaxed text-[#484555] sm:text-base">
+                  {data.description}
                 </p>
-              </div>
+              ) : null}
+
+              {data.joinedAvatars.length > 0 || data.joinedLabel ? (
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <div className="flex items-center">
+                    {data.joinedAvatars.map((avatar, index) => (
+                      <div
+                        key={`${avatar}-${index}`}
+                        className="relative size-9 overflow-hidden rounded-full border-2 border-white bg-[#efebff] not-first:-ml-2.5 sm:size-10"
+                        style={{ zIndex: data.joinedAvatars.length - index }}
+                      >
+                        <Image src={avatar} alt="" fill sizes="40px" className="object-cover" />
+                      </div>
+                    ))}
+                  </div>
+                  {data.joinedLabel ? (
+                    <p className="text-xs font-semibold text-[#484555] sm:text-sm">
+                      {data.joinedLabel}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
 
             {/*

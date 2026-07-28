@@ -46,6 +46,11 @@ const NAV: NavItem[] = [
   { href: "/admin/sessions", label: "My Sessions", icon: Laptop },
 ];
 
+/**
+ * Breakpoint: `lg` (1024px) — same as the rest of the admin shell.
+ * Desktop: sticky sidebar + sticky header.
+ * Mobile: sticky header only (sidebar is a drawer overlay).
+ */
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAdminAuth();
   const pathname = usePathname();
@@ -55,30 +60,30 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh bg-slate-50">
-      {/* Sidebar (desktop) */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
+      {/* Desktop sidebar — sticky full viewport height */}
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white lg:flex">
         <SidebarContent visibleNav={visibleNav} pathname={pathname} />
       </aside>
 
-      {/* Sidebar (mobile) */}
+      {/* Mobile sidebar drawer */}
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <button type="button" aria-label="Close menu" className="absolute inset-0 bg-slate-900/50" onClick={() => setMobileOpen(false)} />
-          <div className="relative z-10 flex w-64 flex-col bg-white">
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5">
+          <div className="relative z-10 flex h-dvh w-64 flex-col overflow-hidden bg-white shadow-xl">
+            <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4">
               <span className="font-heading text-sm font-bold text-slate-900">EmpiricLab Admin</span>
               <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close" className="cursor-pointer rounded-full p-1.5 hover:bg-slate-100">
                 <X className="size-5" />
               </button>
             </div>
-            <SidebarContent visibleNav={visibleNav} pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+            <SidebarContent visibleNav={visibleNav} pathname={pathname} onNavigate={() => setMobileOpen(false)} hideBrand />
           </div>
         </div>
       ) : null}
 
-      <div className="flex min-h-dvh flex-1 flex-col">
-        {/* Topbar */}
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Sticky topbar — desktop + mobile */}
+        <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur supports-backdrop-filter:bg-white/80 sm:px-6">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -114,17 +119,21 @@ function SidebarContent({
   visibleNav,
   pathname,
   onNavigate,
+  hideBrand = false,
 }: {
   visibleNav: NavItem[];
   pathname: string | null;
   onNavigate?: () => void;
+  hideBrand?: boolean;
 }) {
   return (
     <>
-      <div className="flex h-16 shrink-0 items-center border-b border-slate-200 px-5">
-        <span className="font-heading text-base font-bold text-slate-900">EmpiricLab</span>
-        <span className="ml-1.5 rounded-full bg-primary-700/10 px-2 py-0.5 text-[11px] font-bold text-primary-700">Admin</span>
-      </div>
+      {!hideBrand ? (
+        <div className="flex h-16 shrink-0 items-center border-b border-slate-200 px-5">
+          <span className="font-heading text-base font-bold text-slate-900">EmpiricLab</span>
+          <span className="ml-1.5 rounded-full bg-primary-700/10 px-2 py-0.5 text-[11px] font-bold text-primary-700">Admin</span>
+        </div>
+      ) : null}
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
         {visibleNav.map((item) => {
           const active = pathname === item.href || (pathname?.startsWith(`${item.href}/`) ?? false);

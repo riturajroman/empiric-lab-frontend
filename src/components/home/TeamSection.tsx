@@ -4,6 +4,7 @@ import PersonGrid from "./PersonGrid";
 
 export default async function TeamSection() {
   const team = await getTeamMembers();
+  if (team.length === 0) return null;
 
   return (
     <section className="relative overflow-x-clip bg-white pt-16 pb-10">

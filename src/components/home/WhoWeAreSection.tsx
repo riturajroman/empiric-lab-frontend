@@ -65,7 +65,10 @@ function PerkCard({
 
 export default async function WhoWeAreSection() {
   const data = await getWhoWeAreData();
-  const [bestMentors, videoLessons] = data.perks;
+  if (!data) return null;
+
+  const bestMentors = data.perks[0];
+  const videoLessons = data.perks[1];
 
   return (
     <section className="relative overflow-hidden bg-primary-700 py-14 sm:py-16 lg:py-20">
@@ -90,89 +93,107 @@ export default async function WhoWeAreSection() {
         */}
         <div className="relative mx-auto aspect-494/457 w-full">
           {/* Bottom-left photo */}
-          <div className={`${PHOTO} top-[23.2%] left-[7.7%] z-10 ${LEAF}`}>
-            <Image
-              src={data.images.secondary}
-              alt="Instructor thinking while holding notebooks"
-              fill
-              sizes="(min-width: 1024px) 240px, 46vw"
-              className="object-cover object-[center_12%]"
-            />
-          </div>
+          {data.images.secondary ? (
+            <div className={`${PHOTO} top-[23.2%] left-[7.7%] z-10 ${LEAF}`}>
+              <Image
+                src={data.images.secondary}
+                alt="Instructor thinking while holding notebooks"
+                fill
+                sizes="(min-width: 1024px) 240px, 46vw"
+                className="object-cover object-[center_12%]"
+              />
+            </div>
+          ) : null}
 
           {/* Top-right photo — same size, white border */}
-          <div
-            className={`${PHOTO} top-[0.4%] left-[46.15%] z-20 border-[5px] border-white sm:border-[6px] ${LEAF}`}
-          >
-            <Image
-              src={data.images.primary}
-              alt="Instructor holding books and a coffee cup"
-              fill
-              sizes="(min-width: 1024px) 240px, 46vw"
-              className="object-cover object-center"
+          {data.images.primary ? (
+            <div
+              className={`${PHOTO} top-[0.4%] left-[46.15%] z-20 border-[5px] border-white sm:border-[6px] ${LEAF}`}
+            >
+              <Image
+                src={data.images.primary}
+                alt="Instructor holding books and a coffee cup"
+                fill
+                sizes="(min-width: 1024px) 240px, 46vw"
+                className="object-cover object-center"
+              />
+            </div>
+          ) : null}
+
+          {bestMentors ? (
+            <PerkCard
+              icon={
+                <Image
+                  src={bestMentors.icon}
+                  alt=""
+                  width={22}
+                  height={22}
+                  className="size-5.5 object-contain"
+                />
+              }
+              title={bestMentors.title}
+              subtitle={bestMentors.subtitle}
+              className="top-[4%] left-[7%]"
             />
-          </div>
+          ) : null}
 
-          <PerkCard
-            icon={
-              <Image
-                src={bestMentors.icon}
-                alt=""
-                width={22}
-                height={22}
-                className="size-5.5 object-contain"
-              />
-            }
-            title={bestMentors.title}
-            subtitle={bestMentors.subtitle}
-            className="top-[4%] left-[7%]"
-          />
-
-          <PerkCard
-            icon={
-              <Image
-                src="/images/whoweare/icon-video-1.svg"
-                alt=""
-                width={22}
-                height={22}
-                className="size-5.5 object-contain"
-              />
-            }
-            title={videoLessons.title}
-            subtitle={videoLessons.subtitle}
-            className="top-[80.1%] left-[50.7%]"
-          />
+          {videoLessons ? (
+            <PerkCard
+              icon={
+                <Image
+                  src={videoLessons.icon || "/images/whoweare/icon-video-1.svg"}
+                  alt=""
+                  width={22}
+                  height={22}
+                  className="size-5.5 object-contain"
+                />
+              }
+              title={videoLessons.title}
+              subtitle={videoLessons.subtitle}
+              className="top-[80.1%] left-[50.7%]"
+            />
+          ) : null}
         </div>
 
         <div className="flex flex-col items-start gap-5 text-white sm:gap-6">
-          <SectionBadge variant="solid" className="uppercase">
-            {data.eyebrow}
-          </SectionBadge>
+          {data.eyebrow ? (
+            <SectionBadge variant="solid" className="uppercase">
+              {data.eyebrow}
+            </SectionBadge>
+          ) : null}
 
           <div className="flex flex-col gap-3 sm:gap-4">
-            <h2 className="font-heading text-[1.875rem] leading-[1.15] font-bold tracking-wide sm:text-4xl lg:text-[2.5rem]">
-              {data.heading}
-            </h2>
+            {data.heading ? (
+              <h2 className="font-heading text-[1.875rem] leading-[1.15] font-bold tracking-wide sm:text-4xl lg:text-[2.5rem]">
+                {data.heading}
+              </h2>
+            ) : null}
             <WhoWeAreDescription paragraphs={data.paragraphs} />
           </div>
 
-          <div className="flex w-full flex-col gap-3 sm:gap-4">
-            <h3 className="font-heading text-lg leading-snug font-semibold tracking-wide sm:text-xl">
-              {data.featuresHeading}
-            </h3>
-            <ul className="grid w-full grid-cols-1 gap-y-3">
-              {data.features.map((feature) => (
-                <li key={feature.id} className="flex items-start gap-2.5 text-base sm:items-center sm:text-lg">
-                  <FeatureCheckIcon />
-                  <span>{feature.label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {data.features.length > 0 ? (
+            <div className="flex w-full flex-col gap-3 sm:gap-4">
+              {data.featuresHeading ? (
+                <h3 className="font-heading text-lg leading-snug font-semibold tracking-wide sm:text-xl">
+                  {data.featuresHeading}
+                </h3>
+              ) : null}
+              <ul className="grid w-full grid-cols-1 gap-y-3">
+                {data.features.map((feature) => (
+                  <li key={feature.id} className="flex items-start gap-2.5 text-base sm:items-center sm:text-lg">
+                    <FeatureCheckIcon />
+                    <span>{feature.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
 
-          <Button href={data.ctaHref} className="mt-1">
-            {data.ctaLabel}
-          </Button>
+          {data.ctaLabel ? (
+            <Button href={data.ctaHref} className="mt-1">
+              {data.ctaLabel}
+            </Button>
+          ) : null}
         </div>
       </div>
     </section>

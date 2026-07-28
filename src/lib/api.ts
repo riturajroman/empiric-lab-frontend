@@ -36,6 +36,9 @@ async function rawRequest<T>(path: string, init?: RequestInit): Promise<ApiSucce
   try {
     res = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
+      // Admin data must always be fresh — browser 304 cache was serving pre-mapping
+      // media payloads (no `url`/`thumbnailUrl`) and blank thumbnails in the picker.
+      cache: "no-store",
       credentials: "include",
       headers: {
         "Content-Type": "application/json",

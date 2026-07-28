@@ -101,13 +101,15 @@ export default function PersonDetailModal({
 
               <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6">
                 <div className="relative mx-auto size-30 shrink-0 overflow-hidden rounded-2xl bg-white/15 sm:mx-0 sm:size-35 lg:size-39">
-                  <Image
-                    src={person.photo}
-                    alt={person.name}
-                    fill
-                    sizes="156px"
-                    className="object-cover object-top"
-                  />
+                  {person.photo ? (
+                    <Image
+                      src={person.photo}
+                      alt={person.name}
+                      fill
+                      sizes="156px"
+                      className="object-cover object-top"
+                    />
+                  ) : null}
                 </div>
 
                 <div className="min-w-0 flex-1 text-center sm:text-left">
@@ -164,9 +166,16 @@ export default function PersonDetailModal({
           <div className="space-y-6 px-5 pb-8 sm:px-8 sm:pb-10">
             <section>
               <h3 className="font-heading text-lg font-bold text-slate-900 sm:text-xl">About</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-[15px]">
-                {person.about}
-              </p>
+              {/<\/?[a-z][\s\S]*>/i.test(person.about) ? (
+                <div
+                  className="prose prose-sm mt-2 max-w-none text-slate-600 sm:text-[15px]"
+                  dangerouslySetInnerHTML={{ __html: person.about }}
+                />
+              ) : (
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+                  {person.about}
+                </p>
+              )}
             </section>
 
             <section>
