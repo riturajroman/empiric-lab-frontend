@@ -1,12 +1,30 @@
 import Link from "next/link";
 import { ChevronRight, Home } from "lucide-react";
 import type { BreadcrumbItem } from "@/types/breadcrumb";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 type BreadcrumbsProps = {
   items: BreadcrumbItem[];
   className?: string;
   variant?: "default" | "light";
 };
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in").replace(/\/$/, "");
+
+/** BreadcrumbList JSON-LD (plan Section 8A) — emitted from the exact same `items`
+ * array the visible trail already renders below; invisible, no UI change. */
+function breadcrumbJsonLd(items: BreadcrumbItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.label,
+      ...(item.href ? { item: `${SITE_URL}${item.href}` } : {}),
+    })),
+  };
+}
 
 export default function Breadcrumbs({
   items,
@@ -21,6 +39,7 @@ export default function Breadcrumbs({
 
   return (
     <nav aria-label="Breadcrumb" className={`flex flex-wrap items-center gap-1.5 text-sm ${base} ${className}`}>
+      {items.length > 1 ? <JsonLd data={breadcrumbJsonLd(items)} /> : null}
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
         const isHome = item.isHome || item.id === "home" || index === 0;

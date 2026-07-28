@@ -18,7 +18,10 @@ import {
 } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
+import { useTurnstile } from "@/hooks/useTurnstile";
+import { ApiRequestError } from "@/lib/api";
 import type { CountryDialCode } from "@/lib/countryDialCodes";
+import { registerForMeetup } from "@/lib/leads";
 import type { MeetupEvent } from "@/types/meetups";
 
 export type MeetupModalMode = "details" | "register";
@@ -64,6 +67,9 @@ export default function MeetupModal({
     jobTitle: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<"idle" | "submitting" | "error">("idle");
+  const [submitError, setSubmitError] = useState("");
+  const turnstile = useTurnstile();
   const {
     countries,
     selectedCountry,
@@ -105,6 +111,8 @@ export default function MeetupModal({
       jobTitle: "",
     });
     setSubmitted(false);
+    setSubmitStatus("idle");
+    setSubmitError("");
   }
 
   function handleClose() {
@@ -114,6 +122,30 @@ export default function MeetupModal({
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  async function handleRegister() {
+    if (!meetup || submitStatus === "submitting") return;
+    setSubmitStatus("submitting");
+    setSubmitError("");
+    try {
+      const turnstileToken = await turnstile.execute();
+      await registerForMeetup(meetup.id, {
+        name: form.fullName,
+        email: form.email,
+        phone: form.phone ? `${dialCode}${form.phone}` : undefined,
+        company: form.company || undefined,
+        jobTitle: form.jobTitle || undefined,
+        turnstileToken,
+      });
+      setSubmitStatus("idle");
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitStatus("error");
+      setSubmitError(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      turnstile.reset();
+    }
   }
 
   if (!meetup || !isClient) return null;
@@ -204,7 +236,10 @@ export default function MeetupModal({
                 loading={loading}
                 onSelectCountry={setSelectedCountry}
                 onUpdate={update}
-                onSubmit={() => setSubmitted(true)}
+                onSubmit={handleRegister}
+                submitting={submitStatus === "submitting"}
+                errorMessage={submitStatus === "error" ? submitError : undefined}
+                turnstileNode={turnstile.node}
               />
             )}
           </div>
@@ -347,6 +382,9 @@ function RegisterView({
   onSelectCountry,
   onUpdate,
   onSubmit,
+  submitting,
+  errorMessage,
+  turnstileNode,
 }: {
   meetup: MeetupEvent;
   form: {
@@ -366,6 +404,9 @@ function RegisterView({
     value: string,
   ) => void;
   onSubmit: () => void;
+  submitting?: boolean;
+  errorMessage?: string;
+  turnstileNode?: React.ReactNode;
 }) {
   return (
     <form
@@ -466,10 +507,15 @@ function RegisterView({
         </p>
         <button
           type="submit"
-          className="brand-gradient mt-3 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(253,51,31,0.28)] transition hover:brightness-105 sm:mt-4"
+          disabled={submitting}
+          className="brand-gradient mt-3 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(253,51,31,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70 sm:mt-4"
         >
-          Confirm Registration
+          {submitting ? "Submitting…" : "Confirm Registration"}
         </button>
+        {errorMessage ? (
+          <p className="mt-2 text-xs text-red-600">{errorMessage}</p>
+        ) : null}
+        {turnstileNode}
       </div>
     </form>
   );

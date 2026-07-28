@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Lock, X } from "lucide-react";
+import { requestOtp, resendOtp, verifyOtp } from "@/lib/auth-client";
+import { ApiRequestError } from "@/lib/api";
 
 type AuthModalProps = {
   open: boolean;
@@ -28,6 +30,20 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const isClient = useIsClient();
   const [form, setForm] = useState({ name: "", email: "" });
+  const [code, setCode] = useState("");
+  const [step, setStep] = useState<"request" | "verify">("request");
+  const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
+  const [statusMessage, setStatusMessage] = useState("");
+  const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
+
+  const handleClose = useCallback(() => {
+    setStep("request");
+    setCode("");
+    setStatus("idle");
+    setStatusMessage("");
+    setResendState("idle");
+    onClose();
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -37,7 +53,7 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
     closeRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") handleClose();
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -45,9 +61,49 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, onClose]);
+  }, [open, handleClose]);
 
   if (!open || !isClient) return null;
+
+  async function handleRequestOtp(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    setStatus("submitting");
+    setStatusMessage("");
+    try {
+      await requestOtp({ name: form.name, email: form.email });
+      setStep("verify");
+      setStatus("idle");
+    } catch (err) {
+      setStatus("error");
+      setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+    }
+  }
+
+  async function handleVerifyOtp(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    setStatus("submitting");
+    setStatusMessage("");
+    try {
+      await verifyOtp({ email: form.email, code, name: form.name });
+      handleClose();
+    } catch (err) {
+      setStatus("error");
+      setStatusMessage(err instanceof ApiRequestError ? err.message : "Invalid or expired code. Please try again.");
+    }
+  }
+
+  async function handleResend() {
+    if (resendState === "sending") return;
+    setResendState("sending");
+    try {
+      await resendOtp({ email: form.email });
+      setResendState("sent");
+    } catch {
+      setResendState("idle");
+    }
+  }
 
   return createPortal(
     <div
@@ -58,7 +114,7 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
         type="button"
         aria-label="Close dialog backdrop"
         className="absolute inset-0 z-0 cursor-pointer bg-[#040B16]/70 backdrop-blur-[3px]"
-        onClick={onClose}
+        onClick={handleClose}
       />
 
       <div
@@ -70,7 +126,7 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
         <button
           ref={closeRef}
           type="button"
-          onClick={onClose}
+          onClick={handleClose}
           aria-label="Close"
           className="absolute top-3 right-3 z-50 flex size-11 cursor-pointer items-center justify-center rounded-full bg-white text-[#0B1B33] shadow-[0_8px_24px_rgba(15,23,42,0.28)] ring-1 ring-black/8 transition hover:bg-[#F8FAFC] active:scale-95 sm:top-4 sm:right-4 sm:size-10"
         >
@@ -146,57 +202,119 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
                 id={titleId}
                 className="mt-2 font-heading text-[24px] leading-[1.15] font-bold tracking-tight text-[#0B1B33] sm:text-[28px]"
               >
-                Welcome! Sign up or Login
+                {step === "request" ? "Welcome! Sign up or Login" : "Enter the code we sent you"}
               </h2>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-[#64748B] sm:text-[15px]">
-                Enter your details to get a one-time password and continue.
+                {step === "request"
+                  ? "Enter your details to get a one-time password and continue."
+                  : `We've sent a 6-digit code to ${form.email}.`}
               </p>
 
-              <form
-                className="mt-6 flex flex-col gap-4 sm:mt-7 sm:gap-5"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                }}
-              >
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-[#0B1B33]">
-                    Name <span className="text-secondary-700">*</span>
-                  </span>
-                  <input
-                    type="text"
-                    name="name"
-                    autoComplete="name"
-                    required
-                    value={form.name}
-                    onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                    placeholder="Your full name"
-                    className={fieldClass}
-                  />
-                </label>
+              {step === "request" ? (
+                <form className="mt-6 flex flex-col gap-4 sm:mt-7 sm:gap-5" onSubmit={handleRequestOtp}>
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-semibold text-[#0B1B33]">
+                      Name <span className="text-secondary-700">*</span>
+                    </span>
+                    <input
+                      type="text"
+                      name="name"
+                      autoComplete="name"
+                      required
+                      value={form.name}
+                      onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                      placeholder="Your full name"
+                      className={fieldClass}
+                    />
+                  </label>
 
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-[#0B1B33]">
-                    Email <span className="text-secondary-700">*</span>
-                  </span>
-                  <input
-                    type="email"
-                    name="email"
-                    autoComplete="email"
-                    required
-                    value={form.email}
-                    onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-                    placeholder="you@company.com"
-                    className={fieldClass}
-                  />
-                </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-semibold text-[#0B1B33]">
+                      Email <span className="text-secondary-700">*</span>
+                    </span>
+                    <input
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      required
+                      value={form.email}
+                      onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="you@company.com"
+                      className={fieldClass}
+                    />
+                  </label>
 
-                <button
-                  type="submit"
-                  className="brand-gradient mt-1 inline-flex h-12.5 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_12px_32px_rgba(253,51,31,0.35)] transition hover:brightness-105 active:scale-[0.99] sm:h-13"
-                >
-                  Get OTP
-                </button>
-              </form>
+                  <button
+                    type="submit"
+                    disabled={status === "submitting"}
+                    className="brand-gradient mt-1 inline-flex h-12.5 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_12px_32px_rgba(253,51,31,0.35)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 sm:h-13"
+                  >
+                    {status === "submitting" ? "Sending…" : "Get OTP"}
+                  </button>
+                  {status === "error" ? (
+                    <p className="text-xs text-red-600">{statusMessage}</p>
+                  ) : null}
+                </form>
+              ) : (
+                <form className="mt-6 flex flex-col gap-4 sm:mt-7 sm:gap-5" onSubmit={handleVerifyOtp}>
+                  <label className="block">
+                    <span className="mb-1.5 block text-sm font-semibold text-[#0B1B33]">
+                      One-time code <span className="text-secondary-700">*</span>
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      required
+                      maxLength={6}
+                      pattern="[0-9]{6}"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      placeholder="123456"
+                      className={`${fieldClass} text-center text-lg tracking-[0.4em]`}
+                    />
+                  </label>
+
+                  <button
+                    type="submit"
+                    disabled={status === "submitting" || code.length !== 6}
+                    className="brand-gradient mt-1 inline-flex h-12.5 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_12px_32px_rgba(253,51,31,0.35)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 sm:h-13"
+                  >
+                    {status === "submitting" ? "Verifying…" : "Verify & Continue"}
+                  </button>
+                  {status === "error" ? (
+                    <p className="text-xs text-red-600">{statusMessage}</p>
+                  ) : null}
+
+                  <div className="flex items-center justify-between text-xs">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStep("request");
+                        setCode("");
+                        setStatus("idle");
+                        setStatusMessage("");
+                        setResendState("idle");
+                      }}
+                      className="cursor-pointer font-semibold text-[#0B1B33] hover:underline"
+                    >
+                      Change email
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResend}
+                      disabled={resendState === "sending"}
+                      className="cursor-pointer font-semibold text-primary-700 hover:underline disabled:cursor-not-allowed disabled:opacity-70"
+                    >
+                      {resendState === "sending"
+                        ? "Resending…"
+                        : resendState === "sent"
+                          ? "Code resent"
+                          : "Resend code"}
+                    </button>
+                  </div>
+                </form>
+              )}
 
               <p className="mt-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs leading-relaxed text-[#64748B] sm:mt-6">
                 By tapping submit, you agree to Empiric{" "}

@@ -15,6 +15,10 @@ import {
 } from "@/data/category";
 import { getCourseContentBySlug } from "@/data/courseContentBySlug";
 import { getCourseIdentity, resolveCourseSlug } from "@/data/courseIdentity";
+import { getCourseOffer } from "@/data/courseOffers";
+import { JsonLd } from "@/components/seo/JsonLd";
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in").replace(/\/$/, "");
 
 type PageProps = {
   params: Promise<{ category: string; course: string }>;
@@ -74,8 +78,38 @@ export default async function CourseInnerPage({ params }: PageProps) {
   const course = await getCourseInCategory(category, canonicalSlug);
   if (!course) notFound();
 
+  const content = getCourseContentBySlug(course.slug);
+  const offer = getCourseOffer(course.slug);
+  const pageUrl = `${SITE_URL}/${category}/${course.slug}`;
+
+  // Course + FAQPage schema (plan Section 8A) — built from the exact same
+  // `content`/`offer` data already powering the visible sections below.
+  const courseJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: identity.title,
+    description: identity.seoDescription,
+    url: pageUrl,
+    provider: { "@type": "Organization", name: "Empiric Management Solutions", sameAs: SITE_URL },
+    ...(offer.price ? { offers: { "@type": "Offer", price: offer.price, priceCurrency: "INR", url: pageUrl } } : {}),
+  };
+  const faqJsonLd =
+    content && content.faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: content.faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: { "@type": "Answer", text: faq.answer },
+          })),
+        }
+      : null;
+
   return (
     <>
+      <JsonLd data={courseJsonLd} />
+      {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <Header />
       <main className="flex-1">
         <CourseHeroSection

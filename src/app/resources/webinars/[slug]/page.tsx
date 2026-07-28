@@ -12,6 +12,9 @@ import {
   getUpcomingWebinarBySlug,
   getUpcomingWebinarSlugs,
 } from "@/data/webinars";
+import { JsonLd } from "@/components/seo/JsonLd";
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in").replace(/\/$/, "");
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -41,8 +44,24 @@ export default async function WebinarDetailPage({ params }: PageProps) {
   ]);
   if (!data) notFound();
 
+  // Event schema (plan Section 8A) — from the same `data` already rendered below.
+  const eventJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: data.title,
+    description: data.description,
+    startDate: data.startsAt,
+    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    location: { "@type": "VirtualLocation", url: `${SITE_URL}/resources/webinars/${slug}` },
+    organizer: { "@type": "Organization", name: "Empiric Management Solutions", url: SITE_URL },
+    performer: { "@type": "Person", name: data.speaker.name },
+    ...(data.isFree ? { offers: { "@type": "Offer", price: "0", priceCurrency: "INR", url: `${SITE_URL}/resources/webinars/${slug}` } } : {}),
+  };
+
   return (
     <>
+      <JsonLd data={eventJsonLd} />
       <Header />
       <main className="flex-1 bg-[#F8F9FB]">
         <WebinarDetailHero data={data} />

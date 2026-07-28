@@ -2,10 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import CouponTicket from "@/components/interview-questions/CouponTicket";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
+import { useTurnstile } from "@/hooks/useTurnstile";
+import { ApiRequestError } from "@/lib/api";
+import { submitLead } from "@/lib/leads";
 import type { InterviewCoupon } from "@/types/interview-questions";
 
 export default function InterviewAdvisorSidebar({
@@ -21,9 +25,39 @@ export default function InterviewAdvisorSidebar({
     loading,
     dialCode,
   } = useCountryDialCodes();
+  const pathname = usePathname();
+  const turnstile = useTurnstile();
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [statusMessage, setStatusMessage] = useState("");
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    setStatus("submitting");
+    setStatusMessage("");
+    try {
+      const turnstileToken = await turnstile.execute();
+      await submitLead({
+        source: "INTERVIEW_ADVISOR",
+        name: form.fullName || undefined,
+        email: form.email || undefined,
+        phone: form.phone ? `${dialCode}${form.phone}` : undefined,
+        payload: { page: pathname },
+        turnstileToken,
+      });
+      setStatus("success");
+      setStatusMessage("Thanks! Our advisor will reach out to you shortly.");
+      setForm({ fullName: "", email: "", phone: "" });
+    } catch (err) {
+      setStatus("error");
+      setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      turnstile.reset();
+    }
   }
 
   return (
@@ -33,12 +67,7 @@ export default function InterviewAdvisorSidebar({
           Want to Know More?
         </h3>
 
-        <form
-          className="mt-6 flex flex-col gap-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-          }}
-        >
+        <form className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit}>
           <FloatingField label="Full Name" required>
             <input
               type="text"
@@ -102,10 +131,17 @@ export default function InterviewAdvisorSidebar({
 
           <button
             type="submit"
-            className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl border-2 border-[#0B1B33] bg-white text-[15px] font-bold text-[#0B1B33] transition hover:bg-[#F8FAFC]"
+            disabled={status === "submitting"}
+            className="inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl border-2 border-[#0B1B33] bg-white text-[15px] font-bold text-[#0B1B33] transition hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-70"
           >
-            Talk to our advisor
+            {status === "submitting" ? "Submitting…" : "Talk to our advisor"}
           </button>
+          {statusMessage ? (
+            <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>
+              {statusMessage}
+            </p>
+          ) : null}
+          {turnstile.node}
         </form>
       </div>
 

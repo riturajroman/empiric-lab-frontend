@@ -1,0 +1,463 @@
+/**
+ * Typed client for every `/api/v1/admin/**` + `/api/v1/auth/**` endpoint used
+ * by the Admin Panel (frontend/src/app/admin/**). Mirrors backend/src/routes.ts
+ * 1:1 — see that file for the authoritative route list.
+ */
+import { apiGet, apiGetList, apiPatch, apiPost, apiPut, apiDelete } from "@/lib/api";
+import { getAccessToken } from "@/lib/auth-client";
+
+function token() {
+  return getAccessToken() ?? undefined;
+}
+
+// ---- Generic content-module CRUD (Categories, Courses, Blog, Resources, Home collections) ----
+
+export type ContentStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+
+export type AdminListParams = {
+  page?: number;
+  pageSize?: number;
+  status?: ContentStatus;
+  includeDeleted?: boolean;
+  search?: string;
+};
+
+function qs(params: Record<string, unknown> = {}) {
+  const usp = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== "") usp.set(k, String(v));
+  }
+  const s = usp.toString();
+  return s ? `?${s}` : "";
+}
+
+/** Builds a full admin CRUD client for a `/admin/{basePath}` resource with the standard draft/publish/archive/soft-delete lifecycle. */
+function makeContentClient<TItem, TCreate = Partial<TItem>, TUpdate = Partial<TItem>>(basePath: string) {
+  return {
+    list: (params?: AdminListParams) => apiGetList<TItem>(`${basePath}${qs(params)}`, token()),
+    get: (id: string) => apiGet<TItem>(`${basePath}/${id}`, token()),
+    create: (data: TCreate) => apiPost<TItem>(basePath, data, token()),
+    update: (id: string, data: TUpdate) => apiPatch<TItem>(`${basePath}/${id}`, data, token()),
+    publish: (id: string) => apiPost<TItem>(`${basePath}/${id}/publish`, undefined, token()),
+    archive: (id: string) => apiPost<TItem>(`${basePath}/${id}/archive`, undefined, token()),
+    softDelete: (id: string) => apiDelete<TItem>(`${basePath}/${id}`, token()),
+    restore: (id: string) => apiPost<TItem>(`${basePath}/${id}/restore`, undefined, token()),
+    permanentDelete: (id: string) => apiDelete<{ deleted: boolean }>(`${basePath}/${id}/permanent`, token()),
+  };
+}
+
+export const adminCategories = makeContentClient<AdminCategory>("/admin/categories");
+export type AdminCourseBatch = {
+  id: string;
+  courseId: string;
+  startDate?: string | null;
+  mode?: string | null;
+  seatsTotal?: number | null;
+  seatsLeft?: number | null;
+};
+export type AdminCourseFaq = { id: string; courseId: string; question: string; answer: string; order: number };
+
+export const adminCourses = {
+  ...makeContentClient<AdminCourse>("/admin/courses"),
+  list: (params?: AdminListParams & { categoryId?: string }) => apiGetList<AdminCourse>(`/admin/courses${qs(params)}`, token()),
+  addBatch: (courseId: string, data: Partial<AdminCourseBatch>) => apiPost<AdminCourseBatch>(`/admin/courses/${courseId}/batches`, data, token()),
+  updateBatch: (courseId: string, batchId: string, data: Partial<AdminCourseBatch>) =>
+    apiPatch<AdminCourseBatch>(`/admin/courses/${courseId}/batches/${batchId}`, data, token()),
+  deleteBatch: (courseId: string, batchId: string) => apiDelete<{ deleted: boolean }>(`/admin/courses/${courseId}/batches/${batchId}`, token()),
+  addFaq: (courseId: string, data: Partial<AdminCourseFaq>) => apiPost<AdminCourseFaq>(`/admin/courses/${courseId}/faqs`, data, token()),
+  updateFaq: (courseId: string, faqId: string, data: Partial<AdminCourseFaq>) =>
+    apiPatch<AdminCourseFaq>(`/admin/courses/${courseId}/faqs/${faqId}`, data, token()),
+  deleteFaq: (courseId: string, faqId: string) => apiDelete<{ deleted: boolean }>(`/admin/courses/${courseId}/faqs/${faqId}`, token()),
+};
+export const adminBlog = {
+  ...makeContentClient<AdminBlogPost>("/admin/blog"),
+  list: (params?: AdminListParams & { authorId?: string; topicId?: string }) => apiGetList<AdminBlogPost>(`/admin/blog${qs(params)}`, token()),
+  listTopics: () => apiGet<AdminBlogTopic[]>("/blog/topics"),
+  listAuthors: () => apiGet<AdminBlogAuthor[]>("/blog/authors"),
+  createAuthor: (data: { name: string; avatarMediaId?: string; bio?: string; role?: string }) => apiPost<AdminBlogAuthor>("/admin/blog/authors", data, token()),
+  createTopic: (data: { slug: string; label: string }) => apiPost<AdminBlogTopic>("/admin/blog/topics", data, token()),
+};
+
+export type AdminBlogAuthor = { id: string; name: string; avatarMediaId?: string | null; bio?: string | null; role?: string | null };
+export type AdminBlogTopic = { id: string; slug: string; label: string };
+
+export type ResourceTypeKey =
+  | "reference-books"
+  | "interview-questions"
+  | "practice-exams"
+  | "webinars"
+  | "meetups"
+  | "placements";
+
+export function adminResources(type: ResourceTypeKey) {
+  return makeContentClient<AdminResourceItem>(`/admin/resources/${type}`);
+}
+
+export type AdminInterviewQaItem = { id: string; guideId: string; question: string; answer: string; level: "beginner" | "advanced"; order: number };
+export type AdminPracticeQuestion = {
+  id: string;
+  seriesId: string;
+  prompt: string;
+  optionsJson: { id: string; label: string }[];
+  correctOptionId: string;
+  explanation?: string | null;
+  order: number;
+};
+export type AdminPracticeSeries = {
+  id: string;
+  examId: string;
+  title: string;
+  rating?: number | null;
+  enrolledLabel?: string | null;
+  durationMins?: number | null;
+  language?: string | null;
+  order: number;
+  questions?: AdminPracticeQuestion[];
+};
+
+export const adminResourceNested = {
+  addInterviewQa: (guideId: string, data: Partial<AdminInterviewQaItem>) =>
+    apiPost<AdminInterviewQaItem>(`/admin/resources/interview-questions/${guideId}/qa`, data, token()),
+  updateInterviewQa: (guideId: string, qaId: string, data: Partial<AdminInterviewQaItem>) =>
+    apiPatch<AdminInterviewQaItem>(`/admin/resources/interview-questions/${guideId}/qa/${qaId}`, data, token()),
+  removeInterviewQa: (guideId: string, qaId: string) =>
+    apiDelete<{ deleted: boolean }>(`/admin/resources/interview-questions/${guideId}/qa/${qaId}`, token()),
+  addPracticeSeries: (examId: string, data: Partial<AdminPracticeSeries>) =>
+    apiPost<AdminPracticeSeries>(`/admin/resources/practice-exams/${examId}/series`, data, token()),
+  addPracticeQuestion: (examId: string, seriesId: string, data: Partial<AdminPracticeQuestion>) =>
+    apiPost<AdminPracticeQuestion>(`/admin/resources/practice-exams/${examId}/series/${seriesId}/questions`, data, token()),
+};
+
+// ---- Home module ----
+
+export const adminHome = {
+  getHero: () => apiGet<AdminHomeHero>("/admin/home/hero", token()),
+  updateHero: (id: string, data: Partial<AdminHomeHero> & { version: number }) =>
+    apiPatch<AdminHomeHero>(`/admin/home/hero/${id}`, data, token()),
+  getWhoWeAre: () => apiGet<AdminHomeWhoWeAre>("/admin/home/who-we-are", token()),
+  updateWhoWeAre: (id: string, data: Partial<AdminHomeWhoWeAre> & { version: number }) =>
+    apiPatch<AdminHomeWhoWeAre>(`/admin/home/who-we-are/${id}`, data, token()),
+  listCollection: <T = Record<string, unknown>>(collection: string) =>
+    apiGetList<T>(`/admin/home/${collection}`, token()),
+  createCollectionItem: <T = Record<string, unknown>>(collection: string, data: Partial<T>) =>
+    apiPost<T>(`/admin/home/${collection}`, data, token()),
+  updateCollectionItem: <T = Record<string, unknown>>(collection: string, id: string, data: Partial<T>) =>
+    apiPatch<T>(`/admin/home/${collection}/${id}`, data, token()),
+  softDeleteCollectionItem: (collection: string, id: string) =>
+    apiDelete(`/admin/home/${collection}/${id}`, token()),
+  restoreCollectionItem: (collection: string, id: string) =>
+    apiPost(`/admin/home/${collection}/${id}/restore`, undefined, token()),
+  permanentDeleteCollectionItem: (collection: string, id: string) =>
+    apiDelete(`/admin/home/${collection}/${id}/permanent`, token()),
+};
+
+// ---- Media ----
+
+export type AdminMediaAsset = {
+  id: string;
+  url: string;
+  thumbnailUrl?: string | null;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  folder: string;
+  altText?: string | null;
+  width?: number | null;
+  height?: number | null;
+  createdAt: string;
+  deletedAt?: string | null;
+};
+
+export const adminMedia = {
+  list: (params?: { page?: number; pageSize?: number; folder?: string; includeDeleted?: boolean }) =>
+    apiGetList<AdminMediaAsset>(`/admin/media${qs(params)}`, token()),
+  usage: (id: string) => apiGet<{ model: string; id: string; field: string }[]>(`/admin/media/${id}/usage`, token()),
+  upload: async (file: File, folder: string, altText?: string) => {
+    const form = new FormData();
+    form.append("file", file);
+    form.append("folder", folder);
+    if (altText) form.append("altText", altText);
+    const t = token();
+    const res = await fetch(`${resolveApiBase()}/admin/media/upload`, {
+      method: "POST",
+      body: form,
+      credentials: "include",
+      headers: t ? { Authorization: `Bearer ${t}` } : undefined,
+    });
+    const json = await res.json();
+    if (!res.ok || json.success === false) throw new Error(json?.error?.message ?? "Upload failed");
+    return json.data as AdminMediaAsset;
+  },
+  rename: (id: string, data: { fileName?: string; altText?: string }) =>
+    apiPatch<AdminMediaAsset>(`/admin/media/${id}`, data, token()),
+  softDelete: (id: string) => apiDelete<AdminMediaAsset>(`/admin/media/${id}`, token()),
+  restore: (id: string) => apiPost<AdminMediaAsset>(`/admin/media/${id}/restore`, undefined, token()),
+  permanentDelete: (id: string) => apiDelete<{ deleted: boolean }>(`/admin/media/${id}/permanent`, token()),
+};
+
+function resolveApiBase() {
+  return process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
+}
+
+// ---- Leads ----
+
+export type AdminLead = {
+  id: string;
+  source: string;
+  name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  message?: string | null;
+  payloadJson?: Record<string, unknown> | null;
+  relatedEntityType?: string | null;
+  relatedEntityId?: string | null;
+  handledAt?: string | null;
+  createdAt: string;
+} & Record<string, unknown>;
+
+export const adminLeads = {
+  list: (params?: { page?: number; pageSize?: number; source?: string; handled?: boolean }) =>
+    apiGetList<AdminLead>(`/admin/leads${qs(params)}`, token()),
+  markHandled: (id: string) => apiPost<AdminLead>(`/admin/leads/${id}/handled`, undefined, token()),
+  markUnhandled: (id: string) => apiPost<AdminLead>(`/admin/leads/${id}/unhandled`, undefined, token()),
+};
+
+// ---- Orders / Certificates ----
+
+export type AdminOrder = {
+  id: string;
+  userId: string;
+  itemType: string;
+  itemId: string;
+  status: string;
+  amount: number;
+  currency: string;
+  createdAt: string;
+} & Record<string, unknown>;
+
+export const adminOrders = {
+  list: (params?: { page?: number; pageSize?: number; status?: string }) =>
+    apiGetList<AdminOrder>(`/admin/orders${qs(params)}`, token()),
+  get: (id: string) => apiGet<AdminOrder>(`/admin/orders/${id}`, token()),
+  refund: (id: string) => apiPost<AdminOrder>(`/admin/orders/${id}/refund`, undefined, token()),
+};
+
+export type AdminCertificate = {
+  id: string;
+  certificateNumber: string;
+  userId: string;
+  enrollmentId: string;
+  issuedAt: string;
+} & Record<string, unknown>;
+
+export const adminCertificates = {
+  list: (params?: { page?: number; pageSize?: number }) =>
+    apiGetList<AdminCertificate>(`/admin/certificates${qs(params)}`, token()),
+  issue: (enrollmentId: string) =>
+    apiPost<AdminCertificate>(`/admin/certificates/enrollments/${enrollmentId}/issue`, undefined, token()),
+};
+
+// ---- SEO ----
+
+export type StructuredDataType = "ORGANIZATION" | "COURSE" | "ARTICLE" | "FAQ_PAGE" | "BREADCRUMB_LIST" | "EVENT" | "LOCAL_BUSINESS";
+
+export type AdminSeoMeta = {
+  id: string;
+  title?: string | null;
+  description?: string | null;
+  keywordsJson?: string[] | null;
+  canonicalUrl?: string | null;
+  robotsIndex?: boolean;
+  robotsFollow?: boolean;
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImageId?: string | null;
+  ogType?: string | null;
+  twitterCard?: string | null;
+  twitterTitle?: string | null;
+  twitterDescription?: string | null;
+  twitterImageId?: string | null;
+  structuredDataType?: StructuredDataType | null;
+  structuredDataJson?: Record<string, unknown> | null;
+};
+
+export const adminSeo = {
+  getForEntity: (entityType: string, entityId: string) =>
+    apiGet<AdminSeoMeta | null>(`/admin/seo/${entityType}/${entityId}`, token()),
+  updateForEntity: (entityType: string, entityId: string, data: Partial<AdminSeoMeta>) =>
+    apiPatch<AdminSeoMeta>(`/admin/seo/${entityType}/${entityId}`, data, token()),
+};
+
+// ---- Settings / Social Links ----
+
+/** `/admin/settings` returns a flat key→value map (SiteSetting is a k/v store, not a list). */
+export type AdminSiteSettingsMap = Record<string, unknown>;
+export type AdminSocialLink = { id: string; label: string; href: string; icon?: string | null; order: number };
+
+export const adminSettings = {
+  list: () => apiGet<AdminSiteSettingsMap>("/admin/settings", token()),
+  upsert: (key: string, value: unknown) => apiPut<{ id: string; key: string; value: unknown }>(`/admin/settings/${key}`, { value }, token()),
+  listSocial: () => apiGet<AdminSocialLink[]>("/admin/settings/social-links", token()),
+  createSocial: (data: { label: string; href: string; icon?: string; order?: number }) =>
+    apiPost<AdminSocialLink>("/admin/settings/social-links", data, token()),
+  updateSocial: (id: string, data: Partial<AdminSocialLink>) =>
+    apiPatch<AdminSocialLink>(`/admin/settings/social-links/${id}`, data, token()),
+  deleteSocial: (id: string) => apiDelete<{ deleted: boolean }>(`/admin/settings/social-links/${id}`, token()),
+};
+
+// ---- Navigation ----
+
+export type AdminNavItem = {
+  id: string;
+  label: string;
+  href: string;
+  order: number;
+  parentId?: string | null;
+};
+export type AdminNavMenu = { id: string; key: string; label?: string | null; items: AdminNavItem[] };
+
+export const adminNavigation = {
+  listMenus: () => apiGet<AdminNavMenu[]>("/admin/navigation", token()),
+  createMenu: (key: string) => apiPost<AdminNavMenu>("/admin/navigation", { key }, token()),
+  addItem: (menuKey: string, data: Partial<AdminNavItem>) =>
+    apiPost<AdminNavItem>(`/admin/navigation/${menuKey}/items`, data, token()),
+  updateItem: (id: string, data: Partial<AdminNavItem>) =>
+    apiPatch<AdminNavItem>(`/admin/navigation/items/${id}`, data, token()),
+  deleteItem: (id: string) => apiDelete<{ deleted: boolean }>(`/admin/navigation/items/${id}`, token()),
+};
+
+// ---- Users / Admins / Audit Logs / Dashboard ----
+
+export type AdminUserRow = {
+  id: string;
+  name: string | null;
+  email: string;
+  role: "SUPER_ADMIN" | "VIEW_ADMIN" | "USER";
+  deletedAt?: string | null;
+  createdAt: string;
+};
+
+export const adminUsers = {
+  list: (params?: { page?: number; pageSize?: number; search?: string }) =>
+    apiGetList<AdminUserRow>(`/admin/users${qs(params)}`, token()),
+  get: (id: string) => apiGet<AdminUserRow>(`/admin/users/${id}`, token()),
+  deactivate: (id: string) => apiPost<AdminUserRow>(`/admin/users/${id}/deactivate`, undefined, token()),
+  reactivate: (id: string) => apiPost<AdminUserRow>(`/admin/users/${id}/reactivate`, undefined, token()),
+};
+
+export type AdminSession = {
+  id: string;
+  userAgent?: string | null;
+  ip?: string | null;
+  createdAt: string;
+  expiresAt: string;
+};
+
+export const adminAdmins = {
+  list: () => apiGet<AdminUserRow[]>("/admin/admins", token()),
+  create: (data: { name: string; email: string; role: "SUPER_ADMIN" | "VIEW_ADMIN" }) =>
+    apiPost<AdminUserRow>("/admin/admins", data, token()),
+  updateRole: (id: string, role: "SUPER_ADMIN" | "VIEW_ADMIN") =>
+    apiPatch<AdminUserRow>(`/admin/admins/${id}/role`, { role }, token()),
+  revoke: (id: string) => apiPost<AdminUserRow>(`/admin/admins/${id}/revoke`, undefined, token()),
+  deactivate: (id: string) => apiPost<AdminUserRow>(`/admin/admins/${id}/deactivate`, undefined, token()),
+  /** Super Admin viewing/force-revoking another admin's active sessions (security-hardening). */
+  sessions: (id: string) => apiGet<AdminSession[]>(`/admin/admins/${id}/sessions`, token()),
+  revokeSessions: (id: string) => apiPost<{ revoked: boolean }>(`/admin/admins/${id}/sessions/revoke`, undefined, token()),
+};
+
+/** Self-service — the CURRENTLY signed-in admin's own sessions (`/auth/sessions`, any role). */
+export const adminMySessions = {
+  list: () => apiGet<AdminSession[]>("/auth/sessions", token()),
+  revoke: (id: string) => apiDelete<{ revoked: boolean }>(`/auth/sessions/${id}`, token()),
+  revokeAll: () => apiPost<{ revoked: boolean }>("/auth/sessions/revoke-all", undefined, token()),
+};
+
+export type AdminAuditLog = {
+  id: string;
+  actorId: string;
+  actorEmail?: string | null;
+  actorRole?: string | null;
+  action: string;
+  entityType: string;
+  entityId?: string | null;
+  diffJson?: Record<string, unknown> | null;
+  ip?: string | null;
+  createdAt: string;
+};
+
+export const adminAuditLogs = {
+  list: (params?: { page?: number; pageSize?: number }) =>
+    apiGetList<AdminAuditLog>(`/admin/audit-logs${qs(params)}`, token()),
+};
+
+export type AdminDashboardStats = {
+  categories: number;
+  courses: number;
+  publishedCourses: number;
+  blogPosts: number;
+  resources: number;
+  users: number;
+  unhandledLeads: number;
+  pendingOrders: number;
+  totalRevenue: number;
+};
+
+export const adminDashboard = {
+  stats: () => apiGet<AdminDashboardStats>("/admin/dashboard/stats", token()),
+  activity: () => apiGet<AdminAuditLog[]>("/admin/dashboard/activity", token()),
+  recentLeads: () => apiGet<AdminLead[]>("/admin/dashboard/leads", token()),
+};
+
+// ---- Shared content-entity shapes (kept intentionally loose — backend is the source of truth) ----
+
+export type AdminHomeHero = { id: string; version: number } & Record<string, unknown>;
+export type AdminHomeWhoWeAre = { id: string; version: number } & Record<string, unknown>;
+
+export type AdminCategory = {
+  id: string;
+  slug: string;
+  name: string;
+  status: ContentStatus;
+  version: number;
+  deletedAt?: string | null;
+  updatedAt: string;
+} & Record<string, unknown>;
+
+export type AdminCourse = {
+  id: string;
+  slug: string;
+  title: string;
+  status: ContentStatus;
+  categoryId: string;
+  version: number;
+  deletedAt?: string | null;
+  updatedAt: string;
+  batches?: AdminCourseBatch[];
+  faqs?: AdminCourseFaq[];
+} & Record<string, unknown>;
+
+export type AdminBlogPost = {
+  id: string;
+  slug: string;
+  title: string;
+  status: ContentStatus;
+  authorId: string;
+  topicId?: string | null;
+  version: number;
+  deletedAt?: string | null;
+  updatedAt: string;
+} & Record<string, unknown>;
+
+export type AdminResourceItem = {
+  id: string;
+  slug: string;
+  title: string;
+  name?: string;
+  status: ContentStatus;
+  version: number;
+  deletedAt?: string | null;
+  updatedAt: string;
+  qaItems?: AdminInterviewQaItem[];
+  series?: AdminPracticeSeries[];
+} & Record<string, unknown>;

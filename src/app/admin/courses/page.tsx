@@ -1,0 +1,70 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ContentListShell } from "@/components/admin/ContentListShell";
+import { ContentActions } from "@/components/admin/ContentActions";
+import { Select, StatusBadge, Th, Td, Tr } from "@/components/admin/ui";
+import { adminCourses, adminCategories, type AdminCourse, type AdminCategory } from "@/lib/admin-api";
+import { useAdminAuth } from "@/contexts/AdminAuthContext";
+
+export default function AdminCoursesPage() {
+  const { user } = useAdminAuth();
+  const canManage = user?.role === "SUPER_ADMIN";
+  const [categories, setCategories] = useState<AdminCategory[]>([]);
+  const [categoryId, setCategoryId] = useState("");
+
+  useEffect(() => {
+    adminCategories.list({ page: 1, pageSize: 200 }).then((res) => setCategories(res.items)).catch(() => {});
+  }, []);
+
+  return (
+    <ContentListShell<AdminCourse>
+      title="Courses"
+      description="Every course offered, grouped under a category."
+      newHref={canManage ? "/admin/courses/new" : undefined}
+      client={{ list: (params) => adminCourses.list({ ...params, categoryId: categoryId || undefined } as never) }}
+      colSpan={6}
+      reloadKey={categoryId}
+      extraFilters={
+        <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-auto">
+          <option value="">All categories</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </Select>
+      }
+      columns={
+        <>
+          <Th>Title</Th>
+          <Th>Category</Th>
+          <Th>Price</Th>
+          <Th>Status</Th>
+          <Th>Updated</Th>
+          <Th className="text-right">Actions</Th>
+        </>
+      }
+      renderRow={(item, helpers) => (
+        <Tr key={item.id}>
+          <Td className="font-semibold text-slate-900">
+            <Link href={`/admin/courses/${item.id}`} className="hover:text-primary-700 hover:underline">
+              {item.title}
+            </Link>
+            <p className="text-xs font-normal text-slate-400">/{item.slug}</p>
+          </Td>
+          <Td className="text-slate-500">{categories.find((c) => c.id === item.categoryId)?.name ?? "—"}</Td>
+          <Td className="text-slate-600">{item.price ? `₹${item.price}` : "—"}</Td>
+          <Td>
+            <StatusBadge status={item.status} />
+          </Td>
+          <Td className="whitespace-nowrap text-xs text-slate-500">{new Date(item.updatedAt).toLocaleDateString()}</Td>
+          <Td className="text-right">
+            <ContentActions item={item} client={adminCourses} canManage={canManage} onChange={helpers.replace} onDeleted={() => helpers.remove(item.id)} />
+          </Td>
+        </Tr>
+      )}
+    />
+  );
+}

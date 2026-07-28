@@ -1,9 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { Mail, Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
+import { useTurnstile } from "@/hooks/useTurnstile";
+import { ApiRequestError } from "@/lib/api";
+import { submitLead } from "@/lib/leads";
 import type { CourseInquiryFormData } from "@/types/courses";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
 
@@ -27,9 +31,40 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
     loading,
     dialCode,
   } = useCountryDialCodes("IN");
+  const pathname = usePathname();
+  const turnstile = useTurnstile();
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [statusMessage, setStatusMessage] = useState("");
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    setStatus("submitting");
+    setStatusMessage("");
+    try {
+      const turnstileToken = await turnstile.execute();
+      await submitLead({
+        source: "COURSE_INQUIRY",
+        name: `${form.firstName} ${form.lastName}`.trim() || undefined,
+        email: form.email || undefined,
+        phone: form.phone ? `${dialCode}${form.phone}` : undefined,
+        message: form.message || undefined,
+        payload: { firstName: form.firstName, lastName: form.lastName, countryCode: dialCode, page: pathname },
+        turnstileToken,
+      });
+      setStatus("success");
+      setStatusMessage("Thanks! Our team will reach out to you shortly.");
+      setForm({ firstName: "", lastName: "", email: "", phone: "", message: "" });
+    } catch (err) {
+      setStatus("error");
+      setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      turnstile.reset();
+    }
   }
 
   return (
@@ -44,12 +79,7 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
           {data.title}
         </h3>
 
-        <form
-          className="mt-6 flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-          }}
-        >
+        <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
           <div className="grid grid-cols-2 gap-3.5">
             <InputField
               placeholder={data.firstNamePlaceholder}
@@ -105,10 +135,17 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
 
           <button
             type="submit"
-            className={`inline-flex h-13.5 w-full items-center justify-center rounded-xl text-lg font-bold ${ORANGE_GRADIENT}`}
+            disabled={status === "submitting"}
+            className={`inline-flex h-13.5 w-full items-center justify-center rounded-xl text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70 ${ORANGE_GRADIENT}`}
           >
-            {data.submitLabel}
+            {status === "submitting" ? "Submitting…" : data.submitLabel}
           </button>
+          {statusMessage ? (
+            <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>
+              {statusMessage}
+            </p>
+          ) : null}
+          {turnstile.node}
         </form>
       </div>
     </aside>

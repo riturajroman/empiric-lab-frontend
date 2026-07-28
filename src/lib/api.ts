@@ -1,0 +1,113 @@
+/**
+ * Thin client-side fetch wrapper for the EmpiricLab backend API
+ * (see backend/src/lib/response.ts for the response envelope this mirrors).
+ *
+ * Used both by the 8 public lead-capture forms (client components — Server
+ * Components keep using the existing `get*Data()` functions in
+ * `frontend/src/data/*.ts` untouched, per the architecture plan's "zero
+ * pixel change" requirement) and by the Admin Panel (frontend/src/app/admin/**,
+ * net-new, not bound by that constraint).
+ */
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
+
+export type ApiMeta = { page?: number; pageSize?: number; total?: number };
+export type ApiSuccess<T> = { success: true; data: T; meta?: ApiMeta };
+export type ApiFailure = {
+  success: false;
+  error: { code: string; message: string; details?: { field?: string; issue: string }[] };
+};
+
+/** Shape returned by every paginated admin list endpoint. */
+export type ApiListResult<T> = { items: T[]; page: number; pageSize: number; total: number };
+
+export class ApiRequestError extends Error {
+  code: string;
+  details?: { field?: string; issue: string }[];
+  constructor(payload: ApiFailure["error"]) {
+    super(payload.message);
+    this.code = payload.code;
+    this.details = payload.details;
+  }
+}
+
+async function rawRequest<T>(path: string, init?: RequestInit): Promise<ApiSuccess<T>> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch {
+    throw new ApiRequestError({ code: "NETWORK_ERROR", message: "Could not reach the server. Please check your connection and try again." });
+  }
+
+  const json = (await res.json().catch(() => null)) as ApiSuccess<T> | ApiFailure | null;
+
+  if (!res.ok || !json || json.success === false) {
+    const error = json && "error" in json ? json.error : { code: "UNKNOWN", message: "Something went wrong. Please try again." };
+    throw new ApiRequestError(error);
+  }
+
+  return json;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const json = await rawRequest<T>(path, init);
+  return json.data;
+}
+
+/** For paginated admin list endpoints — wraps `data`/`meta` into one convenient shape. */
+async function requestList<T>(path: string, init?: RequestInit): Promise<ApiListResult<T>> {
+  const json = await rawRequest<T[]>(path, init);
+  return {
+    items: json.data,
+    page: json.meta?.page ?? 1,
+    pageSize: json.meta?.pageSize ?? json.data.length,
+    total: json.meta?.total ?? json.data.length,
+  };
+}
+
+function authHeaders(accessToken?: string) {
+  return accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined;
+}
+
+export function apiGet<T>(path: string, accessToken?: string) {
+  return request<T>(path, { method: "GET", headers: authHeaders(accessToken) });
+}
+
+export function apiGetList<T>(path: string, accessToken?: string) {
+  return requestList<T>(path, { method: "GET", headers: authHeaders(accessToken) });
+}
+
+export function apiPost<T>(path: string, body?: unknown, accessToken?: string) {
+  return request<T>(path, {
+    method: "POST",
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    headers: authHeaders(accessToken),
+  });
+}
+
+export function apiPatch<T>(path: string, body?: unknown, accessToken?: string) {
+  return request<T>(path, {
+    method: "PATCH",
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    headers: authHeaders(accessToken),
+  });
+}
+
+export function apiPut<T>(path: string, body?: unknown, accessToken?: string) {
+  return request<T>(path, {
+    method: "PUT",
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+    headers: authHeaders(accessToken),
+  });
+}
+
+export function apiDelete<T>(path: string, accessToken?: string) {
+  return request<T>(path, { method: "DELETE", headers: authHeaders(accessToken) });
+}

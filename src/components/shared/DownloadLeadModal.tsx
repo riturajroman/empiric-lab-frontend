@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { CloudDownload, Phone, X } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
+import { useTurnstile } from "@/hooks/useTurnstile";
+import { ApiRequestError } from "@/lib/api";
+import { submitLead } from "@/lib/leads";
 
 export type DownloadLeadVariant = "ebook" | "brochure";
 
@@ -70,6 +74,10 @@ export default function DownloadLeadModal({
     loading,
     dialCode,
   } = useCountryDialCodes();
+  const pathname = usePathname();
+  const turnstile = useTurnstile();
+  const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -81,6 +89,8 @@ export default function DownloadLeadModal({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setForm({ name: "", email: "", phone: "" });
+        setStatus("idle");
+        setErrorMessage("");
         onClose();
       }
     };
@@ -100,7 +110,33 @@ export default function DownloadLeadModal({
 
   function handleClose() {
     setForm({ name: "", email: "", phone: "" });
+    setStatus("idle");
+    setErrorMessage("");
     onClose();
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    setStatus("submitting");
+    setErrorMessage("");
+    try {
+      const turnstileToken = await turnstile.execute();
+      await submitLead({
+        source: "BROCHURE_DOWNLOAD",
+        name: form.name || undefined,
+        email: form.email || undefined,
+        phone: form.phone ? `${dialCode}${form.phone}` : undefined,
+        payload: { variant, resourceTitle, page: pathname },
+        turnstileToken,
+      });
+      handleClose();
+    } catch (err) {
+      setStatus("error");
+      setErrorMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      turnstile.reset();
+    }
   }
 
   return createPortal(
@@ -202,13 +238,7 @@ export default function DownloadLeadModal({
               </button>
             </div>
 
-            <form
-              className="flex flex-1 flex-col"
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleClose();
-              }}
-            >
+            <form className="flex flex-1 flex-col" onSubmit={handleSubmit}>
               <div className="flex flex-col gap-3.5 px-5 pt-5 pb-5 sm:gap-4 sm:px-7 sm:pt-5 sm:pb-6">
                 <input
                   type="text"
@@ -266,10 +296,15 @@ export default function DownloadLeadModal({
                 </p>
                 <button
                   type="submit"
-                  className="brand-gradient mt-3 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(253,51,31,0.28)] transition hover:brightness-105 sm:mt-4"
+                  disabled={status === "submitting"}
+                  className="brand-gradient mt-3 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(253,51,31,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70 sm:mt-4"
                 >
-                  {copy.submitLabel}
+                  {status === "submitting" ? "Submitting…" : copy.submitLabel}
                 </button>
+                {status === "error" ? (
+                  <p className="mt-2 text-xs text-red-600">{errorMessage}</p>
+                ) : null}
+                {turnstile.node}
               </div>
             </form>
           </div>

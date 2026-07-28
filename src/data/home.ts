@@ -12,15 +12,200 @@ import type {
   CourseCategory,
   Expert,
   FooterData,
+  HeroBadgeStat,
   HeroData,
   NavDropdown,
   NavLink,
+  PersonCompany,
   StatItem,
   TestimonialsData,
   TeamMember,
   TrainingPartner,
   WhoWeAreData,
 } from "@/types/home";
+import { getBackendJson, str, strArray } from "@/lib/backend-content";
+
+/**
+ * Backend wiring (plan "frontend-data-wiring" todo) — `GET /home` (see
+ * `backend/src/modules/home/home.service.ts` `getPublicHome()`) backs every
+ * getter in this file. Two safety principles hold throughout:
+ *
+ * 1. Every scalar field is read with a static fallback (`str`/`strArray`
+ *    below) — a missing/null backend value renders exactly the original
+ *    static string, never blank.
+ * 2. Collections (stats/team/experts/testimonials/trainingPartners/
+ *    clientLogos) are matched back to their static counterpart by the SAME
+ *    natural key the seed script upserts by (`name`/`label`, or
+ *    `name`+`quote` for testimonials) — never by array index or backend id
+ *    (seed rows get fresh generated UUIDs, not the static "team-1"-style
+ *    ids). This means reordering in the Admin Panel is reflected correctly,
+ *    and a backend row that doesn't match any known static entry (i.e. an
+ *    admin-added new item) still renders using generic fallbacks instead of
+ *    being dropped.
+ *
+ * Images specifically: `HomeWhoWeAre`/`HomeTeamMember`/etc. store media as a
+ * bare `mediaId` (MediaAsset FK-by-convention — see `backend/src/lib/
+ * media.ts`), which `getPublicHome()` now resolves server-side to a
+ * `*Url` field (e.g. `photoUrl`) via `resolveMediaUrls()`. Until
+ * `npm run backfill:home-media` has actually been run against the shared
+ * Aurora database (uploads the original static images through the real S3 +
+ * MediaAsset pipeline once — see that script's header comment), every
+ * `*MediaId` is null and every `*Url` resolves to `null`, so images fall
+ * back to their static path exactly as before — this file never regresses
+ * visually whether or not that backfill has run yet.
+ */
+type BackendHero = {
+  eyebrow: string | null;
+  heading: string | null;
+  subtext: string | null;
+  ctaLabel: string | null;
+  ctaHref: string | null;
+  trustedAvatarsJson: unknown;
+  trustedLabel: string | null;
+  statsJson: unknown;
+} | null;
+
+type BackendWhoWeAre = {
+  eyebrow: string | null;
+  heading: string | null;
+  paragraphsJson: unknown;
+  featuresHeading: string | null;
+  featuresJson: unknown;
+  ctaLabel: string | null;
+  ctaHref: string | null;
+  primaryImageUrl: string | null;
+  secondaryImageUrl: string | null;
+} | null;
+
+type BackendStat = { label: string; icon: string | null; value: string; variant: string | null };
+
+type BackendPerson = {
+  name: string;
+  currentRole: string | null;
+  qualification: string | null;
+  experience: string | null;
+  linkedInUrl: string | null;
+  about: string | null;
+  expertiseJson: unknown;
+  workedWithLabel: string | null;
+  companiesJson: unknown;
+  photoUrl: string | null;
+};
+
+type BackendTestimonial = {
+  name: string;
+  quote: string;
+  role: string | null;
+  linkedinHref: string | null;
+  avatarUrl: string | null;
+};
+
+type BackendTrainingPartner = { name: string; logoUrl: string | null };
+type BackendClientLogo = { name: string; url: string | null };
+
+type BackendHome = {
+  hero: BackendHero;
+  whoWeAre: BackendWhoWeAre;
+  stats: BackendStat[];
+  team: BackendPerson[];
+  experts: BackendPerson[];
+  testimonials: BackendTestimonial[];
+  trainingPartners: BackendTrainingPartner[];
+  clientLogos: BackendClientLogo[];
+};
+
+function getBackendHome() {
+  return getBackendJson<BackendHome>("/home");
+}
+
+/** Matches backend collection rows back to their static counterpart by a natural key
+ * (never array index / backend id — see the file-level comment above). Backend order
+ * always wins (so Admin Panel add/remove/reorder is reflected); a backend row with no
+ * static match still renders, backfilled with `emptyFallback` for missing sub-fields. */
+function mergeByKey<TBackend, TStatic extends { id: string }>(
+  backendItems: TBackend[],
+  staticItems: TStatic[],
+  keyOf: (item: TBackend | TStatic) => string,
+  merge: (backend: TBackend, fallback: TStatic) => TStatic,
+  emptyFallback: (backend: TBackend, index: number) => TStatic,
+): TStatic[] {
+  if (backendItems.length === 0) return staticItems;
+  const staticByKey = new Map(staticItems.map((item) => [keyOf(item), item]));
+  return backendItems.map((backend, index) => {
+    const fallback = staticByKey.get(keyOf(backend));
+    return fallback ? merge(backend, fallback) : emptyFallback(backend, index);
+  });
+}
+
+function personCompanies(value: unknown, fallback: PersonCompany[]): PersonCompany[] {
+  if (!Array.isArray(value) || value.length === 0) return fallback;
+  const valid = value.every(
+    (v) =>
+      v && typeof v === "object" && typeof (v as Record<string, unknown>).id === "string" &&
+      typeof (v as Record<string, unknown>).name === "string" && (v as Record<string, unknown>).name &&
+      typeof (v as Record<string, unknown>).logo === "string" && (v as Record<string, unknown>).logo,
+  );
+  return valid ? (value as PersonCompany[]) : fallback;
+}
+
+/** Shared by `getTeamMembers()`/`getExperts()` — both back onto the same `BackendPerson` shape. */
+function wirePeople(backendItems: BackendPerson[], staticItems: TeamMember[], defaultPhoto: string): TeamMember[] {
+  return mergeByKey(
+    backendItems,
+    staticItems,
+    (item) => item.name,
+    (backend, fallback) => ({
+      ...fallback,
+      name: str(backend.name, fallback.name),
+      photo: str(backend.photoUrl, fallback.photo),
+      currentRole: str(backend.currentRole, fallback.currentRole),
+      qualification: str(backend.qualification, fallback.qualification),
+      experience: str(backend.experience, fallback.experience),
+      linkedInUrl: str(backend.linkedInUrl, fallback.linkedInUrl),
+      about: str(backend.about, fallback.about),
+      expertise: strArray(backend.expertiseJson, fallback.expertise),
+      workedWithLabel: str(backend.workedWithLabel, fallback.workedWithLabel),
+      companies: personCompanies(backend.companiesJson, fallback.companies),
+    }),
+    (backend, index) => ({
+      id: `person-${index}`,
+      name: backend.name,
+      photo: backend.photoUrl ?? defaultPhoto,
+      currentRole: backend.currentRole ?? "",
+      qualification: backend.qualification ?? "",
+      experience: backend.experience ?? "",
+      linkedInUrl: backend.linkedInUrl ?? "",
+      about: backend.about ?? "",
+      expertise: strArray(backend.expertiseJson, []),
+      workedWithLabel: backend.workedWithLabel ?? "",
+      companies: personCompanies(backend.companiesJson, []),
+    }),
+  );
+}
+
+/** Backend `statsJson`/`featuresJson` are admin-editable free-form JSON (see
+ * `JsonField` in the Admin Panel) — validate the full shape before trusting
+ * it, otherwise fall back entirely rather than rendering a stat with a
+ * missing icon or a feature with no label. */
+function heroStats(value: unknown, fallback: HeroBadgeStat[]): HeroBadgeStat[] {
+  if (!Array.isArray(value) || value.length === 0) return fallback;
+  const valid = value.every(
+    (v) =>
+      v && typeof v === "object" && typeof (v as Record<string, unknown>).id === "string" &&
+      typeof (v as Record<string, unknown>).icon === "string" && (v as Record<string, unknown>).icon &&
+      typeof (v as Record<string, unknown>).value === "string" && (v as Record<string, unknown>).value &&
+      typeof (v as Record<string, unknown>).label === "string" && (v as Record<string, unknown>).label,
+  );
+  return valid ? (value as HeroBadgeStat[]) : fallback;
+}
+
+function whoWeAreFeatures(value: unknown, fallback: WhoWeAreData["features"]): WhoWeAreData["features"] {
+  if (!Array.isArray(value) || value.length === 0) return fallback;
+  const valid = value.every(
+    (v) => v && typeof v === "object" && typeof (v as Record<string, unknown>).id === "string" && typeof (v as Record<string, unknown>).label === "string" && (v as Record<string, unknown>).label,
+  );
+  return valid ? (value as WhoWeAreData["features"]) : fallback;
+}
 
 export async function getNavLinks(): Promise<NavLink[]> {
   return [
@@ -49,7 +234,7 @@ export async function getNavDropdowns(): Promise<NavDropdown[]> {
 }
 
 export async function getHeroData(): Promise<HeroData> {
-  return {
+  const STATIC: HeroData = {
     eyebrow: "Your Trusted Global Learning Partner",
     heading: "The only way to win is to learn faster than anyone else",
     subtext:
@@ -70,19 +255,44 @@ export async function getHeroData(): Promise<HeroData> {
       { id: "average-hike", icon: "/images/hero/icon-graph.svg", value: "45 %", label: "Average Hike" },
     ],
   };
+
+  const home = await getBackendHome();
+  const hero = home?.hero;
+  if (!hero) return STATIC;
+
+  return {
+    eyebrow: str(hero.eyebrow, STATIC.eyebrow),
+    heading: str(hero.heading, STATIC.heading),
+    subtext: str(hero.subtext, STATIC.subtext),
+    ctaLabel: str(hero.ctaLabel, STATIC.ctaLabel),
+    ctaHref: str(hero.ctaHref, STATIC.ctaHref),
+    trustedAvatars: strArray(hero.trustedAvatarsJson, STATIC.trustedAvatars),
+    trustedLabel: str(hero.trustedLabel, STATIC.trustedLabel),
+    stats: heroStats(hero.statsJson, STATIC.stats),
+  };
 }
 
 export async function getClientLogos(): Promise<ClientLogo[]> {
-  return [
+  const STATIC: ClientLogo[] = [
     { id: "deloitte", name: "Deloitte", src: "/images/logos/deloitte.png" },
     { id: "mercedes-benz", name: "Mercedes-Benz", src: "/images/logos/mercedes.png" },
     { id: "cognizant", name: "Cognizant", src: "/images/logos/cognizant.png" },
     { id: "tcs", name: "Tata Consultancy Services", src: "/images/logos/tcs.png" },
   ];
+
+  const home = await getBackendHome();
+  if (!home) return STATIC;
+  return mergeByKey(
+    home.clientLogos,
+    STATIC,
+    (item) => item.name,
+    (backend, fallback) => ({ ...fallback, name: str(backend.name, fallback.name), src: str(backend.url, fallback.src) }),
+    (backend, index) => ({ id: `client-logo-${index}`, name: backend.name, src: backend.url ?? "" }),
+  );
 }
 
 export async function getWhoWeAreData(): Promise<WhoWeAreData> {
-  return {
+  const STATIC: WhoWeAreData = {
     eyebrow: "About Us",
     heading: "Who Are We?",
     paragraphs: [
@@ -111,15 +321,57 @@ export async function getWhoWeAreData(): Promise<WhoWeAreData> {
       secondary: "/images/whoweare/photo-2.png",
     },
   };
+
+  const home = await getBackendHome();
+  const whoWeAre = home?.whoWeAre;
+  if (!whoWeAre) return STATIC;
+
+  return {
+    eyebrow: str(whoWeAre.eyebrow, STATIC.eyebrow),
+    heading: str(whoWeAre.heading, STATIC.heading),
+    paragraphs: strArray(whoWeAre.paragraphsJson, STATIC.paragraphs),
+    featuresHeading: str(whoWeAre.featuresHeading, STATIC.featuresHeading),
+    features: whoWeAreFeatures(whoWeAre.featuresJson, STATIC.features),
+    ctaLabel: str(whoWeAre.ctaLabel, STATIC.ctaLabel),
+    ctaHref: str(whoWeAre.ctaHref, STATIC.ctaHref),
+    // perks stay static — no backend field for these yet (tracked as a follow-up).
+    perks: STATIC.perks,
+    images: {
+      primary: str(whoWeAre.primaryImageUrl, STATIC.images.primary),
+      secondary: str(whoWeAre.secondaryImageUrl, STATIC.images.secondary),
+    },
+  };
 }
 
 export async function getStats(): Promise<StatItem[]> {
-  return [
+  const STATIC: StatItem[] = [
     { id: "people-trained", icon: "/images/stats/icon-people-star.svg", value: "5000+", label: "Number of people trained", variant: "outline" },
     { id: "countries", icon: "/images/stats/icon-flag.svg", value: "20+", label: "Countries Covered", variant: "outline" },
     { id: "pass-rate", icon: "/images/stats/icon-certificate.svg", value: "99%", label: "Certification pass rate", variant: "solid" },
     { id: "experience", icon: "/images/stats/icon-bag.svg", value: "23+", label: "Year of experience", variant: "solid" },
   ];
+
+  const home = await getBackendHome();
+  if (!home) return STATIC;
+  return mergeByKey(
+    home.stats,
+    STATIC,
+    (item) => item.label,
+    (backend, fallback) => ({
+      ...fallback,
+      icon: str(backend.icon, fallback.icon),
+      value: str(backend.value, fallback.value),
+      label: str(backend.label, fallback.label),
+      variant: backend.variant === "outline" || backend.variant === "solid" ? backend.variant : fallback.variant,
+    }),
+    (backend, index) => ({
+      id: `stat-${index}`,
+      icon: backend.icon ?? "",
+      value: backend.value,
+      label: backend.label,
+      variant: backend.variant === "outline" || backend.variant === "solid" ? backend.variant : "outline",
+    }),
+  );
 }
 
 export async function getCourseCategories(): Promise<CourseCategory[]> {
@@ -141,7 +393,7 @@ export async function getCourses(): Promise<Course[]> {
 
 /** One record powers both the card and the detail modal */
 export async function getTeamMembers(): Promise<TeamMember[]> {
-  return [
+  const STATIC: TeamMember[] = [
     {
       id: "team-1",
       name: "Cristina Shuval",
@@ -239,10 +491,14 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
       ],
     },
   ];
+
+  const home = await getBackendHome();
+  if (!home) return STATIC;
+  return wirePeople(home.team, STATIC, "/images/team/photo-cutout.png");
 }
 
 export async function getExperts(): Promise<Expert[]> {
-  return [
+  const STATIC: TeamMember[] = [
     {
       id: "expert-1",
       name: "Cristina Shuval",
@@ -339,10 +595,14 @@ export async function getExperts(): Promise<Expert[]> {
       ],
     },
   ];
+
+  const home = await getBackendHome();
+  if (!home) return STATIC;
+  return wirePeople(home.experts, STATIC, "/images/experts/photo-cutout.png");
 }
 
 export async function getTestimonialsData(): Promise<TestimonialsData> {
-  return {
+  const STATIC: TestimonialsData = {
     heading: "Students Testimonials",
     description:
       "Discover how thousands of learners are transforming their educational journeys through EduFlow’s immersive platform.",
@@ -409,10 +669,39 @@ export async function getTestimonialsData(): Promise<TestimonialsData> {
       },
     ],
   };
+
+  const home = await getBackendHome();
+  if (!home) return STATIC;
+  return {
+    // No backend field yet for the wrapper heading/description/joined-avatars copy
+    // (tracked as a follow-up) — only the per-testimonial cards below are wired.
+    ...STATIC,
+    testimonials: mergeByKey(
+      home.testimonials,
+      STATIC.testimonials,
+      (item) => item.name,
+      (backend, fallback) => ({
+        ...fallback,
+        quote: str(backend.quote, fallback.quote),
+        name: str(backend.name, fallback.name),
+        role: str(backend.role, fallback.role),
+        avatar: str(backend.avatarUrl, fallback.avatar),
+        linkedinHref: str(backend.linkedinHref, fallback.linkedinHref),
+      }),
+      (backend, index) => ({
+        id: `testimonial-${index}`,
+        quote: backend.quote,
+        name: backend.name,
+        role: backend.role ?? "",
+        avatar: backend.avatarUrl ?? "",
+        linkedinHref: backend.linkedinHref ?? "#",
+      }),
+    ),
+  };
 }
 
 export async function getTrainingPartners(): Promise<TrainingPartner[]> {
-  return [
+  const STATIC: TrainingPartner[] = [
     { id: "ltp", name: "Scrum Alliance LTP", logo: "/images/partner/1.png" },
     { id: "scrum-alliance", name: "Scrum Alliance", logo: "/images/partner/2.png" },
     { id: "ptp", name: "PTP", logo: "/images/partner/3.png" },
@@ -422,6 +711,16 @@ export async function getTrainingPartners(): Promise<TrainingPartner[]> {
     { id: "peoplecert", name: "PeopleCert", logo: "/images/partner/7.png" },
     { id: "scrum-org", name: "Scrum.org", logo: "/images/partner/8.png" },
   ];
+
+  const home = await getBackendHome();
+  if (!home) return STATIC;
+  return mergeByKey(
+    home.trainingPartners,
+    STATIC,
+    (item) => item.name,
+    (backend, fallback) => ({ ...fallback, name: str(backend.name, fallback.name), logo: str(backend.logoUrl, fallback.logo) }),
+    (backend, index) => ({ id: `training-partner-${index}`, name: backend.name, logo: backend.logoUrl ?? "" }),
+  );
 }
 
 export async function getFooterData(): Promise<FooterData> {

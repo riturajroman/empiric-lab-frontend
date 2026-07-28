@@ -7,6 +7,9 @@ import InnerBlogBodySection from "@/components/innerblog/InnerBlogBodySection";
 import InnerBlogHero from "@/components/innerblog/InnerBlogHero";
 import InnerBlogRecommended from "@/components/innerblog/InnerBlogRecommended";
 import { getInnerBlogPageData, getInnerBlogSlugs } from "@/data/innerblog";
+import { JsonLd } from "@/components/seo/JsonLd";
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in").replace(/\/$/, "");
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -33,8 +36,21 @@ export default async function InnerBlogPage({ params }: PageProps) {
   const data = await getInnerBlogPageData(slug);
   if (!data) notFound();
 
+  // Article/BlogPosting schema (plan Section 8A) — from the same `data.article` fields already rendered below.
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: data.article.title,
+    description: data.hero.description,
+    image: `${SITE_URL}${data.article.featuredImage}`,
+    author: { "@type": "Person", name: data.article.authorName },
+    publisher: { "@type": "Organization", name: "Empiric Management Solutions", logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` } },
+    mainEntityOfPage: `${SITE_URL}/blog/${slug}`,
+  };
+
   return (
     <>
+      <JsonLd data={articleJsonLd} />
       <Header />
       <main className="flex-1">
         <InnerBlogHero data={data.hero} />

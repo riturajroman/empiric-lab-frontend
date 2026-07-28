@@ -1,9 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { ChevronDown, Mail, Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
+import { useTurnstile } from "@/hooks/useTurnstile";
+import { ApiRequestError } from "@/lib/api";
+import { submitLead } from "@/lib/leads";
 import type { BlogLeadSectionData } from "@/types/blog";
 
 export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["form"] }) {
@@ -22,9 +26,46 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
     loading,
     dialCode,
   } = useCountryDialCodes();
+  const pathname = usePathname();
+  const turnstile = useTurnstile();
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [statusMessage, setStatusMessage] = useState("");
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    setStatus("submitting");
+    setStatusMessage("");
+    try {
+      const turnstileToken = await turnstile.execute();
+      await submitLead({
+        source: "BLOG_QUERY",
+        name: `${form.firstName} ${form.lastName}`.trim() || undefined,
+        email: form.email || undefined,
+        phone: form.phone ? `${dialCode}${form.phone}` : undefined,
+        message: form.message || undefined,
+        payload: {
+          firstName: form.firstName,
+          lastName: form.lastName,
+          countryCode: dialCode,
+          course: form.course,
+          page: pathname,
+        },
+        turnstileToken,
+      });
+      setStatus("success");
+      setStatusMessage("Thanks! We'll be in touch shortly.");
+      setForm({ firstName: "", lastName: "", email: "", phone: "", course: "", message: "" });
+    } catch (err) {
+      setStatus("error");
+      setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      turnstile.reset();
+    }
   }
 
   return (
@@ -33,12 +74,7 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
         {data.title}
       </h3>
 
-      <form
-        className="mt-6 flex flex-col gap-5"
-        onSubmit={(e) => {
-          e.preventDefault();
-        }}
-      >
+      <form className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit}>
         <div className="grid grid-cols-2 gap-3.5">
           <FloatingField label={data.firstNameLabel} required>
             <input
@@ -141,10 +177,17 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
 
         <button
           type="submit"
-          className="brand-gradient mt-1 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_6px_18px_rgba(253,51,31,0.28)] transition hover:brightness-105 sm:h-12.5"
+          disabled={status === "submitting"}
+          className="brand-gradient mt-1 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_6px_18px_rgba(253,51,31,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70 sm:h-12.5"
         >
-          {data.submitLabel}
+          {status === "submitting" ? "Submitting…" : data.submitLabel}
         </button>
+        {statusMessage ? (
+          <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>
+            {statusMessage}
+          </p>
+        ) : null}
+        {turnstile.node}
       </form>
     </div>
   );

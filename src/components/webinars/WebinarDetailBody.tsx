@@ -214,7 +214,7 @@ export default function WebinarDetailBody({ data }: { data: WebinarEvent }) {
             </div>
           </div>
 
-          <WebinarRegistrationForm />
+          <WebinarRegistrationForm webinarId={data.id} webinarTitle={data.title} />
         </div>
       </div>
     </section>

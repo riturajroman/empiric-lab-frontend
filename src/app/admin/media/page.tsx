@@ -1,0 +1,286 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { ImageOff, RotateCcw, Trash2, Upload, X } from "lucide-react";
+import { adminMedia, type AdminMediaAsset } from "@/lib/admin-api";
+import { Button, EmptyState, Field, Input, PageHeader, Pagination, Select, Spinner } from "@/components/admin/ui";
+import { useToast, errorMessage } from "@/components/admin/Toast";
+import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
+
+const FOLDERS = ["all", "home", "courses", "blog", "resources", "misc"];
+
+function formatBytes(bytes: number) {
+  if (!bytes) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  const exp = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+  return `${(bytes / 1024 ** exp).toFixed(1)} ${units[exp]}`;
+}
+
+export default function AdminMediaPage() {
+  const toast = useToast();
+  const [items, setItems] = useState<AdminMediaAsset[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [folder, setFolder] = useState("all");
+  const [uploadFolder, setUploadFolder] = useState("misc");
+  const [uploading, setUploading] = useState(false);
+  const [selected, setSelected] = useState<AdminMediaAsset | null>(null);
+  const [usage, setUsage] = useState<{ model: string; id: string; field: string }[] | null>(null);
+  const [usageLoading, setUsageLoading] = useState(false);
+  const [altDraft, setAltDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const confirmDialog = useConfirm();
+  const pageSize = 30;
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      try {
+        const res = await adminMedia.list({ page, pageSize, folder: folder === "all" ? undefined : folder });
+        if (cancelled) return;
+        setItems(res.items);
+        setTotal(res.total);
+      } catch (err) {
+        if (!cancelled) toast.error(errorMessage(err, "Could not load media library."));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, folder]);
+
+  async function handleUpload(file: File) {
+    setUploading(true);
+    try {
+      const asset = await adminMedia.upload(file, uploadFolder);
+      setItems((prev) => [asset, ...prev]);
+      setTotal((t) => t + 1);
+      toast.success("Image uploaded.");
+    } catch (err) {
+      toast.error(errorMessage(err, "Upload failed."));
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function openDetail(asset: AdminMediaAsset) {
+    setSelected(asset);
+    setAltDraft(asset.altText ?? "");
+    setUsage(null);
+    setUsageLoading(true);
+    adminMedia
+      .usage(asset.id)
+      .then(setUsage)
+      .catch(() => setUsage([]))
+      .finally(() => setUsageLoading(false));
+  }
+
+  async function handleSaveAlt() {
+    if (!selected) return;
+    setSaving(true);
+    try {
+      const updated = await adminMedia.rename(selected.id, { altText: altDraft });
+      setItems((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+      setSelected(updated);
+      toast.success("Alt text updated.");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleDelete(asset: AdminMediaAsset) {
+    confirmDialog.ask(async () => {
+      const updated = await adminMedia.softDelete(asset.id);
+      setItems((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+      setSelected(updated);
+      toast.success("Moved to trash. It stays available until permanently deleted.");
+    });
+  }
+
+  function handleRestore(asset: AdminMediaAsset) {
+    confirmDialog.ask(async () => {
+      const updated = await adminMedia.restore(asset.id);
+      setItems((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
+      setSelected(updated);
+      toast.success("Restored.");
+    });
+  }
+
+  return (
+    <div>
+      <PageHeader title="Media Library" description="Every image uploaded across the CMS, stored in S3 and served via CloudFront." />
+
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <Select value={folder} onChange={(e) => { setFolder(e.target.value); setPage(1); }} className="w-auto">
+          {FOLDERS.map((f) => (
+            <option key={f} value={f}>
+              {f === "all" ? "All folders" : f}
+            </option>
+          ))}
+        </Select>
+
+        <div className="ml-auto flex items-center gap-2">
+          <Select value={uploadFolder} onChange={(e) => setUploadFolder(e.target.value)} className="w-auto">
+            {FOLDERS.filter((f) => f !== "all").map((f) => (
+              <option key={f} value={f}>
+                Upload to: {f}
+              </option>
+            ))}
+          </Select>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) handleUpload(file);
+              e.target.value = "";
+            }}
+          />
+          <Button variant="secondary" onClick={() => fileInputRef.current?.click()} loading={uploading}>
+            <Upload className="size-4" /> Upload
+          </Button>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-16">
+          <Spinner />
+        </div>
+      ) : items.length === 0 ? (
+        <EmptyState message="No media in this folder yet." />
+      ) : (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
+          {items.map((asset) => (
+            <button
+              key={asset.id}
+              type="button"
+              onClick={() => openDetail(asset)}
+              className={`group relative aspect-square cursor-pointer overflow-hidden rounded-lg border bg-slate-50 transition hover:ring-2 hover:ring-primary-700 ${
+                asset.deletedAt ? "border-red-300 opacity-50" : "border-slate-200"
+              }`}
+              title={asset.fileName}
+            >
+              {asset.mimeType?.startsWith("image/") ? (
+                <Image src={asset.thumbnailUrl || asset.url} alt={asset.altText ?? asset.fileName} fill sizes="200px" className="object-cover" />
+              ) : (
+                <span className="flex h-full items-center justify-center text-slate-400">
+                  <ImageOff className="size-6" strokeWidth={1.5} />
+                </span>
+              )}
+              <span className="absolute inset-x-0 bottom-0 truncate bg-black/50 px-1.5 py-1 text-[10px] text-white opacity-0 transition group-hover:opacity-100">
+                {asset.fileName}
+              </span>
+              {asset.deletedAt ? (
+                <span className="absolute right-1 top-1 rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold text-white">Trashed</span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
+
+      {selected ? (
+        <div className="fixed inset-0 z-[180] flex items-center justify-center p-4">
+          <button type="button" aria-label="Close" className="absolute inset-0 cursor-pointer bg-slate-900/50" onClick={() => setSelected(null)} />
+          <div role="dialog" aria-modal="true" className="relative z-10 flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <h3 className="font-heading text-base font-bold text-slate-900 truncate">{selected.fileName}</h3>
+              <button type="button" onClick={() => setSelected(null)} aria-label="Close" className="cursor-pointer rounded-full p-1.5 text-slate-500 hover:bg-slate-100">
+                <X className="size-5" strokeWidth={2} />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-5">
+              <div className="relative mb-4 aspect-video overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+                {selected.mimeType?.startsWith("image/") ? (
+                  <Image src={selected.url} alt={selected.altText ?? selected.fileName} fill sizes="500px" className="object-contain" />
+                ) : null}
+              </div>
+              <dl className="mb-4 grid grid-cols-2 gap-2 text-xs text-slate-500">
+                <div>
+                  <dt className="font-semibold text-slate-700">Size</dt>
+                  <dd>{formatBytes(selected.sizeBytes)}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-slate-700">Dimensions</dt>
+                  <dd>{selected.width && selected.height ? `${selected.width} × ${selected.height}` : "—"}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-slate-700">Folder</dt>
+                  <dd>{selected.folder}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-slate-700">Uploaded</dt>
+                  <dd>{new Date(selected.createdAt).toLocaleDateString()}</dd>
+                </div>
+              </dl>
+              <Field label="Alt text" hint="Used for SEO and accessibility.">
+                <Input value={altDraft} onChange={(e) => setAltDraft(e.target.value)} placeholder="Describe this image" />
+              </Field>
+              <div className="mt-3">
+                <Button variant="secondary" loading={saving} onClick={handleSaveAlt}>
+                  Save alt text
+                </Button>
+              </div>
+
+              <div className="mt-5 border-t border-slate-200 pt-4">
+                <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Usage</h4>
+                {usageLoading ? (
+                  <Spinner />
+                ) : usage && usage.length > 0 ? (
+                  <ul className="space-y-1 text-xs text-slate-600">
+                    {usage.map((u, i) => (
+                      <li key={i}>
+                        {u.model} · {u.field} · <span className="text-slate-400">{u.id.slice(0, 8)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs text-slate-400">Not referenced anywhere. Safe to delete.</p>
+                )}
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+              {selected.deletedAt ? (
+                <Button variant="secondary" onClick={() => handleRestore(selected)}>
+                  <RotateCcw className="size-4" /> Restore
+                </Button>
+              ) : (
+                <Button
+                  variant="danger"
+                  disabled={!!usage && usage.length > 0}
+                  title={usage && usage.length > 0 ? "This image is in use — remove references before deleting." : undefined}
+                  onClick={() => handleDelete(selected)}
+                >
+                  <Trash2 className="size-4" /> Move to trash
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <ConfirmDialog
+        open={confirmDialog.open}
+        title="Are you sure?"
+        description="This change is applied immediately."
+        confirmLabel="Confirm"
+        loading={confirmDialog.loading}
+        onConfirm={confirmDialog.confirm}
+        onCancel={confirmDialog.cancel}
+      />
+    </div>
+  );
+}

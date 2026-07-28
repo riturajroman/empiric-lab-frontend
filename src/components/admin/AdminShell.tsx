@@ -1,0 +1,149 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import {
+  LayoutDashboard,
+  Home,
+  FolderTree,
+  GraduationCap,
+  Newspaper,
+  BookOpen,
+  Image as ImageIcon,
+  Menu as MenuIcon,
+  Settings,
+  Users,
+  ShieldCheck,
+  ScrollText,
+  Inbox,
+  ShoppingCart,
+  Award,
+  LogOut,
+  Laptop,
+  X,
+} from "lucide-react";
+import { useAdminAuth } from "@/contexts/AdminAuthContext";
+
+type NavItem = { href: string; label: string; icon: typeof Home; superAdminOnly?: boolean };
+
+const NAV: NavItem[] = [
+  { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/home", label: "Home Page", icon: Home },
+  { href: "/admin/categories", label: "Categories", icon: FolderTree },
+  { href: "/admin/courses", label: "Courses", icon: GraduationCap },
+  { href: "/admin/blog", label: "Blog", icon: Newspaper },
+  { href: "/admin/resources", label: "Resources", icon: BookOpen },
+  { href: "/admin/media", label: "Media Library", icon: ImageIcon },
+  { href: "/admin/leads", label: "Leads", icon: Inbox },
+  { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
+  { href: "/admin/certificates", label: "Certificates", icon: Award },
+  { href: "/admin/navigation", label: "Header & Footer", icon: MenuIcon },
+  { href: "/admin/settings", label: "Site Settings & SEO", icon: Settings },
+  { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/admins", label: "Admins", icon: ShieldCheck, superAdminOnly: true },
+  { href: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText },
+  { href: "/admin/sessions", label: "My Sessions", icon: Laptop },
+];
+
+export function AdminShell({ children }: { children: React.ReactNode }) {
+  const { user, logout } = useAdminAuth();
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const visibleNav = NAV.filter((item) => !item.superAdminOnly || user?.role === "SUPER_ADMIN");
+
+  return (
+    <div className="flex min-h-dvh bg-slate-50">
+      {/* Sidebar (desktop) */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
+        <SidebarContent visibleNav={visibleNav} pathname={pathname} />
+      </aside>
+
+      {/* Sidebar (mobile) */}
+      {mobileOpen ? (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <button type="button" aria-label="Close menu" className="absolute inset-0 bg-slate-900/50" onClick={() => setMobileOpen(false)} />
+          <div className="relative z-10 flex w-64 flex-col bg-white">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5">
+              <span className="font-heading text-sm font-bold text-slate-900">EmpiricLab Admin</span>
+              <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close" className="cursor-pointer rounded-full p-1.5 hover:bg-slate-100">
+                <X className="size-5" />
+              </button>
+            </div>
+            <SidebarContent visibleNav={visibleNav} pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+          </div>
+        </div>
+      ) : null}
+
+      <div className="flex min-h-dvh flex-1 flex-col">
+        {/* Topbar */}
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+            className="cursor-pointer rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+          >
+            <MenuIcon className="size-5" />
+          </button>
+          <div className="hidden lg:block" />
+          <div className="flex items-center gap-3">
+            <div className="text-right">
+              <p className="text-sm font-semibold text-slate-900">{user?.email}</p>
+              <p className="text-xs text-slate-500">{user?.role === "SUPER_ADMIN" ? "Super Admin" : "View Admin"}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => logout()}
+              aria-label="Log out"
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+            >
+              <LogOut className="size-4" strokeWidth={2} />
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function SidebarContent({
+  visibleNav,
+  pathname,
+  onNavigate,
+}: {
+  visibleNav: NavItem[];
+  pathname: string | null;
+  onNavigate?: () => void;
+}) {
+  return (
+    <>
+      <div className="flex h-16 shrink-0 items-center border-b border-slate-200 px-5">
+        <span className="font-heading text-base font-bold text-slate-900">EmpiricLab</span>
+        <span className="ml-1.5 rounded-full bg-primary-700/10 px-2 py-0.5 text-[11px] font-bold text-primary-700">Admin</span>
+      </div>
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
+        {visibleNav.map((item) => {
+          const active = pathname === item.href || (pathname?.startsWith(`${item.href}/`) ?? false);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onNavigate}
+              className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                active ? "bg-primary-700 text-white" : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              <Icon className="size-4.5 shrink-0" strokeWidth={2} />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </>
+  );
+}

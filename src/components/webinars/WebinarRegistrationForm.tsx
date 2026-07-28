@@ -5,8 +5,17 @@ import Link from "next/link";
 import { Check, Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
+import { useTurnstile } from "@/hooks/useTurnstile";
+import { ApiRequestError } from "@/lib/api";
+import { registerForWebinar, submitLead } from "@/lib/leads";
 
-export default function WebinarRegistrationForm() {
+export default function WebinarRegistrationForm({
+  webinarId,
+  webinarTitle,
+}: {
+  webinarId?: string;
+  webinarTitle?: string;
+} = {}) {
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -22,9 +31,44 @@ export default function WebinarRegistrationForm() {
     loading,
     dialCode,
   } = useCountryDialCodes();
+  const turnstile = useTurnstile();
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [statusMessage, setStatusMessage] = useState("");
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    setStatus("submitting");
+    setStatusMessage("");
+    const phone = form.phone ? `${dialCode}${form.phone}` : undefined;
+    try {
+      const turnstileToken = await turnstile.execute();
+      if (webinarId) {
+        await registerForWebinar(webinarId, { name: form.fullName, email: form.email, phone, turnstileToken });
+      } else {
+        await submitLead({
+          source: "WEBINAR_REGISTRATION",
+          name: form.fullName || undefined,
+          email: form.email || undefined,
+          phone,
+          message: form.message || undefined,
+          payload: { company: form.company, jobTitle: form.jobTitle, webinarTitle },
+          turnstileToken,
+        });
+      }
+      setStatus("success");
+      setStatusMessage("You're registered! Check your email for joining details.");
+      setForm({ fullName: "", email: "", phone: "", company: "", jobTitle: "", message: "" });
+    } catch (err) {
+      setStatus("error");
+      setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      turnstile.reset();
+    }
   }
 
   return (
@@ -34,12 +78,7 @@ export default function WebinarRegistrationForm() {
           Webinar Registration
         </h3>
 
-        <form
-          className="mt-6 flex flex-col gap-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-          }}
-        >
+        <form className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit}>
           <UnderlineField
             label="Full Name"
             required
@@ -103,10 +142,17 @@ export default function WebinarRegistrationForm() {
 
           <button
             type="submit"
-            className="brand-gradient mt-1 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-lg text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(253,51,31,0.28)] transition hover:brightness-105"
+            disabled={status === "submitting"}
+            className="brand-gradient mt-1 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-lg text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(253,51,31,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            Enquire Now
+            {status === "submitting" ? "Submitting…" : "Enquire Now"}
           </button>
+          {statusMessage ? (
+            <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>
+              {statusMessage}
+            </p>
+          ) : null}
+          {turnstile.node}
 
           <p className="flex items-start gap-2 text-[11px] leading-relaxed text-[#64748B]">
             <Check
