@@ -16,6 +16,7 @@ export default async function TeamSection() {
         unoptimized
         aria-hidden
         className="pointer-events-none absolute top-[28%] -left-25 z-0 h-auto w-75 rotate-[22.7deg] opacity-[0.13] select-none sm:-left-30 sm:w-85 lg:-left-35 lg:w-135"
+        style={{ height: "auto" }}
         sizes="400px"
       />
 

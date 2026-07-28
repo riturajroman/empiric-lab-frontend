@@ -200,7 +200,9 @@ export async function getHomeSeo() {
     const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
     const res = await fetch(`${API_BASE_URL}/home`, {
       signal: AbortSignal.timeout(2500),
-      next: { revalidate: 10 },
+      ...(process.env.NODE_ENV === "development"
+        ? { cache: "no-store" as const }
+        : { next: { revalidate: 10, tags: ["cms-content"] } }),
     });
     if (res.ok) {
       const json = (await res.json()) as { success: boolean; data?: PublicHome };

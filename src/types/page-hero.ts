@@ -19,7 +19,8 @@ export type PageHeroStat = {
   id: string;
   value: string;
   label: string;
-  icon: "user" | "users" | "building" | "globe";
+  /** Iconify name (`lucide:users`) or legacy key (`user` / `users` / …). */
+  icon: string;
   tone: "green" | "amber" | "pink" | "blue";
 };
 

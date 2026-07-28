@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import CmsIcon, { isImageIconSrc } from "@/components/ui/CmsIcon";
 import type { StatItem } from "@/types/home";
 
 const DURATION_MS = 2800;
@@ -42,7 +42,6 @@ function StatCounterValue({ value, active }: { value: string; active: boolean })
 
   return (
     <span className="relative inline-block tabular-nums">
-      {/* Reserve final width so counting from 0 doesn't shift layout */}
       <span className="invisible" aria-hidden>
         {value}
       </span>
@@ -50,6 +49,20 @@ function StatCounterValue({ value, active }: { value: string; active: boolean })
         {display}
         {suffix}
       </span>
+    </span>
+  );
+}
+
+function StatIcon({ icon }: { icon: string }) {
+  // Legacy SVG uploads already bake in the orange tile — keep them as-is.
+  if (isImageIconSrc(icon)) {
+    return <CmsIcon icon={icon} imageSize={64} className="size-14 shrink-0 sm:size-16" />;
+  }
+
+  // Iconify / named icons: always same orange gradient tile + white glyph.
+  return (
+    <span className="brand-gradient flex size-14 shrink-0 items-center justify-center rounded-xl p-2.5 text-white sm:size-16 sm:p-3">
+      <CmsIcon icon={icon} className="size-full" imageSize={40} />
     </span>
   );
 }
@@ -83,30 +96,12 @@ export default function StatsCounterGrid({ stats }: { stats: StatItem[] }) {
     >
       {stats.map((stat) => (
         <div key={stat.id} className="flex gap-4">
-          {stat.variant === "outline" ? (
-            <Image
-              src={stat.icon}
-              alt=""
-              width={64}
-              height={64}
-              className="size-14 shrink-0 sm:size-16"
-            />
-          ) : (
-            <span className="brand-gradient flex size-14 shrink-0 items-center justify-center rounded-xl p-2 sm:size-16">
-              <Image
-                src={stat.icon}
-                alt=""
-                width={40}
-                height={40}
-                className="size-full object-contain"
-              />
-            </span>
-          )}
+          {stat.icon ? <StatIcon icon={stat.icon} /> : null}
           <div>
             <p className="font-heading text-3xl font-bold text-primary-700 sm:text-4xl">
               <StatCounterValue value={stat.value} active={active} />
             </p>
-            <p className="font-heading text-base font-bold text-gray-700 sm:text-xl leading-6">
+            <p className="font-heading text-base leading-6 font-bold text-gray-700 sm:text-xl">
               {stat.label}
             </p>
           </div>

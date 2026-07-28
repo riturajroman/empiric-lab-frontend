@@ -16,6 +16,7 @@ export default async function ExpertsSection() {
         unoptimized
         aria-hidden
         className="pointer-events-none absolute top-[24%] -right-25 z-0 h-auto w-75 rotate-[22.7deg] opacity-[0.13] select-none sm:-right-30 sm:w-85 lg:-right-35 lg:w-135"
+        style={{ height: "auto" }}
         sizes="400px"
       />
 

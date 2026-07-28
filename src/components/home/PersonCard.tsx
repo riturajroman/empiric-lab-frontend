@@ -121,13 +121,15 @@ export default function PersonCard({ person, variant = "team", onOpen }: PersonC
               </div>
 
               <div className={`${ARROW} ${isTeam ? "brand-gradient" : "bg-primary-700"}`}>
-                <Image
-                  src="/images/experts/arrow-icon.svg"
-                  alt=""
-                  width={22}
-                  height={18}
-                  className="h-[42%] w-[48%]"
-                />
+                <span className="relative block h-[42%] w-[48%]">
+                  <Image
+                    src="/images/experts/arrow-icon.svg"
+                    alt=""
+                    fill
+                    sizes="24px"
+                    className="object-contain"
+                  />
+                </span>
               </div>
             </div>
           </div>

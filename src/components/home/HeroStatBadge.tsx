@@ -1,4 +1,4 @@
-import Image from "next/image";
+import CmsIcon from "@/components/ui/CmsIcon";
 import type { HeroBadgeStat } from "@/types/home";
 
 type HeroStatBadgeProps = {
@@ -21,16 +21,14 @@ export default function HeroStatBadge({
       } ${className}`}
     >
       <div
-        className={`flex shrink-0 items-center justify-center rounded-lg bg-primary-700 ${
+        className={`flex shrink-0 items-center justify-center rounded-lg bg-primary-700 text-white ${
           compact ? "size-10 p-1 sm:size-11 sm:p-1.5" : "size-14 p-1.5"
         }`}
       >
         {stat.icon ? (
-          <Image
-            src={stat.icon}
-            alt=""
-            width={40}
-            height={40}
+          <CmsIcon
+            icon={stat.icon}
+            imageSize={40}
             className={compact ? "size-6 sm:size-7" : "size-10"}
           />
         ) : null}

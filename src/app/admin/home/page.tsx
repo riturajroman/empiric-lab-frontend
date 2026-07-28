@@ -5,6 +5,7 @@ import { Plus, Trash2, RotateCcw } from "lucide-react";
 import { adminHome, type AdminHomeHero, type AdminHomeWhoWeAre, type ContentStatus } from "@/lib/admin-api";
 import { Button, Card, Field, Input, PageHeader, Pagination, Select, Spinner, Textarea } from "@/components/admin/ui";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
+import { IconPickerField } from "@/components/admin/IconPickerField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { SeoPanel } from "@/components/admin/SeoPanel";
 import { useToast, errorMessage } from "@/components/admin/Toast";
@@ -413,7 +414,7 @@ function CollectionEditor({
     setCreating(true);
     try {
       await adminHome.createCollectionItem<CollectionItem>(collection, {
-        ...(kind === "stat" ? { label: "New stat", value: "0" } : { name: "New item" }),
+        ...(kind === "stat" ? { label: "New stat", value: "0", variant: "solid" } : { name: "New item" }),
         order: total,
         status: "PUBLISHED",
       });
@@ -561,7 +562,7 @@ function payloadForKind(kind: CollectionKind, draft: CollectionItem): Partial<Co
         label: draft.label ?? "",
         value: draft.value ?? "",
         icon: draft.icon ?? "",
-        variant: draft.variant ?? "outline",
+        variant: draft.variant ?? "solid",
       };
     case "person":
       return {
@@ -639,17 +640,13 @@ function CollectionItemFields({
           <Field label="Value">
             <Input value={draft.value ?? ""} onChange={(e) => onChange({ value: e.target.value })} disabled={!canManage} />
           </Field>
-          <Field label="Variant">
-            <Select value={draft.variant ?? "outline"} onChange={(e) => onChange({ variant: e.target.value })} disabled={!canManage}>
-              <option value="outline">Outline</option>
-              <option value="solid">Solid</option>
-            </Select>
-          </Field>
           <div className="sm:col-span-2">
-            <MediaPickerField
-              label="Icon image"
-              value={draft.icon ? { id: draft.icon, url: draft.icon } : null}
-              onChange={(asset) => onChange({ icon: asset?.url ?? "" })}
+            <IconPickerField
+              label="Icon"
+              hint="Iconify icons always use the orange tile + white glyph on the homepage."
+              value={draft.icon || null}
+              disabled={!canManage}
+              onChange={(icon) => onChange({ icon: icon ?? "", variant: "solid" })}
             />
           </div>
         </>

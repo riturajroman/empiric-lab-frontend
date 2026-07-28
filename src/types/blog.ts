@@ -49,7 +49,8 @@ export type BlogNewsletter = {
 
 export type BlogLeadStat = {
   id: string;
-  icon: "users" | "shield" | "globe" | "cta";
+  /** Iconify name or legacy key (`users` / `shield` / `globe`). */
+  icon: string;
   value?: string;
   label?: string;
   primaryCta?: string;

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, Trash2, GripVertical } from "lucide-react";
 import { Button, Field, Input, Select } from "@/components/admin/ui";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
+import { IconPickerField } from "@/components/admin/IconPickerField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 
 function newId(prefix: string) {
@@ -258,12 +259,14 @@ export function HeroStatsEditor({
               />
             </Field>
             <div className="sm:col-span-2">
-              <MediaPickerField
-                label="Icon image"
-                value={item.icon ? { id: item.icon, url: item.icon } : null}
-                onChange={(asset) => {
+              <IconPickerField
+                label="Icon"
+                hint="Search Iconify — same picker as category stats."
+                value={item.icon || null}
+                disabled={disabled}
+                onChange={(icon) => {
                   const next = [...items];
-                  next[index] = { ...item, icon: asset?.url ?? "" };
+                  next[index] = { ...item, icon: icon || "" };
                   onChange(next);
                 }}
               />

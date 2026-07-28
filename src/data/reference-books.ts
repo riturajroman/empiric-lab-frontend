@@ -1,7 +1,7 @@
 /**
  * Reference books / ebooks listing by course category.
  */
-import { getCategoryMeta, getCourseCategorySlugs } from "@/data/category";
+import { getCategoryMeta, getCourseCategorySlugs, isCourseCategorySlug } from "@/data/category";
 import type { CourseCategorySlug } from "@/data/category";
 import { getToneClasses } from "@/data/interview-questions";
 import type {
@@ -194,6 +194,7 @@ export async function getReferenceBooksListingData(): Promise<ReferenceBooksList
     const count = EBOOK_CARDS.filter((c) => c.categoryId === slug).length;
     if (count === 0) continue;
 
+    if (!isCourseCategorySlug(slug)) continue;
     const ui = CATEGORY_UI[slug];
     categoryItems.push({
       id: slug,

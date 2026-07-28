@@ -50,7 +50,25 @@ export type CategoryMentorshipCtaData = {
   imageAlt: string;
 };
 
+export type CategoryLeadData = {
+  heading: string;
+  stats: {
+    id: string;
+    icon: string;
+    value?: string;
+    label?: string;
+  }[];
+};
+
 export type CategoryPageData = PageHeroData & {
   category: CategoryMeta;
   mentorshipCta: CategoryMentorshipCtaData;
+  lead: CategoryLeadData;
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    canonicalUrl?: string | null;
+    robotsIndex?: boolean | null;
+    robotsFollow?: boolean | null;
+  } | null;
 };

@@ -35,6 +35,7 @@ export default async function HeroSection() {
         width={155}
         height={155}
         className="pointer-events-none absolute top-[26%] left-[12%] z-1 hidden h-auto w-37.5 rotate-[-14deg] lg:block"
+        style={{ height: "auto" }}
       />
       <Image
         src="/star.svg"
@@ -42,6 +43,7 @@ export default async function HeroSection() {
         width={118}
         height={118}
         className="pointer-events-none absolute top-[16%] right-[9%] z-1 hidden h-auto w-34.5 rotate-18 lg:block"
+        style={{ height: "auto" }}
       />
 
       <div className="container relative">
@@ -103,6 +105,7 @@ export default async function HeroSection() {
                 priority
                 sizes="(min-width: 1024px) 600px, (min-width: 640px) 420px, 320px"
                 className="h-full w-auto max-w-full origin-bottom scale-[1.08] object-contain object-bottom"
+                style={{ width: "auto" }}
               />
             </div>
 
@@ -118,6 +121,7 @@ export default async function HeroSection() {
               width={117}
               height={117}
               className="pointer-events-none absolute top-[44%] right-[-3%] z-15 hidden h-auto w-29.25 rotate-20 lg:block"
+              style={{ height: "auto" }}
             />
             <Image
               src="/star.svg"
@@ -125,6 +129,7 @@ export default async function HeroSection() {
               width={87}
               height={87}
               className="pointer-events-none absolute bottom-[7%] left-[6%] z-15 hidden h-auto w-21.75 rotate-[-8deg] lg:block"
+              style={{ height: "auto" }}
             />
 
             {/* Mobile stars — only around the photo (never over text) */}
@@ -134,6 +139,7 @@ export default async function HeroSection() {
               width={40}
               height={40}
               className="pointer-events-none absolute top-[6%] left-[0%] z-15 h-auto w-8.5 rotate-[-14deg] sm:w-10.5 lg:hidden"
+              style={{ height: "auto" }}
             />
             <Image
               src="/star.svg"
@@ -141,6 +147,7 @@ export default async function HeroSection() {
               width={36}
               height={36}
               className="pointer-events-none absolute top-[10%] right-[0%] z-15 h-auto w-7.5 rotate-18 sm:w-9.5 lg:hidden"
+              style={{ height: "auto" }}
             />
             <Image
               src="/star.svg"
@@ -148,6 +155,7 @@ export default async function HeroSection() {
               width={32}
               height={32}
               className="pointer-events-none absolute bottom-[8%] left-[2%] z-15 h-auto w-7 rotate-[-8deg] sm:w-8.5 lg:hidden"
+              style={{ height: "auto" }}
             />
             <Image
               src="/star.svg"
@@ -155,6 +163,7 @@ export default async function HeroSection() {
               width={32}
               height={32}
               className="pointer-events-none absolute right-[2%] bottom-[6%] z-15 h-auto w-7 rotate-20 sm:w-8.5 lg:hidden"
+              style={{ height: "auto" }}
             />
           </div>
 

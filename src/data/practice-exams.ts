@@ -2,7 +2,7 @@
  * Practice exams listing + detail data.
  * Categories reuse course category catalog; cards can later come from an API.
  */
-import { getCategoryMeta, getCourseCategorySlugs } from "@/data/category";
+import { getCategoryMeta, getCourseCategorySlugs, isCourseCategorySlug } from "@/data/category";
 import type { CourseCategorySlug } from "@/data/category";
 import { getToneClasses } from "@/data/interview-questions";
 import type {
@@ -182,6 +182,7 @@ export async function getPracticeExamsListingData(): Promise<PracticeExamsListin
   for (const slug of slugs) {
     const meta = await getCategoryMeta(slug);
     if (!meta) continue;
+    if (!isCourseCategorySlug(slug)) continue;
     const ui = CATEGORY_UI[slug];
     categories.push({
       id: meta.id,

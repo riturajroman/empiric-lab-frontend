@@ -33,6 +33,7 @@ export default async function Header() {
               height={1536}
               sizes="(max-width: 640px) 275px, 300px"
               className="h-20 w-auto sm:h-22"
+              style={{ width: "auto" }}
               priority
             />
           </Link>

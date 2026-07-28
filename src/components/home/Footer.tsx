@@ -59,13 +59,15 @@ export default async function Footer() {
                   rel="noopener noreferrer"
                   className="flex size-10 items-center justify-center rounded-xl bg-[#E7E8E9] transition hover:bg-secondary-300/40 hover:scale-105 sm:size-11"
                 >
-                  <Image
-                    src={social.icon}
-                    alt=""
-                    width={24}
-                    height={24}
-                    className="size-5 object-contain sm:size-6"
-                  />
+                  <span className="relative block size-5 sm:size-6">
+                    <Image
+                      src={social.icon}
+                      alt=""
+                      fill
+                      sizes="24px"
+                      className="object-contain"
+                    />
+                  </span>
                 </a>
               ))}
             </div>
@@ -112,6 +114,7 @@ export default async function Footer() {
             width={1340}
             height={90}
             className="h-auto w-full"
+            style={{ height: "auto" }}
             priority={false}
           />
         </div>

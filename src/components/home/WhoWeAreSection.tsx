@@ -123,13 +123,15 @@ export default async function WhoWeAreSection() {
           {bestMentors ? (
             <PerkCard
               icon={
-                <Image
-                  src={bestMentors.icon}
-                  alt=""
-                  width={22}
-                  height={22}
-                  className="size-5.5 object-contain"
-                />
+                <span className="relative block size-5.5">
+                  <Image
+                    src={bestMentors.icon}
+                    alt=""
+                    fill
+                    sizes="22px"
+                    className="object-contain"
+                  />
+                </span>
               }
               title={bestMentors.title}
               subtitle={bestMentors.subtitle}
@@ -140,13 +142,15 @@ export default async function WhoWeAreSection() {
           {videoLessons ? (
             <PerkCard
               icon={
-                <Image
-                  src={videoLessons.icon || "/images/whoweare/icon-video-1.svg"}
-                  alt=""
-                  width={22}
-                  height={22}
-                  className="size-5.5 object-contain"
-                />
+                <span className="relative block size-5.5">
+                  <Image
+                    src={videoLessons.icon || "/images/whoweare/icon-video-1.svg"}
+                    alt=""
+                    fill
+                    sizes="22px"
+                    className="object-contain"
+                  />
+                </span>
               }
               title={videoLessons.title}
               subtitle={videoLessons.subtitle}

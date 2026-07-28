@@ -1,9 +1,8 @@
 import Image from "next/image";
 import { getClientLogos } from "@/data/home";
 
-/** Display size — keep width/height props in sync so Next.js won’t warn. */
-const LOGO_WIDTH = 250;
-const LOGO_HEIGHT = 80;
+/** Display box for each logo — sizing lives on the wrapper so Next Image stays warning-free. */
+const LOGO_BOX = "relative h-20 w-[250px] shrink-0";
 
 export default async function ClientLogosSection() {
   const logos = await getClientLogos();
@@ -19,15 +18,15 @@ export default async function ClientLogosSection() {
       <div className="group relative overflow-hidden mask-[linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
         <div className="flex w-max animate-logo-marquee items-center gap-10 py-3 sm:gap-14 lg:gap-16 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
           {track.map((logo, index) => (
-            <Image
-              key={`${logo.id}-${index}`}
-              src={logo.src}
-              alt={logo.name}
-              width={LOGO_WIDTH}
-              height={LOGO_HEIGHT}
-              sizes={`${LOGO_WIDTH}px`}
-              className="shrink-0 object-contain object-center"
-            />
+            <div key={`${logo.id}-${index}`} className={LOGO_BOX}>
+              <Image
+                src={logo.src}
+                alt={logo.name}
+                fill
+                sizes="250px"
+                className="object-contain object-center"
+              />
+            </div>
           ))}
         </div>
       </div>

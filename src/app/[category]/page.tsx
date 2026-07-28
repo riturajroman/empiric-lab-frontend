@@ -12,7 +12,6 @@ import {
   getCategoryCourses,
   getCategoryPageData,
   getCourseCategorySlugs,
-  isCourseCategorySlug,
 } from "@/data/category";
 
 type PageProps = {
@@ -29,22 +28,40 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = await getCategoryPageData(category);
   if (!data) return { title: "Courses | Empiric" };
 
+  const seo = data.seo;
+  const title = seo?.title?.trim() || `${data.heading} | Empiric Management Solutions`;
+  const description = seo?.description?.trim() || data.subtext;
+  const robots =
+    seo?.robotsIndex === false || seo?.robotsFollow === false
+      ? {
+          index: seo.robotsIndex !== false,
+          follow: seo.robotsFollow !== false,
+        }
+      : undefined;
+
   return {
-    title: `${data.heading} | Empiric Management Solutions`,
-    description: data.subtext,
+    title,
+    description,
+    alternates: { canonical: seo?.canonicalUrl?.trim() || `/${data.category.slug}` },
+    robots,
   };
 }
 
 export default async function CategoryPage({ params }: PageProps) {
   const { category } = await params;
-  if (!isCourseCategorySlug(category)) notFound();
 
-  const [pageData, courses, lead] = await Promise.all([
+  const [pageData, courses, formDefaults] = await Promise.all([
     getCategoryPageData(category),
     getCategoryCourses(category),
     getBlogLeadData(),
   ]);
   if (!pageData) notFound();
+
+  const lead = {
+    ...formDefaults,
+    heading: pageData.lead.heading,
+    stats: pageData.lead.stats,
+  };
 
   return (
     <>
