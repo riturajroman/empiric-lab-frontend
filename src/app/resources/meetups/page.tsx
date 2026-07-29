@@ -8,21 +8,27 @@ import { MeetupsWhySection } from "@/components/meetups/MeetupsSections";
 import UpcomingMeetupsSection from "@/components/meetups/UpcomingMeetupsSection";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
 import RelatedUpcomingWebinars from "@/components/webinars/RelatedUpcomingWebinars";
-import { getMeetupsListingData } from "@/data/meetups";
-import { getResourcePageData } from "@/data/resource";
+import {
+  getMeetupsHeroData,
+  getMeetupsListingData,
+} from "@/data/meetups";
 import { getWebinarsListingData } from "@/data/webinars";
+import { seoToMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getResourcePageData("meetups");
-  return {
-    title: `${data?.resource.label ?? "Meetups"} | Empiric Management Solutions`,
-    description: data?.subtext,
-  };
+  const listing = await getMeetupsListingData();
+  return seoToMetadata(listing.seo, {
+    title: "Meetups | Empiric Management Solutions",
+    description:
+      listing.why.subtext ||
+      "Attend community meetups designed for networking and practical knowledge exchange.",
+    canonicalPath: "/resources/meetups",
+  });
 }
 
 export default async function MeetupsPage() {
   const [hero, listing, webinars] = await Promise.all([
-    getResourcePageData("meetups"),
+    getMeetupsHeroData(),
     getMeetupsListingData(),
     getWebinarsListingData(),
   ]);
@@ -36,18 +42,20 @@ export default async function MeetupsPage() {
         <PageHeroSection data={hero} />
         <MeetupsWhySection data={listing.why} />
         <UpcomingMeetupsSection
+          eyebrow={listing.upcomingEyebrow}
           heading={listing.upcomingHeading}
           subtext={listing.upcomingSubtext}
           events={listing.upcoming}
         />
         <MeetupHighlightsSection
+          eyebrow={listing.highlightsEyebrow}
           heading={listing.highlightsHeading}
           subtext={listing.highlightsSubtext}
           highlights={listing.highlights}
         />
         <RelatedUpcomingWebinars
           webinars={webinars.upcoming}
-          eyebrow="Live Online"
+          eyebrow={listing.webinarsEyebrow}
           heading={listing.webinarsHeading}
           subtext={listing.webinarsSubtext}
         />

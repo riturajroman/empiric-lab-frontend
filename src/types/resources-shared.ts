@@ -4,19 +4,8 @@ export type ResourceWhyItem = {
   id: string;
   title: string;
   description: string;
-  icon:
-    | "award"
-    | "briefcase"
-    | "users"
-    | "sparkles"
-    | "target"
-    | "handshake"
-    | "calendar"
-    | "mic"
-    | "layers"
-    | "rocket"
-    | "book"
-    | "network";
+  /** Iconify key (`lucide:…`) or legacy short name — rendered via CmsIcon. */
+  icon: string;
 };
 
 export type ResourceListingCta = {

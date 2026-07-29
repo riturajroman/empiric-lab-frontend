@@ -25,11 +25,18 @@ const DEFAULT_DATA: CounsellingCtaData = {
  * styled with Empiric brand blues + orange CTA.
  */
 export default function CounsellingCtaBanner({
-  data = DEFAULT_DATA,
+  data = {},
 }: {
   data?: Partial<CounsellingCtaData>;
 }) {
-  const content = { ...DEFAULT_DATA, ...data };
+  const content: CounsellingCtaData = {
+    eyebrow: data.eyebrow?.trim() || DEFAULT_DATA.eyebrow,
+    heading: data.heading?.trim() || DEFAULT_DATA.heading,
+    ctaLabel: data.ctaLabel?.trim() || DEFAULT_DATA.ctaLabel,
+    ctaHref: data.ctaHref?.trim() || DEFAULT_DATA.ctaHref,
+    image: data.image?.trim() || DEFAULT_DATA.image,
+    imageAlt: data.imageAlt?.trim() || DEFAULT_DATA.imageAlt,
+  };
 
   return (
     <section className="bg-[#F8F9FB] py-10 sm:py-12 lg:py-14">

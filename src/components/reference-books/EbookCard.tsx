@@ -4,7 +4,7 @@ import Image from "next/image";
 import { BookOpen, Download, FileText } from "lucide-react";
 import { getToneClasses } from "@/data/reference-books";
 import type { EbookCard as EbookCardType } from "@/types/reference-books";
-import { INTERVIEW_ICON_MAP } from "@/components/interview-questions/interviewIcons";
+import CmsIcon from "@/components/ui/CmsIcon";
 
 export default function EbookCard({
   card,
@@ -14,18 +14,19 @@ export default function EbookCard({
   onDownload: () => void;
 }) {
   const tone = getToneClasses(card.tone);
-  const Icon = INTERVIEW_ICON_MAP[card.icon] ?? BookOpen;
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white shadow-[0_8px_28px_rgba(15,23,42,0.06)] transition duration-300 hover:-translate-y-0.5 hover:border-[#D7E4F4] hover:shadow-[0_16px_40px_rgba(15,23,42,0.1)]">
-      <div className="relative aspect-16/10 overflow-hidden">
-        <Image
-          src={card.image}
-          alt=""
-          fill
-          sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition duration-500 group-hover:scale-[1.04]"
-        />
+      <div className="relative aspect-16/10 overflow-hidden bg-[#E8EEF5]">
+        {card.image ? (
+          <Image
+            src={card.image}
+            alt={card.imageAlt || card.title}
+            fill
+            sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+            className="object-cover transition duration-500 group-hover:scale-[1.04]"
+          />
+        ) : null}
         <div
           aria-hidden
           className="absolute inset-0"
@@ -35,10 +36,15 @@ export default function EbookCard({
           }}
         />
         <span
-          className="absolute top-3 left-3 inline-flex size-10 items-center justify-center rounded-xl text-white shadow-[0_8px_18px_rgba(15,23,42,0.2)]"
+          className="absolute top-3 left-3 inline-flex size-10 items-center justify-center overflow-hidden rounded-xl text-white shadow-[0_8px_18px_rgba(15,23,42,0.2)]"
           style={{ backgroundColor: tone.iconBg }}
         >
-          <Icon className="size-5" strokeWidth={2} />
+          {card.iconUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={card.iconUrl} alt="" className="size-full object-cover" />
+          ) : (
+            <CmsIcon icon={card.icon} className="size-5" fallback="user" />
+          )}
         </span>
         <span className="absolute right-3 bottom-3 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[11px] font-bold tracking-widest text-white uppercase backdrop-blur-sm">
           {card.categoryLabel}

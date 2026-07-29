@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Home,
@@ -22,10 +22,20 @@ import {
   LogOut,
   Laptop,
   X,
+  ChevronDown,
 } from "lucide-react";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 
 type NavItem = { href: string; label: string; icon: typeof Home; superAdminOnly?: boolean };
+
+const RESOURCE_LINKS = [
+  { href: "/admin/resources/reference-books", label: "Reference Books" },
+  { href: "/admin/resources/interview-questions", label: "Interview Questions" },
+  { href: "/admin/resources/practice-exams", label: "Practice Exams" },
+  { href: "/admin/resources/webinars", label: "Webinars" },
+  { href: "/admin/resources/meetups/page-settings", label: "Meetups" },
+  { href: "/admin/resources/placements/page-settings", label: "Placements" },
+] as const;
 
 const NAV: NavItem[] = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -126,6 +136,13 @@ function SidebarContent({
   onNavigate?: () => void;
   hideBrand?: boolean;
 }) {
+  const resourcesActive = pathname?.startsWith("/admin/resources") ?? false;
+  const [resourcesOpen, setResourcesOpen] = useState(resourcesActive);
+
+  useEffect(() => {
+    if (resourcesActive) setResourcesOpen(true);
+  }, [resourcesActive]);
+
   return (
     <>
       {!hideBrand ? (
@@ -136,6 +153,52 @@ function SidebarContent({
       ) : null}
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
         {visibleNav.map((item) => {
+          if (item.href === "/admin/resources") {
+            return (
+              <div key={item.href} className="space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => setResourcesOpen((open) => !open)}
+                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                    resourcesActive ? "bg-primary-700 text-white" : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                  aria-expanded={resourcesOpen}
+                >
+                  <BookOpen className="size-4.5 shrink-0" strokeWidth={2} />
+                  <span className="flex-1 text-left">{item.label}</span>
+                  <ChevronDown
+                    className={`size-4 shrink-0 transition ${resourcesOpen ? "rotate-0" : "-rotate-90"} ${
+                      resourcesActive ? "text-white/80" : "text-slate-400"
+                    }`}
+                    strokeWidth={2}
+                  />
+                </button>
+                {resourcesOpen ? (
+                  <div className="ml-3 space-y-0.5 border-l border-slate-200 pl-2">
+                    {RESOURCE_LINKS.map((link) => {
+                      const childActive =
+                        pathname === link.href || (pathname?.startsWith(`${link.href}/`) ?? false);
+                      return (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          onClick={onNavigate}
+                          className={`block rounded-lg px-3 py-2 text-sm font-medium transition ${
+                            childActive
+                              ? "bg-primary-700/10 text-primary-700"
+                              : "text-slate-600 hover:bg-slate-100"
+                          }`}
+                        >
+                          {link.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
+            );
+          }
+
           const active = pathname === item.href || (pathname?.startsWith(`${item.href}/`) ?? false);
           const Icon = item.icon;
           return (

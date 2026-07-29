@@ -1,33 +1,10 @@
-import {
-  Award,
-  BookOpen,
-  BriefcaseBusiness,
-  CalendarDays,
-  Handshake,
-  Layers,
-  Mic2,
-  Network,
-  Rocket,
-  Sparkles,
-  Target,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
-import type { ResourceWhyItem } from "@/types/resources-shared";
+import CmsIcon from "@/components/ui/CmsIcon";
 
-const ICON_MAP: Record<ResourceWhyItem["icon"], LucideIcon> = {
-  award: Award,
-  briefcase: BriefcaseBusiness,
-  users: Users,
-  sparkles: Sparkles,
-  target: Target,
-  handshake: Handshake,
-  calendar: CalendarDays,
-  mic: Mic2,
-  layers: Layers,
-  rocket: Rocket,
-  book: BookOpen,
-  network: Network,
+export type WhyGridItem = {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
 };
 
 const TONES = [
@@ -54,7 +31,8 @@ const TONES = [
 ] as const;
 
 /**
- * Shared 2–4 column “why / benefits” grid used across resource pages.
+ * Shared “why / benefits” grid used across resource pages.
+ * `columns={3}` → responsive 1 / 2 / 3 grid (max 6 items recommended).
  */
 export default function ResourceWhyGrid({
   eyebrow,
@@ -62,13 +40,21 @@ export default function ResourceWhyGrid({
   subtext,
   items,
   tone = "white",
+  columns = 4,
 }: {
   eyebrow: string;
   heading: string;
   subtext: string;
-  items: ResourceWhyItem[];
+  items: WhyGridItem[];
   tone?: "white" | "muted";
+  columns?: 3 | 4;
 }) {
+  const visible = columns === 3 ? items.slice(0, 6) : items.slice(0, 8);
+  const gridClass =
+    columns === 3
+      ? "mt-9 grid grid-cols-1 gap-4 sm:mt-11 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3"
+      : "mt-9 grid grid-cols-1 gap-4 sm:mt-11 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4";
+
   return (
     <section
       className={`relative z-0 overflow-hidden pt-12 pb-12 sm:pt-14 sm:pb-14 lg:pt-28 lg:pb-16 ${
@@ -97,13 +83,8 @@ export default function ResourceWhyGrid({
           </p>
         </div>
 
-        <div
-          className={`mt-9 grid grid-cols-1 gap-4 sm:mt-11 sm:grid-cols-2 sm:gap-5 ${
-            items.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
-          }`}
-        >
-          {items.map((item, index) => {
-            const Icon = ICON_MAP[item.icon];
+        <div className={gridClass}>
+          {visible.map((item, index) => {
             const palette = TONES[index % TONES.length];
 
             return (
@@ -128,7 +109,7 @@ export default function ResourceWhyGrid({
                   className="relative mx-auto inline-flex size-14 items-center justify-center rounded-2xl text-white shadow-[0_12px_28px_rgba(15,23,42,0.18)]"
                   style={{ backgroundImage: palette.iconBg }}
                 >
-                  <Icon className="size-6" strokeWidth={2} />
+                  <CmsIcon icon={item.icon} className="size-6" />
                 </span>
 
                 <h3

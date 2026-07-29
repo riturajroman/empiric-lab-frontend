@@ -127,6 +127,122 @@ export function adminResources(type: ResourceTypeKey) {
   return makeContentClient<AdminResourceItem>(`/admin/resources/${type}`);
 }
 
+export type AdminReferenceBooksPage = {
+  id: string;
+  heroJson?: unknown;
+  explorerJson?: unknown;
+  ctaJson?: unknown;
+  webinarsStripJson?: unknown;
+  seoId?: string | null;
+  seo?: unknown;
+} & Record<string, unknown>;
+
+export type AdminReferenceBookCategory = {
+  id: string;
+  slug: string;
+  label: string;
+  iconKey?: string | null;
+  iconMediaId?: string | null;
+  iconUrl?: string | null;
+  tone: string;
+  order: number;
+  bookCount?: number;
+};
+
+export const adminReferenceBooks = {
+  getPage: () => apiGet<AdminReferenceBooksPage>("/admin/resources/reference-books/page", token()),
+  updatePage: (data: {
+    heroJson?: unknown;
+    explorerJson?: unknown;
+    ctaJson?: unknown;
+    webinarsStripJson?: unknown;
+  }) => apiPatch<AdminReferenceBooksPage>("/admin/resources/reference-books/page", data, token()),
+  listCategories: () => apiGet<AdminReferenceBookCategory[]>("/admin/resources/reference-books/categories", token()),
+  createCategory: (data: {
+    label: string;
+    slug?: string;
+    iconKey?: string | null;
+    iconMediaId?: string | null;
+    tone?: string;
+    order?: number;
+  }) => apiPost<AdminReferenceBookCategory>("/admin/resources/reference-books/categories", data, token()),
+  updateCategory: (
+    id: string,
+    data: {
+      label?: string;
+      slug?: string;
+      iconKey?: string | null;
+      iconMediaId?: string | null;
+      tone?: string;
+      order?: number;
+    },
+  ) => apiPatch<AdminReferenceBookCategory>(`/admin/resources/reference-books/categories/${id}`, data, token()),
+  deleteCategory: (id: string) =>
+    apiDelete<{ deleted: boolean }>(`/admin/resources/reference-books/categories/${id}`, token()),
+};
+
+export type AdminPlacementsPage = {
+  id: string;
+  heroJson?: unknown;
+  whyJson?: unknown;
+  storiesSectionJson?: unknown;
+  partnersSectionJson?: unknown;
+  ctaJson?: unknown;
+  webinarsStripJson?: unknown;
+  seoId?: string | null;
+  seo?: unknown;
+} & Record<string, unknown>;
+
+export type AdminPlacementPartner = {
+  id: string;
+  name: string;
+  logoMediaId?: string | null;
+  logoUrl?: string | null;
+  order: number;
+};
+
+export const adminPlacements = {
+  getPage: () => apiGet<AdminPlacementsPage>("/admin/resources/placements/page", token()),
+  updatePage: (data: {
+    heroJson?: unknown;
+    whyJson?: unknown;
+    storiesSectionJson?: unknown;
+    partnersSectionJson?: unknown;
+    ctaJson?: unknown;
+    webinarsStripJson?: unknown;
+  }) => apiPatch<AdminPlacementsPage>("/admin/resources/placements/page", data, token()),
+  listPartners: () => apiGet<AdminPlacementPartner[]>("/admin/resources/placements/partners", token()),
+  createPartner: (data: { name: string; logoMediaId?: string | null; order?: number }) =>
+    apiPost<AdminPlacementPartner>("/admin/resources/placements/partners", data, token()),
+  updatePartner: (id: string, data: { name?: string; logoMediaId?: string | null; order?: number }) =>
+    apiPatch<AdminPlacementPartner>(`/admin/resources/placements/partners/${id}`, data, token()),
+  deletePartner: (id: string) => apiDelete<{ deleted: boolean }>(`/admin/resources/placements/partners/${id}`, token()),
+};
+
+export type AdminMeetupsPage = {
+  id: string;
+  heroJson?: unknown;
+  whyJson?: unknown;
+  upcomingSectionJson?: unknown;
+  highlightsSectionJson?: unknown;
+  ctaJson?: unknown;
+  webinarsStripJson?: unknown;
+  seoId?: string | null;
+  seo?: unknown;
+} & Record<string, unknown>;
+
+export const adminMeetups = {
+  getPage: () => apiGet<AdminMeetupsPage>("/admin/resources/meetups/page", token()),
+  updatePage: (data: {
+    heroJson?: unknown;
+    whyJson?: unknown;
+    upcomingSectionJson?: unknown;
+    highlightsSectionJson?: unknown;
+    ctaJson?: unknown;
+    webinarsStripJson?: unknown;
+  }) => apiPatch<AdminMeetupsPage>("/admin/resources/meetups/page", data, token()),
+};
+
 export type AdminInterviewQaItem = { id: string; guideId: string; question: string; answer: string; level: "beginner" | "advanced"; order: number };
 export type AdminPracticeQuestion = {
   id: string;

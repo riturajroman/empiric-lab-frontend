@@ -3,6 +3,7 @@ import type {
   ResourceListingCta,
   ResourceWhyItem,
 } from "@/types/resources-shared";
+import type { PublicSeoMeta } from "@/lib/seo";
 
 export type MeetupHighlight = {
   id: string;
@@ -19,6 +20,10 @@ export type MeetupHighlight = {
   takeaways: string[];
   /** Short outcome line shown as a highlight chip, e.g. "4.9 · 92 ratings" */
   ratingLabel?: string;
+  /** Accent icon on the highlight card */
+  iconKey?: string;
+  /** Accent color (named tone or #hex) for icon / takeaway checks */
+  tone?: string;
 };
 
 /** Meetup event with detail payload for the modal. */
@@ -38,13 +43,17 @@ export type MeetupsListingData = {
     subtext: string;
     items: ResourceWhyItem[];
   };
+  upcomingEyebrow: string;
   upcomingHeading: string;
   upcomingSubtext: string;
   upcoming: MeetupEvent[];
+  highlightsEyebrow: string;
   highlightsHeading: string;
   highlightsSubtext: string;
   highlights: MeetupHighlight[];
+  webinarsEyebrow: string;
   webinarsHeading: string;
   webinarsSubtext: string;
-  cta: ResourceListingCta;
+  cta: ResourceListingCta & { image?: string; imageAlt?: string };
+  seo?: PublicSeoMeta | null;
 };

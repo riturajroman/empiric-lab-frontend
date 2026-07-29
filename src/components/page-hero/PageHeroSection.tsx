@@ -27,24 +27,26 @@ export default function PageHeroSection({ data }: { data: PageHeroData }) {
 
             <div className="mt-6 flex items-center gap-3">
               <div className="flex items-center">
-                {data.enrolled.avatars.map((src, index) => (
-                  <span
-                    key={src}
-                    className="relative size-10 shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#E2E8F0] sm:size-11"
-                    style={{
-                      marginLeft: index === 0 ? 0 : -12,
-                      zIndex: data.enrolled.avatars.length - index,
-                    }}
-                  >
-                    <Image
-                      src={src}
-                      alt=""
-                      fill
-                      sizes="44px"
-                      className="object-cover"
-                    />
-                  </span>
-                ))}
+                {data.enrolled.avatars.map((src, index) =>
+                  src ? (
+                    <span
+                      key={`${src}-${index}`}
+                      className="relative size-10 shrink-0 overflow-hidden rounded-full border-2 border-white bg-[#E2E8F0] sm:size-11"
+                      style={{
+                        marginLeft: index === 0 ? 0 : -12,
+                        zIndex: data.enrolled.avatars.length - index,
+                      }}
+                    >
+                      <Image
+                        src={src}
+                        alt=""
+                        fill
+                        sizes="44px"
+                        className="object-cover"
+                      />
+                    </span>
+                  ) : null,
+                )}
               </div>
               <p className="text-sm font-semibold text-[#0B1B33] sm:text-base">
                 {data.enrolled.label}
@@ -82,14 +84,18 @@ export default function PageHeroSection({ data }: { data: PageHeroData }) {
           </div>
 
           <div className="relative w-full">
-            <Image
-              src={data.heroImage}
-              alt={data.heroImageAlt}
-              width={1080}
-              height={1080}
-              priority
-              className="h-auto w-full object-cover object-center"
-            />
+            {data.heroImage ? (
+              <Image
+                src={data.heroImage}
+                alt={data.heroImageAlt}
+                width={1080}
+                height={1080}
+                priority
+                className="h-auto w-full object-cover object-center"
+              />
+            ) : (
+              <div className="aspect-square w-full rounded-2xl bg-[#D7E4F4]" aria-hidden />
+            )}
           </div>
         </div>
       </div>

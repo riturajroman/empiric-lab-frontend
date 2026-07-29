@@ -24,10 +24,12 @@ const MODE_LABEL: Record<MeetupEvent["mode"], string> = {
  * Upcoming meetups carousel — View Details + Register open the shared modal.
  */
 export default function UpcomingMeetupsSection({
+  eyebrow = "Coming Up",
   heading,
   subtext,
   events,
 }: {
+  eyebrow?: string;
   heading: string;
   subtext: string;
   events: MeetupEvent[];
@@ -75,12 +77,12 @@ export default function UpcomingMeetupsSection({
   }
 
   return (
-    <section id="resources" className="scroll-mt-24 bg-white py-12 sm:py-14 lg:py-16">
+    <section id="upcoming-meetups" className="scroll-mt-24 bg-white py-12 sm:py-14 lg:py-16">
       <div className="container">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-[0.16em] text-primary-700 uppercase sm:text-[13px]">
-              Coming Up
+              {eyebrow}
             </p>
             <h2 className="mt-2 font-heading text-[26px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-3xl lg:text-[36px]">
               {heading}
@@ -160,14 +162,16 @@ function MeetupCard({
 }) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white transition duration-300 hover:-translate-y-0.5 hover:border-[#D7E4F4]">
-      <div className="relative aspect-16/10 overflow-hidden">
-        <Image
-          src={event.image}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 90vw"
-          className="object-cover transition duration-500 group-hover:scale-[1.04]"
-        />
+      <div className="relative aspect-16/10 overflow-hidden bg-[#D7E4F4]">
+        {event.image ? (
+          <Image
+            src={event.image}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 90vw"
+            className="object-cover transition duration-500 group-hover:scale-[1.04]"
+          />
+        ) : null}
         <div
           aria-hidden
           className="absolute inset-0"

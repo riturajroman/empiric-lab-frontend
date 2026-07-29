@@ -163,12 +163,15 @@ export function IconPickerField({
   onChange,
   disabled,
   hint,
+  /** Hide technical Iconify ids (e.g. lucide:users) for non-technical editors. */
+  friendlyLabel = false,
 }: {
   label?: string;
   value: string | null | undefined;
   onChange: (icon: string | null) => void;
   disabled?: boolean;
   hint?: string;
+  friendlyLabel?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const raw = value?.trim() || "";
@@ -176,7 +179,9 @@ export function IconPickerField({
   const labelText = resolved
     ? isImageIconSrc(resolved)
       ? "Custom image icon"
-      : resolved
+      : friendlyLabel
+        ? "Icon selected — this appears on the public card"
+        : resolved
     : "No icon selected";
 
   return (

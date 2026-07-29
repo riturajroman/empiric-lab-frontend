@@ -33,6 +33,7 @@ const LEGACY_ICONIFY: Record<string, string> = {
   help: "lucide:circle-help",
   train: "lucide:train-front",
   calendar: "lucide:calendar",
+  mic: "lucide:mic",
 };
 
 const LEGACY_LUCIDE = {

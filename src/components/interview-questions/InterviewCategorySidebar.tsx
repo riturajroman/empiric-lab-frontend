@@ -1,6 +1,6 @@
 "use client";
 
-import { INTERVIEW_ICON_MAP } from "./interviewIcons";
+import CmsIcon from "@/components/ui/CmsIcon";
 import { getToneClasses } from "@/data/interview-questions";
 import type { InterviewCategoryFilter } from "@/types/interview-questions";
 
@@ -22,8 +22,7 @@ export default function InterviewCategorySidebar({
       <ul className="mt-4 flex flex-col gap-1.5">
         {categories.map((category) => {
           const active = category.id === activeId;
-          const tone = getToneClasses(category.tone);
-          const Icon = INTERVIEW_ICON_MAP[category.icon] ?? INTERVIEW_ICON_MAP.layers;
+          const tone = getToneClasses(category.tone || "blue");
 
           return (
             <li key={category.id}>
@@ -37,12 +36,17 @@ export default function InterviewCategorySidebar({
                 }`}
               >
                 <span
-                  className={`inline-flex size-8 shrink-0 items-center justify-center rounded-lg ${
+                  className={`inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg ${
                     active ? "bg-white/15 text-white" : "text-white"
                   }`}
                   style={active ? undefined : { backgroundColor: tone.iconBg }}
                 >
-                  <Icon className="size-4" strokeWidth={2.25} />
+                  {category.iconUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={category.iconUrl} alt="" className="size-full object-cover" />
+                  ) : (
+                    <CmsIcon icon={category.icon} className="size-4" />
+                  )}
                 </span>
 
                 <span

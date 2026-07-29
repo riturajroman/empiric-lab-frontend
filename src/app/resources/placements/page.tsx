@@ -6,22 +6,29 @@ import PageHeroSection from "@/components/page-hero/PageHeroSection";
 import PlacementSuccessStoriesSection from "@/components/placements/PlacementSuccessStoriesSection";
 import PlacementWhySection from "@/components/placements/PlacementWhySection";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
+import LogoMarqueeSection from "@/components/shared/LogoMarqueeSection";
 import RelatedUpcomingWebinars from "@/components/webinars/RelatedUpcomingWebinars";
-import { getPlacementsListingData } from "@/data/placements";
-import { getResourcePageData } from "@/data/resource";
+import {
+  getPlacementsHeroData,
+  getPlacementsListingData,
+} from "@/data/placements";
 import { getWebinarsListingData } from "@/data/webinars";
+import { seoToMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getResourcePageData("placements");
-  return {
-    title: `${data?.resource.label ?? "Placements"} | Empiric Management Solutions`,
-    description: data?.subtext,
-  };
+  const listing = await getPlacementsListingData();
+  return seoToMetadata(listing.seo, {
+    title: "Placements | Empiric Management Solutions",
+    description:
+      listing.why.subtext ||
+      "Get guidance, visibility, and pathways that connect your training to career outcomes.",
+    canonicalPath: "/resources/placements",
+  });
 }
 
 export default async function PlacementsPage() {
   const [hero, listing, webinars] = await Promise.all([
-    getResourcePageData("placements"),
+    getPlacementsHeroData(),
     getPlacementsListingData(),
     getWebinarsListingData(),
   ]);
@@ -35,9 +42,16 @@ export default async function PlacementsPage() {
         <PageHeroSection data={hero} />
         <PlacementWhySection data={listing.why} />
         <PlacementSuccessStoriesSection
+          eyebrow={listing.stories.eyebrow}
           heading={listing.stories.heading}
           description={listing.stories.description}
           stories={listing.stories.items}
+        />
+        <LogoMarqueeSection
+          logos={listing.partners.logos}
+          eyebrow={listing.partners.eyebrow}
+          heading={listing.partners.heading}
+          ariaLabel="Placement partners"
         />
         <RelatedUpcomingWebinars
           webinars={webinars.upcoming}

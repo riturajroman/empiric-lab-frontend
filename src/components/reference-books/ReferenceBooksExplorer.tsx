@@ -13,6 +13,7 @@ export default function ReferenceBooksExplorer({
 }) {
   const [activeCategory, setActiveCategory] = useState("all");
   const [downloadTitle, setDownloadTitle] = useState<string | null>(null);
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     if (activeCategory === "all") return data.cards;
@@ -30,14 +31,13 @@ export default function ReferenceBooksExplorer({
       <div className="container">
         <div className="mb-8 max-w-2xl sm:mb-10">
           <p className="text-xs font-bold tracking-[0.16em] text-secondary-700 uppercase sm:text-[13px]">
-            Free Resources
+            {data.explorer.eyebrow}
           </p>
           <h2 className="mt-2 font-heading text-[28px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-3xl lg:text-[36px]">
-            Reference Books & Ebooks
+            {data.explorer.heading}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#64748B] sm:text-base">
-            Browse category-wise ebooks and download practical guides to accelerate your
-            certification journey.
+            {data.explorer.description}
           </p>
         </div>
 
@@ -54,7 +54,7 @@ export default function ReferenceBooksExplorer({
             <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold tracking-wide text-primary-700 uppercase">
-                  Ebooks
+                  {data.explorer.gridLabel}
                 </p>
                 <h3 className="mt-1 font-heading text-xl font-bold tracking-tight text-[#0B1B33] sm:text-2xl">
                   {activeLabel}
@@ -80,7 +80,10 @@ export default function ReferenceBooksExplorer({
                   <EbookCard
                     key={card.id}
                     card={card}
-                    onDownload={() => setDownloadTitle(card.title)}
+                    onDownload={() => {
+                      setDownloadTitle(card.title);
+                      setDownloadUrl(card.fileUrl ?? null);
+                    }}
                   />
                 ))}
               </div>
@@ -91,9 +94,13 @@ export default function ReferenceBooksExplorer({
 
       <DownloadLeadModal
         open={Boolean(downloadTitle)}
-        onClose={() => setDownloadTitle(null)}
+        onClose={() => {
+          setDownloadTitle(null);
+          setDownloadUrl(null);
+        }}
         variant="ebook"
         resourceTitle={downloadTitle ?? undefined}
+        downloadUrl={downloadUrl}
       />
     </section>
   );

@@ -13,8 +13,9 @@ export type InterviewCategoryFilter = {
   slug: string;
   label: string;
   count: number;
-  icon: "layers" | "zap" | "refresh" | "rocket" | "git" | "briefcase" | "cloud";
-  tone: InterviewCategoryTone;
+  icon: string;
+  iconUrl?: string | null;
+  tone: InterviewCategoryTone | string;
 };
 
 export type InterviewQuestionCard = {

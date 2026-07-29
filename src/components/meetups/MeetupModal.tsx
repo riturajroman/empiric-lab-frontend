@@ -259,14 +259,16 @@ function DetailsView({
 }) {
   return (
     <div>
-      <div className="relative aspect-video overflow-hidden sm:aspect-21/9">
-        <Image
-          src={meetup.image}
-          alt=""
-          fill
-          sizes="(min-width: 768px) 768px, 100vw"
-          className="object-cover"
-        />
+      <div className="relative aspect-video overflow-hidden bg-[#D7E4F4] sm:aspect-21/9">
+        {meetup.image ? (
+          <Image
+            src={meetup.image}
+            alt=""
+            fill
+            sizes="(min-width: 768px) 768px, 100vw"
+            className="object-cover"
+          />
+        ) : null}
         <div
           aria-hidden
           className="absolute inset-0"

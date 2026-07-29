@@ -315,9 +315,9 @@ export async function getInterviewQuestionBySlug(
   };
 }
 
-export function getToneClasses(tone: InterviewCategoryTone) {
+export function getToneClasses(tone: string) {
   const map: Record<
-    InterviewCategoryTone,
+    string,
     { accent: string; soft: string; iconBg: string; label: string; arrow: string }
   > = {
     blue: {
@@ -364,5 +364,25 @@ export function getToneClasses(tone: InterviewCategoryTone) {
     },
   };
 
-  return map[tone];
+  const key = (tone || "blue").trim();
+  if (map[key]) return map[key];
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(key)) {
+    const accent =
+      key.length === 4
+        ? `#${key[1]}${key[1]}${key[2]}${key[2]}${key[3]}${key[3]}`
+        : key;
+    const raw = accent.slice(1);
+    const n = Number.parseInt(raw, 16);
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    return {
+      accent,
+      soft: `rgba(${r},${g},${b},0.08)`,
+      iconBg: accent,
+      label: "text-slate-700",
+      arrow: "bg-slate-100 text-slate-700 group-hover:bg-slate-700 group-hover:text-white",
+    };
+  }
+  return map.blue;
 }

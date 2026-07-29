@@ -12,6 +12,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react";
+import CmsIcon from "@/components/ui/CmsIcon";
 import type { MeetupHighlight } from "@/types/meetups";
 
 const MODE_LABEL: Record<MeetupHighlight["mode"], string> = {
@@ -20,15 +21,35 @@ const MODE_LABEL: Record<MeetupHighlight["mode"], string> = {
   hybrid: "Hybrid",
 };
 
+const TONE_COLORS: Record<string, string> = {
+  blue: "#1D59AB",
+  navy: "#00438E",
+  sky: "#3B77C9",
+  orange: "#EA4E1A",
+  teal: "#0B7A75",
+  slate: "#334155",
+  green: "#16A34A",
+  amber: "#D97706",
+  pink: "#DB2777",
+};
+
+function accentColor(tone?: string): string {
+  const raw = (tone || "blue").trim();
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw)) return raw;
+  return TONE_COLORS[raw] ?? TONE_COLORS.blue;
+}
+
 /**
  * Recent meetup highlights — uniform cards in an arrow carousel.
  * Scales cleanly as more highlights are added from the API.
  */
 export default function MeetupHighlightsSection({
+  eyebrow = "From the Community",
   heading,
   subtext,
   highlights,
 }: {
+  eyebrow?: string;
   heading: string;
   subtext: string;
   highlights: MeetupHighlight[];
@@ -83,7 +104,7 @@ export default function MeetupHighlightsSection({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-[0.16em] text-secondary-700 uppercase sm:text-[13px]">
-              From the Community
+              {eyebrow}
             </p>
             <h2 className="mt-2 font-heading text-[26px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-3xl lg:text-[36px]">
               {heading}
@@ -142,16 +163,21 @@ export default function MeetupHighlightsSection({
 }
 
 function HighlightCard({ highlight }: { highlight: MeetupHighlight }) {
+  const accent = accentColor(highlight.tone);
+  const icon = highlight.iconKey?.trim() || "lucide:sparkles";
+
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white transition duration-300 hover:-translate-y-1 hover:border-[#D7E4F4]">
-      <div className="relative aspect-16/10 overflow-hidden">
-        <Image
-          src={highlight.image}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 90vw"
-          className="object-cover transition duration-500 group-hover:scale-[1.04]"
-        />
+      <div className="relative aspect-16/10 overflow-hidden bg-[#D7E4F4]">
+        {highlight.image ? (
+          <Image
+            src={highlight.image}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 90vw"
+            className="object-cover transition duration-500 group-hover:scale-[1.04]"
+          />
+        ) : null}
         <div
           aria-hidden
           className="absolute inset-0"
@@ -176,6 +202,13 @@ function HighlightCard({ highlight }: { highlight: MeetupHighlight }) {
             {highlight.ratingLabel}
           </span>
         ) : null}
+
+        <span
+          className="absolute right-3 bottom-3 inline-flex size-10 items-center justify-center rounded-full border border-white/30 bg-white/95 shadow-sm"
+          style={{ color: accent }}
+        >
+          <CmsIcon icon={icon} className="size-5" />
+        </span>
       </div>
 
       <div className="flex flex-1 flex-col px-5 pt-5 pb-5">
@@ -203,33 +236,31 @@ function HighlightCard({ highlight }: { highlight: MeetupHighlight }) {
         </p>
 
         <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-[#E8EEF5] bg-[#F8F9FB] px-3 py-2.5">
-          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-primary-700">
+          <span
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full"
+            style={{ backgroundColor: `${accent}18`, color: accent }}
+          >
             <UserRound className="size-4" strokeWidth={2.1} />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-[#0B1B33]">
-              {highlight.hostName}
-            </p>
-            <p className="truncate text-[11px] text-[#64748B]">
-              {highlight.hostRole}
-            </p>
+            <p className="truncate text-sm font-bold text-[#0B1B33]">{highlight.hostName}</p>
+            <p className="truncate text-[11px] text-[#64748B]">{highlight.hostRole}</p>
           </div>
         </div>
 
-        <ul className="mt-4 space-y-2 border-t border-[#E8EEF5] pt-4">
-          {highlight.takeaways.slice(0, 3).map((item) => (
-            <li
-              key={item}
-              className="flex items-start gap-2 text-xs leading-snug text-[#475569] sm:text-[13px]"
-            >
-              <Check
-                className="mt-0.5 size-3.5 shrink-0 text-[#16A34A]"
-                strokeWidth={2.5}
-              />
-              {item}
-            </li>
-          ))}
-        </ul>
+        {highlight.takeaways.length > 0 ? (
+          <ul className="mt-4 space-y-2 border-t border-[#E8EEF5] pt-4">
+            {highlight.takeaways.slice(0, 3).map((item) => (
+              <li
+                key={item}
+                className="flex items-start gap-2 text-xs leading-snug text-[#475569] sm:text-[13px]"
+              >
+                <Check className="mt-0.5 size-3.5 shrink-0" style={{ color: accent }} strokeWidth={2.5} />
+                {item}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </article>
   );

@@ -19,6 +19,8 @@ type DownloadLeadModalProps = {
   variant?: DownloadLeadVariant;
   /** Optional context title shown under the form heading */
   resourceTitle?: string;
+  /** After a successful lead submit, open this URL (ebook PDF). */
+  downloadUrl?: string | null;
 };
 
 function useIsClient() {
@@ -61,6 +63,7 @@ export default function DownloadLeadModal({
   onClose,
   variant = "ebook",
   resourceTitle,
+  downloadUrl,
 }: DownloadLeadModalProps) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -127,9 +130,12 @@ export default function DownloadLeadModal({
         name: form.name || undefined,
         email: form.email || undefined,
         phone: form.phone ? `${dialCode}${form.phone}` : undefined,
-        payload: { variant, resourceTitle, page: pathname },
+        payload: { variant, resourceTitle, page: pathname, downloadUrl: downloadUrl || undefined },
         turnstileToken,
       });
+      if (downloadUrl) {
+        window.open(downloadUrl, "_blank", "noopener,noreferrer");
+      }
       handleClose();
     } catch (err) {
       setStatus("error");

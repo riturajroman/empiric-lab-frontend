@@ -13,6 +13,7 @@ export default function PlacementWhySection({
       subtext={data.subtext}
       items={data.items}
       tone="muted"
+      columns={3}
     />
   );
 }

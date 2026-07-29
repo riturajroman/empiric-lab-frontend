@@ -1,234 +1,216 @@
 /**
- * Reference books / ebooks listing by course category.
+ * Reference books / ebooks listing — fully backend-driven (page + categories + books).
+ * No marketing hardcodes: empty/minimal structural fallbacks only when API is down.
  */
-import { getCategoryMeta, getCourseCategorySlugs, isCourseCategorySlug } from "@/data/category";
-import type { CourseCategorySlug } from "@/data/category";
+import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
+import type { PublicSeoMeta } from "@/lib/seo";
 import { getToneClasses } from "@/data/interview-questions";
 import type {
   EbookCard,
   EbookCategoryFilter,
   ReferenceBooksListingData,
 } from "@/types/reference-books";
+import type { ResourcePageData } from "@/types/resource";
+import type { PageHeroStat } from "@/types/page-hero";
 
 export { getToneClasses };
 
-const CATEGORY_UI: Record<
-  CourseCategorySlug,
-  Pick<EbookCategoryFilter, "icon" | "tone">
-> = {
-  safe: { icon: "rocket", tone: "orange" },
-  pmi: { icon: "briefcase", tone: "teal" },
-  kanban: { icon: "layers", tone: "sky" },
-  agile: { icon: "zap", tone: "blue" },
+type BackendCategory = {
+  id: string;
+  slug: string;
+  label: string;
+  iconKey?: string | null;
+  iconUrl?: string | null;
+  tone?: string | null;
+  bookCount?: number;
 };
 
-const CARD_IMAGE = "/images/courses/course-photo.jpg";
+type BackendBook = {
+  id: string;
+  slug: string;
+  title: string;
+  description?: string | null;
+  pages?: number | null;
+  format?: string | null;
+  categoryId?: string | null;
+  categoryLabel?: string | null;
+  tone?: string | null;
+  iconKey?: string | null;
+  coverImageUrl?: string | null;
+  coverImageAlt?: string | null;
+  fileUrl?: string | null;
+  iconUrl?: string | null;
+  category?: BackendCategory | null;
+};
 
-const EBOOK_CARDS: EbookCard[] = [
-  {
-    id: "agile-fundamentals-ebook",
-    slug: "agile-fundamentals-handbook",
-    title: "Agile Fundamentals Handbook",
-    description: "Core Agile values, principles, and team practices in one practical guide.",
-    categoryId: "agile",
-    categoryLabel: "Agile",
-    pages: "48 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "zap",
-    tone: "blue",
-  },
-  {
-    id: "agile-coaching-playbook",
-    slug: "agile-coaching-playbook",
-    title: "Agile Coaching Playbook",
-    description: "Facilitation scripts and coaching moves for everyday delivery challenges.",
-    categoryId: "agile",
-    categoryLabel: "Agile",
-    pages: "36 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "zap",
-    tone: "blue",
-  },
-  {
-    id: "scrum-master-guide",
-    slug: "scrum-master-field-guide",
-    title: "Scrum Master Field Guide",
-    description: "Events, anti-patterns, and facilitation tips for new and experienced SMs.",
-    categoryId: "scrum",
-    categoryLabel: "Scrum",
-    pages: "52 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "refresh",
-    tone: "sky",
-  },
-  {
-    id: "product-owner-ebook",
-    slug: "product-owner-essentials",
-    title: "Product Owner Essentials",
-    description: "Backlog strategies, stakeholder alignment, and outcome-focused delivery.",
-    categoryId: "scrum",
-    categoryLabel: "Scrum",
-    pages: "40 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "refresh",
-    tone: "sky",
-  },
-  {
-    id: "safe-pi-planning-ebook",
-    slug: "safe-pi-planning-handbook",
-    title: "SAFe PI Planning Handbook",
-    description: "A step-by-step handbook for planning, dependencies, and train syncs.",
-    categoryId: "safe",
-    categoryLabel: "SAFe®",
-    pages: "60 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "rocket",
-    tone: "orange",
-  },
-  {
-    id: "safe-rte-checklist",
-    slug: "rte-operating-checklist",
-    title: "RTE Operating Checklist",
-    description: "Cadence checklists and health metrics for Release Train Engineers.",
-    categoryId: "safe",
-    categoryLabel: "SAFe®",
-    pages: "28 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "rocket",
-    tone: "orange",
-  },
-  {
-    id: "devops-value-stream-ebook",
-    slug: "devops-value-stream-guide",
-    title: "DevOps Value Stream Guide",
-    description: "Map flow, find bottlenecks, and prioritize improvements that stick.",
-    categoryId: "devops",
-    categoryLabel: "DevOps",
-    pages: "44 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "git",
-    tone: "navy",
-  },
-  {
-    id: "devops-metrics-ebook",
-    slug: "devops-metrics-that-matter",
-    title: "DevOps Metrics That Matter",
-    description: "Lead time, deploy frequency, and change fail rate — explained simply.",
-    categoryId: "devops",
-    categoryLabel: "DevOps",
-    pages: "32 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "git",
-    tone: "navy",
-  },
-  {
-    id: "pmp-exam-ebook",
-    slug: "pmp-exam-prep-companion",
-    title: "PMP Exam Prep Companion",
-    description: "ECO overview, domain tips, and a study plan built for working pros.",
-    categoryId: "project-management",
-    categoryLabel: "Project Management",
-    pages: "68 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "briefcase",
-    tone: "teal",
-  },
-  {
-    id: "pm-stakeholder-ebook",
-    slug: "stakeholder-communication-kit",
-    title: "Stakeholder Communication Kit",
-    description: "Templates and patterns for clearer status, risk, and escalation updates.",
-    categoryId: "project-management",
-    categoryLabel: "Project Management",
-    pages: "34 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "briefcase",
-    tone: "teal",
-  },
-  {
-    id: "cloud-career-ebook",
-    slug: "cloud-career-roadmap-2026",
-    title: "Cloud Career Roadmap 2026",
-    description: "Role maps, certification sequences, and portfolio ideas hiring managers notice.",
-    categoryId: "cloud",
-    categoryLabel: "Cloud",
-    pages: "42 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "cloud",
-    tone: "slate",
-  },
-  {
-    id: "cloud-fundamentals-ebook",
-    slug: "cloud-fundamentals-primer",
-    title: "Cloud Fundamentals Primer",
-    description: "Architecture basics, shared responsibility, and cost-aware design habits.",
-    categoryId: "cloud",
-    categoryLabel: "Cloud",
-    pages: "38 pages",
-    format: "PDF",
-    image: CARD_IMAGE,
-    icon: "cloud",
-    tone: "slate",
-  },
-];
+type BackendPage = {
+  id: string;
+  heroJson?: Record<string, unknown> | null;
+  explorerJson?: Record<string, unknown> | null;
+  ctaJson?: Record<string, unknown> | null;
+  webinarsStripJson?: Record<string, unknown> | null;
+  seo?: PublicSeoMeta | null;
+};
 
-export async function getReferenceBooksListingData(): Promise<ReferenceBooksListingData> {
-  const slugs = await getCourseCategorySlugs();
+function asObj(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+}
 
-  const categoryItems: EbookCategoryFilter[] = [];
-  for (const slug of slugs) {
-    const meta = await getCategoryMeta(slug);
-    if (!meta) continue;
+function str(obj: Record<string, unknown>, key: string, fallback = ""): string {
+  const v = obj[key];
+  return typeof v === "string" && v ? v : fallback;
+}
 
-    const count = EBOOK_CARDS.filter((c) => c.categoryId === slug).length;
-    if (count === 0) continue;
+function mapBook(book: BackendBook): EbookCard {
+  const category = book.category;
+  const categoryId = category?.id ?? book.categoryId ?? "uncategorized";
+  const categoryLabel = category?.label ?? book.categoryLabel ?? "Ebook";
+  const pages = book.pages != null ? `${book.pages} pages` : "Ebook";
+  return {
+    id: book.id,
+    slug: book.slug,
+    title: book.title,
+    description: book.description ?? "",
+    categoryId,
+    categoryLabel,
+    pages,
+    format: book.format || "PDF",
+    image: book.coverImageUrl || "",
+    imageAlt: book.coverImageAlt || book.title,
+    fileUrl: book.fileUrl ?? null,
+    iconUrl: book.iconUrl ?? category?.iconUrl ?? null,
+    icon: book.iconKey || category?.iconKey || "lucide:book-open",
+    tone: book.tone || category?.tone || "blue",
+  };
+}
 
-    if (!isCourseCategorySlug(slug)) continue;
-    const ui = CATEGORY_UI[slug];
-    categoryItems.push({
-      id: slug,
-      slug,
-      label: meta.label,
-      count,
-      icon: ui.icon,
-      tone: ui.tone,
-    });
-  }
+export async function getReferenceBooksPage(): Promise<BackendPage | null> {
+  return getBackendJson<BackendPage>("/resources/reference-books/page");
+}
 
-  const categories: EbookCategoryFilter[] = [
-    {
-      id: "all",
-      slug: "all",
-      label: "All Categories",
-      count: EBOOK_CARDS.length,
-      icon: "layers",
-      tone: "blue",
-    },
-    ...categoryItems,
-  ];
+export async function getReferenceBooksHeroData(): Promise<ResourcePageData | null> {
+  const page = await getReferenceBooksPage();
+  if (!page) return null;
+
+  const hero = asObj(page.heroJson);
+  const enrolled = asObj(hero.enrolled);
+  const avatars = Array.isArray(enrolled.avatars)
+    ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
+    : [];
+  const features = Array.isArray(hero.features)
+    ? (hero.features as { id?: string; label?: string }[])
+        .filter((f) => f && typeof f.label === "string")
+        .map((f, i) => ({ id: f.id || `feature-${i}`, label: f.label as string }))
+    : [];
+  const stats = Array.isArray(hero.stats)
+    ? (hero.stats as Record<string, unknown>[])
+        .filter((s) => s && typeof s === "object")
+        .map((s, i): PageHeroStat => ({
+          id: typeof s.id === "string" ? s.id : `stat-${i}`,
+          value: typeof s.value === "string" ? s.value : "",
+          label: typeof s.label === "string" ? s.label : "",
+          icon: typeof s.icon === "string" ? s.icon : "lucide:user",
+          tone: (["green", "amber", "pink", "blue"].includes(String(s.tone))
+            ? s.tone
+            : "blue") as PageHeroStat["tone"],
+        }))
+    : [];
+
+  const primary = asObj(hero.primaryCta);
+  const secondary = asObj(hero.secondaryCta);
 
   return {
-    categories,
-    cards: EBOOK_CARDS,
-    webinarsHeading: "Upcoming Webinars",
-    webinarsSubtext:
-      "Pair your reading with live sessions led by practitioners across Agile, SAFe, and more.",
-    cta: {
-      eyebrow: "Want guided learning beyond ebooks?",
-      heading: "Talk to our counsellors and pick the right certification path.",
-      ctaLabel: "Get Free Guidance",
-      ctaHref: "/contact-us",
+    resource: {
+      id: "reference-books",
+      slug: "reference-books",
+      label: "Reference Books",
+      description: str(hero, "subtext"),
     },
+    breadcrumbs: [
+      { id: "home", label: "Home", href: "/", isHome: true },
+      { id: "resources", label: "Resources", href: "/resources" },
+      { id: "current", label: "Reference Books" },
+    ],
+    heading: str(hero, "heading"),
+    subtext: str(hero, "subtext"),
+    enrolled: {
+      avatars,
+      label: str(enrolled, "label"),
+    },
+    features,
+    primaryCta: {
+      label: str(primary, "label", "Browse Ebooks"),
+      href: str(primary, "href", "#resources"),
+    },
+    secondaryCta: {
+      label: str(secondary, "label", "Talk to Advisor"),
+      href: str(secondary, "href", "/contact-us"),
+    },
+    heroImage: str(hero, "heroImage"),
+    heroImageAlt: str(hero, "heroImageAlt", "Reference books"),
+    stats,
+  };
+}
+
+export async function getReferenceBooksListingData(): Promise<ReferenceBooksListingData> {
+  const [page, categories, books] = await Promise.all([
+    getReferenceBooksPage(),
+    getBackendJson<BackendCategory[]>("/resources/reference-books/categories"),
+    getBackendJsonList<BackendBook>("/resources/reference-books"),
+  ]);
+
+  const explorer = asObj(page?.explorerJson);
+  const webinars = asObj(page?.webinarsStripJson);
+  const cta = asObj(page?.ctaJson);
+
+  const cards = (books?.items ?? []).map(mapBook);
+  const cats = categories ?? [];
+
+  const categoryItems: EbookCategoryFilter[] = cats
+    .map((cat) => {
+      const count = cards.filter((c) => c.categoryId === cat.id).length;
+      return {
+        id: cat.id,
+        slug: cat.slug,
+        label: cat.label,
+        count,
+        icon: cat.iconKey || "lucide:book-open",
+        iconUrl: cat.iconUrl ?? null,
+        tone: cat.tone || "blue",
+      };
+    })
+    .filter((c) => c.count > 0);
+
+  return {
+    explorer: {
+      eyebrow: str(explorer, "eyebrow"),
+      heading: str(explorer, "heading"),
+      description: str(explorer, "description"),
+      gridLabel: str(explorer, "gridLabel", "Ebooks"),
+    },
+    categories: [
+      {
+        id: "all",
+        slug: "all",
+        label: "All Categories",
+        count: cards.length,
+        icon: "lucide:layers",
+        iconUrl: null,
+        tone: "blue",
+      },
+      ...categoryItems,
+    ],
+    cards,
+    webinarsHeading: str(webinars, "heading"),
+    webinarsSubtext: str(webinars, "subtext"),
+    cta: {
+      eyebrow: str(cta, "eyebrow"),
+      heading: str(cta, "heading"),
+      ctaLabel: str(cta, "ctaLabel", "Get Free Guidance"),
+      ctaHref: str(cta, "ctaHref", "/contact-us"),
+      image: str(cta, "image"),
+      imageAlt: str(cta, "imageAlt", "Counsellor ready to help"),
+    },
+    seo: page?.seo ?? null,
   };
 }

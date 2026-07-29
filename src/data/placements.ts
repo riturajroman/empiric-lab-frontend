@@ -1,133 +1,194 @@
 /**
- * Placements listing data — async getter ready for API swap.
+ * Placements listing — fully backend-driven from PlacementsPage (+ partners).
+ * Success stories are testimonials embedded in storiesSectionJson — not a separate resource.
  */
-import type { PlacementsListingData } from "@/types/placements";
+import { getBackendJson } from "@/lib/backend-content";
+import type { PublicSeoMeta } from "@/lib/seo";
+import type {
+  PlacementPartnerLogo,
+  PlacementStory,
+  PlacementWhyItem,
+  PlacementsListingData,
+} from "@/types/placements";
+import type { ResourcePageData } from "@/types/resource";
+import type { PageHeroStat } from "@/types/page-hero";
+
+type BackendPage = {
+  id: string;
+  heroJson?: Record<string, unknown> | null;
+  whyJson?: Record<string, unknown> | null;
+  storiesSectionJson?: Record<string, unknown> | null;
+  partnersSectionJson?: Record<string, unknown> | null;
+  ctaJson?: Record<string, unknown> | null;
+  webinarsStripJson?: Record<string, unknown> | null;
+  seo?: PublicSeoMeta | null;
+};
+
+type BackendPartner = {
+  id: string;
+  name: string;
+  logoUrl?: string | null;
+};
+
+function asObj(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+}
+
+function str(obj: Record<string, unknown>, key: string, fallback = ""): string {
+  const v = obj[key];
+  return typeof v === "string" && v ? v : fallback;
+}
+
+export async function getPlacementsPage(): Promise<BackendPage | null> {
+  return getBackendJson<BackendPage>("/resources/placements/page");
+}
+
+export async function getPlacementsHeroData(): Promise<ResourcePageData | null> {
+  const page = await getPlacementsPage();
+  if (!page) return null;
+
+  const hero = asObj(page.heroJson);
+  const enrolled = asObj(hero.enrolled);
+  const avatars = Array.isArray(enrolled.avatars)
+    ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
+    : [];
+  const features = Array.isArray(hero.features)
+    ? (hero.features as { id?: string; label?: string }[])
+        .filter((f) => f && typeof f.label === "string")
+        .map((f, i) => ({ id: f.id || `feature-${i}`, label: f.label as string }))
+    : [];
+  const stats = Array.isArray(hero.stats)
+    ? (hero.stats as Record<string, unknown>[])
+        .filter((s) => s && typeof s === "object")
+        .map(
+          (s, i): PageHeroStat => ({
+            id: typeof s.id === "string" ? s.id : `stat-${i}`,
+            value: typeof s.value === "string" ? s.value : "",
+            label: typeof s.label === "string" ? s.label : "",
+            icon: typeof s.icon === "string" ? s.icon : "lucide:user",
+            tone: typeof s.tone === "string" ? s.tone : "blue",
+          }),
+        )
+    : [];
+
+  const primary = asObj(hero.primaryCta);
+  const secondary = asObj(hero.secondaryCta);
+
+  return {
+    resource: {
+      id: "placements",
+      slug: "placements",
+      label: "Placements",
+      description: str(hero, "subtext"),
+    },
+    breadcrumbs: [
+      { id: "home", label: "Home", href: "/", isHome: true },
+      { id: "resources", label: "Resources", href: "/resources" },
+      { id: "current", label: "Placements" },
+    ],
+    heading: str(hero, "heading"),
+    subtext: str(hero, "subtext"),
+    enrolled: {
+      avatars,
+      label: str(enrolled, "label"),
+    },
+    features,
+    primaryCta: {
+      label: str(primary, "label", "Talk to Counsellor"),
+      href: str(primary, "href", "/contact-us"),
+    },
+    secondaryCta: {
+      label: str(secondary, "label", "See Success Stories"),
+      href: str(secondary, "href", "#success-stories"),
+    },
+    heroImage: str(hero, "heroImage"),
+    heroImageAlt: str(hero, "heroImageAlt", "Placements at Empiric"),
+    stats,
+  };
+}
 
 export async function getPlacementsListingData(): Promise<PlacementsListingData> {
+  const [page, partners] = await Promise.all([
+    getPlacementsPage(),
+    getBackendJson<BackendPartner[]>("/resources/placements/partners"),
+  ]);
+
+  const why = asObj(page?.whyJson);
+  const storiesSection = asObj(page?.storiesSectionJson);
+  const partnersSection = asObj(page?.partnersSectionJson);
+  const webinars = asObj(page?.webinarsStripJson);
+  const cta = asObj(page?.ctaJson);
+
+  const whyItems: PlacementWhyItem[] = Array.isArray(why.items)
+    ? (why.items as Record<string, unknown>[])
+        .filter((i) => i && typeof i === "object")
+        .slice(0, 6)
+        .map((i, idx) => ({
+          id: typeof i.id === "string" ? i.id : `why-${idx}`,
+          title: typeof i.title === "string" ? i.title : "",
+          description: typeof i.description === "string" ? i.description : "",
+          icon: typeof i.icon === "string" ? i.icon : "lucide:sparkles",
+        }))
+    : [];
+
+  const storyItems: PlacementStory[] = Array.isArray(storiesSection.items)
+    ? (storiesSection.items as Record<string, unknown>[])
+        .filter((s) => s && typeof s === "object" && typeof s.name === "string" && s.name)
+        .map((s, idx) => ({
+          id: typeof s.id === "string" ? s.id : `story-${idx}`,
+          quote: typeof s.quote === "string" ? s.quote : "",
+          name: s.name as string,
+          role:
+            typeof s.roleTitle === "string"
+              ? s.roleTitle
+              : typeof s.role === "string"
+                ? s.role
+                : "",
+          avatar:
+            typeof s.photoUrl === "string"
+              ? s.photoUrl
+              : typeof s.avatar === "string"
+                ? s.avatar
+                : "",
+          linkedinHref: typeof s.linkedinHref === "string" ? s.linkedinHref : "",
+          company: typeof s.company === "string" ? s.company : "",
+          packageLabel: typeof s.packageLabel === "string" ? s.packageLabel : "",
+          transitionLabel: typeof s.transitionLabel === "string" ? s.transitionLabel : "",
+        }))
+    : [];
+
+  const logos: PlacementPartnerLogo[] = (partners ?? [])
+    .filter((p) => p.logoUrl)
+    .map((p) => ({ id: p.id, name: p.name, src: p.logoUrl as string }));
+
   return {
     why: {
-      eyebrow: "Career Outcomes",
-      heading: "How Empiric Placement Support Works",
-      subtext:
-        "A structured pathway from certification readiness to hiring conversations — the same model modern career academies use, tailored to Agile and delivery roles.",
-      items: [
-        {
-          id: "profile",
-          title: "Profile & Role Mapping",
-          description:
-            "We align your skills, certifications, and experience to roles hiring partners actually open.",
-          icon: "target",
-        },
-        {
-          id: "readiness",
-          title: "Interview Readiness",
-          description:
-            "Mock interviews, question banks, and coach feedback so you walk in prepared — not guessing.",
-          icon: "sparkles",
-        },
-        {
-          id: "visibility",
-          title: "Hiring Visibility",
-          description:
-            "Get introduced to partner openings and recruiter conversations that match your pathway.",
-          icon: "handshake",
-        },
-        {
-          id: "guidance",
-          title: "Offer Guidance",
-          description:
-            "Counsellors stay with you through shortlists, offer talks, and early-role confidence.",
-          icon: "users",
-        },
-      ],
+      eyebrow: str(why, "eyebrow"),
+      heading: str(why, "heading"),
+      subtext: str(why, "subtext"),
+      items: whyItems,
     },
     stories: {
-      heading: "Placement Success Stories",
-      description:
-        "Real professionals who used Empiric training and placement support to land stronger roles.",
-      items: [
-        {
-          id: "story-1",
-          quote:
-            "The interview practice and counsellor check-ins made my transition into a Scrum Master role feel structured — not lucky.",
-          name: "Ananya Sharma",
-          role: "Scrum Master",
-          avatar: "/images/testimonials/avatar-card.jpg",
-          linkedinHref: "https://www.linkedin.com/",
-          company: "FinServe Digital",
-          packageLabel: "₹18 LPA",
-          transitionLabel: "BA → Scrum Master",
-        },
-        {
-          id: "story-2",
-          quote:
-            "Empiric connected me to the right ART conversations. I walked into interviews already speaking the language of scaled delivery.",
-          name: "Rahul Mehta",
-          role: "Release Train Engineer",
-          avatar: "/images/testimonials/avatar-strip-1.jpg",
-          linkedinHref: "https://www.linkedin.com/",
-          company: "Northwave Systems",
-          packageLabel: "₹32 LPA",
-          transitionLabel: "SM → RTE",
-        },
-        {
-          id: "story-3",
-          quote:
-            "The roadmap and placement guidance helped me target roles that matched my certification — not random applications.",
-          name: "Priya Nair",
-          role: "Cloud Analyst",
-          avatar: "/images/testimonials/avatar-strip-2.jpg",
-          linkedinHref: "https://www.linkedin.com/",
-          company: "Orbit Cloud Labs",
-          packageLabel: "₹14 LPA",
-          transitionLabel: "Career switch → Cloud",
-        },
-        {
-          id: "story-4",
-          quote:
-            "Mock interviews exposed gaps I could fix quickly. Within weeks I had two product owner shortlists.",
-          name: "Vikram Joshi",
-          role: "Product Owner",
-          avatar: "/images/testimonials/avatar-strip-3.jpg",
-          linkedinHref: "https://www.linkedin.com/",
-          company: "Helix Delivery",
-          packageLabel: "₹24 LPA",
-          transitionLabel: "Analyst → Product Owner",
-        },
-        {
-          id: "story-5",
-          quote:
-            "I finally understood how to position my SAFe work for hiring managers — the placement team made that translation clear.",
-          name: "Sneha Kapoor",
-          role: "Agile Coach",
-          avatar: "/images/testimonials/avatar-card.jpg",
-          linkedinHref: "https://www.linkedin.com/",
-          company: "Summit Agile",
-          packageLabel: "₹28 LPA",
-          transitionLabel: "SM → Agile Coach",
-        },
-        {
-          id: "story-6",
-          quote:
-            "From resume polish to partner intros, every step felt intentional. I landed a hybrid DevOps role in my target city.",
-          name: "Arjun Desai",
-          role: "DevOps Engineer",
-          avatar: "/images/testimonials/avatar-strip-1.jpg",
-          linkedinHref: "https://www.linkedin.com/",
-          company: "PixelOps",
-          packageLabel: "₹16 LPA",
-          transitionLabel: "Support → DevOps",
-        },
-      ],
+      eyebrow: str(storiesSection, "eyebrow", "Success Stories"),
+      heading: str(storiesSection, "heading"),
+      description: str(storiesSection, "description"),
+      items: storyItems,
     },
-    webinarsHeading: "Upcoming Webinars for Career Growth",
-    webinarsSubtext:
-      "Join live sessions that sharpen interview readiness, delivery skills, and role confidence.",
+    partners: {
+      eyebrow: str(partnersSection, "eyebrow"),
+      heading: str(partnersSection, "heading"),
+      logos,
+    },
+    webinarsHeading: str(webinars, "heading"),
+    webinarsSubtext: str(webinars, "subtext"),
     cta: {
-      eyebrow: "Ready for the next role conversation?",
-      heading: "Book a free counselling session and map your placement pathway.",
-      ctaLabel: "Talk to a Counsellor",
-      ctaHref: "/contact-us",
+      eyebrow: str(cta, "eyebrow"),
+      heading: str(cta, "heading"),
+      ctaLabel: str(cta, "ctaLabel", "Talk to a Counsellor"),
+      ctaHref: str(cta, "ctaHref", "/contact-us"),
+      image: str(cta, "image"),
+      imageAlt: str(cta, "imageAlt", "Counsellor ready to help"),
     },
+    seo: page?.seo ?? null,
   };
 }

@@ -1,5 +1,6 @@
 import {
   Briefcase,
+  BookOpen,
   Cloud,
   GitBranch,
   Layers,
@@ -21,4 +22,5 @@ export const INTERVIEW_ICON_MAP: Record<string, LucideIcon> = {
   cloud: Cloud,
   users: Users,
   shield: Shield,
+  book: BookOpen,
 };

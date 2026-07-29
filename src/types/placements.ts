@@ -1,6 +1,14 @@
-import type { ResourceListingCta, ResourceWhyItem } from "@/types/resources-shared";
+import type { ResourceListingCta } from "@/types/resources-shared";
+import type { PublicSeoMeta } from "@/lib/seo";
 
-/** Placement success story — extends home testimonial shape with career outcome fields. */
+export type PlacementWhyItem = {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+};
+
+/** Placement success story — career outcome card. */
 export type PlacementStory = {
   id: string;
   quote: string;
@@ -10,8 +18,13 @@ export type PlacementStory = {
   linkedinHref: string;
   company: string;
   packageLabel: string;
-  /** e.g. "Business Analyst → Scrum Master" */
   transitionLabel: string;
+};
+
+export type PlacementPartnerLogo = {
+  id: string;
+  name: string;
+  src: string;
 };
 
 export type PlacementsListingData = {
@@ -19,14 +32,21 @@ export type PlacementsListingData = {
     eyebrow: string;
     heading: string;
     subtext: string;
-    items: ResourceWhyItem[];
+    items: PlacementWhyItem[];
   };
   stories: {
+    eyebrow: string;
     heading: string;
     description: string;
     items: PlacementStory[];
   };
+  partners: {
+    eyebrow: string;
+    heading: string;
+    logos: PlacementPartnerLogo[];
+  };
   webinarsHeading: string;
   webinarsSubtext: string;
-  cta: ResourceListingCta;
+  cta: ResourceListingCta & { image?: string; imageAlt?: string };
+  seo?: PublicSeoMeta | null;
 };

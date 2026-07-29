@@ -21,7 +21,7 @@ export type PageHeroStat = {
   label: string;
   /** Iconify name (`lucide:users`) or legacy key (`user` / `users` / …). */
   icon: string;
-  tone: "green" | "amber" | "pink" | "blue";
+  tone: string;
 };
 
 /** Shared listing/detail hero used by category, resources, etc. */

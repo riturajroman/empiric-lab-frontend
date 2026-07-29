@@ -6,21 +6,27 @@ import PageHeroSection from "@/components/page-hero/PageHeroSection";
 import ReferenceBooksExplorer from "@/components/reference-books/ReferenceBooksExplorer";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
 import RelatedUpcomingWebinars from "@/components/webinars/RelatedUpcomingWebinars";
-import { getReferenceBooksListingData } from "@/data/reference-books";
-import { getResourcePageData } from "@/data/resource";
+import {
+  getReferenceBooksHeroData,
+  getReferenceBooksListingData,
+} from "@/data/reference-books";
 import { getWebinarsListingData } from "@/data/webinars";
+import { seoToMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getResourcePageData("reference-books");
-  return {
-    title: `${data?.resource.label ?? "Reference Books"} | Empiric Management Solutions`,
-    description: data?.subtext,
-  };
+  const listing = await getReferenceBooksListingData();
+  return seoToMetadata(listing.seo, {
+    title: "Reference Books | Empiric Management Solutions",
+    description:
+      listing.explorer.description ||
+      "Explore expert-curated reference books that support certification prep and long-term skill growth.",
+    canonicalPath: "/resources/reference-books",
+  });
 }
 
 export default async function ReferenceBooksPage() {
   const [hero, listing, webinars] = await Promise.all([
-    getResourcePageData("reference-books"),
+    getReferenceBooksHeroData(),
     getReferenceBooksListingData(),
     getWebinarsListingData(),
   ]);

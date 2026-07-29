@@ -1,4 +1,4 @@
-import type { InterviewCategoryTone } from "@/types/interview-questions";
+import type { PublicSeoMeta } from "@/lib/seo";
 
 export type EbookCard = {
   id: string;
@@ -10,16 +10,14 @@ export type EbookCard = {
   pages: string;
   format: string;
   image: string;
-  icon:
-    | "layers"
-    | "zap"
-    | "refresh"
-    | "rocket"
-    | "git"
-    | "briefcase"
-    | "cloud"
-    | "book";
-  tone: InterviewCategoryTone;
+  imageAlt?: string;
+  fileUrl?: string | null;
+  /** Uploaded icon image URL (optional override). */
+  iconUrl?: string | null;
+  /** Iconify / legacy icon key from backend. */
+  icon: string;
+  /** Named tone id or `#hex` color from backend. */
+  tone: string;
 };
 
 export type EbookCategoryFilter = {
@@ -27,11 +25,18 @@ export type EbookCategoryFilter = {
   slug: string;
   label: string;
   count: number;
-  icon: "layers" | "zap" | "refresh" | "rocket" | "git" | "briefcase" | "cloud";
-  tone: InterviewCategoryTone;
+  icon: string;
+  iconUrl?: string | null;
+  tone: string;
 };
 
 export type ReferenceBooksListingData = {
+  explorer: {
+    eyebrow: string;
+    heading: string;
+    description: string;
+    gridLabel: string;
+  };
   categories: EbookCategoryFilter[];
   cards: EbookCard[];
   webinarsHeading: string;
@@ -41,5 +46,8 @@ export type ReferenceBooksListingData = {
     heading: string;
     ctaLabel: string;
     ctaHref: string;
+    image: string;
+    imageAlt: string;
   };
+  seo?: PublicSeoMeta | null;
 };

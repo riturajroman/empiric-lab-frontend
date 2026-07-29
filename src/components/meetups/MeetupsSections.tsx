@@ -12,6 +12,8 @@ export function MeetupsWhySection({
       heading={data.heading}
       subtext={data.subtext}
       items={data.items}
+      tone="muted"
+      columns={4}
     />
   );
 }
