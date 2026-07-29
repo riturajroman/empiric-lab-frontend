@@ -17,6 +17,7 @@ import {
 } from "@/components/admin/CategoryStructuredFields";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { bustCmsCache } from "@/lib/cms-revalidate";
 
 type TabKey = "identity" | "hero" | "courses" | "mentorship" | "form" | "seo";
 
@@ -110,6 +111,7 @@ export default function AdminCategoryEditorPage() {
 
       if (isNew) {
         const created = await adminCategories.create(payload);
+        bustCmsCache();
         toast.success("Category created.");
         router.replace(`/admin/categories/${created.id}`);
       } else {
@@ -118,6 +120,7 @@ export default function AdminCategoryEditorPage() {
           version: item.version as number,
         });
         setItem(updated);
+        bustCmsCache();
         toast.success("Saved.");
       }
     } catch (err) {
@@ -382,7 +385,11 @@ export default function AdminCategoryEditorPage() {
       ) : null}
 
       {tab === "seo" ? (
-        <SeoPanel entityType="CourseCategory" entityId={isNew ? null : ((item.id as string) ?? null)} />
+        <SeoPanel
+          entityType="CourseCategory"
+          entityId={isNew ? null : ((item.id as string) ?? null)}
+          pageHint="Applies to the public category page at /{slug} — search title, description, keywords, Open Graph, Twitter, robots, and optional JSON-LD."
+        />
       ) : null}
 
       {canManage && tab !== "seo" ? (

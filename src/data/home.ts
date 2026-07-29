@@ -73,15 +73,20 @@ type BackendClientLogo = { name: string; url: string | null };
 type BackendSeo = {
   title: string | null;
   description: string | null;
+  keywordsJson?: unknown;
   canonicalUrl: string | null;
   robotsIndex: boolean | null;
   robotsFollow: boolean | null;
   ogTitle: string | null;
   ogDescription: string | null;
+  ogImageUrl?: string | null;
   ogType: string | null;
   twitterCard: string | null;
   twitterTitle: string | null;
   twitterDescription: string | null;
+  twitterImageUrl?: string | null;
+  structuredDataType?: string | null;
+  structuredDataJson?: Record<string, unknown> | null;
 } | null;
 
 export type PublicHome = {
@@ -184,25 +189,28 @@ export async function getHomeSeo() {
     title: "Empiric Management Solutions | Educate. Empower. Enrich.",
     description:
       "Empiric offers instructor-led Agile, SAFe, Scrum, PMP, Kanban and AI training for professionals, teams, and organizations.",
+    keywordsJson: [] as string[],
     canonicalUrl: "/",
     robotsIndex: true,
     robotsFollow: true,
     ogTitle: "Empiric Management Solutions | Educate. Empower. Enrich.",
     ogDescription:
       "Empiric offers instructor-led Agile, SAFe, Scrum, PMP, Kanban and AI training for professionals, teams, and organizations.",
+    ogImageUrl: null as string | null,
     ogType: "website",
-    twitterCard: "summary_large_image" as string,
+    twitterCard: "summary_large_image",
     twitterTitle: null as string | null,
     twitterDescription: null as string | null,
+    twitterImageUrl: null as string | null,
+    structuredDataType: null as string | null,
+    structuredDataJson: null as Record<string, unknown> | null,
   };
 
   try {
     const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
     const res = await fetch(`${API_BASE_URL}/home`, {
       signal: AbortSignal.timeout(2500),
-      ...(process.env.NODE_ENV === "development"
-        ? { cache: "no-store" as const }
-        : { next: { revalidate: 10, tags: ["cms-content"] } }),
+      cache: "no-store",
     });
     if (res.ok) {
       const json = (await res.json()) as { success: boolean; data?: PublicHome };
@@ -211,15 +219,20 @@ export async function getHomeSeo() {
         return {
           title: str(seo.title, FALLBACK.title),
           description: str(seo.description, FALLBACK.description),
+          keywordsJson: seo.keywordsJson ?? FALLBACK.keywordsJson,
           canonicalUrl: str(seo.canonicalUrl, FALLBACK.canonicalUrl),
           robotsIndex: seo.robotsIndex ?? FALLBACK.robotsIndex,
           robotsFollow: seo.robotsFollow ?? FALLBACK.robotsFollow,
           ogTitle: str(seo.ogTitle, str(seo.title, FALLBACK.ogTitle)),
           ogDescription: str(seo.ogDescription, str(seo.description, FALLBACK.ogDescription)),
+          ogImageUrl: seo.ogImageUrl ?? FALLBACK.ogImageUrl,
           ogType: str(seo.ogType, FALLBACK.ogType),
           twitterCard: str(seo.twitterCard, FALLBACK.twitterCard),
           twitterTitle: seo.twitterTitle,
           twitterDescription: seo.twitterDescription,
+          twitterImageUrl: seo.twitterImageUrl ?? FALLBACK.twitterImageUrl,
+          structuredDataType: seo.structuredDataType ?? FALLBACK.structuredDataType,
+          structuredDataJson: seo.structuredDataJson ?? FALLBACK.structuredDataJson,
         };
       }
     }

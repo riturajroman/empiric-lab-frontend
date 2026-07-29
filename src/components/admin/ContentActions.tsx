@@ -6,6 +6,7 @@ import { Button } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import type { ContentStatus } from "@/lib/admin-api";
+import { bustCmsCache } from "@/lib/cms-revalidate";
 
 type LifecycleClient<T> = {
   publish: (id: string) => Promise<T>;
@@ -49,6 +50,7 @@ export function ContentActions<T extends { status: ContentStatus; deletedAt?: st
     try {
       const updated = await action();
       onChange(updated);
+      bustCmsCache();
       toast.success(successMessage);
     } catch (err) {
       toast.error(errorMessage(err));
@@ -62,6 +64,7 @@ export function ContentActions<T extends { status: ContentStatus; deletedAt?: st
     confirmDialog.ask(async () => {
       const updated = await client.softDelete(id);
       onChange(updated);
+      bustCmsCache();
       toast.success("Moved to trash.");
     });
   }
@@ -70,6 +73,7 @@ export function ContentActions<T extends { status: ContentStatus; deletedAt?: st
     setPermanentTarget(true);
     confirmDialog.ask(async () => {
       await client.permanentDelete(id);
+      bustCmsCache();
       toast.success("Permanently deleted.");
       onDeleted?.();
     });

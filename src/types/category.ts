@@ -67,8 +67,19 @@ export type CategoryPageData = PageHeroData & {
   seo?: {
     title?: string | null;
     description?: string | null;
+    keywordsJson?: unknown;
     canonicalUrl?: string | null;
     robotsIndex?: boolean | null;
     robotsFollow?: boolean | null;
+    ogTitle?: string | null;
+    ogDescription?: string | null;
+    ogImageUrl?: string | null;
+    ogType?: string | null;
+    twitterCard?: string | null;
+    twitterTitle?: string | null;
+    twitterDescription?: string | null;
+    twitterImageUrl?: string | null;
+    structuredDataType?: string | null;
+    structuredDataJson?: Record<string, unknown> | null;
   } | null;
 };

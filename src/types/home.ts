@@ -101,6 +101,15 @@ export type Course = {
   price: number;
   originalPrice: number;
   category: string;
+  /** Listing card icons + editable labels (from Identity / contentJson.listingCard). */
+  listingCard?: {
+    assuredIcon: string;
+    assuredLabel: string;
+    dateIcon: string;
+    bonusIcon: string;
+    durationIcon: string;
+    starIcon: string;
+  };
 };
 
 /** Shared person record — same source for PersonCard + PersonDetailModal */

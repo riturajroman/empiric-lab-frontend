@@ -325,11 +325,15 @@ export type AdminSeoMeta = {
   ogTitle?: string | null;
   ogDescription?: string | null;
   ogImageId?: string | null;
+  /** Resolved CloudFront URL (read-only from API). */
+  ogImageUrl?: string | null;
   ogType?: string | null;
   twitterCard?: string | null;
   twitterTitle?: string | null;
   twitterDescription?: string | null;
   twitterImageId?: string | null;
+  /** Resolved CloudFront URL (read-only from API). */
+  twitterImageUrl?: string | null;
   structuredDataType?: StructuredDataType | null;
   structuredDataJson?: Record<string, unknown> | null;
 };

@@ -3,23 +3,20 @@
  * Returns `null` on timeout/error/non-OK. Home CMS treats `null` as
  * maintenance; other modules may still fall back to local defaults.
  *
- * Caching: in development we always bypass the Next fetch cache so admin
- * edits show on refresh immediately. In production we ISR-cache briefly
- * (`revalidate: 10`) instead of a full minute.
+ * Always bypasses the Next fetch cache so admin CMS edits show on the
+ * next page load immediately (paired with `revalidateTag("cms-content")`
+ * after admin saves).
  */
 import { cache } from "react";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
 const TIMEOUT_MS = 2500;
-const IS_DEV = process.env.NODE_ENV === "development";
 
 async function fetchBackendJson<T>(path: string): Promise<T | null> {
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      ...(IS_DEV
-        ? { cache: "no-store" as const }
-        : { next: { revalidate: 10, tags: ["cms-content"] } }),
+      cache: "no-store",
     });
     if (!res.ok) return null;
     const json = (await res.json()) as { success: boolean; data?: T };

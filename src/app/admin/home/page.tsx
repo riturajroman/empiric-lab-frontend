@@ -10,6 +10,7 @@ import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { SeoPanel } from "@/components/admin/SeoPanel";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { bustCmsCache } from "@/lib/cms-revalidate";
 import {
   AvatarListEditor,
   CompaniesEditor,
@@ -20,10 +21,20 @@ import {
   StringListEditor,
 } from "@/components/admin/HomeStructuredFields";
 
-type TabKey = "hero" | "who-we-are" | "client-logos" | "stats" | "team" | "experts" | "testimonials" | "training-partners";
+type TabKey =
+  | "hero"
+  | "seo"
+  | "who-we-are"
+  | "client-logos"
+  | "stats"
+  | "team"
+  | "experts"
+  | "testimonials"
+  | "training-partners";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "hero", label: "Hero" },
+  { key: "seo", label: "SEO" },
   { key: "who-we-are", label: "Who We Are" },
   { key: "client-logos", label: "Client Logos" },
   { key: "stats", label: "Stats" },
@@ -58,6 +69,7 @@ export default function AdminHomePage() {
       </div>
 
       {tab === "hero" ? <HeroEditor /> : null}
+      {tab === "seo" ? <HomeSeoEditor /> : null}
       {tab === "who-we-are" ? <WhoWeAreEditor /> : null}
       {tab === "client-logos" ? (
         <CollectionEditor key="client-logos" collection="client-logos" title="Client Logos" kind="client-logo" pageSize={2} />
@@ -113,7 +125,8 @@ function HeroEditor() {
         version: hero.version,
       });
       setHero(updated);
-      toast.success("Hero saved. SEO is saved separately on the right.");
+      bustCmsCache();
+      toast.success("Hero saved.");
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -130,51 +143,82 @@ function HeroEditor() {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-      <div className="space-y-6 lg:col-span-2">
-        <Card>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Eyebrow">
-              <Input value={(hero.eyebrow as string) ?? ""} onChange={(e) => setHero({ ...hero, eyebrow: e.target.value })} disabled={!canManage} />
-            </Field>
-            <Field label="Status">
-              <StatusSelect value={(hero.status as ContentStatus) ?? "PUBLISHED"} onChange={(v) => setHero({ ...hero, status: v })} disabled={!canManage} />
-            </Field>
-            <Field label="Heading" className="sm:col-span-2">
-              <Input value={(hero.heading as string) ?? ""} onChange={(e) => setHero({ ...hero, heading: e.target.value })} disabled={!canManage} />
-            </Field>
-            <Field label="Subtext" className="sm:col-span-2" hint="Short supporting line under the headline">
-              <Textarea value={(hero.subtext as string) ?? ""} onChange={(e) => setHero({ ...hero, subtext: e.target.value })} disabled={!canManage} />
-            </Field>
-            <Field label="CTA label">
-              <Input value={(hero.ctaLabel as string) ?? ""} onChange={(e) => setHero({ ...hero, ctaLabel: e.target.value })} disabled={!canManage} />
-            </Field>
-            <Field label="CTA link">
-              <Input value={(hero.ctaHref as string) ?? ""} onChange={(e) => setHero({ ...hero, ctaHref: e.target.value })} disabled={!canManage} />
-            </Field>
-            <Field label="Trusted-by label" className="sm:col-span-2">
-              <Input value={(hero.trustedLabel as string) ?? ""} onChange={(e) => setHero({ ...hero, trustedLabel: e.target.value })} disabled={!canManage} />
-            </Field>
-            <AvatarListEditor
-              value={hero.trustedAvatarsJson}
-              onChange={(v) => setHero({ ...hero, trustedAvatarsJson: v })}
-              disabled={!canManage}
-            />
-            <HeroStatsEditor value={hero.statsJson} onChange={(v) => setHero({ ...hero, statsJson: v })} disabled={!canManage} />
-          </div>
-        </Card>
-        {canManage ? (
-          <Button loading={saving} onClick={handleSave}>
-            Save hero
-          </Button>
-        ) : null}
+    <div className="space-y-6">
+      <Card>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Eyebrow">
+            <Input value={(hero.eyebrow as string) ?? ""} onChange={(e) => setHero({ ...hero, eyebrow: e.target.value })} disabled={!canManage} />
+          </Field>
+          <Field label="Status">
+            <StatusSelect value={(hero.status as ContentStatus) ?? "PUBLISHED"} onChange={(v) => setHero({ ...hero, status: v })} disabled={!canManage} />
+          </Field>
+          <Field label="Heading" className="sm:col-span-2">
+            <Input value={(hero.heading as string) ?? ""} onChange={(e) => setHero({ ...hero, heading: e.target.value })} disabled={!canManage} />
+          </Field>
+          <Field label="Subtext" className="sm:col-span-2" hint="Short supporting line under the headline">
+            <Textarea value={(hero.subtext as string) ?? ""} onChange={(e) => setHero({ ...hero, subtext: e.target.value })} disabled={!canManage} />
+          </Field>
+          <Field label="CTA label">
+            <Input value={(hero.ctaLabel as string) ?? ""} onChange={(e) => setHero({ ...hero, ctaLabel: e.target.value })} disabled={!canManage} />
+          </Field>
+          <Field label="CTA link">
+            <Input value={(hero.ctaHref as string) ?? ""} onChange={(e) => setHero({ ...hero, ctaHref: e.target.value })} disabled={!canManage} />
+          </Field>
+          <Field label="Trusted-by label" className="sm:col-span-2">
+            <Input value={(hero.trustedLabel as string) ?? ""} onChange={(e) => setHero({ ...hero, trustedLabel: e.target.value })} disabled={!canManage} />
+          </Field>
+          <AvatarListEditor
+            value={hero.trustedAvatarsJson}
+            onChange={(v) => setHero({ ...hero, trustedAvatarsJson: v })}
+            disabled={!canManage}
+          />
+          <HeroStatsEditor value={hero.statsJson} onChange={(v) => setHero({ ...hero, statsJson: v })} disabled={!canManage} />
+        </div>
+      </Card>
+      {canManage ? (
+        <Button loading={saving} onClick={handleSave}>
+          Save hero
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function HomeSeoEditor() {
+  const toast = useToast();
+  const [heroId, setHeroId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    adminHome
+      .getHero()
+      .then((data) => {
+        if (!cancelled) setHeroId(data.id);
+      })
+      .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load home SEO.")))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-16">
+        <Spinner />
       </div>
-      <div className="space-y-6">
-        <SeoPanel entityType="HomeHero" entityId={hero.id} />
-        <p className="text-xs leading-relaxed text-slate-500">
-          Home page SEO (title, description, Open Graph) comes from this panel. After saving, allow up to ~60s for the public site cache to refresh, or hard-reload the homepage.
-        </p>
-      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <SeoPanel
+        entityType="HomeHero"
+        entityId={heroId}
+        pageHint="These settings power the public homepage at `/` (app/page.tsx) — title, description, Open Graph, Twitter, keywords, robots, and optional JSON-LD."
+      />
     </div>
   );
 }
@@ -218,6 +262,7 @@ function WhoWeAreEditor() {
         version: data.version,
       });
       setData(updated);
+      bustCmsCache();
       toast.success("Who We Are saved.");
     } catch (err) {
       toast.error(errorMessage(err));
@@ -441,6 +486,7 @@ function CollectionEditor({
       const updated = await adminHome.updateCollectionItem<CollectionItem>(collection, id, payload);
       setItems((prev) => prev.map((i) => (i.id === id ? updated : i)));
       setDrafts((prev) => ({ ...prev, [id]: updated }));
+      bustCmsCache();
       toast.success("Saved.");
     } catch (err) {
       toast.error(errorMessage(err));
@@ -452,6 +498,7 @@ function CollectionEditor({
   async function handleDelete(id: string) {
     try {
       await adminHome.softDeleteCollectionItem(collection, id);
+      bustCmsCache();
       toast.success("Moved to trash.");
       await load(showTrash, page);
     } catch (err) {

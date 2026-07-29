@@ -349,42 +349,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         originalPrice: 39999,
       },
     ],
-  },
-  "agile-coaching-icp-acc-certification-training": {
-    price: 44999,
-    originalPrice: 79999,
-    examFeeBadge: "ICP-ACC awarded on completion",
-    bonusLabel: "No exam required",
-    weekdayTrainer: "Amara Singh",
-    weekendTrainer: "Rohan Mehta",
-    shareHashtags: "#ICPACC #AgileCoaching #ICAgile",
-    nextStepDescription:
-      "Join a 3-day ICP-ACC cohort for hands-on coaching practice, facilitation labs, and ICAgile credentialing.",
-    batches: [
-      {
-        id: "batch-1",
-        timingBadge: "Weekday",
-        dateRange: "Aug 18 – Aug 20",
-        timeRange: "IST 10:00 AM – 06:00 PM",
-        modeLabel: "Online Classroom",
-        batchTypeLabel: "Weekday Batch",
-        trainerName: "Amara Singh",
-        price: 44999,
-        originalPrice: 79999,
-      },
-      {
-        id: "batch-2",
-        timingBadge: "Weekend",
-        dateRange: "Sep 11 – Sep 13",
-        timeRange: "IST 09:30 AM – 05:30 PM",
-        modeLabel: "Online Classroom",
-        batchTypeLabel: "Weekend Batch",
-        trainerName: "Rohan Mehta",
-        price: 44999,
-        originalPrice: 79999,
-      },
-    ],
-  },
+  }
+
 };
 
 export const FALLBACK_OFFER: CourseOffer = {

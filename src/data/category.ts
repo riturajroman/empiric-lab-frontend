@@ -14,6 +14,11 @@ import type { PageHeroFeature, PageHeroStat } from "@/types/page-hero";
 import { getBackendJson, str } from "@/lib/backend-content";
 import { COURSE_IDENTITIES } from "@/data/courseIdentity";
 import { getCourseListingDate, getCourseOffer } from "@/data/courseOffers";
+import {
+  DEFAULT_COURSE_LISTING_CARD,
+  parseCourseListingCard,
+} from "@/data/courseListingCard";
+import { parseCourseCmsPayload } from "@/data/courseCmsPayload";
 
 export const COURSE_CATEGORY_SLUGS = ["safe", "pmi", "kanban", "agile"] as const;
 
@@ -26,9 +31,20 @@ export function isCourseCategorySlug(value: string): value is CourseCategorySlug
 type BackendSeo = {
   title: string | null;
   description: string | null;
+  keywordsJson?: unknown;
   canonicalUrl: string | null;
   robotsIndex: boolean | null;
   robotsFollow: boolean | null;
+  ogTitle?: string | null;
+  ogDescription?: string | null;
+  ogImageUrl?: string | null;
+  ogType?: string | null;
+  twitterCard?: string | null;
+  twitterTitle?: string | null;
+  twitterDescription?: string | null;
+  twitterImageUrl?: string | null;
+  structuredDataType?: string | null;
+  structuredDataJson?: Record<string, unknown> | null;
 } | null;
 
 type BackendCategory = {
@@ -54,16 +70,25 @@ type BackendCategory = {
   seo?: BackendSeo;
 };
 
+type BackendCourseBatch = {
+  startDate?: string | Date | null;
+  endDate?: string | Date | null;
+  status?: string | null;
+};
+
 type BackendCourse = {
   id: string;
   slug: string;
   title: string;
   categorySlug?: string;
+  shortDescription?: string | null;
   trainingDuration: string | null;
   featuredMediaUrl?: string | null;
   price?: string | number | null;
   originalPrice?: string | number | null;
   rating?: string | number | null;
+  batches?: BackendCourseBatch[] | null;
+  contentJson?: unknown;
 };
 
 const DEFAULT_COURSE_META = {
@@ -247,7 +272,12 @@ function mapBackendCategory(row: BackendCategory): CategoryPageData {
   };
 }
 
-function staticCategoryPage(slug: CourseCategorySlug): CategoryPageData {
+/** Categories that must come from CMS only (no static overview / catalog fallback). */
+const BACKEND_ONLY_CATEGORIES = new Set(["agile"]);
+
+function staticCategoryPage(slug: CourseCategorySlug): CategoryPageData | null {
+  if (BACKEND_ONLY_CATEGORIES.has(slug)) return null;
+
   const meta = {
     safe: {
       label: "SAFe®",
@@ -301,21 +331,77 @@ function toNumber(value: string | number | null | undefined, fallback: number): 
   return fallback;
 }
 
+function formatBatchDate(value: string | Date | null | undefined): string | null {
+  if (!value) return null;
+  const d = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function glanceDurationFromContentJson(contentJson: unknown): string | null {
+  const cms = parseCourseCmsPayload(contentJson, "");
+  const row = cms.page.glanceRows?.find((r) => r.id === "duration");
+  const value = row?.value?.trim();
+  return value || null;
+}
+
 function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
-  const offer = getCourseOffer(course.slug);
+  const cms = parseCourseCmsPayload(course.contentJson, course.slug);
+  const listing = parseCourseListingCard(cms.listingCard);
+  const offer = BACKEND_ONLY_CATEGORIES.has(categorySlug) ? null : getCourseOffer(course.slug);
+  const batchDate = formatBatchDate(course.batches?.[0]?.startDate);
+  const glanceDuration = glanceDurationFromContentJson(course.contentJson);
+
+  // Prefer hero / CMS offer prices (same source as Hero → pricing card), then Course columns.
+  const price = firstFinitePrice(cms.offer.price, course.price, offer?.price);
+  const originalPrice = firstFinitePrice(
+    cms.offer.originalPrice,
+    course.originalPrice,
+    offer?.originalPrice,
+  );
+
+  const dateLabel =
+    listing.date.label.trim() ||
+    batchDate ||
+    (offer ? getCourseListingDate(course.slug) : "Upcoming");
+  const durationLabel =
+    glanceDuration ||
+    listing.duration.label.trim() ||
+    course.trainingDuration?.trim() ||
+    DEFAULT_COURSE_META.trainingDuration;
+
   return {
     id: course.slug,
     slug: course.slug,
     title: course.title,
     category: categorySlug,
     image: course.featuredMediaUrl?.trim() || DEFAULT_COURSE_META.image,
-    date: getCourseListingDate(course.slug),
-    bonusLabel: offer.bonusLabel,
-    trainingDuration: course.trainingDuration?.trim() || DEFAULT_COURSE_META.trainingDuration,
+    date: dateLabel,
+    bonusLabel: listing.bonus.label.trim() || DEFAULT_COURSE_LISTING_CARD.bonus.label,
+    trainingDuration: durationLabel,
     rating: toNumber(course.rating, DEFAULT_COURSE_META.rating),
-    price: toNumber(course.price, offer.price),
-    originalPrice: toNumber(course.originalPrice, offer.originalPrice),
+    price,
+    originalPrice: originalPrice > price ? originalPrice : 0,
+    listingCard: {
+      assuredIcon: listing.assured.icon,
+      assuredLabel: listing.assured.label.trim() || DEFAULT_COURSE_LISTING_CARD.assured.label,
+      dateIcon: listing.date.icon,
+      bonusIcon: listing.bonus.icon,
+      durationIcon: listing.duration.icon,
+      starIcon: listing.starIcon,
+    },
   };
+}
+
+function firstFinitePrice(
+  ...values: Array<string | number | null | undefined>
+): number {
+  for (const value of values) {
+    if (value == null || value === "") continue;
+    const n = typeof value === "number" ? value : Number(value);
+    if (Number.isFinite(n) && n >= 0) return n;
+  }
+  return 0;
 }
 
 export async function getCourseCategorySlugs(): Promise<string[]> {
@@ -331,11 +417,15 @@ export async function getCategoryMeta(slug: string): Promise<CategoryMeta | null
 
 export async function getCategoryCourses(category: string): Promise<Course[]> {
   const rows = await getBackendJson<BackendCourse[]>(`/categories/${category}/courses`);
-  if (rows && rows.length > 0) {
+  // Backend returned successfully (including empty published list).
+  if (rows) {
     return rows.map((c) => mapBackendCourse(c, c.categorySlug || category));
   }
 
-  // Dev / outage fallback — same catalog shape so cards stay pixel-identical.
+  // Agile is CMS-only — never invent courses from static catalog.
+  if (BACKEND_ONLY_CATEGORIES.has(category)) return [];
+
+  // Dev / outage fallback for other categories — same catalog shape so cards stay pixel-identical.
   if (!isCourseCategorySlug(category)) return [];
   return COURSE_CATALOG.filter((c) => c.category === category).map((c) => {
     const offer = getCourseOffer(c.slug);
@@ -346,11 +436,19 @@ export async function getCategoryCourses(category: string): Promise<Course[]> {
       category: c.category,
       image: DEFAULT_COURSE_META.image,
       date: getCourseListingDate(c.slug),
-      bonusLabel: offer.bonusLabel,
+      bonusLabel: offer.bonusLabel || DEFAULT_COURSE_LISTING_CARD.bonus.label,
       trainingDuration: c.trainingDuration ?? DEFAULT_COURSE_META.trainingDuration,
       rating: DEFAULT_COURSE_META.rating,
       price: offer.price,
       originalPrice: offer.originalPrice,
+      listingCard: {
+        assuredIcon: DEFAULT_COURSE_LISTING_CARD.assured.icon,
+        assuredLabel: DEFAULT_COURSE_LISTING_CARD.assured.label,
+        dateIcon: DEFAULT_COURSE_LISTING_CARD.date.icon,
+        bonusIcon: DEFAULT_COURSE_LISTING_CARD.bonus.icon,
+        durationIcon: DEFAULT_COURSE_LISTING_CARD.duration.icon,
+        starIcon: DEFAULT_COURSE_LISTING_CARD.starIcon,
+      },
     };
   });
 }
@@ -412,4 +510,14 @@ export async function getCategoryPageData(categorySlug: string): Promise<Categor
 
   if (!isCourseCategorySlug(categorySlug)) return null;
   return staticCategoryPage(categorySlug);
+}
+
+/** Other-category courses for the course-detail explore strip (excludes current category). */
+export async function getExploreCoursesFromOtherCategories(
+  excludeCategory: string,
+  limit = 3,
+): Promise<Course[]> {
+  const slugs = (await getCourseCategorySlugs()).filter((s) => s !== excludeCategory);
+  const nested = await Promise.all(slugs.map((s) => getCategoryCourses(s)));
+  return nested.flat().slice(0, limit);
 }

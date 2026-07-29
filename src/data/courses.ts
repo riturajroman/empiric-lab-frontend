@@ -240,7 +240,7 @@ export async function getCourseHeroData(
   const categoryMeta = await getCategoryMeta(category);
   const categoryLabel = categoryMeta?.label ?? category;
   const categoryHref = `/${category}`;
-  const bundle = courseSlug ? await getCourseCmsBundle(courseSlug) : null;
+  const bundle = courseSlug ? await getCourseCmsBundle(category, courseSlug) : null;
   const content =
     bundle?.page ??
     (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
@@ -288,6 +288,7 @@ export async function getCourseHeroData(
       liveBadge: hero?.pricingCard.liveBadge ?? "LIVE, PRACTITIONER-LED TRAINING",
       feeLabel: hero?.pricingCard.feeLabel ?? "COURSE FEE",
       price: offer.price,
+      originalPrice: offer.originalPrice,
       examFeeBadge: offer.examFeeBadge,
       features: content.pricingFeatures,
       ctaLabel: hero?.pricingCard.ctaLabel ?? "Check Schedule & Enroll",
@@ -328,8 +329,10 @@ export async function getCourseHeroData(
 
 export async function getCourseHighlightsData(
   courseSlug = "",
+  category = "",
 ): Promise<CourseHighlightsData> {
-  const bundle = courseSlug ? await getCourseCmsBundle(courseSlug) : null;
+  const bundle =
+    courseSlug && category ? await getCourseCmsBundle(category, courseSlug) : null;
   const content =
     bundle?.page ??
     (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
@@ -350,9 +353,11 @@ export async function getCourseHighlightsData(
 
 export async function getCourseBodyData(
   courseSlug = "",
+  category = "",
 ): Promise<CourseBodyData> {
   const canonicalSlug = resolveCourseSlug(courseSlug);
-  const bundle = courseSlug ? await getCourseCmsBundle(courseSlug) : null;
+  const bundle =
+    courseSlug && category ? await getCourseCmsBundle(category, courseSlug) : null;
   const content =
     bundle?.page ??
     (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
@@ -430,8 +435,10 @@ export async function getCourseBodyData(
 
 export async function getCourseNextStepCtaData(
   courseSlug = "",
+  category = "",
 ): Promise<CourseNextStepCtaData> {
-  const bundle = courseSlug ? await getCourseCmsBundle(courseSlug) : null;
+  const bundle =
+    courseSlug && category ? await getCourseCmsBundle(category, courseSlug) : null;
   const content =
     bundle?.page ??
     (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??

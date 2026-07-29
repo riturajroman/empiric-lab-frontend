@@ -12,43 +12,33 @@ import TeamSection from "@/components/home/TeamSection";
 import TestimonialsSection from "@/components/home/TestimonialsSection";
 import TrainingPartnersSection from "@/components/home/TrainingPartnersSection";
 import WhoWeAreSection from "@/components/home/WhoWeAreSection";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getHomeSeo, getPublicHome } from "@/data/home";
+import { seoStructuredData, seoToMetadata } from "@/lib/seo";
+
+/** Fresh CMS on every request — admin edits must appear immediately. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getHomeSeo();
-  const robots =
-    seo.robotsIndex === false || seo.robotsFollow === false
-      ? {
-          index: seo.robotsIndex !== false,
-          follow: seo.robotsFollow !== false,
-        }
-      : undefined;
-
-  return {
+  return seoToMetadata(seo, {
     title: seo.title,
     description: seo.description,
-    alternates: { canonical: seo.canonicalUrl || "/" },
-    robots,
-    openGraph: {
-      title: seo.ogTitle,
-      description: seo.ogDescription,
-      url: seo.canonicalUrl || "/",
-      type: (seo.ogType as "website") || "website",
-    },
-    twitter: {
-      card: (seo.twitterCard as "summary_large_image") || "summary_large_image",
-      title: seo.twitterTitle || seo.ogTitle,
-      description: seo.twitterDescription || seo.ogDescription,
-    },
-  };
+    canonicalPath: seo.canonicalUrl || "/",
+    ogType: seo.ogType || "website",
+    imageUrl: seo.ogImageUrl,
+  });
 }
 
 export default async function HomePage() {
-  const home = await getPublicHome();
+  const [home, seo] = await Promise.all([getPublicHome(), getHomeSeo()]);
+  const customJsonLd = seoStructuredData(seo);
 
   if (!home) {
     return (
       <>
+        {customJsonLd ? <JsonLd data={customJsonLd} /> : null}
         <Header />
         <main className="flex flex-1 flex-col">
           <SiteMaintenance />
@@ -61,6 +51,7 @@ export default async function HomePage() {
 
   return (
     <>
+      {customJsonLd ? <JsonLd data={customJsonLd} /> : null}
       <Header />
       <main className="flex-1">
         <HeroSection />

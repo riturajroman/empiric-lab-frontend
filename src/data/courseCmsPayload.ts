@@ -16,6 +16,11 @@ import {
   type CourseOffer,
 } from "@/data/courseOffers";
 import {
+  DEFAULT_COURSE_LISTING_CARD,
+  parseCourseListingCard,
+  type CourseListingCard,
+} from "@/data/courseListingCard";
+import {
   defaultCourseHeroCms,
   type CourseHeroCms,
 } from "@/data/courseHeroCms";
@@ -33,6 +38,8 @@ export type CourseCmsPayload = {
   offer: CourseOffer;
   /** Full CourseHeroSection chrome (pricing image, trust, guarantee, CTAs, info grid). */
   hero: CourseHeroCms;
+  /** Home / category / explore listing card icons + labels. */
+  listingCard: CourseListingCard;
   certificateImage: string;
   certificateImageAlt: string;
   /** CourseCertificateCard CTA label (default: Shareable on LinkedIn). */
@@ -498,6 +505,7 @@ export function getStaticCourseCmsBundle(slug: string): CourseCmsPayload | null 
     page,
     offer,
     hero: heroForPage(page),
+    listingCard: parseCourseListingCard(undefined),
     certificateImage: identity.certificateImage,
     certificateImageAlt: identity.certificateImageAlt,
     certificateCtaLabel: "Shareable on LinkedIn",
@@ -568,6 +576,13 @@ export function emptyCourseCmsPayload(slug = "", category: CoursePageContent["ca
     page,
     offer: { ...FALLBACK_OFFER, batches: [...FALLBACK_OFFER.batches] },
     hero: defaultCourseHeroCms(),
+    listingCard: {
+      assured: { ...DEFAULT_COURSE_LISTING_CARD.assured },
+      date: { ...DEFAULT_COURSE_LISTING_CARD.date },
+      bonus: { ...DEFAULT_COURSE_LISTING_CARD.bonus },
+      duration: { ...DEFAULT_COURSE_LISTING_CARD.duration },
+      starIcon: DEFAULT_COURSE_LISTING_CARD.starIcon,
+    },
     certificateImage: "/images/course-detail/certificate.png",
     certificateImageAlt: "Course completion certificate preview",
     certificateCtaLabel: "Shareable on LinkedIn",
@@ -578,8 +593,12 @@ export function emptyCourseCmsPayload(slug = "", category: CoursePageContent["ca
 }
 
 /** Normalize admin/API contentJson into a CourseCmsPayload (with static defaults). */
-export function parseCourseCmsPayload(raw: unknown, slug: string): CourseCmsPayload {
-  const fallback = getStaticCourseCmsBundle(slug) ?? emptyCourseCmsPayload(slug);
+export function parseCourseCmsPayload(
+  raw: unknown,
+  slug: string,
+  options?: { fallback?: CourseCmsPayload },
+): CourseCmsPayload {
+  const fallback = options?.fallback ?? getStaticCourseCmsBundle(slug) ?? emptyCourseCmsPayload(slug);
   if (!isRecord(raw)) return fallback;
 
   if (isRecord(raw.page)) {
@@ -588,6 +607,7 @@ export function parseCourseCmsPayload(raw: unknown, slug: string): CourseCmsPayl
       page,
       offer: asOffer(raw.offer, fallback.offer),
       hero: asHero(raw.hero, heroForPage(page)),
+      listingCard: parseCourseListingCard(raw.listingCard ?? fallback.listingCard),
       certificateImage: str(raw.certificateImage, fallback.certificateImage),
       certificateImageAlt: str(raw.certificateImageAlt, fallback.certificateImageAlt),
       certificateCtaLabel: str(raw.certificateCtaLabel, fallback.certificateCtaLabel),
@@ -607,6 +627,7 @@ export function parseCourseCmsPayload(raw: unknown, slug: string): CourseCmsPayl
       page,
       offer: asOffer(raw.offer, fallback.offer),
       hero: asHero(raw.hero, heroForPage(page)),
+      listingCard: parseCourseListingCard(raw.listingCard ?? fallback.listingCard),
       certificateImage: str(raw.certificateImage, fallback.certificateImage),
       certificateImageAlt: str(raw.certificateImageAlt, fallback.certificateImageAlt),
       certificateCtaLabel: str(raw.certificateCtaLabel, fallback.certificateCtaLabel),

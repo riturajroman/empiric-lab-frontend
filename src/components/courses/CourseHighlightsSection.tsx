@@ -3,11 +3,13 @@ import CourseGlanceCard from "./CourseGlanceCard";
 import CourseHighlightList from "./CourseHighlightList";
 
 export default async function CourseHighlightsSection({
+  category = "",
   courseSlug = "",
 }: {
+  category?: string;
   courseSlug?: string;
 }) {
-  const data = await getCourseHighlightsData(courseSlug);
+  const data = await getCourseHighlightsData(courseSlug, category);
 
   return (
     <section className="relative overflow-hidden bg-gray-100">

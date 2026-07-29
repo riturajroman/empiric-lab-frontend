@@ -5,11 +5,13 @@
 import { cache } from "react";
 import { getBackendJson, str } from "@/lib/backend-content";
 import {
+  emptyCourseCmsPayload,
   getStaticCourseCmsBundle,
   parseCourseCmsPayload,
   type CourseCmsPayload,
 } from "@/data/courseCmsPayload";
 import { getCourseIdentity, resolveCourseSlug } from "@/data/courseIdentity";
+import type { PublicSeoMeta } from "@/lib/seo";
 
 export type { CourseCmsPayload } from "@/data/courseCmsPayload";
 export {
@@ -17,6 +19,10 @@ export {
   getStaticCourseCmsBundle,
   parseCourseCmsPayload,
 } from "@/data/courseCmsPayload";
+
+export type CourseCmsBundle = CourseCmsPayload & {
+  seo?: PublicSeoMeta | null;
+};
 
 type PublicCourseRow = {
   slug: string;
@@ -28,59 +34,86 @@ type PublicCourseRow = {
   contentJson?: unknown;
   faqs?: { id: string; question: string; answer: string; order: number }[];
   category?: { slug: string };
-  seo?: { description?: string | null; title?: string | null } | null;
+  seo?: PublicSeoMeta | null;
+  certificateAsset?: { url?: string | null; alt?: string | null } | null;
 };
 
-async function loadCourseCmsBundle(slug: string): Promise<CourseCmsPayload | null> {
-  const canonical = resolveCourseSlug(slug);
-  const identity = getCourseIdentity(canonical);
-  const staticBundle = getStaticCourseCmsBundle(canonical);
-
-  if (!identity) return staticBundle;
-
-  const row = await getBackendJson<PublicCourseRow>(`/courses/${identity.category}/${identity.slug}`);
-  if (!row?.contentJson) return staticBundle;
-
-  const parsed = parseCourseCmsPayload(row.contentJson, canonical);
+function overlayRowOnBundle(row: PublicCourseRow, base: CourseCmsPayload): CourseCmsBundle {
   const faqsFromDb =
     Array.isArray(row.faqs) && row.faqs.length > 0
       ? row.faqs
           .slice()
           .sort((a, b) => a.order - b.order)
           .map((f) => ({ id: f.id, question: f.question, answer: f.answer }))
-      : parsed.page.faqs;
+      : base.page.faqs;
 
   const priceFromRow =
-    row.price != null && row.price !== "" ? Number(row.price) : parsed.offer.price;
+    row.price != null && row.price !== "" ? Number(row.price) : base.offer.price;
   const originalFromRow =
     row.originalPrice != null && row.originalPrice !== ""
       ? Number(row.originalPrice)
-      : parsed.offer.originalPrice;
+      : base.offer.originalPrice;
 
-  // Always keep static page copy as base (via parse). Only overlay listing scalars
-  // that belong on the Course row — do NOT replace hero `duration` with listing
-  // `trainingDuration` ("2 Days" vs "2 Days Training").
+  const certUrl = row.certificateAsset?.url?.trim();
+  const certAlt = row.certificateAsset?.alt?.trim();
+
   return {
     page: {
-      ...parsed.page,
-      slug: identity.slug,
-      title: str(row.title, parsed.page.title || identity.title),
-      shortTitle: str(parsed.page.shortTitle, parsed.page.title || identity.title),
+      ...base.page,
+      slug: row.slug,
+      title: str(row.title, base.page.title),
+      shortTitle: str(base.page.shortTitle, str(row.title, base.page.title)),
       faqs: faqsFromDb,
     },
     offer: {
-      ...parsed.offer,
-      price: Number.isFinite(priceFromRow) ? priceFromRow : parsed.offer.price,
-      originalPrice: Number.isFinite(originalFromRow) ? originalFromRow : parsed.offer.originalPrice,
+      ...base.offer,
+      price: Number.isFinite(priceFromRow) ? priceFromRow : base.offer.price,
+      originalPrice: Number.isFinite(originalFromRow) ? originalFromRow : base.offer.originalPrice,
     },
-    hero: parsed.hero,
-    certificateImage: parsed.certificateImage,
-    certificateImageAlt: parsed.certificateImageAlt,
-    certificateCtaLabel: parsed.certificateCtaLabel,
-    certificateShareTitle: parsed.certificateShareTitle,
-    certificateShareMessage: parsed.certificateShareMessage,
-    seoDescription: str(row.seo?.description, parsed.seoDescription || identity.seoDescription),
+    hero: base.hero,
+    listingCard: base.listingCard,
+    certificateImage: certUrl || base.certificateImage,
+    certificateImageAlt: certAlt || base.certificateImageAlt,
+    certificateCtaLabel: base.certificateCtaLabel,
+    certificateShareTitle: base.certificateShareTitle || str(row.title, base.page.title),
+    certificateShareMessage: base.certificateShareMessage,
+    seoDescription: str(row.seo?.description, base.seoDescription),
+    seo: row.seo ?? null,
   };
+}
+
+/**
+ * Load course CMS for `/{category}/{slug}`.
+ * Prefers backend `contentJson`; static files are only a fallback when present
+ * (agile has no static copy — backend is required).
+ */
+async function loadCourseCmsBundle(
+  category: string,
+  slug: string,
+): Promise<CourseCmsBundle | null> {
+  const canonical = resolveCourseSlug(slug);
+  const identity = getCourseIdentity(canonical);
+  const staticBundle =
+    identity && identity.category === category ? getStaticCourseCmsBundle(canonical) : null;
+
+  const row = await getBackendJson<PublicCourseRow>(`/courses/${category}/${canonical}`);
+
+  if (row?.contentJson) {
+    const categorySlug = (row.category?.slug || category) as "safe" | "pmi" | "kanban" | "agile";
+    const parsed = parseCourseCmsPayload(row.contentJson, canonical, {
+      // Prefer empty shell when no static exists (backend-only courses like agile).
+      fallback: staticBundle ?? emptyCourseCmsPayload(canonical, categorySlug),
+    });
+    return overlayRowOnBundle(row, parsed);
+  }
+
+  if (row) {
+    const categorySlug = (row.category?.slug || category) as "safe" | "pmi" | "kanban" | "agile";
+    const base = staticBundle ?? emptyCourseCmsPayload(canonical, categorySlug);
+    return overlayRowOnBundle(row, base);
+  }
+
+  return staticBundle ? { ...staticBundle, seo: null } : null;
 }
 
 /** Per-request memoized course CMS bundle (page + offer + certificate). */

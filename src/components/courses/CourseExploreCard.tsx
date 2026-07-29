@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Course } from "@/types/home";
+import CmsIcon from "@/components/ui/CmsIcon";
+import { DEFAULT_COURSE_LISTING_CARD } from "@/data/courseListingCard";
 
 const BLUE = "#1D59AB";
 
@@ -41,6 +43,14 @@ export default function CourseExploreCard({
   const buttonRadius = Math.max(14, FIGMA_BUTTON_RADIUS * scale);
   const outerScoop = Math.max(16, FIGMA_OUTER_SCOOP * scale);
   const arrowSize = Math.max(22, 48 * scale);
+
+  const meta = course.listingCard;
+  const assuredIcon = meta?.assuredIcon || DEFAULT_COURSE_LISTING_CARD.assured.icon;
+  const assuredLabel = meta?.assuredLabel || DEFAULT_COURSE_LISTING_CARD.assured.label;
+  const dateIcon = meta?.dateIcon || DEFAULT_COURSE_LISTING_CARD.date.icon;
+  const bonusIcon = meta?.bonusIcon || DEFAULT_COURSE_LISTING_CARD.bonus.icon;
+  const durationIcon = meta?.durationIcon || DEFAULT_COURSE_LISTING_CARD.duration.icon;
+  const starIcon = meta?.starIcon || DEFAULT_COURSE_LISTING_CARD.starIcon;
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -120,26 +130,20 @@ export default function CourseExploreCard({
           />
         </div>
 
-        <h3 className="mt-5 font-heading text-xl leading-tight font-bold text-primary-700 sm:text-[22px]">
+        <h3 className="mt-5 font-heading text-xl leading-tight font-semibold text-primary-700">
           {course.title}
         </h3>
 
         <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-sm font-medium text-black">
-          <MetaRow icon="/images/courses/icon-thumbsup.svg" label="100% assured results" />
-          <MetaRow icon="/images/courses/icon-calendar.svg" label={course.date} />
-          <MetaRow icon="/images/courses/icon-bonus.svg" label={course.bonusLabel} />
-          <MetaRow icon="/images/courses/icon-training.svg" label={course.trainingDuration} />
+          <MetaRow icon={assuredIcon} label={assuredLabel} />
+          <MetaRow icon={dateIcon} label={course.date} />
+          <MetaRow icon={bonusIcon} label={course.bonusLabel} />
+          <MetaRow icon={durationIcon} label={course.trainingDuration} />
         </div>
 
         <div className="mt-4 flex items-center gap-1">
-          {Array.from({ length: course.rating }).map((_, index) => (
-            <Image
-              key={index}
-              src="/images/courses/icon-star.svg"
-              alt=""
-              width={24}
-              height={24}
-            />
+          {Array.from({ length: Math.max(0, Math.round(course.rating)) }).map((_, index) => (
+            <CmsIcon key={index} icon={starIcon} className="size-6 text-amber-500" imageSize={24} />
           ))}
         </div>
 
@@ -149,13 +153,20 @@ export default function CourseExploreCard({
           style={{ minHeight: buttonSize / 2 , paddingRight: buttonSize + 8 }}
         >
           <div className="flex flex-wrap items-baseline gap-2.5 pb-1">
-            <span className="inline-flex items-center gap-0.5 font-heading text-2xl font-bold text-black">
-              <Image src="/images/courses/icon-rupee-1.svg" alt="" width={20} height={20} />
+            <span className="inline-flex items-baseline font-heading text-2xl font-bold text-black">
+              <span aria-hidden className="mr-0.5">
+                ₹
+              </span>
               {course.price.toLocaleString("en-IN")}
             </span>
-            <span className="font-heading text-base text-[#9CA3AF] line-through">
-              ₹ {course.originalPrice.toLocaleString("en-IN")}
-            </span>
+            {course.originalPrice > course.price ? (
+              <span className="inline-flex items-baseline font-heading text-base text-[#9CA3AF] line-through">
+                <span aria-hidden className="mr-0.5">
+                  ₹
+                </span>
+                {course.originalPrice.toLocaleString("en-IN")}
+              </span>
+            ) : null}
           </div>
         </div>
       </div>
@@ -243,7 +254,7 @@ function getNotchGeom(
 function MetaRow({ icon, label }: { icon: string; label: string }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
-      <Image src={icon} alt="" width={16} height={16} className="shrink-0" />
+      <CmsIcon icon={icon} className="size-4 shrink-0 text-primary-700" imageSize={16} />
       <span className="leading-snug">{label}</span>
     </span>
   );

@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { Icon } from "@iconify/react";
+import { getIconData, iconToSVG, replaceIDs } from "@iconify/utils";
+import { icons as lucideIcons } from "@iconify-json/lucide";
 import { Building2, FileCheck2, Globe, User, Users } from "lucide-react";
 
 /** Old category/lead enum keys → Iconify names (seed + existing CMS rows). */
@@ -23,7 +24,6 @@ const LEGACY_ICONIFY: Record<string, string> = {
   headphones: "lucide:headphones",
   guide: "lucide:compass",
   swap: "lucide:arrow-left-right",
-  // Course body legacy keys (objectives / practice test)
   lightbulb: "lucide:lightbulb",
   network: "lucide:network",
   target: "lucide:target",
@@ -68,19 +68,38 @@ export function resolveIconifyName(icon: string | null | undefined): string | nu
 type CmsIconProps = {
   icon: string | null | undefined;
   className?: string;
-  /** Lucide stroke only — ignored for Iconify / images */
   strokeWidth?: number;
-  /** Fallback when icon is empty (lead cards by id) */
   fallback?: "users" | "shield" | "globe" | "user" | "building";
-  /** Width/height hints for next/image when icon is a URL */
   imageSize?: number;
 };
 
+function InlineLucideIcon({ name, className }: { name: string; className?: string }) {
+  const data = getIconData(lucideIcons, name);
+  if (!data) return null;
+  const svg = iconToSVG(data, { height: "1em", width: "1em" });
+  return (
+    <svg
+      className={className}
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+      dangerouslySetInnerHTML={{ __html: replaceIDs(svg.body) }}
+      {...svg.attributes}
+    />
+  );
+}
+
+function iconifySvgUrl(name: string): string {
+  const [prefix, ...rest] = name.split(":");
+  const icon = rest.join(":");
+  return `https://api.iconify.design/${encodeURIComponent(prefix)}/${encodeURIComponent(icon)}.svg`;
+}
+
 /**
  * Renders CMS icons as:
- * 1) Image URL/path (legacy home uploads / public SVGs)
- * 2) Iconify `prefix:name`
- * 3) Legacy enum keys → Lucide
+ * 1) Image URL/path
+ * 2) Offline Lucide (`lucide:*`) — sync SVG
+ * 3) Other Iconify sets via mask + currentColor (works with text-amber-500 etc.)
+ * 4) Legacy enum keys → Lucide React
  */
 export default function CmsIcon({
   icon,
@@ -92,8 +111,6 @@ export default function CmsIcon({
   const raw = icon?.trim() || "";
 
   if (isImageIconSrc(raw)) {
-    // Size via wrapper (`size-*` / `w-*`) — Image itself stays ratio-safe so Next
-    // doesn't warn about CSS overriding width/height props.
     return (
       <span className={`relative inline-block shrink-0 overflow-hidden ${className}`}>
         <Image
@@ -110,8 +127,30 @@ export default function CmsIcon({
 
   const name = resolveIconifyName(raw) ?? (fallback ? LEGACY_ICONIFY[fallback] : null);
 
-  if (name) {
-    return <Icon icon={name} className={className} aria-hidden />;
+  if (name?.startsWith("lucide:")) {
+    const lucideName = name.slice("lucide:".length);
+    const inline = <InlineLucideIcon name={lucideName} className={className} />;
+    if (inline) return inline;
+  }
+
+  if (name?.includes(":")) {
+    // Mask keeps size reserved and inherits Tailwind text-* color (no CDN flash of wrong icon).
+    return (
+      <span
+        className={`inline-block shrink-0 bg-current ${className}`}
+        style={{
+          maskImage: `url(${iconifySvgUrl(name)})`,
+          WebkitMaskImage: `url(${iconifySvgUrl(name)})`,
+          maskSize: "contain",
+          WebkitMaskSize: "contain",
+          maskRepeat: "no-repeat",
+          WebkitMaskRepeat: "no-repeat",
+          maskPosition: "center",
+          WebkitMaskPosition: "center",
+        }}
+        aria-hidden
+      />
+    );
   }
 
   if (!raw && !fallback) return null;

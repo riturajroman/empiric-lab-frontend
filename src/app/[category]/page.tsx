@@ -7,12 +7,18 @@ import CategoryMentorshipCta from "@/components/category/CategoryMentorshipCta";
 import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { getBlogLeadData } from "@/data/blog";
 import {
   getCategoryCourses,
   getCategoryPageData,
   getCourseCategorySlugs,
 } from "@/data/category";
+import { seoStructuredData, seoToMetadata } from "@/lib/seo";
+
+/** Fresh CMS on every request — admin edits must appear immediately. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type PageProps = {
   params: Promise<{ category: string }>;
@@ -28,23 +34,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = await getCategoryPageData(category);
   if (!data) return { title: "Courses | Empiric" };
 
-  const seo = data.seo;
-  const title = seo?.title?.trim() || `${data.heading} | Empiric Management Solutions`;
-  const description = seo?.description?.trim() || data.subtext;
-  const robots =
-    seo?.robotsIndex === false || seo?.robotsFollow === false
-      ? {
-          index: seo.robotsIndex !== false,
-          follow: seo.robotsFollow !== false,
-        }
-      : undefined;
-
-  return {
-    title,
-    description,
-    alternates: { canonical: seo?.canonicalUrl?.trim() || `/${data.category.slug}` },
-    robots,
-  };
+  return seoToMetadata(data.seo, {
+    title: `${data.heading} | Empiric Management Solutions`,
+    description: data.subtext,
+    canonicalPath: `/${data.category.slug}`,
+    ogType: "website",
+    imageUrl: data.heroImage || null,
+    keywords: [data.category.label, `${data.category.label} certification training`, "Empiric Management Solutions"],
+  });
 }
 
 export default async function CategoryPage({ params }: PageProps) {
@@ -62,9 +59,11 @@ export default async function CategoryPage({ params }: PageProps) {
     heading: pageData.lead.heading,
     stats: pageData.lead.stats,
   };
+  const customJsonLd = seoStructuredData(pageData.seo);
 
   return (
     <>
+      {customJsonLd ? <JsonLd data={customJsonLd} /> : null}
       <Header />
       <main className="flex-1 bg-[#F8F9FB]">
         <CategoryHeroSection data={pageData} />

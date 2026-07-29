@@ -8,16 +8,17 @@ import CourseExploreSection from "@/components/courses/CourseExploreSection";
 import CourseHeroSection from "@/components/courses/CourseHeroSection";
 import CourseHighlightsSection from "@/components/courses/CourseHighlightsSection";
 import CourseNextStepSection from "@/components/courses/CourseNextStepSection";
-import {
-  getAllCourseParams,
-  getCourseInCategory,
-  isCourseCategorySlug,
-} from "@/data/category";
+import { getAllCourseParams, isCourseCategorySlug } from "@/data/category";
 import { getCourseCmsBundle } from "@/data/courseCms";
-import { getCourseIdentity, resolveCourseSlug } from "@/data/courseIdentity";
+import { resolveCourseSlug } from "@/data/courseIdentity";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { seoStructuredData, seoToMetadata } from "@/lib/seo";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in").replace(/\/$/, "");
+
+/** Fresh CMS on every request — admin edits must appear immediately. */
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type PageProps = {
   params: Promise<{ category: string; course: string }>;
@@ -29,77 +30,69 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category, course: courseSlug } = await params;
-  const identity = getCourseIdentity(courseSlug);
-  const course = await getCourseInCategory(category, courseSlug);
-  if (!course || !identity) {
+  const canonicalSlug = resolveCourseSlug(courseSlug);
+  const bundle = await getCourseCmsBundle(category, canonicalSlug);
+  if (!bundle) {
     return {
       title: "Course | Empiric Management Solutions",
       description: "Explore Empiric certification training courses.",
     };
   }
 
-  const bundle = await getCourseCmsBundle(course.slug);
-  const content = bundle?.page ?? null;
-  const seoDescription = bundle?.seoDescription ?? identity.seoDescription;
-  const certificateImage = bundle?.certificateImage ?? identity.certificateImage;
-  const certificateImageAlt = bundle?.certificateImageAlt ?? identity.certificateImageAlt;
+  const content = bundle.page;
+  const title = content.title || canonicalSlug;
+  const seoDescription =
+    bundle.seo?.description?.trim() ||
+    bundle.seoDescription ||
+    content.description ||
+    "Explore Empiric certification training courses.";
 
-  return {
-    title: `${identity.title} | Empiric Management Solutions`,
+  return seoToMetadata(bundle.seo, {
+    title: `${title} | Empiric Management Solutions`,
     description: seoDescription,
-    alternates: {
-      canonical: `/${identity.category}/${identity.slug}`,
-    },
-    openGraph: {
-      title: identity.title,
-      description: seoDescription,
-      url: `/${identity.category}/${identity.slug}`,
-      type: "website",
-      images: [{ url: certificateImage, alt: certificateImageAlt }],
-    },
+    canonicalPath: `/${category}/${canonicalSlug}`,
+    ogType: "website",
+    imageUrl: bundle.seo?.ogImageUrl || bundle.certificateImage,
     keywords: [
-      identity.title,
-      content?.credential,
-      `${identity.category} certification training`,
+      title,
+      content.credential,
+      `${category} certification training`,
       "Empiric Management Solutions",
     ].filter(Boolean) as string[],
-  };
+  });
 }
 
 export default async function CourseInnerPage({ params }: PageProps) {
   const { category, course: courseSlug } = await params;
   if (!isCourseCategorySlug(category)) notFound();
 
-  const identity = getCourseIdentity(courseSlug);
-  if (!identity || identity.category !== category) notFound();
-
   const canonicalSlug = resolveCourseSlug(courseSlug);
   if (courseSlug !== canonicalSlug) {
     redirect(`/${category}/${canonicalSlug}`);
   }
 
-  const course = await getCourseInCategory(category, canonicalSlug);
-  if (!course) notFound();
+  const bundle = await getCourseCmsBundle(category, canonicalSlug);
+  if (!bundle?.page?.title) notFound();
 
-  const bundle = await getCourseCmsBundle(course.slug);
-  const content = bundle?.page ?? null;
-  const offer = bundle?.offer;
-  const seoDescription = bundle?.seoDescription ?? identity.seoDescription;
-  const pageUrl = `${SITE_URL}/${category}/${course.slug}`;
+  const content = bundle.page;
+  const offer = bundle.offer;
+  const seoDescription =
+    bundle.seo?.description?.trim() || bundle.seoDescription || content.description;
+  const pageUrl = `${SITE_URL}/${category}/${canonicalSlug}`;
+  const title = content.title;
+  const customJsonLd = seoStructuredData(bundle.seo);
 
-  // Course + FAQPage schema (plan Section 8A) — built from the exact same
-  // `content`/`offer` data already powering the visible sections below.
   const courseJsonLd = {
     "@context": "https://schema.org",
     "@type": "Course",
-    name: identity.title,
+    name: title,
     description: seoDescription,
     url: pageUrl,
     provider: { "@type": "Organization", name: "Empiric Management Solutions", sameAs: SITE_URL },
     ...(offer?.price ? { offers: { "@type": "Offer", price: offer.price, priceCurrency: "INR", url: pageUrl } } : {}),
   };
   const faqJsonLd =
-    content && content.faqs.length > 0
+    content.faqs.length > 0
       ? {
           "@context": "https://schema.org",
           "@type": "FAQPage",
@@ -113,19 +106,20 @@ export default async function CourseInnerPage({ params }: PageProps) {
 
   return (
     <>
+      {customJsonLd ? <JsonLd data={customJsonLd} /> : null}
       <JsonLd data={courseJsonLd} />
       {faqJsonLd ? <JsonLd data={faqJsonLd} /> : null}
       <Header />
       <main className="flex-1">
         <CourseHeroSection
           category={category}
-          courseLabel={course.title}
-          courseSlug={course.slug}
+          courseLabel={title}
+          courseSlug={canonicalSlug}
         />
-        <CourseHighlightsSection courseSlug={course.slug} />
-        <CourseBodySection courseSlug={course.slug} />
-        <CourseNextStepSection courseSlug={course.slug} />
-        <CourseExploreSection />
+        <CourseHighlightsSection category={category} courseSlug={canonicalSlug} />
+        <CourseBodySection category={category} courseSlug={canonicalSlug} />
+        <CourseNextStepSection category={category} courseSlug={canonicalSlug} />
+        <CourseExploreSection excludeCategory={category} />
       </main>
       <Footer />
       <ContactBar />

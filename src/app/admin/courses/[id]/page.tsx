@@ -12,6 +12,8 @@ import {
 import { Button, Card, Field, Input, PageHeader, Select, Spinner, Textarea } from "@/components/admin/ui";
 import { ContentActions } from "@/components/admin/ContentActions";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
+import { IconPickerField } from "@/components/admin/IconPickerField";
+import { SeoPanel } from "@/components/admin/SeoPanel";
 import {
   AboutItemsEditor,
   CourseInfoItemsEditor,
@@ -36,6 +38,10 @@ import {
   type CourseCmsPayload,
 } from "@/data/courseCmsPayload";
 import {
+  DEFAULT_COURSE_LISTING_CARD,
+  type CourseListingCard,
+} from "@/data/courseListingCard";
+import {
   COURSE_HERO_ADMIN_SECTIONS,
   courseTitleGap,
   type CourseHeroAdminSectionId,
@@ -45,6 +51,7 @@ import type { CoursePageContent } from "@/data/courseContentBySlug";
 import type { CourseOffer } from "@/data/courseOffers";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { bustCmsCache } from "@/lib/cms-revalidate";
 
 type TabKey =
   | "identity"
@@ -58,7 +65,8 @@ type TabKey =
   | "exam"
   | "test"
   | "faq"
-  | "cta";
+  | "cta"
+  | "seo";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "identity", label: "Identity" },
@@ -73,6 +81,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "test", label: "Practice Test" },
   { key: "faq", label: "FAQs" },
   { key: "cta", label: "Next Step CTA" },
+  { key: "seo", label: "SEO" },
 ];
 
 const PAGE_CATEGORIES: CoursePageContent["category"][] = ["safe", "pmi", "kanban", "agile"];
@@ -179,6 +188,20 @@ export default function AdminCourseEditorPage() {
     }));
   }
 
+  function patchListingCard(patch: Partial<CourseListingCard>) {
+    setCms((cms) => ({
+      ...cms,
+      listingCard: {
+        ...cms.listingCard,
+        ...patch,
+        assured: { ...cms.listingCard.assured, ...(patch.assured ?? {}) },
+        date: { ...cms.listingCard.date, ...(patch.date ?? {}) },
+        bonus: { ...cms.listingCard.bonus, ...(patch.bonus ?? {}) },
+        duration: { ...cms.listingCard.duration, ...(patch.duration ?? {}) },
+      },
+    }));
+  }
+
   function syncPrice(price: number | null, originalPrice: number | null) {
     setItem((prev) => {
       const cms = readCms(prev);
@@ -226,6 +249,13 @@ export default function AdminCourseEditorPage() {
           originalPrice: toNum(item.originalPrice) ?? cms.offer.originalPrice,
         },
         hero: cms.hero,
+        // Explicit — must persist Identity listing-card icons/labels (stars, bonus, etc.).
+        listingCard: cms.listingCard,
+        certificateImage: cms.certificateImage,
+        certificateImageAlt: cms.certificateImageAlt,
+        certificateCtaLabel: cms.certificateCtaLabel,
+        certificateShareTitle: cms.certificateShareTitle,
+        certificateShareMessage: cms.certificateShareMessage,
         seoDescription: cms.seoDescription,
       };
 
@@ -244,6 +274,7 @@ export default function AdminCourseEditorPage() {
 
       if (isNew) {
         const created = await adminCourses.create(payload);
+        bustCmsCache();
         toast.success("Course created.");
         router.replace(`/admin/courses/${created.id}`);
       } else {
@@ -259,6 +290,7 @@ export default function AdminCourseEditorPage() {
           rating: toNum(updated.rating),
           contentJson: nextCms,
         });
+        bustCmsCache();
         toast.success("Saved.");
       }
     } catch (err) {
@@ -387,7 +419,10 @@ export default function AdminCourseEditorPage() {
                 <option value="ARCHIVED">Archived</option>
               </Select>
             </Field>
-            <Field label="Training duration" hint="Listing card label (e.g. 2 Days Training).">
+            <Field
+              label="Training duration (fallback)"
+              hint="Used only if Highlights → At a Glance has no “duration” row."
+            >
               <Input
                 value={(item.trainingDuration as string) ?? ""}
                 onChange={(e) => setItem((p) => ({ ...p, trainingDuration: e.target.value }))}
@@ -395,7 +430,7 @@ export default function AdminCourseEditorPage() {
                 placeholder="e.g. 2 Days Training"
               />
             </Field>
-            <Field label="Rating" hint="0.0 – 5.0">
+            <Field label="Rating" hint="0.0 – 5.0 — controls how many stars show on the card">
               <Input
                 type="number"
                 step="0.1"
@@ -411,13 +446,151 @@ export default function AdminCourseEditorPage() {
                 disabled={!canManage}
               />
             </Field>
-            <Field label="Short description" className="sm:col-span-2">
-              <Textarea
-                value={(item.shortDescription as string) ?? ""}
-                onChange={(e) => setItem((p) => ({ ...p, shortDescription: e.target.value }))}
-                disabled={!canManage}
-              />
-            </Field>
+          </div>
+
+          <div className="mt-8 border-t border-slate-200 pt-6">
+            <h4 className="font-heading text-sm font-bold text-slate-900">Listing card details</h4>
+            <p className="mt-1 text-xs text-slate-500">
+              Icons + labels for home, category, and “Explore courses” cards. Same icon picker as categories.
+              Course duration text comes from Highlights → At a Glance (row id{" "}
+              <code className="rounded bg-slate-100 px-1">duration</code>).
+            </p>
+
+            <div className="mt-4 space-y-5">
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
+                <IconPickerField
+                  label="Assured results icon"
+                  value={cms.listingCard.assured.icon}
+                  disabled={!canManage}
+                  onChange={(icon) =>
+                    patchListingCard({
+                      assured: {
+                        ...cms.listingCard.assured,
+                        icon: icon || DEFAULT_COURSE_LISTING_CARD.assured.icon,
+                      },
+                    })
+                  }
+                />
+                <Field label="Assured results label">
+                  <Input
+                    value={cms.listingCard.assured.label}
+                    disabled={!canManage}
+                    placeholder={DEFAULT_COURSE_LISTING_CARD.assured.label}
+                    onChange={(e) =>
+                      patchListingCard({
+                        assured: { ...cms.listingCard.assured, label: e.target.value },
+                      })
+                    }
+                  />
+                </Field>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
+                <IconPickerField
+                  label="Date icon"
+                  value={cms.listingCard.date.icon}
+                  disabled={!canManage}
+                  onChange={(icon) =>
+                    patchListingCard({
+                      date: {
+                        ...cms.listingCard.date,
+                        icon: icon || DEFAULT_COURSE_LISTING_CARD.date.icon,
+                      },
+                    })
+                  }
+                />
+                <Field
+                  label="Date label"
+                  hint="Leave blank to auto-use the next batch start date."
+                >
+                  <Input
+                    value={cms.listingCard.date.label}
+                    disabled={!canManage}
+                    placeholder="e.g. 11 August 2026"
+                    onChange={(e) =>
+                      patchListingCard({
+                        date: { ...cms.listingCard.date, label: e.target.value },
+                      })
+                    }
+                  />
+                </Field>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
+                <IconPickerField
+                  label="Bonus icon"
+                  value={cms.listingCard.bonus.icon}
+                  disabled={!canManage}
+                  onChange={(icon) =>
+                    patchListingCard({
+                      bonus: {
+                        ...cms.listingCard.bonus,
+                        icon: icon || DEFAULT_COURSE_LISTING_CARD.bonus.icon,
+                      },
+                    })
+                  }
+                />
+                <Field label="Bonus label">
+                  <Input
+                    value={cms.listingCard.bonus.label}
+                    disabled={!canManage}
+                    placeholder={DEFAULT_COURSE_LISTING_CARD.bonus.label}
+                    onChange={(e) =>
+                      patchListingCard({
+                        bonus: { ...cms.listingCard.bonus, label: e.target.value },
+                      })
+                    }
+                  />
+                </Field>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
+                <IconPickerField
+                  label="Duration icon"
+                  value={cms.listingCard.duration.icon}
+                  disabled={!canManage}
+                  onChange={(icon) =>
+                    patchListingCard({
+                      duration: {
+                        ...cms.listingCard.duration,
+                        icon: icon || DEFAULT_COURSE_LISTING_CARD.duration.icon,
+                      },
+                    })
+                  }
+                />
+                <Field
+                  label="Duration text"
+                  hint="Auto from Highlights → At a Glance. Edit that row to change the card text."
+                >
+                  <Input
+                    value={
+                      cms.page.glanceRows.find((r) => r.id === "duration")?.value ||
+                      (item.trainingDuration as string) ||
+                      ""
+                    }
+                    disabled
+                    placeholder="Set in Highlights → At a Glance"
+                  />
+                </Field>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
+                <IconPickerField
+                  label="Star icon"
+                  value={cms.listingCard.starIcon}
+                  disabled={!canManage}
+                  onChange={(icon) =>
+                    patchListingCard({
+                      starIcon: icon || DEFAULT_COURSE_LISTING_CARD.starIcon,
+                    })
+                  }
+                />
+                <p className="self-center text-xs text-slate-500">
+                  Star count still comes from the Rating field above. Click{" "}
+                  <strong>Save changes</strong> after picking an icon — then refresh the public page.
+                </p>
+              </div>
+            </div>
           </div>
         </Card>
       ) : null}
@@ -567,6 +740,20 @@ export default function AdminCourseEditorPage() {
                   onChange={(e) => {
                     const price = e.target.value === "" ? null : Number(e.target.value);
                     syncPrice(price, toNum(item.originalPrice) ?? cms.offer.originalPrice);
+                  }}
+                />
+              </Field>
+              <Field
+                label="Compare price (₹)"
+                hint="Struck-through price on listing cards. Leave blank or ≤ sale price to hide."
+              >
+                <Input
+                  type="number"
+                  value={toNum(item.originalPrice) ?? cms.offer.originalPrice ?? ""}
+                  disabled={!canManage}
+                  onChange={(e) => {
+                    const originalPrice = e.target.value === "" ? null : Number(e.target.value);
+                    syncPrice(toNum(item.price) ?? cms.offer.price, originalPrice);
                   }}
                 />
               </Field>
@@ -1277,7 +1464,15 @@ export default function AdminCourseEditorPage() {
         </Card>
       ) : null}
 
-      {canManage ? (
+      {tab === "seo" ? (
+        <SeoPanel
+          entityType="Course"
+          entityId={isNew ? null : ((item.id as string) ?? null)}
+          pageHint="Applies to the public course page at /{category}/{slug} — search title, description, keywords, Open Graph, Twitter, robots, and optional JSON-LD."
+        />
+      ) : null}
+
+      {canManage && tab !== "seo" ? (
         <div className="mt-6">
           <Button loading={saving} onClick={handleSave}>
             {isNew ? "Create course" : "Save changes"}

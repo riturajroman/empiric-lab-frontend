@@ -576,64 +576,8 @@ export const COURSE_CONTENT_BY_SLUG: Record<string, CoursePageContent> = {
     nextStepImage: "https://d8woh22woc6bf.cloudfront.net/courses/9a0c964c-2369-4fe2-8cf5-e776d3f4de41-original.webp",
     nextStepImageAlt: "Course advisor ready to help you enroll",
     nextStepHighlight: "SBK",
-  },
-  "agile-coaching-icp-acc-certification-training": {
-    slug: "agile-coaching-icp-acc-certification-training",
-    category: "agile",
-    isSafe: false,
-    title: "Agile Coaching (ICP-ACC) Certification Training",
-    shortTitle: "ICP-ACC Certification Training",
-    badge: "OFFICIAL ICAGILE CERTIFICATION COURSE",
-    titleBefore: "Agile Coaching ",
-    titleHighlight: "(ICP-ACC)",
-    titleAfter: " Certification Training",
-    description: "Develop the professional coaching, facilitation, mentoring, and leadership skills needed to coach Agile teams toward high performance with the globally recognized ICAgile Certified Professional – Agile Coaching (ICP-ACC) certification.",
-    duration: "3 Days",
-    credential: "ICP-ACC",
-    heroBullets: ["3-Day (21-Hour) Live Instructor-Led ICP-ACC Training", "Globally Recognized ICAgile Agile Coaching Certification", "No Certification Exam – Certification Awarded Upon Successful Course Completion", "Hands-on Coaching Practice with Real-World Scenarios"],
-    pricingFeatures: [{"id": "workbook", "icon": "book", "tone": "purple", "label": "Official ICAgile® learning materials and activities"}, {"id": "practice", "icon": "users", "tone": "orange", "label": "Hands-on coaching practice with expert facilitator guidance"}, {"id": "pathway", "icon": "shield", "tone": "teal", "label": "Globally recognized ICP-ACC certification upon successful completion"}],
-    partnerTitle: "ICAgile Authorized Partner",
-    partnerDescription: "Delivered by ICAgile authorized facilitators.",
-    highlightBadge: "ICP-ACC Certification Training",
-    highlightHeading: "Course Highlights",
-    highlightItems: [{"id": "h1", "icon": "headset", "text": "21-hour live instructor-led ICAgile accredited training"}, {"id": "h2", "icon": "box", "text": "Latest ICAgile Agile Coaching learning outcomes"}, {"id": "h3", "icon": "compass", "text": "Experiential learning with coaching simulations"}, {"id": "h4", "icon": "headphones", "text": "Real coaching conversations and role-play exercises"}, {"id": "h5", "icon": "guide", "text": "Professional coaching, facilitation, mentoring, and teaching practices"}, {"id": "h6", "icon": "swap", "text": "AI-assisted coaching, retrospectives, and facilitation techniques"}],
-    glanceTitle: "ICAgile ICP-ACC Certification at a Glance",
-    glanceCtaLabel: "Download Curriculum",
-    glanceRows: [{"id": "duration", "label": "Course duration", "value": "3 Days / 24 Hours"}, {"id": "certification", "label": "Certification", "value": "ICAgile Certified Professional – Agile Coaching (ICP-ACC)"}, {"id": "exam-format", "label": "Assessment", "value": "Trainer-Based Assessment (No Final Exam)"}, {"id": "passing-score", "label": "Certification requirement", "value": "Successful Course Completion"}, {"id": "prerequisites", "label": "Prerequisites", "value": "ICP Certification Recommended (Not Mandatory)"}, {"id": "renewal", "label": "Credential renewal", "value": "Lifetime Certification (No Renewal Required)"}],
-    overviewBadge: "Course Overview",
-    overviewTitle: "AI-Empowered ICP-ACC Course Overview",
-    overviewDescription: "The AI-Empowered ICAgile Certified Professional – Agile Coaching (ICP-ACC) course helps Agile practitioners transition from facilitating Agile ceremonies to becoming professional Agile Coaches. Participants develop coaching competencies including active listening, powerful questioning, coaching presence, mentoring, facilitation, conflict resolution, and team development.",
-    overviewFeatures: [{"id": "f1", "icon": "check", "label": "Develop the Agile Coaching mindset"}, {"id": "f2", "icon": "check", "label": "Build coaching presence and emotional intelligence"}, {"id": "f3", "icon": "check", "label": "Master active listening and powerful questioning"}, {"id": "f4", "icon": "check", "label": "Conduct effective one-on-one coaching conversations"}, {"id": "f5", "icon": "check", "label": "Coach Agile teams toward high performance"}],
-    curriculumTitle: "AI-Empowered ICP-ACC Course Curriculum",
-    curriculumDownloadLabel: "Download Curriculum",
-    batchesBadge: "Batch Schedule",
-    batchesTitle: "Running Batches",
-    modules: [{"id": "mod-01", "title": "Module 01: Coaching Mindset", "content": "Develop the mindset and behaviors of an effective Agile Coach."}, {"id": "mod-02", "title": "Module 02: Professional Coaching Skills", "content": "Master listening, questioning, coaching agreements, and feedback."}, {"id": "mod-03", "title": "Module 03: Team Facilitation", "content": "Facilitate Agile events and collaborative workshops with confidence."}, {"id": "mod-04", "title": "Module 04: High-Performing Teams", "content": "Coach teams toward self-organization, accountability, and continuous improvement."}, {"id": "mod-05", "title": "Module 05: Leadership Coaching", "content": "Support Agile leaders and organizational transformation."}, {"id": "mod-06", "title": "Module 06: AI-Powered Coaching", "content": "Leverage AI tools to enhance coaching conversations, retrospectives, facilitation, and continuous learning."}],
-    aboutBadge: "About Certification",
-    aboutTitle: "About the Course",
-    aboutItems: [{"id": "c1", "title": "Coaching Mindset", "content": "Develop the mindset and behaviors of an effective Agile Coach."}, {"id": "c2", "title": "Professional Coaching Skills", "content": "Master listening, questioning, coaching agreements, and feedback."}, {"id": "c3", "title": "Team Facilitation", "content": "Facilitate Agile events and collaborative workshops with confidence."}, {"id": "c4", "title": "High-Performing Teams", "content": "Coach teams toward self-organization, accountability, and continuous improvement."}, {"id": "c5", "title": "Leadership Coaching", "content": "Support Agile leaders and organizational transformation."}, {"id": "c6", "title": "AI-Powered Coaching", "content": "Leverage AI tools to enhance coaching conversations, retrospectives, facilitation, and continuous learning."}],
-    objectivesBadge: "Learning Objectives",
+  }
 
-    objectivesTitle: "What You Will Learn",
-    objectives: [{"id": "o1", "number": "01", "icon": "lightbulb", "title": "Coaching Mindset", "description": "Develop the mindset and behaviors of an effective Agile Coach."}, {"id": "o2", "number": "02", "icon": "network", "title": "Professional Coaching Skills", "description": "Master listening, questioning, coaching agreements, and feedback."}, {"id": "o3", "number": "03", "icon": "target", "title": "Team Facilitation", "description": "Facilitate Agile events and collaborative workshops with confidence."}, {"id": "o4", "number": "04", "icon": "sparkles", "title": "High-Performing Teams", "description": "Coach teams toward self-organization, accountability, and continuous improvement."}, {"id": "o5", "number": "05", "icon": "layers", "title": "Leadership Coaching", "description": "Support Agile leaders and organizational transformation."}, {"id": "o6", "number": "06", "icon": "badge", "title": "AI-Powered Coaching", "description": "Leverage AI tools to enhance coaching conversations, retrospectives, facilitation, and continuous learning."}],
-    examGuide: { badge: "Exam Guide", title: "ICP-ACC Certification Completion Guide", description: "Understand the experiential learning format and how ICAgile awards the ICP-ACC credential.", stats: [{"id": "format", "label": "FORMAT", "value": "Activity-Based Learning", "hint": "Coaching practice and group activities"}, {"id": "delivery", "label": "DELIVERY", "value": "Live Virtual or Classroom", "hint": "ICAgile Authorized Training Partner"}, {"id": "attempts", "label": "DURATION", "value": "2–3 Days (21 Hours)", "hint": "Complete all learning objectives"}, {"id": "renewal", "label": "CERTIFICATION", "value": "ICAgile ICP-ACC", "hint": "No certification exam required"}] },
-    test: {"title": "ICAgile Certified Professional – Agile Coaching (ICP-ACC) Certification Training", "enrolledLabel": "300+ Agile Coaches Enrolled This Month", "enrolledExtra": "+21", "domains": [{"id": "d1", "icon": "shield", "title": "Agile Coaching Fundamentals", "subtitle": "Build the coaching mindset and develop skills to guide Agile teams toward continuous improvement."}, {"id": "d2", "icon": "train", "title": "Facilitation & Team Collaboration", "subtitle": "Master powerful facilitation techniques, conflict resolution, and team engagement practices."}, {"id": "d3", "icon": "calendar", "title": "Coaching for High Performance", "subtitle": "Learn mentoring, coaching conversations, and strategies for self-organizing teams."}], "mockTestsLabel": "4 Mock Tests", "durationLabel": "15 Mins", "marksLabel": "80 Marks", "ctaLabel": "Start Learning Now"},
-    faqBadge: "Frequently Asked Questions",
-
-    faqTitle: "ICP-ACC Certification Training FAQs",
-    faqs: [{"id": "faq-1", "question": "What is ICP-ACC?", "answer": "ICAgile Certified Professional – Agile Coaching (ICP-ACC) is a globally recognized Agile coaching certification focused on professional coaching skills and Agile team coaching. (ICAgile)"}, {"id": "faq-2", "question": "Who should attend?", "answer": "Scrum Masters Agile Coaches Delivery Managers Team Leads Project Managers Engineering Managers Product Managers Agile Consultants Transformation Leaders"}, {"id": "faq-3", "question": "What are the prerequisites?", "answer": "A basic understanding of Agile principles and Scrum is recommended."}, {"id": "faq-4", "question": "How long is the course?", "answer": "21 hours (typically delivered over 3 days or multiple live sessions). (ICAgile)"}, {"id": "faq-5", "question": "Is there a certification exam?", "answer": "No. ICAgile awards the ICP-ACC certification after successful completion of all required learning outcomes in an accredited course. (ICAgile)"}, {"id": "faq-6", "question": "Will I receive an ICAgile certificate?", "answer": "Yes. Participants who successfully complete the accredited training receive the ICAgile Certified Professional – Agile Coaching (ICP-ACC) certificate. (The Agile Company)"}, {"id": "faq-7", "question": "Does the certification expire?", "answer": "ICAgile certifications are generally issued without an expiration or renewal requirement. (ICAgile)"}, {"id": "faq-8", "question": "What practical activities are included?", "answer": "Coaching conversations, role plays, facilitation exercises, peer coaching, team coaching, conflict resolution, and feedback sessions."}, {"id": "faq-9", "question": "How does AI enhance Agile coaching?", "answer": "AI can help prepare coaching sessions, generate facilitation ideas, summarize meetings, analyze retrospectives, create coaching questions, and support continuous improvement. Career Opportunities Agile Coach Scrum Master Enterprise Agile Coach Agile Transformation Consultant Delivery Manager Team Coach Agile Practice Lead Organizational Change Coach"}],
-    nextStepEyebrow: "TAKE THE NEXT STEP",
-    nextStepTitleBefore: "Ready to Prepare for Your ",
-    nextStepTitleAfter: " Certification?",
-    nextStepDescription: "",
-    nextStepPrimaryLabel: "View Upcoming Batch",
-    nextStepPrimaryHref: "#batches",
-    nextStepSecondaryLabel: "View all Schedules",
-    nextStepSecondaryHref: "#batches",
-    nextStepImage: "https://d8woh22woc6bf.cloudfront.net/courses/9a0c964c-2369-4fe2-8cf5-e776d3f4de41-original.webp",
-    nextStepImageAlt: "Course advisor ready to help you enroll",
-    nextStepHighlight: "ICP-ACC",
-  },
 };
 
 /** Sync static lookup — prefer `getCourseCmsBundle` / async `getCourseContentBySlug` on public pages. */
@@ -657,7 +601,11 @@ export function getCourseContentBySlugSync(slug: string): CoursePageContent | nu
 }
 
 export async function getCourseContentBySlug(slug: string): Promise<CoursePageContent | null> {
-  const { getCourseCmsBundle } = await import("@/data/courseCms");
-  const bundle = await getCourseCmsBundle(slug);
-  return bundle?.page ?? getStaticCourseContentBySlug(slug);
+  const identity = getCourseIdentity(slug);
+  if (identity) {
+    const { getCourseCmsBundle } = await import("@/data/courseCms");
+    const bundle = await getCourseCmsBundle(identity.category, identity.slug);
+    if (bundle?.page) return bundle.page;
+  }
+  return getStaticCourseContentBySlug(slug);
 }
