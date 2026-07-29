@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import InterviewAdvisorSidebar from "@/components/interview-questions/InterviewAdvisorSidebar";
 import PracticeTestRunner from "@/components/practice-exams/PracticeTestRunner";
+import CmsRichHtml from "@/components/ui/CmsRichHtml";
 import type {
   PracticeExamDetail,
   PracticeTestSeries,
@@ -30,11 +31,14 @@ export default function PracticeExamDetailBody({
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.7fr)] lg:gap-10 xl:gap-12">
           <div className="min-w-0 space-y-10 sm:space-y-12">
             {/* Overview */}
+            {data.overview.heading || data.overview.paragraphs.length > 0 ? (
             <div className="rounded-3xl border border-[#E8EEF5] bg-[#FCFBF7] p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04)] sm:p-7 lg:p-8">
+              {data.overview.heading ? (
               <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0B1B33] sm:text-3xl">
                 {data.overview.heading}
               </h2>
-              <div className="mt-5 flex flex-col gap-4">
+              ) : null}
+              <div className={`flex flex-col gap-4 ${data.overview.heading ? "mt-5" : ""}`}>
                 {data.overview.paragraphs.map((p) => (
                   <p
                     key={p.slice(0, 40)}
@@ -45,8 +49,10 @@ export default function PracticeExamDetailBody({
                 ))}
               </div>
             </div>
+            ) : null}
 
             {/* Series */}
+            {data.series.length > 0 ? (
             <div>
               <h2 className="text-center font-heading text-2xl font-bold tracking-tight text-[#0B1B33] sm:text-3xl">
                 Practice Test Series
@@ -85,10 +91,12 @@ export default function PracticeExamDetailBody({
                           </span>
                         </div>
 
+                        {series.language ? (
                         <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[#475569]">
                           <Languages className="size-4 text-primary-700" strokeWidth={2} />
                           {series.language}
                         </p>
+                        ) : null}
                       </div>
 
                       <button
@@ -103,54 +111,20 @@ export default function PracticeExamDetailBody({
                 ))}
               </ul>
             </div>
+            ) : null}
 
             {/* Exam format */}
-            <div className="rounded-3xl border border-[#E8EEF5] bg-white p-5 text-center shadow-[0_8px_28px_rgba(15,23,42,0.04)] sm:p-7 lg:p-8">
-              <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0B1B33] sm:text-3xl">
-                {data.format.heading}
-              </h2>
-              <p className="mx-auto mt-4 max-w-3xl text-base leading-7 text-[#475569] sm:text-[17px] sm:leading-8">
-                {data.format.intro}
-              </p>
-
-              <h3 className="mt-8 font-heading text-xl font-bold text-[#0B1B33] sm:text-2xl">
-                {data.format.breakdownHeading}
-              </h3>
-              <div className="mx-auto mt-3 max-w-3xl space-y-2 text-sm leading-7 text-[#64748B] sm:text-base">
-                {data.format.breakdownIntro.map((line) => (
-                  <p key={line.slice(0, 28)}>{line}</p>
-                ))}
+            {data.format.html ? (
+              <div className="rounded-3xl border border-[#E8EEF5] bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.04)] sm:p-7 lg:p-8">
+                <CmsRichHtml
+                  html={data.format.html}
+                  className="mx-auto max-w-3xl text-base leading-7 text-[#475569] sm:text-[17px] sm:leading-8 [&_h2]:text-center [&_h3]:text-center [&_table]:mx-auto [&_table]:max-w-xl"
+                />
               </div>
-
-              <div className="mx-auto mt-6 max-w-xl overflow-hidden rounded-2xl border border-[#E8EEF5]">
-                <table className="w-full text-sm sm:text-[15px]">
-                  <thead>
-                    <tr className="bg-[#FFFCF5]">
-                      <th className="border-b border-[#E8EEF5] px-4 py-3 text-center font-bold text-[#0B1B33]">
-                        Exam Section
-                      </th>
-                      <th className="border-b border-[#E8EEF5] px-4 py-3 text-center font-bold text-[#0B1B33]">
-                        Percentage of the Exam
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.format.rows.map((row) => (
-                      <tr key={row.section} className="bg-[#FFFEFB]">
-                        <td className="border-b border-[#EEF2F7] px-4 py-3 text-center font-medium text-[#334155]">
-                          {row.section}
-                        </td>
-                        <td className="border-b border-[#EEF2F7] px-4 py-3 text-center text-[#475569]">
-                          {row.percentage}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            ) : null}
 
             {/* FAQ */}
+            {data.faqs.length > 0 ? (
             <div>
               <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0B1B33] sm:text-3xl">
                 FAQ about this test
@@ -195,6 +169,7 @@ export default function PracticeExamDetailBody({
                 })}
               </ul>
             </div>
+            ) : null}
           </div>
 
           <InterviewAdvisorSidebar coupon={data.coupon} />

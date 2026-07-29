@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Clock, ListChecks } from "lucide-react";
+import CmsIcon from "@/components/ui/CmsIcon";
 import { getToneClasses } from "@/data/practice-exams";
 import type { PracticeExamCard as PracticeExamCardType } from "@/types/practice-exams";
-import { INTERVIEW_ICON_MAP } from "@/components/interview-questions/interviewIcons";
 
 export default function PracticeExamCard({
   card,
@@ -10,7 +10,6 @@ export default function PracticeExamCard({
   card: PracticeExamCardType;
 }) {
   const tone = getToneClasses(card.tone);
-  const Icon = INTERVIEW_ICON_MAP[card.icon] ?? INTERVIEW_ICON_MAP.layers;
 
   return (
     <Link
@@ -27,7 +26,7 @@ export default function PracticeExamCard({
         className="relative inline-flex size-12 items-center justify-center rounded-xl text-white shadow-[0_8px_18px_rgba(15,23,42,0.12)] sm:size-14"
         style={{ backgroundColor: tone.iconBg }}
       >
-        <Icon className="size-5 sm:size-6" strokeWidth={2} />
+        <CmsIcon icon={card.icon} className="size-5 sm:size-6" fallback="users" />
       </div>
 
       <p className={`relative mt-5 text-[11px] font-bold tracking-[0.14em] uppercase ${tone.label}`}>

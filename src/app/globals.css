@@ -177,9 +177,16 @@ body {
 }
 
 .tiptap-editor a {
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-primary-700);
   text-decoration: underline;
+}
+
+/* Brand tag — theme blue + bold (admin TipTap + public CmsRichHtml) */
+.tiptap-editor .brand-tag,
+.tiptap-editor span[data-brand-tag] {
+  font-weight: 700;
+  color: var(--color-primary-700);
 }
 
 .tiptap-editor img {

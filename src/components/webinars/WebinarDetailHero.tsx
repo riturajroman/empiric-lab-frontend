@@ -81,7 +81,7 @@ export default function WebinarDetailHero({ data }: { data: WebinarEvent }) {
           <div className="relative mx-auto w-full overflow-hidden rounded-2xl shadow-[0_24px_60px_rgba(15,23,42,0.16)]">
             <div className="relative aspect-4/5 sm:aspect-3/4">
               <Image
-                src="/webinar.jpg"
+                src={data.image || "/webinar.jpg"}
                 alt={data.title}
                 fill
                 priority

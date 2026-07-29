@@ -1,283 +1,239 @@
 /**
- * Interview questions listing + detail data.
- * Categories reuse course category catalog; cards can later come from an API.
+ * Interview questions listing + detail data — fully backend-driven
+ * (InterviewQuestionsPage + InterviewQuestionCategory + InterviewGuide rows).
+ * No marketing hardcodes: empty/minimal structural fallbacks only when the
+ * API is down, matching the reference-books / meetups CMS pattern.
  */
-import { getCategoryMeta, getCourseCategorySlugs, isCourseCategorySlug } from "@/data/category";
-import type { CourseCategorySlug } from "@/data/category";
+import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
+import type { PublicSeoMeta } from "@/lib/seo";
+import { paragraphsToHtml } from "@/components/ui/CmsRichHtml";
 import type {
   InterviewCategoryFilter,
-  InterviewCategoryTone,
   InterviewQuestionCard,
   InterviewQuestionDetail,
   InterviewQuestionsListingData,
 } from "@/types/interview-questions";
+import type { ResourcePageData } from "@/types/resource";
+import type { PageHeroStat } from "@/types/page-hero";
 
-const CATEGORY_UI: Record<
-  CourseCategorySlug,
-  Pick<InterviewCategoryFilter, "icon" | "tone">
-> = {
-  safe: { icon: "rocket", tone: "orange" },
-  pmi: { icon: "briefcase", tone: "teal" },
-  kanban: { icon: "layers", tone: "sky" },
-  agile: { icon: "zap", tone: "blue" },
+type BackendPage = {
+  id: string;
+  heroJson?: Record<string, unknown> | null;
+  ctaJson?: Record<string, unknown> | null;
+  seo?: PublicSeoMeta | null;
 };
 
-const INTERVIEW_CARDS: Omit<InterviewQuestionCard, "href">[] = [
-  {
-    id: "agile-behavioral",
-    slug: "agile-behavioral-interview-questions",
-    title: "Behavioral Interview Questions and Answers for Agile Roles",
-    categoryId: "agile",
-    categoryLabel: "Agile",
-    readTime: "25 mins",
-    questionCount: 48,
-    icon: "users",
-    tone: "blue",
-  },
-  {
-    id: "agile-methodology",
-    slug: "agile-methodology-interview-questions",
-    title: "Agile Methodology Interview Questions for 2026",
-    categoryId: "agile",
-    categoryLabel: "Agile",
-    readTime: "30 mins",
-    questionCount: 56,
-    icon: "zap",
-    tone: "blue",
-  },
-  {
-    id: "scrum-master",
-    slug: "scrum-master-interview-questions",
-    title: "Scrum Master Interview Questions and Answers",
-    categoryId: "scrum",
-    categoryLabel: "Scrum",
-    readTime: "35 mins",
-    questionCount: 64,
-    icon: "refresh",
-    tone: "sky",
-  },
-  {
-    id: "product-owner-scrum",
-    slug: "product-owner-interview-questions",
-    title: "Product Owner Interview Questions with Sample Answers",
-    categoryId: "scrum",
-    categoryLabel: "Scrum",
-    readTime: "28 mins",
-    questionCount: 42,
-    icon: "briefcase",
-    tone: "sky",
-  },
-  {
-    id: "safe-practitioner",
-    slug: "safe-practitioner-interview-questions",
-    title: "SAFe® Practitioner Interview Questions and Answers",
-    categoryId: "safe",
-    categoryLabel: "SAFe®",
-    readTime: "32 mins",
-    questionCount: 50,
-    icon: "rocket",
-    tone: "orange",
-  },
-  {
-    id: "safe-rte",
-    slug: "release-train-engineer-interview-questions",
-    title: "Release Train Engineer (RTE) Interview Questions",
-    categoryId: "safe",
-    categoryLabel: "SAFe®",
-    readTime: "40 mins",
-    questionCount: 38,
-    icon: "layers",
-    tone: "orange",
-  },
-  {
-    id: "devops-engineer",
-    slug: "devops-engineer-interview-questions",
-    title: "DevOps Engineer Interview Questions and Answers",
-    categoryId: "devops",
-    categoryLabel: "DevOps",
-    readTime: "45 mins",
-    questionCount: 72,
-    icon: "git",
-    tone: "navy",
-  },
-  {
-    id: "devops-ci-cd",
-    slug: "ci-cd-interview-questions",
-    title: "CI/CD Pipeline Interview Questions for Practitioners",
-    categoryId: "devops",
-    categoryLabel: "DevOps",
-    readTime: "30 mins",
-    questionCount: 44,
-    icon: "shield",
-    tone: "navy",
-  },
-  {
-    id: "pmp-interview",
-    slug: "project-manager-interview-questions",
-    title: "Project Manager Interview Questions and Answers",
-    categoryId: "project-management",
-    categoryLabel: "Project Management",
-    readTime: "35 mins",
-    questionCount: 60,
-    icon: "briefcase",
-    tone: "teal",
-  },
-  {
-    id: "cloud-aws",
-    slug: "cloud-engineer-interview-questions",
-    title: "Cloud Engineer Interview Questions for 2026",
-    categoryId: "cloud",
-    categoryLabel: "Cloud",
-    readTime: "38 mins",
-    questionCount: 55,
-    icon: "cloud",
-    tone: "slate",
-  },
-  {
-    id: "cloud-security",
-    slug: "cloud-security-interview-questions",
-    title: "Cloud Security Interview Questions and Answers",
-    categoryId: "cloud",
-    categoryLabel: "Cloud",
-    readTime: "33 mins",
-    questionCount: 40,
-    icon: "shield",
-    tone: "slate",
-  },
-  {
-    id: "agile-coach",
-    slug: "agile-coach-interview-questions",
-    title: "Agile Coach Interview Questions with Expert Answers",
-    categoryId: "agile",
-    categoryLabel: "Agile",
-    readTime: "30 mins",
-    questionCount: 36,
-    icon: "users",
-    tone: "blue",
-  },
-];
+type BackendCategory = {
+  id: string;
+  slug: string;
+  label: string;
+  iconKey?: string | null;
+  tone?: string | null;
+};
 
-function withHref(card: Omit<InterviewQuestionCard, "href">): InterviewQuestionCard {
+type BackendQaItem = { id: string; question: string; answer: string; level: string };
+
+type BackendGuide = {
+  id: string;
+  slug: string;
+  title: string;
+  categoryId?: string | null;
+  categoryLabel?: string | null;
+  category?: BackendCategory | null;
+  description?: string | null;
+  readTime?: string | null;
+  questionCount?: number;
+  heroImageUrl?: string | null;
+  heroImageAlt?: string | null;
+  iconKey?: string | null;
+  tone?: string | null;
+  introductionJson?: {
+    heading?: string;
+    html?: string;
+    paragraphs?: string[];
+    beginnerHeading?: string;
+    advancedHeading?: string;
+    viewMoreLabel?: string;
+  } | null;
+  longDescriptionJson?: {
+    heading?: string;
+    subheading?: string;
+    preview?: string;
+    more?: string;
+  } | null;
+  couponJson?: { discountLabel?: string; code?: string; expiresLabel?: string } | null;
+  beginner?: BackendQaItem[];
+  advanced?: BackendQaItem[];
+};
+
+function asObj(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+}
+
+function str(obj: Record<string, unknown>, key: string, fallback = ""): string {
+  const v = obj[key];
+  return typeof v === "string" && v ? v : fallback;
+}
+
+function mapCard(guide: BackendGuide): InterviewQuestionCard {
+  const category = guide.category;
   return {
-    ...card,
-    href: `/resources/interview-questions/${card.slug}`,
+    id: guide.id,
+    slug: guide.slug,
+    title: guide.title,
+    categoryId: category?.id ?? guide.categoryId ?? "uncategorized",
+    categoryLabel: category?.label ?? guide.categoryLabel ?? "",
+    readTime: guide.readTime ?? "",
+    questionCount: guide.questionCount ?? 0,
+    href: `/resources/interview-questions/${guide.slug}`,
+    icon: guide.iconKey || category?.iconKey || "lucide:layers",
+    tone: guide.tone || category?.tone || "blue",
+  };
+}
+
+export async function getInterviewQuestionsPage(): Promise<BackendPage | null> {
+  return getBackendJson<BackendPage>("/resources/interview-questions/page");
+}
+
+export async function getInterviewQuestionsHeroData(): Promise<ResourcePageData | null> {
+  const page = await getInterviewQuestionsPage();
+  if (!page) return null;
+
+  const hero = asObj(page.heroJson);
+  const enrolled = asObj(hero.enrolled);
+  const avatars = Array.isArray(enrolled.avatars)
+    ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
+    : [];
+  const features = Array.isArray(hero.features)
+    ? (hero.features as { id?: string; label?: string }[])
+        .filter((f) => f && typeof f.label === "string")
+        .map((f, i) => ({ id: f.id || `feature-${i}`, label: f.label as string }))
+    : [];
+  const stats = Array.isArray(hero.stats)
+    ? (hero.stats as Record<string, unknown>[])
+        .filter((s) => s && typeof s === "object")
+        .map(
+          (s, i): PageHeroStat => ({
+            id: typeof s.id === "string" ? s.id : `stat-${i}`,
+            value: typeof s.value === "string" ? s.value : "",
+            label: typeof s.label === "string" ? s.label : "",
+            icon: typeof s.icon === "string" ? s.icon : "lucide:user",
+            tone: (["green", "amber", "pink", "blue"].includes(String(s.tone)) ? s.tone : "blue") as PageHeroStat["tone"],
+          }),
+        )
+    : [];
+
+  const primary = asObj(hero.primaryCta);
+  const secondary = asObj(hero.secondaryCta);
+
+  return {
+    resource: {
+      id: "interview-questions",
+      slug: "interview-questions",
+      label: "Interview Questions",
+      description: str(hero, "subtext"),
+    },
+    breadcrumbs: [
+      { id: "home", label: "Home", href: "/", isHome: true },
+      { id: "resources", label: "Resources", href: "/resources" },
+      { id: "current", label: "Interview Questions" },
+    ],
+    heading: str(hero, "heading"),
+    subtext: str(hero, "subtext"),
+    enrolled: {
+      avatars,
+      label: str(enrolled, "label"),
+    },
+    features,
+    primaryCta: {
+      label: str(primary, "label"),
+      href: str(primary, "href"),
+    },
+    secondaryCta: {
+      label: str(secondary, "label"),
+      href: str(secondary, "href"),
+    },
+    heroImage: str(hero, "heroImage"),
+    heroImageAlt: str(hero, "heroImageAlt"),
+    stats,
   };
 }
 
 export async function getInterviewQuestionsListingData(): Promise<InterviewQuestionsListingData> {
-  const slugs = await getCourseCategorySlugs();
-  const cards = INTERVIEW_CARDS.map(withHref);
+  const [page, categories, guides] = await Promise.all([
+    getInterviewQuestionsPage(),
+    getBackendJson<BackendCategory[]>("/resources/interview-questions/categories"),
+    getBackendJsonList<BackendGuide>("/resources/interview-questions"),
+  ]);
 
-  const categories: InterviewCategoryFilter[] = [
-    {
-      id: "all",
-      slug: "all",
-      label: "All Categories",
-      count: cards.length,
-      icon: "layers",
-      tone: "blue",
+  const cards = (guides?.items ?? []).map(mapCard);
+  const cats = categories ?? [];
+  const cta = asObj(page?.ctaJson);
+
+  const categoryItems: InterviewCategoryFilter[] = cats
+    .map((cat) => ({
+      id: cat.id,
+      slug: cat.slug,
+      label: cat.label,
+      count: cards.filter((c) => c.categoryId === cat.id).length,
+      icon: cat.iconKey || "lucide:layers",
+      tone: cat.tone || "blue",
+    }))
+    .filter((c) => c.count > 0);
+
+  return {
+    categories: [
+      {
+        id: "all",
+        slug: "all",
+        label: "All Categories",
+        count: cards.length,
+        icon: "lucide:layers",
+        tone: "blue",
+      },
+      ...categoryItems,
+    ],
+    cards,
+    cta: {
+      eyebrow: str(cta, "eyebrow"),
+      heading: str(cta, "heading"),
+      ctaLabel: str(cta, "ctaLabel"),
+      ctaHref: str(cta, "ctaHref"),
+      image: str(cta, "image"),
+      imageAlt: str(cta, "imageAlt"),
     },
-  ];
-
-  for (const slug of slugs) {
-    const meta = await getCategoryMeta(slug);
-    if (!meta) continue;
-    if (!isCourseCategorySlug(slug)) continue;
-    const ui = CATEGORY_UI[slug];
-    categories.push({
-      id: meta.id,
-      slug: meta.slug,
-      label: meta.label,
-      count: cards.filter((c) => c.categoryId === meta.id).length,
-      icon: ui.icon,
-      tone: ui.tone,
-    });
-  }
-
-  return { categories, cards };
+    seo: page?.seo ?? null,
+  };
 }
 
 export async function getInterviewQuestionSlugs(): Promise<string[]> {
-  return INTERVIEW_CARDS.map((c) => c.slug);
+  const guides = await getBackendJsonList<BackendGuide>("/resources/interview-questions");
+  return (guides?.items ?? []).map((g) => g.slug);
 }
 
 export async function getInterviewQuestionBySlug(
   slug: string,
 ): Promise<InterviewQuestionDetail | null> {
-  const card = INTERVIEW_CARDS.find((c) => c.slug === slug);
-  if (!card) return null;
+  const [guide, page] = await Promise.all([
+    getBackendJson<BackendGuide>(`/resources/interview-questions/${slug}`),
+    getInterviewQuestionsPage(),
+  ]);
+  if (!guide) return null;
 
-  const full = withHref(card);
-  const label = card.categoryLabel;
+  const card = mapCard(guide);
+  const intro = guide.introductionJson ?? {};
+  const long = guide.longDescriptionJson ?? {};
+  const coupon = guide.couponJson ?? {};
+  const cta = asObj(page?.ctaJson);
 
-  const beginner = [
-    {
-      id: "b1",
-      question: `Do you prefer working in a team or independently in a ${label} role?`,
-      answer: `Both matter. Share a balanced answer: you collaborate well with cross-functional partners, communicate openly, and can also own tasks independently when needed. Give one short example of teamwork and one of individual ownership, then connect both to delivering ${label} outcomes.`,
-    },
-    {
-      id: "b2",
-      question: `What makes a strong ${label} professional in today’s market?`,
-      answer:
-        "Strong candidates combine framework knowledge with real delivery experience, clear communication, and the ability to adapt practices to team and business context — not just textbook definitions.",
-    },
-    {
-      id: "b3",
-      question: `How do you measure success in a ${label} role?`,
-      answer:
-        "Success is measured through outcomes: predictable delivery, quality, stakeholder trust, continuous improvement, and sustainable team performance — not activity alone.",
-    },
-    {
-      id: "b4",
-      question: "Describe a challenge you faced and how you resolved it.",
-      answer:
-        "Use a concise STAR structure: situation, task, action, and result. Emphasize collaboration, trade-offs, and measurable impact so interviewers can follow your decision-making.",
-    },
-    {
-      id: "b5",
-      question: `How do you stay updated with ${label} practices?`,
-      answer:
-        "Mention practical habits: communities of practice, certification refreshers, retrospectives, reading case studies, and applying one improvement at a time with your team.",
-    },
-  ];
-
-  const advanced = [
-    {
-      id: "a1",
-      question: `How would you scale ${label} practices across multiple teams?`,
-      answer:
-        "Discuss alignment on outcomes, shared cadences, clear ownership, dependency management, and coaching over process policing. Show how you balance autonomy with enterprise visibility.",
-    },
-    {
-      id: "a2",
-      question: `Tell us about a time you influenced stakeholders without formal authority.`,
-      answer:
-        "Focus on listening, framing value in business terms, data-backed recommendations, and co-creating a path forward. Highlight trust-building and measurable results.",
-    },
-    {
-      id: "a3",
-      question: `How do you handle conflicting priorities in a ${label} delivery environment?`,
-      answer:
-        "Explain prioritization frameworks, transparent trade-offs, risk communication, and negotiating scope/time/quality with stakeholders while protecting team sustainability.",
-    },
-    {
-      id: "a4",
-      question: "What metrics would you introduce to improve predictability?",
-      answer:
-        "Talk about flow metrics (cycle time, throughput, WIP), forecast quality, defect escape rate, and qualitative signals from retros — then how you’d act on them.",
-    },
-    {
-      id: "a5",
-      question: `Describe how you coach a struggling ${label} team.`,
-      answer:
-        "Start with diagnosis (people, process, product, tech), set a safe environment, pick one high-leverage improvement, coach through practice, and track progress over 2–3 iterations.",
-    },
-  ];
+  const introHtml =
+    typeof intro.html === "string" && intro.html.trim()
+      ? intro.html
+      : paragraphsToHtml(Array.isArray(intro.paragraphs) ? intro.paragraphs : []);
 
   return {
-    ...full,
-    description: `Prepare for your next ${label} interview with curated questions, practical answers, and role-focused talking points.`,
+    ...card,
+    description: guide.description ?? "",
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
       { id: "resources", label: "Resources", href: "/resources" },
@@ -288,29 +244,38 @@ export async function getInterviewQuestionBySlug(
       },
       { id: "current", label: card.title },
     ],
-    heroImage: "/images/course-detail/hero-course-inner.webp",
-    heroImageAlt: `${label} interview preparation`,
+    heroImage: guide.heroImageUrl ?? "",
+    heroImageAlt: guide.heroImageAlt ?? "",
     introduction: {
-      heading: "Introduction",
-      paragraphs: [
-        `Behavioral and role-based interview questions help employers understand how you think, collaborate, and deliver in real ${label} environments. Preparing structured answers builds confidence and clarity under pressure.`,
-        `Use this guide to practice foundational and advanced prompts. Each answer is designed to help you communicate impact, judgment, and practical experience — so you stand out in your next interview.`,
-      ],
+      heading: intro.heading ?? "",
+      html: introHtml,
     },
     longDescription: {
-      heading: "Description",
-      subheading: "How to Prepare for a Behavioral Interview?",
-      preview:
-        "A candidate should remember that there are only sometimes when there is a correct answer to behavioral questions. As the sole purpose of these questions is to understand an interviewee's personality traits, your answer must be completely honest and far from being fabricated. Avoid sounding scripted, and present real-life instances to give the interviewer an accurate idea of how you think and anticipate. Your responses will serve as a standard for your future performance.",
-      more: `For ${label} interviews, prepare 4–6 STAR stories covering teamwork, conflict, delivery under pressure, stakeholder management, and continuous improvement. Keep each answer concise (60–90 seconds), quantify impact where possible, and end with what you learned. Practice out loud so your delivery feels natural — confident, not rehearsed.`,
+      heading: long.heading ?? "",
+      subheading: long.subheading ?? "",
+      preview: long.preview ?? "",
+      more: long.more ?? "",
     },
     qaTitle: card.title,
-    beginner,
-    advanced,
+    qaSection: {
+      beginnerHeading: intro.beginnerHeading?.trim() || "",
+      advancedHeading: intro.advancedHeading?.trim() || "",
+      viewMoreLabel: intro.viewMoreLabel?.trim() || "",
+    },
+    beginner: (guide.beginner ?? []).map((q) => ({ id: q.id, question: q.question, answer: q.answer })),
+    advanced: (guide.advanced ?? []).map((q) => ({ id: q.id, question: q.question, answer: q.answer })),
     coupon: {
-      discountLabel: "10% OFF",
-      code: "SKILL10",
-      expiresLabel: "Coupon Expires 27/07",
+      discountLabel: coupon.discountLabel ?? "",
+      code: coupon.code ?? "",
+      expiresLabel: coupon.expiresLabel ?? "",
+    },
+    cta: {
+      eyebrow: str(cta, "eyebrow"),
+      heading: str(cta, "heading"),
+      ctaLabel: str(cta, "ctaLabel"),
+      ctaHref: str(cta, "ctaHref"),
+      image: str(cta, "image"),
+      imageAlt: str(cta, "imageAlt"),
     },
   };
 }

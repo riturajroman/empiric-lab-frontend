@@ -1,12 +1,14 @@
 import type { BreadcrumbItem } from "@/types/breadcrumb";
-import type { InterviewCategoryTone } from "@/types/interview-questions";
-import type { InterviewCoupon } from "@/types/interview-questions";
+import type { PublicSeoMeta } from "@/lib/seo";
+import type { CounsellingCtaData } from "@/components/shared/CounsellingCtaBanner";
+import type { InterviewCategoryTone, InterviewCoupon } from "@/types/interview-questions";
 
 export type PracticeExamBenefit = {
   id: string;
   title: string;
   description: string;
-  icon: "book" | "filePlus" | "gem" | "percent" | "user" | "coins";
+  /** Iconify / legacy icon key from backend (e.g. `lucide:book-open`). */
+  icon: string;
 };
 
 export type PracticeExamCard = {
@@ -18,17 +20,9 @@ export type PracticeExamCard = {
   duration: string;
   questionCount: number;
   href: string;
-  icon:
-    | "layers"
-    | "zap"
-    | "refresh"
-    | "rocket"
-    | "git"
-    | "briefcase"
-    | "cloud"
-    | "users"
-    | "shield";
-  tone: InterviewCategoryTone;
+  /** Iconify / legacy icon key from backend (e.g. `lucide:zap`). */
+  icon: string;
+  tone: InterviewCategoryTone | string;
 };
 
 export type PracticeExamCategoryFilter = {
@@ -36,14 +30,26 @@ export type PracticeExamCategoryFilter = {
   slug: string;
   label: string;
   count: number;
-  icon: "layers" | "zap" | "refresh" | "rocket" | "git" | "briefcase" | "cloud";
-  tone: InterviewCategoryTone;
+  icon: string;
+  iconUrl?: string | null;
+  tone: InterviewCategoryTone | string;
 };
 
 export type PracticeExamsListingData = {
   categories: PracticeExamCategoryFilter[];
   cards: PracticeExamCard[];
+  benefitsEyebrow: string;
+  benefitsHeading: string;
   benefits: PracticeExamBenefit[];
+  cta: {
+    eyebrow: string;
+    heading: string;
+    ctaLabel: string;
+    ctaHref: string;
+    image?: string;
+    imageAlt?: string;
+  };
+  seo?: PublicSeoMeta | null;
 };
 
 export type PracticeTestQuestion = {
@@ -51,6 +57,7 @@ export type PracticeTestQuestion = {
   prompt: string;
   options: { id: string; label: string }[];
   correctOptionId: string;
+  explanation?: string;
 };
 
 export type PracticeTestSeries = {
@@ -70,11 +77,8 @@ export type PracticeExamOverview = {
 };
 
 export type PracticeExamFormat = {
-  heading: string;
-  intro: string;
-  breakdownHeading: string;
-  breakdownIntro: string[];
-  rows: { section: string; percentage: string }[];
+  /** Single TipTap HTML body for the entire Exam format section. */
+  html: string;
 };
 
 export type PracticeExamFaq = {
@@ -88,10 +92,11 @@ export type PracticeExamDetail = PracticeExamCard & {
   breadcrumbs: BreadcrumbItem[];
   heroImage: string;
   heroImageAlt: string;
-  benefits: PracticeExamBenefit[];
   overview: PracticeExamOverview;
   series: PracticeTestSeries[];
   format: PracticeExamFormat;
   faqs: PracticeExamFaq[];
   coupon: InterviewCoupon;
+  cta?: Partial<CounsellingCtaData> | null;
+  seo?: PublicSeoMeta | null;
 };

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronsDown } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
+import CmsRichHtml from "@/components/ui/CmsRichHtml";
 import type { InterviewQaItem } from "@/types/interview-questions";
 
 type Level = "beginner" | "advanced";
@@ -13,10 +14,16 @@ export default function InterviewQaPanel({
   title,
   beginner,
   advanced,
+  beginnerHeading = "Beginner",
+  advancedHeading = "Advanced",
+  viewMoreLabel = "View questions",
 }: {
   title: string;
   beginner: InterviewQaItem[];
   advanced: InterviewQaItem[];
+  beginnerHeading?: string;
+  advancedHeading?: string;
+  viewMoreLabel?: string;
 }) {
   const [level, setLevel] = useState<Level>("beginner");
   const [openId, setOpenId] = useState<string | null>(beginner[0]?.id ?? null);
@@ -24,6 +31,7 @@ export default function InterviewQaPanel({
 
   const items = level === "beginner" ? beginner : advanced;
   const visible = useMemo(() => items.slice(0, PREVIEW_COUNT), [items]);
+  const levelHeading = level === "beginner" ? beginnerHeading : advancedHeading;
 
   function switchLevel(next: Level) {
     setLevel(next);
@@ -43,7 +51,10 @@ export default function InterviewQaPanel({
           role="tablist"
           aria-label="Question difficulty"
         >
-          {(["beginner", "advanced"] as const).map((key) => {
+          {([
+            { key: "beginner" as const, label: beginnerHeading },
+            { key: "advanced" as const, label: advancedHeading },
+          ]).map(({ key, label }) => {
             const active = level === key;
             return (
               <button
@@ -52,20 +63,20 @@ export default function InterviewQaPanel({
                 role="tab"
                 aria-selected={active}
                 onClick={() => switchLevel(key)}
-                className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold capitalize transition duration-300 sm:px-5 ${
+                className={`cursor-pointer rounded-lg px-4 py-2 text-sm font-semibold transition duration-300 sm:px-5 ${
                   active
                     ? "bg-[#EEF5FF] text-primary-700 shadow-[0_2px_8px_rgba(29,89,171,0.12)]"
                     : "text-[#64748B] hover:text-[#0F172A]"
                 }`}
               >
-                {key}
+                {label}
               </button>
             );
           })}
         </div>
 
-        <p className="mt-5 text-sm font-semibold tracking-wide text-[#475569] capitalize">
-          {level}
+        <p className="mt-5 text-sm font-semibold tracking-wide text-[#475569]">
+          {levelHeading}
         </p>
 
         <ul className="mt-3 flex flex-col gap-3">
@@ -110,9 +121,10 @@ export default function InterviewQaPanel({
                             : "border-transparent opacity-0"
                         }`}
                       >
-                        <p className="text-sm leading-7 text-[#475569] sm:text-[15px]">
-                          {item.answer}
-                        </p>
+                        <CmsRichHtml
+                          html={item.answer}
+                          className="text-sm leading-7 text-[#475569] sm:text-[15px] [&_p]:my-0"
+                        />
                       </div>
                     </div>
                   </div>
@@ -128,7 +140,7 @@ export default function InterviewQaPanel({
             onClick={() => setAuthOpen(true)}
             className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#0B1B33] underline underline-offset-4 transition hover:text-primary-700"
           >
-            View questions
+            {viewMoreLabel}
             <ChevronsDown className="size-4" strokeWidth={2.25} />
           </button>
         </div>

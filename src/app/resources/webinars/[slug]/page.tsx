@@ -11,8 +11,10 @@ import {
   getRelatedUpcomingWebinars,
   getUpcomingWebinarBySlug,
   getUpcomingWebinarSlugs,
+  getWebinarsListingData,
 } from "@/data/webinars";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { seoToMetadata } from "@/lib/seo";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in").replace(/\/$/, "");
 
@@ -30,17 +32,19 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = await getUpcomingWebinarBySlug(slug);
   if (!data) return { title: "Webinars | Empiric" };
 
-  return {
+  return seoToMetadata(data.seo, {
     title: `${data.title} | Empiric Management Solutions`,
     description: data.description,
-  };
+    canonicalPath: `/resources/webinars/${slug}`,
+  });
 }
 
 export default async function WebinarDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  const [data, related] = await Promise.all([
+  const [data, related, listing] = await Promise.all([
     getUpcomingWebinarBySlug(slug),
     getRelatedUpcomingWebinars(slug),
+    getWebinarsListingData(),
   ]);
   if (!data) notFound();
 
@@ -66,15 +70,13 @@ export default async function WebinarDetailPage({ params }: PageProps) {
       <main className="flex-1 bg-[#F8F9FB]">
         <WebinarDetailHero data={data} />
         <WebinarDetailBody data={data} />
-        <RelatedUpcomingWebinars webinars={related} />
-        <CounsellingCtaBanner
-          data={{
-            eyebrow: "Ready to join this live session?",
-            heading: "Reserve your free seat and learn with Empiric experts.",
-            ctaLabel: "Register Now",
-            ctaHref: "#register",
-          }}
+        <RelatedUpcomingWebinars
+          webinars={related}
+          eyebrow={listing.relatedEyebrow}
+          heading={listing.relatedHeading}
+          subtext={listing.relatedSubtext}
         />
+        <CounsellingCtaBanner data={listing.cta} />
       </main>
       <Footer />
       <ContactBar />

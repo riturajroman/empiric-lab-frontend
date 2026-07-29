@@ -1,27 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
-function subscribe(onStoreChange: () => void) {
-  const id = window.setInterval(onStoreChange, 1000);
-  return () => window.clearInterval(id);
-}
-
-function useNow(enabled: boolean) {
-  return useSyncExternalStore(
-    enabled ? subscribe : () => () => {},
-    () => Date.now(),
-    () => 0,
-  );
-}
-
-function useHasMounted() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-}
+import { useEffect, useState } from "react";
 
 function pad(n: number) {
   return String(Math.max(0, n)).padStart(2, "0");
@@ -51,8 +30,16 @@ export default function WebinarCountdown({
   startsAt: string;
   dateLabel: string;
 }) {
-  const mounted = useHasMounted();
-  const now = useNow(mounted);
+  const [mounted, setMounted] = useState(false);
+  const [now, setNow] = useState(0);
+
+  useEffect(() => {
+    setMounted(true);
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
   const parts = mounted
     ? getParts(startsAt, now)
     : { ended: false, days: 0, hours: 0, minutes: 0, seconds: 0 };

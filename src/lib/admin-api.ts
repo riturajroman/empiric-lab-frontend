@@ -243,6 +243,95 @@ export const adminMeetups = {
   }) => apiPatch<AdminMeetupsPage>("/admin/resources/meetups/page", data, token()),
 };
 
+export type AdminWebinarsPage = {
+  id: string;
+  heroJson?: unknown;
+  whyJson?: unknown;
+  upcomingSectionJson?: unknown;
+  recordedSectionJson?: unknown;
+  ctaJson?: unknown;
+  seoId?: string | null;
+  seo?: unknown;
+} & Record<string, unknown>;
+
+export const adminWebinars = {
+  getPage: () => apiGet<AdminWebinarsPage>("/admin/resources/webinars/page", token()),
+  updatePage: (data: {
+    heroJson?: unknown;
+    whyJson?: unknown;
+    upcomingSectionJson?: unknown;
+    recordedSectionJson?: unknown;
+    ctaJson?: unknown;
+  }) => apiPatch<AdminWebinarsPage>("/admin/resources/webinars/page", data, token()),
+};
+
+export type AdminInterviewQuestionsPage = {
+  id: string;
+  heroJson?: unknown;
+  ctaJson?: unknown;
+  seoId?: string | null;
+  seo?: unknown;
+} & Record<string, unknown>;
+
+export type AdminInterviewQuestionCategory = {
+  id: string;
+  slug: string;
+  label: string;
+  iconKey?: string | null;
+  tone: string;
+  order: number;
+  guideCount?: number;
+};
+
+export const adminInterviewQuestions = {
+  getPage: () => apiGet<AdminInterviewQuestionsPage>("/admin/resources/interview-questions/page", token()),
+  updatePage: (data: { heroJson?: unknown; ctaJson?: unknown }) =>
+    apiPatch<AdminInterviewQuestionsPage>("/admin/resources/interview-questions/page", data, token()),
+  listCategories: () => apiGet<AdminInterviewQuestionCategory[]>("/admin/resources/interview-questions/categories", token()),
+  createCategory: (data: { label: string; slug?: string; iconKey?: string | null; tone?: string; order?: number }) =>
+    apiPost<AdminInterviewQuestionCategory>("/admin/resources/interview-questions/categories", data, token()),
+  updateCategory: (
+    id: string,
+    data: { label?: string; slug?: string; iconKey?: string | null; tone?: string; order?: number },
+  ) => apiPatch<AdminInterviewQuestionCategory>(`/admin/resources/interview-questions/categories/${id}`, data, token()),
+  deleteCategory: (id: string) =>
+    apiDelete<{ deleted: boolean }>(`/admin/resources/interview-questions/categories/${id}`, token()),
+};
+
+export type AdminPracticeExamsPage = {
+  id: string;
+  heroJson?: unknown;
+  benefitsJson?: unknown;
+  ctaJson?: unknown;
+  seoId?: string | null;
+  seo?: unknown;
+} & Record<string, unknown>;
+
+export type AdminPracticeExamCategory = {
+  id: string;
+  slug: string;
+  label: string;
+  iconKey?: string | null;
+  tone: string;
+  order: number;
+  examCount?: number;
+};
+
+export const adminPracticeExams = {
+  getPage: () => apiGet<AdminPracticeExamsPage>("/admin/resources/practice-exams/page", token()),
+  updatePage: (data: { heroJson?: unknown; benefitsJson?: unknown; ctaJson?: unknown }) =>
+    apiPatch<AdminPracticeExamsPage>("/admin/resources/practice-exams/page", data, token()),
+  listCategories: () => apiGet<AdminPracticeExamCategory[]>("/admin/resources/practice-exams/categories", token()),
+  createCategory: (data: { label: string; slug?: string; iconKey?: string | null; tone?: string; order?: number }) =>
+    apiPost<AdminPracticeExamCategory>("/admin/resources/practice-exams/categories", data, token()),
+  updateCategory: (
+    id: string,
+    data: { label?: string; slug?: string; iconKey?: string | null; tone?: string; order?: number },
+  ) => apiPatch<AdminPracticeExamCategory>(`/admin/resources/practice-exams/categories/${id}`, data, token()),
+  deleteCategory: (id: string) =>
+    apiDelete<{ deleted: boolean }>(`/admin/resources/practice-exams/categories/${id}`, token()),
+};
+
 export type AdminInterviewQaItem = { id: string; guideId: string; question: string; answer: string; level: "beginner" | "advanced"; order: number };
 export type AdminPracticeQuestion = {
   id: string;
@@ -274,8 +363,23 @@ export const adminResourceNested = {
     apiDelete<{ deleted: boolean }>(`/admin/resources/interview-questions/${guideId}/qa/${qaId}`, token()),
   addPracticeSeries: (examId: string, data: Partial<AdminPracticeSeries>) =>
     apiPost<AdminPracticeSeries>(`/admin/resources/practice-exams/${examId}/series`, data, token()),
+  updatePracticeSeries: (examId: string, seriesId: string, data: Partial<AdminPracticeSeries>) =>
+    apiPatch<AdminPracticeSeries>(`/admin/resources/practice-exams/${examId}/series/${seriesId}`, data, token()),
+  removePracticeSeries: (examId: string, seriesId: string) =>
+    apiDelete<{ deleted: boolean }>(`/admin/resources/practice-exams/${examId}/series/${seriesId}`, token()),
   addPracticeQuestion: (examId: string, seriesId: string, data: Partial<AdminPracticeQuestion>) =>
     apiPost<AdminPracticeQuestion>(`/admin/resources/practice-exams/${examId}/series/${seriesId}/questions`, data, token()),
+  updatePracticeQuestion: (examId: string, seriesId: string, questionId: string, data: Partial<AdminPracticeQuestion>) =>
+    apiPatch<AdminPracticeQuestion>(
+      `/admin/resources/practice-exams/${examId}/series/${seriesId}/questions/${questionId}`,
+      data,
+      token(),
+    ),
+  removePracticeQuestion: (examId: string, seriesId: string, questionId: string) =>
+    apiDelete<{ deleted: boolean }>(
+      `/admin/resources/practice-exams/${examId}/series/${seriesId}/questions/${questionId}`,
+      token(),
+    ),
 };
 
 // ---- Home module ----
@@ -313,6 +417,18 @@ export const adminHome = {
 
 // ---- Media ----
 
+export type AdminMediaUsage = {
+  entityType: string;
+  entityId: string;
+  label: string;
+  field: string;
+  adminPath?: string | null;
+  publicPath?: string | null;
+  /** Legacy aliases — kept for older API payloads. */
+  model?: string;
+  id?: string;
+};
+
 export type AdminMediaAsset = {
   id: string;
   url: string;
@@ -326,6 +442,9 @@ export type AdminMediaAsset = {
   height?: number | null;
   createdAt: string;
   deletedAt?: string | null;
+  /** Number of CMS references (populated on list). */
+  usageCount?: number;
+  inUse?: boolean;
   /** Raw backend fields (optional — present when API returns unmapped Prisma rows). */
   cloudfrontUrl?: string;
   cloudfrontUrlThumb?: string | null;
@@ -365,7 +484,7 @@ export const adminMedia = {
     );
     return { ...res, items: res.items.map((item) => normalizeMediaAsset(item as AdminMediaAsset & Record<string, unknown>)) };
   },
-  usage: (id: string) => apiGet<{ model: string; id: string; field: string }[]>(`/admin/media/${id}/usage`, token()),
+  usage: (id: string) => apiGet<AdminMediaUsage[]>(`/admin/media/${id}/usage`, token()),
   upload: async (file: File, folder: string, altText?: string) => {
     const form = new FormData();
     form.append("file", file);

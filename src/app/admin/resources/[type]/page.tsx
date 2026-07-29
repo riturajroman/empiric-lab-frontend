@@ -60,17 +60,21 @@ export default function AdminResourceTypeListPage() {
   const client = adminResources(type);
   const titleField = TITLE_FIELD[type];
 
+  const hasCategoryColumn = type === "reference-books" || type === "interview-questions" || type === "practice-exams";
+  const descriptionByType: Partial<Record<ResourceTypeKey, string>> = {
+    "reference-books": "Ebooks for the public reference books page — cover, PDF, category, and SEO.",
+    "interview-questions": "Interview question guides — category, icon, intro/description copy, and the Q&A bank.",
+    "practice-exams": "Practice exams — category, icon, overview/format/FAQ copy, and the practice series bank.",
+    webinars: "Upcoming (live) and recorded webinar sessions shown on /resources/webinars.",
+  };
+
   return (
     <ContentListShell<AdminResourceItem>
       title={LABELS[type]}
-      description={
-        type === "reference-books"
-          ? "Ebooks for the public reference books page — cover, PDF, category, and SEO."
-          : undefined
-      }
+      description={descriptionByType[type]}
       newHref={canManage ? `/admin/resources/${type}/new` : undefined}
       client={client}
-      colSpan={type === "reference-books" ? 5 : 4}
+      colSpan={hasCategoryColumn ? 5 : 4}
       extraFilters={
         type === "reference-books" ? (
           <>
@@ -81,12 +85,35 @@ export default function AdminResourceTypeListPage() {
               Categories
             </LinkButton>
           </>
+        ) : type === "interview-questions" ? (
+          <>
+            <LinkButton href="/admin/resources/interview-questions/page-settings" variant="secondary">
+              Page Settings
+            </LinkButton>
+            <LinkButton href="/admin/resources/interview-questions/categories" variant="secondary">
+              Categories
+            </LinkButton>
+          </>
+        ) : type === "practice-exams" ? (
+          <>
+            <LinkButton href="/admin/resources/practice-exams/page-settings" variant="secondary">
+              Page Settings
+            </LinkButton>
+            <LinkButton href="/admin/resources/practice-exams/categories" variant="secondary">
+              Categories
+            </LinkButton>
+          </>
+        ) : type === "webinars" ? (
+          <LinkButton href="/admin/resources/webinars/page-settings" variant="secondary">
+            Page Settings
+          </LinkButton>
         ) : undefined
       }
       columns={
         <>
           <Th>Title</Th>
-          {type === "reference-books" ? <Th>Category</Th> : null}
+          {hasCategoryColumn ? <Th>Category</Th> : null}
+          {type === "webinars" ? <Th>Type</Th> : null}
           <Th>Status</Th>
           <Th>Updated</Th>
           <Th className="text-right">Actions</Th>
@@ -100,12 +127,15 @@ export default function AdminResourceTypeListPage() {
             </Link>
             <p className="text-xs font-normal text-slate-400">/{item.slug}</p>
           </Td>
-          {type === "reference-books" ? (
+          {hasCategoryColumn ? (
             <Td className="text-slate-600">
               {(item.category as { label?: string } | null | undefined)?.label ??
                 (item.categoryLabel as string) ??
                 "—"}
             </Td>
+          ) : null}
+          {type === "webinars" ? (
+            <Td className="text-slate-600">{item.isRecorded ? "Recorded" : "Upcoming"}</Td>
           ) : null}
           <Td>
             <StatusBadge status={item.status} />

@@ -1,18 +1,5 @@
-import {
-  Award,
-  BriefcaseBusiness,
-  GraduationCap,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
+import CmsIcon from "@/components/ui/CmsIcon";
 import type { WebinarWhyReason } from "@/types/webinars";
-
-const ICON_MAP: Record<WebinarWhyReason["icon"], LucideIcon> = {
-  expertise: Award,
-  career: BriefcaseBusiness,
-  confidence: Sparkles,
-  accredited: GraduationCap,
-};
 
 const TONES = [
   {
@@ -38,10 +25,12 @@ const TONES = [
 ] as const;
 
 export default function WebinarWhyChooseSection({
+  eyebrow = "Why Empiric Lab",
   heading,
   subtext,
   reasons,
 }: {
+  eyebrow?: string;
   heading: string;
   subtext: string;
   reasons: WebinarWhyReason[];
@@ -60,7 +49,7 @@ export default function WebinarWhyChooseSection({
       <div className="container relative">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-bold tracking-[0.16em] text-secondary-700 uppercase sm:text-[13px]">
-            Why Empiric Lab
+            {eyebrow}
           </p>
           <h2 className="mt-2 font-heading text-[28px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-3xl lg:text-[36px]">
             {heading}
@@ -72,7 +61,6 @@ export default function WebinarWhyChooseSection({
 
         <div className="mt-9 grid grid-cols-1 gap-4 sm:mt-11 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4 lg:gap-5">
           {reasons.map((reason, index) => {
-            const Icon = ICON_MAP[reason.icon];
             const tone = TONES[index % TONES.length];
 
             return (
@@ -97,7 +85,7 @@ export default function WebinarWhyChooseSection({
                   className="relative mx-auto inline-flex size-14 items-center justify-center rounded-2xl text-white shadow-[0_12px_28px_rgba(15,23,42,0.18)]"
                   style={{ backgroundImage: tone.iconBg }}
                 >
-                  <Icon className="size-6" strokeWidth={2} />
+                  <CmsIcon icon={reason.icon} className="size-6" fallback="users" />
                 </span>
 
                 <h3

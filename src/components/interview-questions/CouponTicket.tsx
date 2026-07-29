@@ -10,6 +10,13 @@ import type { InterviewCoupon } from "@/types/interview-questions";
  */
 export default function CouponTicket({ coupon }: { coupon: InterviewCoupon }) {
   const [copied, setCopied] = useState(false);
+  const hasCoupon =
+    Boolean(coupon.discountLabel?.trim()) ||
+    Boolean(coupon.code?.trim()) ||
+    Boolean(coupon.expiresLabel?.trim());
+
+  if (!hasCoupon) return null;
+
   const expiresParts = splitExpires(coupon.expiresLabel);
 
   async function copyCode() {

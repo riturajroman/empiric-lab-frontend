@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Clock, ListChecks } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { INTERVIEW_ICON_MAP } from "@/components/interview-questions/interviewIcons";
+import CmsIcon from "@/components/ui/CmsIcon";
 import { getToneClasses } from "@/data/practice-exams";
 import type { PracticeExamDetail } from "@/types/practice-exams";
 
@@ -12,7 +12,6 @@ export default function PracticeExamDetailHero({
   data: PracticeExamDetail;
 }) {
   const tone = getToneClasses(data.tone);
-  const Icon = INTERVIEW_ICON_MAP[data.icon] ?? INTERVIEW_ICON_MAP.layers;
 
   return (
     <section className="relative overflow-hidden bg-[#EEF5FF]">
@@ -43,7 +42,7 @@ export default function PracticeExamDetailHero({
                 className="inline-flex size-12 items-center justify-center rounded-2xl text-white shadow-[0_10px_24px_rgba(15,23,42,0.14)] sm:size-14"
                 style={{ backgroundColor: tone.iconBg }}
               >
-                <Icon className="size-6" strokeWidth={2} />
+                <CmsIcon icon={data.icon} className="size-6" fallback="users" />
               </span>
               <p className={`text-xs font-bold tracking-[0.14em] uppercase ${tone.label}`}>
                 {data.categoryLabel}

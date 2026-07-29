@@ -71,9 +71,10 @@ export async function getMeetupsPage(): Promise<BackendPage | null> {
 
 export async function getMeetupsHeroData(): Promise<ResourcePageData | null> {
   const page = await getMeetupsPage();
-  const hero = asObj(page?.heroJson);
+  if (!page) return null;
 
-  // Always return a hero shell so the public page never blanks if CMS is empty/down.
+  const hero = asObj(page.heroJson);
+
   const enrolled = asObj(hero.enrolled);
   const avatars = Array.isArray(enrolled.avatars)
     ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
@@ -105,30 +106,30 @@ export async function getMeetupsHeroData(): Promise<ResourcePageData | null> {
       id: "meetups",
       slug: "meetups",
       label: "Meetups",
-      description: str(hero, "subtext", "Community meetups for networking and practical knowledge exchange."),
+      description: str(hero, "subtext"),
     },
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
       { id: "resources", label: "Resources", href: "/resources" },
       { id: "current", label: "Meetups" },
     ],
-    heading: str(hero, "heading", "Meetups to Learn, Connect, and Grow Together"),
-    subtext: str(hero, "subtext", "Attend community meetups designed for networking and practical knowledge exchange."),
+    heading: str(hero, "heading"),
+    subtext: str(hero, "subtext"),
     enrolled: {
       avatars,
-      label: str(enrolled, "label", "Community members joining monthly"),
+      label: str(enrolled, "label"),
     },
     features,
     primaryCta: {
-      label: str(primary, "label", "See Upcoming Meetups"),
-      href: str(primary, "href", "#upcoming-meetups"),
+      label: str(primary, "label"),
+      href: str(primary, "href"),
     },
     secondaryCta: {
-      label: str(secondary, "label", "Talk to Counsellor"),
-      href: str(secondary, "href", "/contact-us"),
+      label: str(secondary, "label"),
+      href: str(secondary, "href"),
     },
     heroImage: str(hero, "heroImage"),
-    heroImageAlt: str(hero, "heroImageAlt", "Empiric community meetup"),
+    heroImageAlt: str(hero, "heroImageAlt"),
     stats,
   };
 }
@@ -227,24 +228,24 @@ export async function getMeetupsListingData(): Promise<MeetupsListingData> {
       subtext: str(why, "subtext"),
       items: whyItems,
     },
-    upcomingEyebrow: str(upcomingSection, "eyebrow", "Coming Up"),
+    upcomingEyebrow: str(upcomingSection, "eyebrow"),
     upcomingHeading: str(upcomingSection, "heading"),
     upcomingSubtext: str(upcomingSection, "subtext"),
     upcoming,
-    highlightsEyebrow: str(highlightsSection, "eyebrow", "From the Community"),
+    highlightsEyebrow: str(highlightsSection, "eyebrow"),
     highlightsHeading: str(highlightsSection, "heading"),
     highlightsSubtext: str(highlightsSection, "subtext"),
     highlights,
-    webinarsEyebrow: str(webinars, "eyebrow", "Live Online"),
+    webinarsEyebrow: str(webinars, "eyebrow"),
     webinarsHeading: str(webinars, "heading"),
     webinarsSubtext: str(webinars, "subtext"),
     cta: {
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),
-      ctaLabel: str(cta, "ctaLabel", "Join the Community"),
-      ctaHref: str(cta, "ctaHref", "/contact-us"),
+      ctaLabel: str(cta, "ctaLabel"),
+      ctaHref: str(cta, "ctaHref"),
       image: str(cta, "image"),
-      imageAlt: str(cta, "imageAlt", "Join the Empiric meetup community"),
+      imageAlt: str(cta, "imageAlt"),
     },
     seo: page?.seo ?? null,
   };

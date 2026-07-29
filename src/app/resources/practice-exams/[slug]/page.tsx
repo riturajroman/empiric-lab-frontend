@@ -12,6 +12,7 @@ import {
   getPracticeExamBySlug,
   getPracticeExamSlugs,
 } from "@/data/practice-exams";
+import { seoToMetadata } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -27,10 +28,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = await getPracticeExamBySlug(slug);
   if (!data) return { title: "Practice Exams | Empiric" };
 
-  return {
+  return seoToMetadata(data.seo, {
     title: `${data.title} | Empiric Management Solutions`,
     description: data.description,
-  };
+    canonicalPath: `/resources/practice-exams/${slug}`,
+  });
 }
 
 export default async function PracticeExamDetailPage({ params }: PageProps) {
@@ -47,13 +49,8 @@ export default async function PracticeExamDetailPage({ params }: PageProps) {
       <main className="flex-1 bg-[#F8F9FB]">
         <PracticeExamDetailHero data={data} />
         <PracticeExamDetailBody data={data} />
-        <FeaturedCoursesStrip
-          courses={courses}
-          limit={3}
-          heading="Explore Related Courses"
-          subtext="Turn practice into certification success with guided training programs."
-        />
-        <CounsellingCtaBanner />
+        <FeaturedCoursesStrip courses={courses} limit={3} />
+        <CounsellingCtaBanner data={data.cta ?? undefined} />
       </main>
       <Footer />
       <ContactBar />

@@ -13,11 +13,13 @@ import {
 import type { WebinarEvent } from "@/types/webinars";
 
 export default function UpcomingWebinarsSection({
+  eyebrow = "Live Sessions",
   heading,
   subtext,
   webinars,
   initialCount,
 }: {
+  eyebrow?: string;
   heading: string;
   subtext: string;
   webinars: WebinarEvent[];
@@ -41,7 +43,7 @@ export default function UpcomingWebinarsSection({
       <div className="container relative">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-xs font-bold tracking-[0.16em] text-primary-700 uppercase sm:text-[13px]">
-            Live Sessions
+            {eyebrow}
           </p>
           <h2 className="mt-2 font-heading text-[28px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-3xl lg:text-[36px]">
             {heading}

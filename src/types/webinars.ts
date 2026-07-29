@@ -1,10 +1,12 @@
 import type { BreadcrumbItem } from "@/types/breadcrumb";
+import type { PublicSeoMeta } from "@/lib/seo";
 
 export type WebinarWhyReason = {
   id: string;
   title: string;
   description: string;
-  icon: "expertise" | "career" | "confidence" | "accredited";
+  /** Iconify / legacy icon key from backend (e.g. `lucide:award`). */
+  icon: string;
 };
 
 export type WebinarSpeaker = {
@@ -15,7 +17,8 @@ export type WebinarSpeaker = {
 export type WebinarWhyJoinItem = {
   id: string;
   label: string;
-  icon: "caseStudy" | "experts" | "network" | "resources";
+  /** Iconify / legacy icon key from backend (e.g. `lucide:file-search`). */
+  icon: string;
 };
 
 export type WebinarOutlineItem = {
@@ -23,6 +26,15 @@ export type WebinarOutlineItem = {
   title: string;
   content: string;
 };
+
+export type WebinarDetailSectionKey = "agenda" | "whyJoin" | "details" | "outline";
+
+export const DEFAULT_WEBINAR_SECTION_ORDER: WebinarDetailSectionKey[] = [
+  "agenda",
+  "whyJoin",
+  "details",
+  "outline",
+];
 
 export type WebinarEvent = {
   id: string;
@@ -42,6 +54,12 @@ export type WebinarEvent = {
   description: string;
   /** Hero hook line on the detail page */
   headline: string;
+  /** Body section heading (About / Who / What card). Falls back to headline if empty. */
+  bodyHeading: string;
+  /** Optional TipTap HTML below the body heading (blog-style article body). */
+  bodyHtml: string;
+  /** Render order for the four main detail columns sections. */
+  sectionOrder: WebinarDetailSectionKey[];
   facilitator: {
     name: string;
     credentials: string;
@@ -56,6 +74,7 @@ export type WebinarEvent = {
   agenda: { time: string; title: string }[];
   programOutline: WebinarOutlineItem[];
   breadcrumbs: BreadcrumbItem[];
+  seo?: PublicSeoMeta | null;
 };
 
 export type RecordedWebinar = {
@@ -72,20 +91,29 @@ export type RecordedWebinar = {
 };
 
 export type WebinarsListingData = {
+  whyEyebrow: string;
   whyHeading: string;
   whySubtext: string;
   whyReasons: WebinarWhyReason[];
+  upcomingEyebrow: string;
   upcomingHeading: string;
   upcomingSubtext: string;
   upcomingInitialCount: number;
   upcoming: WebinarEvent[];
+  recordedEyebrow: string;
   recordedHeading: string;
   recordedSubtext: string;
   recorded: RecordedWebinar[];
+  relatedEyebrow: string;
+  relatedHeading: string;
+  relatedSubtext: string;
   cta: {
     eyebrow: string;
     heading: string;
     ctaLabel: string;
     ctaHref: string;
+    image?: string;
+    imageAlt?: string;
   };
+  seo?: PublicSeoMeta | null;
 };

@@ -1,10 +1,12 @@
 /**
- * Practice exams listing + detail data.
- * Categories reuse course category catalog; cards can later come from an API.
+ * Practice exams listing + detail data — fully backend-driven
+ * (PracticeExamsPage + PracticeExamCategory + PracticeExam rows).
+ * No marketing hardcodes: empty/minimal structural fallbacks only when the
+ * API is down, matching the interview-questions / webinars CMS pattern.
  */
-import { getCategoryMeta, getCourseCategorySlugs, isCourseCategorySlug } from "@/data/category";
-import type { CourseCategorySlug } from "@/data/category";
-import { getToneClasses } from "@/data/interview-questions";
+import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
+import type { PublicSeoMeta } from "@/lib/seo";
+import { paragraphsToHtml } from "@/components/ui/CmsRichHtml";
 import type {
   PracticeExamBenefit,
   PracticeExamCard,
@@ -14,319 +16,395 @@ import type {
   PracticeTestQuestion,
   PracticeTestSeries,
 } from "@/types/practice-exams";
+import type { ResourcePageData } from "@/types/resource";
+import type { PageHeroStat } from "@/types/page-hero";
+import { getToneClasses } from "@/data/interview-questions";
 
 export { getToneClasses };
 
-const CATEGORY_UI: Record<
-  CourseCategorySlug,
-  Pick<PracticeExamCategoryFilter, "icon" | "tone">
-> = {
-  safe: { icon: "rocket", tone: "orange" },
-  pmi: { icon: "briefcase", tone: "teal" },
-  kanban: { icon: "layers", tone: "sky" },
-  agile: { icon: "zap", tone: "blue" },
+type BackendPage = {
+  id: string;
+  heroJson?: Record<string, unknown> | null;
+  benefitsJson?: Record<string, unknown> | null;
+  ctaJson?: Record<string, unknown> | null;
+  seo?: PublicSeoMeta | null;
 };
 
-export const PRACTICE_EXAM_BENEFITS: PracticeExamBenefit[] = [
-  {
-    id: "practice",
-    title: "Practice",
-    description: "Use mock tests to practice your knowledge",
-    icon: "book",
-  },
-  {
-    id: "focus",
-    title: "Focus",
-    description: "Prepare in a simulated exam environment",
-    icon: "filePlus",
-  },
-  {
-    id: "smes",
-    title: "SMEs",
-    description: "A series of tests prepared by experts",
-    icon: "gem",
-  },
-  {
-    id: "reasoning",
-    title: "Reasoning",
-    description: "Each answer has an explanation so you understand the logic",
-    icon: "percent",
-  },
-  {
-    id: "upskill",
-    title: "Upskill",
-    description: "150,000+ professionals trained with us",
-    icon: "user",
-  },
-  {
-    id: "discount",
-    title: "Discount",
-    description: "Upto 30% discount on courses upon completion of exam",
-    icon: "coins",
-  },
-];
+type BackendCategory = {
+  id: string;
+  slug: string;
+  label: string;
+  iconKey?: string | null;
+  tone?: string | null;
+};
 
-const PRACTICE_EXAM_CARDS: Omit<PracticeExamCard, "href">[] = [
-  {
-    id: "agile-foundation-test",
-    slug: "agile-foundation-practice-test",
-    title: "Agile Foundation Practice Test",
-    categoryId: "agile",
-    categoryLabel: "Agile",
-    duration: "60 mins",
-    questionCount: 40,
-    icon: "zap",
-    tone: "blue",
-  },
-  {
-    id: "scrum-master-test",
-    slug: "scrum-master-practice-test",
-    title: "Scrum Master Practice Test",
-    categoryId: "scrum",
-    categoryLabel: "Scrum",
-    duration: "90 mins",
-    questionCount: 80,
-    icon: "refresh",
-    tone: "sky",
-  },
-  {
-    id: "product-owner-test",
-    slug: "product-owner-practice-test",
-    title: "Product Owner Practice Test",
-    categoryId: "scrum",
-    categoryLabel: "Scrum",
-    duration: "75 mins",
-    questionCount: 60,
-    icon: "briefcase",
-    tone: "sky",
-  },
-  {
-    id: "safe-practitioner-test",
-    slug: "safe-practitioner-practice-test",
-    title: "SAFe® Practitioner Practice Test",
-    categoryId: "safe",
-    categoryLabel: "SAFe®",
-    duration: "90 mins",
-    questionCount: 45,
-    icon: "rocket",
-    tone: "orange",
-  },
-  {
-    id: "devops-foundation-test",
-    slug: "devops-foundation-practice-test",
-    title: "DevOps Foundation Practice Test",
-    categoryId: "devops",
-    categoryLabel: "DevOps",
-    duration: "60 mins",
-    questionCount: 50,
-    icon: "git",
-    tone: "navy",
-  },
-  {
-    id: "pmp-mock-test",
-    slug: "pmp-mock-practice-test",
-    title: "PMP® Mock Practice Test",
-    categoryId: "project-management",
-    categoryLabel: "Project Management",
-    duration: "230 mins",
-    questionCount: 180,
-    icon: "briefcase",
-    tone: "teal",
-  },
-  {
-    id: "cloud-fundamentals-test",
-    slug: "cloud-fundamentals-practice-test",
-    title: "Cloud Fundamentals Practice Test",
-    categoryId: "cloud",
-    categoryLabel: "Cloud",
-    duration: "70 mins",
-    questionCount: 55,
-    icon: "cloud",
-    tone: "slate",
-  },
-  {
-    id: "agile-coach-test",
-    slug: "agile-coach-practice-test",
-    title: "Agile Coach Practice Test",
-    categoryId: "agile",
-    categoryLabel: "Agile",
-    duration: "80 mins",
-    questionCount: 65,
-    icon: "users",
-    tone: "blue",
-  },
-];
+type BackendQuestion = {
+  id: string;
+  prompt: string;
+  optionsJson?: { id: string; label: string }[] | unknown;
+  correctOptionId: string;
+  explanation?: string | null;
+  order?: number;
+};
 
-function withHref(card: Omit<PracticeExamCard, "href">): PracticeExamCard {
-  return {
-    ...card,
-    href: `/resources/practice-exams/${card.slug}`,
-  };
+type BackendSeries = {
+  id: string;
+  title: string;
+  rating?: number | string | null;
+  enrolledLabel?: string | null;
+  durationMins?: number | null;
+  language?: string | null;
+  questions?: BackendQuestion[];
+};
+
+type BackendExam = {
+  id: string;
+  slug: string;
+  title: string;
+  categoryId?: string | null;
+  categoryLabel?: string | null;
+  category?: BackendCategory | null;
+  durationMinutes?: number | null;
+  questionCount?: number;
+  description?: string | null;
+  heroImageUrl?: string | null;
+  heroImageAlt?: string | null;
+  iconKey?: string | null;
+  tone?: string | null;
+  overviewJson?: { heading?: string; paragraphs?: string[] } | null;
+  formatJson?: {
+    html?: string;
+    heading?: string;
+    intro?: string;
+    breakdownHeading?: string;
+    breakdownIntro?: string[] | string;
+    breakdownIntroHtml?: string;
+    rows?: { section?: string; percentage?: string }[];
+  } | null;
+  faqsJson?: { id?: string; question?: string; answer?: string }[] | null;
+  couponJson?: { discountLabel?: string; code?: string; expiresLabel?: string } | null;
+  series?: BackendSeries[];
+  seo?: PublicSeoMeta | null;
+};
+
+function asObj(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
-export async function getPracticeExamsListingData(): Promise<PracticeExamsListingData> {
-  const slugs = await getCourseCategorySlugs();
-  const cards = PRACTICE_EXAM_CARDS.map(withHref);
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
-  const categories: PracticeExamCategoryFilter[] = [
-    {
-      id: "all",
-      slug: "all",
-      label: "All Categories",
-      count: cards.length,
-      icon: "layers",
-      tone: "blue",
-    },
-  ];
-
-  for (const slug of slugs) {
-    const meta = await getCategoryMeta(slug);
-    if (!meta) continue;
-    if (!isCourseCategorySlug(slug)) continue;
-    const ui = CATEGORY_UI[slug];
-    categories.push({
-      id: meta.id,
-      slug: meta.slug,
-      label: meta.label,
-      count: cards.filter((c) => c.categoryId === meta.id).length,
-      icon: ui.icon,
-      tone: ui.tone,
-    });
+/** Normalize formatJson → single TipTap HTML (migrates legacy structured fields). */
+function formatJsonToHtml(raw: unknown): string {
+  if (typeof raw === "string") {
+    if (!raw.trim()) return "";
+    return /<\/?[a-z][\s\S]*>/i.test(raw) ? raw : paragraphsToHtml([raw]);
   }
+  const format = asObj(raw);
+  if (typeof format.html === "string" && format.html.trim()) return format.html as string;
 
-  return {
-    categories,
-    cards,
-    benefits: PRACTICE_EXAM_BENEFITS,
-  };
+  const parts: string[] = [];
+  if (typeof format.heading === "string" && format.heading) {
+    parts.push(`<h2>${escapeHtml(format.heading)}</h2>`);
+  }
+  if (typeof format.intro === "string" && format.intro) {
+    parts.push(/<\/?[a-z][\s\S]*>/i.test(format.intro) ? format.intro : paragraphsToHtml([format.intro]));
+  }
+  if (typeof format.breakdownHeading === "string" && format.breakdownHeading) {
+    parts.push(`<h3>${escapeHtml(format.breakdownHeading)}</h3>`);
+  }
+  if (typeof format.breakdownIntroHtml === "string" && format.breakdownIntroHtml) {
+    parts.push(format.breakdownIntroHtml);
+  } else if (Array.isArray(format.breakdownIntro)) {
+    parts.push(paragraphsToHtml(format.breakdownIntro.filter((p): p is string => typeof p === "string")));
+  } else if (typeof format.breakdownIntro === "string" && format.breakdownIntro) {
+    parts.push(
+      /<\/?[a-z][\s\S]*>/i.test(format.breakdownIntro)
+        ? format.breakdownIntro
+        : paragraphsToHtml([format.breakdownIntro]),
+    );
+  }
+  if (Array.isArray(format.rows) && format.rows.length) {
+    const rows = format.rows
+      .filter((r): r is { section?: string; percentage?: string } => !!r && typeof r === "object")
+      .filter((r) => typeof r.section === "string" && r.section);
+    if (rows.length) {
+      parts.push(
+        `<table><thead><tr><th>Exam Section</th><th>Percentage of the Exam</th></tr></thead><tbody>${rows
+          .map(
+            (r) =>
+              `<tr><td>${escapeHtml(r.section || "")}</td><td>${escapeHtml(typeof r.percentage === "string" ? r.percentage : "")}</td></tr>`,
+          )
+          .join("")}</tbody></table>`,
+      );
+    }
+  }
+  return parts.join("");
 }
 
-export async function getPracticeExamSlugs(): Promise<string[]> {
-  return PRACTICE_EXAM_CARDS.map((c) => c.slug);
+function str(obj: Record<string, unknown>, key: string, fallback = ""): string {
+  const v = obj[key];
+  return typeof v === "string" && v ? v : fallback;
 }
 
-export async function getPracticeExamBySlug(
-  slug: string,
-): Promise<PracticeExamDetail | null> {
-  const card = PRACTICE_EXAM_CARDS.find((c) => c.slug === slug);
-  if (!card) return null;
-
-  const full = withHref(card);
-  const shortName = card.title.replace(/\s+Practice Test$/i, "");
-
-  return {
-    ...full,
-    description: `Sharpen your ${card.categoryLabel} exam readiness with timed practice questions, detailed explanations, and real exam-style patterns.`,
-    breadcrumbs: [
-      { id: "home", label: "Home", href: "/", isHome: true },
-      { id: "resources", label: "Resources", href: "/resources" },
-      {
-        id: "practice-exams",
-        label: "Practice Exams",
-        href: "/resources/practice-exams",
-      },
-      { id: "current", label: card.title },
-    ],
-    heroImage: "/images/course-detail/hero-course-inner.webp",
-    heroImageAlt: `${card.title} practice exam`,
-    benefits: PRACTICE_EXAM_BENEFITS,
-    overview: {
-      heading: `Overview on ${shortName} Practice Test`,
-      paragraphs: [
-        `Unlock Your Leadership Potential with a ${shortName} Certification!`,
-        `Get the essential skills to lead Agile teams successfully for organizational success. Create the opportunity to grow and lift your career to totally new heights!`,
-        `Enroll today and gear up to be a ${card.categoryLabel} and Agile project management expert. Our real-time practice tests are designed to mirror the actual exam, providing that added uplift you would require for preparation. With these practice tests, you can clear your certification exam without even having to retest. The way to success has been outlined in front of you!`,
-        `The real exam contains 50 questions, and to pass, you need to answer 74% correctly. As this is a practice test, we have attempted to explain each question so that you may understand the right choice and have a basic knowledge of core principles.`,
-        `Whether you are new to ${card.categoryLabel} or you're successfully using the Agile framework, you know that continuous learning matters. These Practice tests will help you embrace the principles and practices that lead to greater innovation, continual improvement, and overall success — and help you pass the certification exam on your first attempt.`,
-        `Wish you good luck with your practice and final exam.`,
-      ],
-    },
-    series: buildSeriesForExam(card),
-    format: {
-      heading: `What is the format for the ${shortName} Certification Exam?`,
-      intro: `This ${shortName} exam comprises 50 questions of multiple-choice to be attempted in a given time frame of 60 minutes. This assessment evaluates a candidate's understanding of the core principles, its practices, and how they could implement them in a real situation.`,
-      breakdownHeading: `Breakdown of ${shortName} Exam Questions`,
-      breakdownIntro: [
-        `The exam questions are divided into the following key areas, each representing a different percentage of the exam.`,
-        `To achieve the certification, candidates must score at least 74% (37 out of 50 questions correct).`,
-      ],
-      rows: [
-        { section: "Core Framework", percentage: "45 percent" },
-        { section: "Roles & Responsibilities", percentage: "20 percent" },
-        { section: "Artifacts", percentage: "15 percent" },
-        { section: "Events & Ceremonies", percentage: "15 percent" },
-        { section: "Leadership Responsibilities", percentage: "5 percent" },
-      ],
-    },
-    faqs: [
-      {
-        id: "faq-1",
-        question: "How many questions are in each practice series?",
-        answer:
-          "Each series mirrors exam-style coverage. The live runner uses a focused question set with a countdown timer so you can practice pacing just like the real exam.",
-      },
-      {
-        id: "faq-2",
-        question: "Can I change an answer after selecting it?",
-        answer:
-          "No. Once you select an option, it is locked — just like many proctored online exams — so you practice committing to your first best answer.",
-      },
-      {
-        id: "faq-3",
-        question: "What happens when time runs out?",
-        answer:
-          "The test auto-submits when the timer reaches zero. You’ll see your score, correct answers, and which questions you completed.",
-      },
-      {
-        id: "faq-4",
-        question: "Is this the same as the real certification exam?",
-        answer:
-          "This is a practice environment designed to simulate timing, question style, and decision pressure. Always refer to the official body for final exam rules.",
-      },
-    ],
-    coupon: {
-      discountLabel: "10% OFF",
-      code: "SKILL10",
-      expiresLabel: "Coupon Expires 27/07",
-    },
-  };
+function durationLabel(minutes?: number | null): string {
+  if (!minutes || minutes <= 0) return "";
+  return `${minutes} mins`;
 }
 
-function buildSeriesForExam(card: Omit<PracticeExamCard, "href">): PracticeTestSeries[] {
-  const baseTitle = card.title.replace(/\s+Practice Test$/i, "");
-  return [1, 2, 3].map((n) => {
-    const questions = buildQuestions(card.slug, n, 8);
+function mapOptions(raw: unknown): { id: string; label: string }[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((o): o is Record<string, unknown> => !!o && typeof o === "object")
+    .map((o, i) => ({
+      id: typeof o.id === "string" ? o.id : `opt-${i}`,
+      label: typeof o.label === "string" ? o.label : "",
+    }))
+    .filter((o) => o.label);
+}
+
+function mapSeries(series: BackendSeries[]): PracticeTestSeries[] {
+  return series.map((s) => {
+    const questions: PracticeTestQuestion[] = (s.questions ?? []).map((q) => ({
+      id: q.id,
+      prompt: q.prompt,
+      options: mapOptions(q.optionsJson),
+      correctOptionId: q.correctOptionId,
+      explanation: q.explanation ?? undefined,
+    }));
+    const rating =
+      s.rating == null || s.rating === ""
+        ? ""
+        : typeof s.rating === "number"
+          ? s.rating.toFixed(1)
+          : String(s.rating);
     return {
-      id: `${card.slug}-series-${n}`,
-      title: `${baseTitle} Practice Test | SERIES ${n}`,
-      rating: "5.0",
-      enrolled: `${40 + n * 11}k+ Enrolled`,
+      id: s.id,
+      title: s.title,
+      rating,
+      enrolled: s.enrolledLabel ?? "",
       questionCount: questions.length,
-      durationMins: Math.max(questions.length, 8),
-      language: "English",
+      durationMins: s.durationMins ?? Math.max(questions.length, 1),
+      language: s.language ?? "",
       questions,
     };
   });
 }
 
-function buildQuestions(
-  examSlug: string,
-  seriesNo: number,
-  count: number,
-): PracticeTestQuestion[] {
-  return Array.from({ length: count }, (_, i) => {
-    const n = i + 1;
-    const correct = (["a", "b", "c", "d"] as const)[i % 4];
-    return {
-      id: `${examSlug}-s${seriesNo}-q${n}`,
-      prompt: `Series ${seriesNo} · Q${n}. Which option best reflects sound practice for this scenario in a real project environment?`,
-      options: [
-        { id: "a", label: "Focus only on documentation and ignore team feedback" },
-        { id: "b", label: "Collaborate with stakeholders and inspect progress frequently" },
-        { id: "c", label: "Skip planning entirely and start delivery immediately" },
-        { id: "d", label: "Wait until the end of the project to validate outcomes" },
-      ],
-      correctOptionId: correct,
-    };
-  });
+function mapCard(exam: BackendExam): PracticeExamCard {
+  const category = exam.category;
+  return {
+    id: exam.id,
+    slug: exam.slug,
+    title: exam.title,
+    categoryId: category?.id ?? exam.categoryId ?? "uncategorized",
+    categoryLabel: category?.label ?? exam.categoryLabel ?? "",
+    duration: durationLabel(exam.durationMinutes),
+    questionCount: exam.questionCount ?? 0,
+    href: `/resources/practice-exams/${exam.slug}`,
+    icon: exam.iconKey || category?.iconKey || "lucide:layers",
+    tone: exam.tone || category?.tone || "blue",
+  };
+}
+
+export async function getPracticeExamsPage(): Promise<BackendPage | null> {
+  return getBackendJson<BackendPage>("/resources/practice-exams/page");
+}
+
+export async function getPracticeExamsHeroData(): Promise<ResourcePageData | null> {
+  const page = await getPracticeExamsPage();
+  if (!page) return null;
+
+  const hero = asObj(page.heroJson);
+  const enrolled = asObj(hero.enrolled);
+  const avatars = Array.isArray(enrolled.avatars)
+    ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
+    : [];
+  const features = Array.isArray(hero.features)
+    ? (hero.features as { id?: string; label?: string }[])
+        .filter((f) => f && typeof f.label === "string")
+        .map((f, i) => ({ id: f.id || `feature-${i}`, label: f.label as string }))
+    : [];
+  const stats = Array.isArray(hero.stats)
+    ? (hero.stats as Record<string, unknown>[])
+        .filter((s) => s && typeof s === "object")
+        .map(
+          (s, i): PageHeroStat => ({
+            id: typeof s.id === "string" ? s.id : `stat-${i}`,
+            value: typeof s.value === "string" ? s.value : "",
+            label: typeof s.label === "string" ? s.label : "",
+            icon: typeof s.icon === "string" ? s.icon : "lucide:user",
+            tone: (["green", "amber", "pink", "blue"].includes(String(s.tone)) ? s.tone : "blue") as PageHeroStat["tone"],
+          }),
+        )
+    : [];
+
+  const primary = asObj(hero.primaryCta);
+  const secondary = asObj(hero.secondaryCta);
+
+  return {
+    resource: {
+      id: "practice-exams",
+      slug: "practice-exams",
+      label: "Practice Exams",
+      description: str(hero, "subtext"),
+    },
+    breadcrumbs: [
+      { id: "home", label: "Home", href: "/", isHome: true },
+      { id: "resources", label: "Resources", href: "/resources" },
+      { id: "current", label: "Practice Exams" },
+    ],
+    heading: str(hero, "heading"),
+    subtext: str(hero, "subtext"),
+    enrolled: {
+      avatars,
+      label: str(enrolled, "label"),
+    },
+    features,
+    primaryCta: {
+      label: str(primary, "label"),
+      href: str(primary, "href"),
+    },
+    secondaryCta: {
+      label: str(secondary, "label"),
+      href: str(secondary, "href"),
+    },
+    heroImage: str(hero, "heroImage"),
+    heroImageAlt: str(hero, "heroImageAlt"),
+    stats,
+  };
+}
+
+async function getAllExams(): Promise<BackendExam[]> {
+  const result = await getBackendJsonList<BackendExam>("/resources/practice-exams");
+  return result?.items ?? [];
+}
+
+export async function getPracticeExamsListingData(): Promise<PracticeExamsListingData> {
+  const [page, categories, exams] = await Promise.all([
+    getPracticeExamsPage(),
+    getBackendJson<BackendCategory[]>("/resources/practice-exams/categories"),
+    getAllExams(),
+  ]);
+
+  const cards = exams.map(mapCard);
+  const cats = categories ?? [];
+  const benefitsRaw = asObj(page?.benefitsJson);
+  const cta = asObj(page?.ctaJson);
+
+  const benefits: PracticeExamBenefit[] = Array.isArray(benefitsRaw.items)
+    ? (benefitsRaw.items as Record<string, unknown>[])
+        .filter((i) => i && typeof i.title === "string")
+        .map((i, idx) => ({
+          id: typeof i.id === "string" ? i.id : `benefit-${idx}`,
+          title: i.title as string,
+          description: typeof i.description === "string" ? i.description : "",
+          icon: typeof i.icon === "string" ? i.icon : "lucide:book-open",
+        }))
+    : [];
+
+  const categoryItems: PracticeExamCategoryFilter[] = cats
+    .map((cat) => ({
+      id: cat.id,
+      slug: cat.slug,
+      label: cat.label,
+      count: cards.filter((c) => c.categoryId === cat.id).length,
+      icon: cat.iconKey || "lucide:layers",
+      tone: cat.tone || "blue",
+    }))
+    .filter((c) => c.count > 0);
+
+  return {
+    categories: [
+      {
+        id: "all",
+        slug: "all",
+        label: "All Categories",
+        count: cards.length,
+        icon: "lucide:layers",
+        tone: "blue",
+      },
+      ...categoryItems,
+    ],
+    cards,
+    benefitsEyebrow: str(benefitsRaw, "eyebrow"),
+    benefitsHeading: str(benefitsRaw, "heading"),
+    benefits,
+    cta: {
+      eyebrow: str(cta, "eyebrow"),
+      heading: str(cta, "heading"),
+      ctaLabel: str(cta, "ctaLabel"),
+      ctaHref: str(cta, "ctaHref"),
+      image: str(cta, "image"),
+      imageAlt: str(cta, "imageAlt"),
+    },
+    seo: page?.seo ?? null,
+  };
+}
+
+export async function getPracticeExamSlugs(): Promise<string[]> {
+  const exams = await getAllExams();
+  return exams.map((e) => e.slug);
+}
+
+export async function getPracticeExamBySlug(slug: string): Promise<PracticeExamDetail | null> {
+  const [exam, page] = await Promise.all([
+    getBackendJson<BackendExam>(`/resources/practice-exams/${slug}`),
+    getPracticeExamsPage(),
+  ]);
+  if (!exam) return null;
+
+  const card = mapCard(exam);
+  const overview = exam.overviewJson ?? {};
+  const coupon = exam.couponJson ?? {};
+  const cta = asObj(page?.ctaJson);
+  const faqs = Array.isArray(exam.faqsJson) ? exam.faqsJson : [];
+
+  return {
+    ...card,
+    description: exam.description ?? "",
+    breadcrumbs: [
+      { id: "home", label: "Home", href: "/", isHome: true },
+      { id: "resources", label: "Resources", href: "/resources" },
+      { id: "practice-exams", label: "Practice Exams", href: "/resources/practice-exams" },
+      { id: "current", label: card.title },
+    ],
+    heroImage: exam.heroImageUrl ?? "",
+    heroImageAlt: exam.heroImageAlt ?? "",
+    overview: {
+      heading: overview.heading ?? "",
+      paragraphs: Array.isArray(overview.paragraphs) ? overview.paragraphs.filter((p) => typeof p === "string") : [],
+    },
+    series: mapSeries(exam.series ?? []),
+    format: {
+      html: formatJsonToHtml(exam.formatJson),
+    },
+    faqs: faqs
+      .filter((f): f is { id?: string; question?: string; answer?: string } => !!f && typeof f === "object")
+      .map((f, i) => ({
+        id: typeof f.id === "string" ? f.id : `faq-${i}`,
+        question: typeof f.question === "string" ? f.question : "",
+        answer: typeof f.answer === "string" ? f.answer : "",
+      }))
+      .filter((f) => f.question),
+    coupon: {
+      discountLabel: coupon.discountLabel ?? "",
+      code: coupon.code ?? "",
+      expiresLabel: coupon.expiresLabel ?? "",
+    },
+    cta: {
+      eyebrow: str(cta, "eyebrow"),
+      heading: str(cta, "heading"),
+      ctaLabel: str(cta, "ctaLabel"),
+      ctaHref: str(cta, "ctaHref"),
+      image: str(cta, "image"),
+      imageAlt: str(cta, "imageAlt"),
+    },
+    seo: exam.seo ?? null,
+  };
 }

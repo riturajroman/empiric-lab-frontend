@@ -74,7 +74,7 @@ function mapBook(book: BackendBook): EbookCard {
     categoryId,
     categoryLabel,
     pages,
-    format: book.format || "PDF",
+    format: book.format || "",
     image: book.coverImageUrl || "",
     imageAlt: book.coverImageAlt || book.title,
     fileUrl: book.fileUrl ?? null,
@@ -139,15 +139,15 @@ export async function getReferenceBooksHeroData(): Promise<ResourcePageData | nu
     },
     features,
     primaryCta: {
-      label: str(primary, "label", "Browse Ebooks"),
-      href: str(primary, "href", "#resources"),
+      label: str(primary, "label"),
+      href: str(primary, "href"),
     },
     secondaryCta: {
-      label: str(secondary, "label", "Talk to Advisor"),
-      href: str(secondary, "href", "/contact-us"),
+      label: str(secondary, "label"),
+      href: str(secondary, "href"),
     },
     heroImage: str(hero, "heroImage"),
-    heroImageAlt: str(hero, "heroImageAlt", "Reference books"),
+    heroImageAlt: str(hero, "heroImageAlt"),
     stats,
   };
 }
@@ -186,7 +186,7 @@ export async function getReferenceBooksListingData(): Promise<ReferenceBooksList
       eyebrow: str(explorer, "eyebrow"),
       heading: str(explorer, "heading"),
       description: str(explorer, "description"),
-      gridLabel: str(explorer, "gridLabel", "Ebooks"),
+      gridLabel: str(explorer, "gridLabel"),
     },
     categories: [
       {
@@ -206,10 +206,10 @@ export async function getReferenceBooksListingData(): Promise<ReferenceBooksList
     cta: {
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),
-      ctaLabel: str(cta, "ctaLabel", "Get Free Guidance"),
-      ctaHref: str(cta, "ctaHref", "/contact-us"),
+      ctaLabel: str(cta, "ctaLabel"),
+      ctaHref: str(cta, "ctaHref"),
       image: str(cta, "image"),
-      imageAlt: str(cta, "imageAlt", "Counsellor ready to help"),
+      imageAlt: str(cta, "imageAlt"),
     },
     seo: page?.seo ?? null,
   };

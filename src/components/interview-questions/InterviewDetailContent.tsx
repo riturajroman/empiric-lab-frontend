@@ -1,5 +1,6 @@
 import InterviewAdvisorSidebar from "@/components/interview-questions/InterviewAdvisorSidebar";
 import InterviewQaPanel from "@/components/interview-questions/InterviewQaPanel";
+import CmsRichHtml from "@/components/ui/CmsRichHtml";
 import type { InterviewQuestionDetail } from "@/types/interview-questions";
 
 export default function InterviewDetailContent({
@@ -15,22 +16,21 @@ export default function InterviewDetailContent({
             <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0B1B33] sm:text-3xl">
               {data.introduction.heading}
             </h2>
-            <div className="mt-4 flex flex-col gap-4">
-              {data.introduction.paragraphs.map((paragraph) => (
-                <p
-                  key={paragraph.slice(0, 32)}
-                  className="text-base leading-7 text-[#475569] sm:text-[17px] sm:leading-8"
-                >
-                  {paragraph}
-                </p>
-              ))}
-            </div>
+            {data.introduction.html ? (
+              <CmsRichHtml
+                html={data.introduction.html}
+                className="mt-4 text-base leading-7 text-[#475569] sm:text-[17px] sm:leading-8"
+              />
+            ) : null}
 
             <div className="mt-8 sm:mt-10">
               <InterviewQaPanel
                 title={data.qaTitle}
                 beginner={data.beginner}
                 advanced={data.advanced}
+                beginnerHeading={data.qaSection.beginnerHeading}
+                advancedHeading={data.qaSection.advancedHeading}
+                viewMoreLabel={data.qaSection.viewMoreLabel}
               />
             </div>
           </div>

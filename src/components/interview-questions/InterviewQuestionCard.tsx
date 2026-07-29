@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { BookOpen, ChevronRight, Clock } from "lucide-react";
+import CmsIcon from "@/components/ui/CmsIcon";
 import { getToneClasses } from "@/data/interview-questions";
 import type { InterviewQuestionCard } from "@/types/interview-questions";
-import { INTERVIEW_ICON_MAP } from "./interviewIcons";
 
 export default function InterviewQuestionCard({
   card,
@@ -10,7 +10,6 @@ export default function InterviewQuestionCard({
   card: InterviewQuestionCard;
 }) {
   const tone = getToneClasses(card.tone);
-  const Icon = INTERVIEW_ICON_MAP[card.icon] ?? INTERVIEW_ICON_MAP.layers;
 
   return (
     <Link
@@ -28,7 +27,7 @@ export default function InterviewQuestionCard({
         className="relative inline-flex size-12 items-center justify-center rounded-xl text-white shadow-[0_8px_18px_rgba(15,23,42,0.12)] sm:size-14"
         style={{ backgroundColor: tone.iconBg }}
       >
-        <Icon className="size-5 sm:size-6" strokeWidth={2} />
+        <CmsIcon icon={card.icon} className="size-5 sm:size-6" fallback="users" />
       </div>
 
       <p

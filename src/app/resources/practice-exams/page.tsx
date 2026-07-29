@@ -8,20 +8,24 @@ import PracticeExamsExplorer from "@/components/practice-exams/PracticeExamsExpl
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
 import FeaturedCoursesStrip from "@/components/shared/FeaturedCoursesStrip";
 import { getCourses } from "@/data/home";
-import { getPracticeExamsListingData } from "@/data/practice-exams";
-import { getResourcePageData } from "@/data/resource";
+import {
+  getPracticeExamsHeroData,
+  getPracticeExamsListingData,
+} from "@/data/practice-exams";
+import { seoToMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getResourcePageData("practice-exams");
-  return {
-    title: `${data?.resource.label ?? "Practice Exams"} | Empiric Management Solutions`,
-    description: data?.subtext,
-  };
+  const listing = await getPracticeExamsListingData();
+  return seoToMetadata(listing.seo, {
+    title: "Practice Exams | Empiric Management Solutions",
+    description: "Test your readiness with practice exams that mirror real exam patterns and difficulty.",
+    canonicalPath: "/resources/practice-exams",
+  });
 }
 
 export default async function PracticeExamsPage() {
   const [hero, listing, courses] = await Promise.all([
-    getResourcePageData("practice-exams"),
+    getPracticeExamsHeroData(),
     getPracticeExamsListingData(),
     getCourses(),
   ]);
@@ -33,15 +37,14 @@ export default async function PracticeExamsPage() {
       <Header />
       <main className="flex-1 bg-[#F8F9FB]">
         <PageHeroSection data={hero} />
-        <PracticeExamBenefitsSection benefits={listing.benefits} />
-        <PracticeExamsExplorer data={listing} />
-        <FeaturedCoursesStrip
-          courses={courses}
-          limit={3}
-          heading="Explore Related Courses"
-          subtext="Turn practice into certification success with guided training programs."
+        <PracticeExamBenefitsSection
+          eyebrow={listing.benefitsEyebrow}
+          heading={listing.benefitsHeading}
+          benefits={listing.benefits}
         />
-        <CounsellingCtaBanner />
+        <PracticeExamsExplorer data={listing} />
+        <FeaturedCoursesStrip courses={courses} limit={3} />
+        <CounsellingCtaBanner data={listing.cta} />
       </main>
       <Footer />
       <ContactBar />

@@ -1,4 +1,6 @@
 import type { BreadcrumbItem } from "@/types/breadcrumb";
+import type { PublicSeoMeta } from "@/lib/seo";
+import type { CounsellingCtaData } from "@/components/shared/CounsellingCtaBanner";
 
 export type InterviewCategoryTone =
   | "blue"
@@ -27,22 +29,15 @@ export type InterviewQuestionCard = {
   readTime: string;
   questionCount: number;
   href: string;
-  icon:
-    | "layers"
-    | "zap"
-    | "refresh"
-    | "rocket"
-    | "git"
-    | "briefcase"
-    | "cloud"
-    | "users"
-    | "shield";
-  tone: InterviewCategoryTone;
+  /** Iconify / legacy icon key from backend (e.g. `lucide:zap`). */
+  icon: string;
+  tone: InterviewCategoryTone | string;
 };
 
 export type InterviewQaItem = {
   id: string;
   question: string;
+  /** Plain text or TipTap HTML. */
   answer: string;
 };
 
@@ -59,21 +54,32 @@ export type InterviewQuestionDetail = InterviewQuestionCard & {
   heroImageAlt: string;
   introduction: {
     heading: string;
-    paragraphs: string[];
+    /** TipTap HTML body (legacy paragraphs joined as HTML when migrating). */
+    html: string;
   };
   longDescription: {
     heading: string;
     subheading: string;
+    /** TipTap HTML — always visible. */
     preview: string;
+    /** TipTap HTML — behind Read more. */
     more: string;
   };
   qaTitle: string;
+  qaSection: {
+    beginnerHeading: string;
+    advancedHeading: string;
+    viewMoreLabel: string;
+  };
   beginner: InterviewQaItem[];
   advanced: InterviewQaItem[];
   coupon: InterviewCoupon;
+  cta?: Partial<CounsellingCtaData> | null;
 };
 
 export type InterviewQuestionsListingData = {
   categories: InterviewCategoryFilter[];
   cards: InterviewQuestionCard[];
+  cta: Partial<CounsellingCtaData>;
+  seo?: PublicSeoMeta | null;
 };

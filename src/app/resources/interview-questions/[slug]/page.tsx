@@ -49,13 +49,8 @@ export default async function InterviewQuestionDetailPage({ params }: PageProps)
         <InterviewDetailHero data={data} />
         <InterviewDetailContent data={data} />
         <InterviewDescriptionSection data={data.longDescription} />
-        <FeaturedCoursesStrip
-          courses={courses}
-          limit={3}
-          heading="Explore Related Courses"
-          subtext="Pair interview prep with certification training that employers recognize."
-        />
-        <CounsellingCtaBanner />
+        <FeaturedCoursesStrip courses={courses} limit={3} />
+        <CounsellingCtaBanner data={data.cta ?? undefined} />
       </main>
       <Footer />
       <ContactBar />

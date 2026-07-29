@@ -6,21 +6,26 @@ import InterviewQuestionsExplorer from "@/components/interview-questions/Intervi
 import PageHeroSection from "@/components/page-hero/PageHeroSection";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
 import FeaturedCoursesStrip from "@/components/shared/FeaturedCoursesStrip";
-import { getInterviewQuestionsListingData } from "@/data/interview-questions";
+import {
+  getInterviewQuestionsHeroData,
+  getInterviewQuestionsListingData,
+} from "@/data/interview-questions";
 import { getCourses } from "@/data/home";
-import { getResourcePageData } from "@/data/resource";
+import { seoToMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const data = await getResourcePageData("interview-questions");
-  return {
-    title: `${data?.resource.label ?? "Interview Questions"} | Empiric Management Solutions`,
-    description: data?.subtext,
-  };
+  const listing = await getInterviewQuestionsListingData();
+  return seoToMetadata(listing.seo, {
+    title: "Interview Questions | Empiric Management Solutions",
+    description:
+      "Role-ready interview questions and answers to help you prepare with confidence.",
+    canonicalPath: "/resources/interview-questions",
+  });
 }
 
 export default async function InterviewQuestionsPage() {
   const [hero, listing, courses] = await Promise.all([
-    getResourcePageData("interview-questions"),
+    getInterviewQuestionsHeroData(),
     getInterviewQuestionsListingData(),
     getCourses(),
   ]);
@@ -33,13 +38,8 @@ export default async function InterviewQuestionsPage() {
       <main className="flex-1 bg-[#F8F9FB]">
         <PageHeroSection data={hero} />
         <InterviewQuestionsExplorer data={listing} />
-        <FeaturedCoursesStrip
-          courses={courses}
-          limit={3}
-          heading="Explore Related Courses"
-          subtext="Pair interview prep with certification training that employers recognize."
-        />
-        <CounsellingCtaBanner />
+        <FeaturedCoursesStrip courses={courses} limit={3} />
+        <CounsellingCtaBanner data={listing.cta} />
       </main>
       <Footer />
       <ContactBar />

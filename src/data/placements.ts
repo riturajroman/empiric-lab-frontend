@@ -94,15 +94,15 @@ export async function getPlacementsHeroData(): Promise<ResourcePageData | null> 
     },
     features,
     primaryCta: {
-      label: str(primary, "label", "Talk to Counsellor"),
-      href: str(primary, "href", "/contact-us"),
+      label: str(primary, "label"),
+      href: str(primary, "href"),
     },
     secondaryCta: {
-      label: str(secondary, "label", "See Success Stories"),
-      href: str(secondary, "href", "#success-stories"),
+      label: str(secondary, "label"),
+      href: str(secondary, "href"),
     },
     heroImage: str(hero, "heroImage"),
-    heroImageAlt: str(hero, "heroImageAlt", "Placements at Empiric"),
+    heroImageAlt: str(hero, "heroImageAlt"),
     stats,
   };
 }
@@ -169,7 +169,7 @@ export async function getPlacementsListingData(): Promise<PlacementsListingData>
       items: whyItems,
     },
     stories: {
-      eyebrow: str(storiesSection, "eyebrow", "Success Stories"),
+      eyebrow: str(storiesSection, "eyebrow"),
       heading: str(storiesSection, "heading"),
       description: str(storiesSection, "description"),
       items: storyItems,
@@ -184,10 +184,10 @@ export async function getPlacementsListingData(): Promise<PlacementsListingData>
     cta: {
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),
-      ctaLabel: str(cta, "ctaLabel", "Talk to a Counsellor"),
-      ctaHref: str(cta, "ctaHref", "/contact-us"),
+      ctaLabel: str(cta, "ctaLabel"),
+      ctaHref: str(cta, "ctaHref"),
       image: str(cta, "image"),
-      imageAlt: str(cta, "imageAlt", "Counsellor ready to help"),
+      imageAlt: str(cta, "imageAlt"),
     },
     seo: page?.seo ?? null,
   };

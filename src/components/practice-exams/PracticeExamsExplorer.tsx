@@ -7,7 +7,7 @@ import type { PracticeExamsListingData } from "@/types/practice-exams";
 
 export default function PracticeExamsExplorer({
   data,
-  heading = "Practice Exams",
+  heading,
 }: {
   data: PracticeExamsListingData;
   heading?: string;
@@ -31,7 +31,7 @@ export default function PracticeExamsExplorer({
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[280px_minmax(0,1fr)]">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <InterviewCategorySidebar
-              categories={data.categories}
+              categories={data.categories as Parameters<typeof InterviewCategorySidebar>[0]["categories"]}
               activeId={activeCategory}
               onSelect={setActiveCategory}
             />
@@ -40,10 +40,12 @@ export default function PracticeExamsExplorer({
           <div className="min-w-0">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
               <div>
-                <p className="text-sm font-semibold tracking-wide text-primary-700 uppercase">
-                  {heading}
-                </p>
-                <h2 className="mt-1 font-heading text-xl font-bold tracking-tight text-[#0B1B33] sm:text-2xl">
+                {heading ? (
+                  <p className="text-sm font-semibold tracking-wide text-primary-700 uppercase">
+                    {heading}
+                  </p>
+                ) : null}
+                <h2 className={`font-heading text-xl font-bold tracking-tight text-[#0B1B33] sm:text-2xl ${heading ? "mt-1" : ""}`}>
                   {activeLabel}
                 </h2>
               </div>

@@ -21,9 +21,11 @@ import {
   Heading3,
   Pilcrow,
   Table as TableIcon,
+  Highlighter,
   X,
 } from "lucide-react";
 import { MediaPickerModal } from "@/components/admin/MediaPickerField";
+import { BrandTag } from "@/components/admin/tiptap/BrandTag";
 import { Button, Field, Input } from "@/components/admin/ui";
 
 /**
@@ -54,6 +56,7 @@ export function RichTextEditor({
         link: { openOnClick: false, autolink: true },
         heading: { levels: [2, 3] },
       }),
+      BrandTag,
       Image.configure({ inline: false, HTMLAttributes: { class: "rounded-lg my-4 max-w-full" } }),
       TableKit.configure({
         table: { resizable: false, HTMLAttributes: { class: "tiptap-table" } },
@@ -83,6 +86,7 @@ export function RichTextEditor({
   }
 
   const isLink = editor.isActive("link");
+  const isBrandTag = editor.isActive("brandTag");
   const isH2 = editor.isActive("heading", { level: 2 });
   const isH3 = editor.isActive("heading", { level: 3 });
   const isBullet = editor.isActive("bulletList");
@@ -102,7 +106,9 @@ export function RichTextEditor({
             ? "Numbered list"
             : isTable
               ? "Table"
-              : "Paragraph";
+              : isBrandTag
+                ? "Brand tag"
+                : "Paragraph";
 
   return (
     <div className="overflow-hidden rounded-lg border border-slate-300 bg-white">
@@ -199,6 +205,25 @@ export function RichTextEditor({
           </ToolbarButton>
         )}
 
+        <ToolbarButton
+          active={isBrandTag}
+          onClick={() => {
+            // Brand tag = theme blue + bold on the selected text only
+            const chain = editor.chain().focus();
+            if (isBrandTag) {
+              chain.unsetBrandTag();
+              if (editor.isActive("bold")) chain.toggleBold();
+            } else {
+              chain.setBrandTag().setBold();
+            }
+            chain.run();
+          }}
+          label={isBrandTag ? "Remove brand tag (blue + bold)" : "Tag selection as brand blue + bold"}
+          text="Tag"
+        >
+          <Highlighter className="size-4" strokeWidth={2} />
+        </ToolbarButton>
+
         <ToolbarButton onClick={() => setMediaOpen(true)} label="Insert image" text="Image">
           <ImagePlus className="size-4" strokeWidth={2} />
         </ToolbarButton>
@@ -217,7 +242,7 @@ export function RichTextEditor({
         <span className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase">Current style</span>
         <span
           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${
-            isH2 || isH3
+            isH2 || isH3 || isBrandTag
               ? "bg-primary-700/10 text-primary-700"
               : isTable
                 ? "bg-emerald-50 text-emerald-800"
@@ -228,13 +253,15 @@ export function RichTextEditor({
         >
           {formatLabel}
           {isLink ? " · Link" : ""}
+          {isBrandTag && !isH2 && !isH3 ? " · Blue + bold" : ""}
         </span>
-        {(isH2 || isH3 || isQuote || isBullet || isOrdered || isLink || isTable) && (
+        {(isH2 || isH3 || isQuote || isBullet || isOrdered || isLink || isTable || isBrandTag) && (
           <button
             type="button"
             onClick={() => {
               const chain = editor.chain().focus();
               if (isLink) chain.unsetLink();
+              if (isBrandTag) chain.unsetBrandTag();
               if (isH2 || isH3) chain.setParagraph();
               if (isQuote) chain.toggleBlockquote();
               if (isBullet) chain.toggleBulletList();

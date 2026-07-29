@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ImageOff, RotateCcw, Trash2, Upload, X } from "lucide-react";
-import { adminMedia, type AdminMediaAsset } from "@/lib/admin-api";
+import { ExternalLink, ImageOff, RotateCcw, Trash2, Upload, X } from "lucide-react";
+import { adminMedia, type AdminMediaAsset, type AdminMediaUsage } from "@/lib/admin-api";
 import { Button, EmptyState, Field, Input, PageHeader, Pagination, Select, Spinner } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
@@ -27,6 +28,18 @@ function formatBytes(bytes: number) {
   return `${(bytes / 1024 ** exp).toFixed(1)} ${units[exp]}`;
 }
 
+function normalizeUsage(raw: AdminMediaUsage): AdminMediaUsage {
+  const entityId = raw.entityId || raw.id || "";
+  return {
+    entityType: raw.entityType || raw.model || "Unknown",
+    entityId,
+    label: raw.label || raw.entityType || raw.model || "Untitled",
+    field: raw.field || "—",
+    adminPath: raw.adminPath ?? null,
+    publicPath: raw.publicPath ?? null,
+  };
+}
+
 export default function AdminMediaPage() {
   const toast = useToast();
   const [items, setItems] = useState<AdminMediaAsset[]>([]);
@@ -37,7 +50,7 @@ export default function AdminMediaPage() {
   const [uploadFolder, setUploadFolder] = useState("temp");
   const [uploading, setUploading] = useState(false);
   const [selected, setSelected] = useState<AdminMediaAsset | null>(null);
-  const [usage, setUsage] = useState<{ model: string; id: string; field: string }[] | null>(null);
+  const [usage, setUsage] = useState<AdminMediaUsage[] | null>(null);
   const [usageLoading, setUsageLoading] = useState(false);
   const [altDraft, setAltDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -88,7 +101,7 @@ export default function AdminMediaPage() {
     setUsageLoading(true);
     adminMedia
       .usage(asset.id)
-      .then(setUsage)
+      .then((rows) => setUsage((rows ?? []).map(normalizeUsage)))
       .catch(() => setUsage([]))
       .finally(() => setUsageLoading(false));
   }
@@ -98,8 +111,8 @@ export default function AdminMediaPage() {
     setSaving(true);
     try {
       const updated = await adminMedia.rename(selected.id, { altText: altDraft });
-      setItems((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
-      setSelected(updated);
+      setItems((prev) => prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)));
+      setSelected((prev) => (prev ? { ...prev, ...updated } : updated));
       toast.success("Alt text updated.");
     } catch (err) {
       toast.error(errorMessage(err));
@@ -111,8 +124,8 @@ export default function AdminMediaPage() {
   function handleDelete(asset: AdminMediaAsset) {
     confirmDialog.ask(async () => {
       const updated = await adminMedia.softDelete(asset.id);
-      setItems((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
-      setSelected(updated);
+      setItems((prev) => prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)));
+      setSelected((prev) => (prev ? { ...prev, ...updated } : updated));
       toast.success("Moved to trash. It stays available until permanently deleted.");
     });
   }
@@ -120,8 +133,8 @@ export default function AdminMediaPage() {
   function handleRestore(asset: AdminMediaAsset) {
     confirmDialog.ask(async () => {
       const updated = await adminMedia.restore(asset.id);
-      setItems((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
-      setSelected(updated);
+      setItems((prev) => prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)));
+      setSelected((prev) => (prev ? { ...prev, ...updated } : updated));
       toast.success("Restored.");
     });
   }
@@ -182,9 +195,9 @@ export default function AdminMediaPage() {
               }`}
               title={asset.fileName}
             >
-{asset.mimeType?.startsWith("image/") && (asset.thumbnailUrl || asset.url) ? (
-                  <Image src={asset.thumbnailUrl || asset.url} alt={asset.altText || asset.fileName || "Media"} fill sizes="200px" className="object-cover" unoptimized />
-                ) : (
+              {asset.mimeType?.startsWith("image/") && (asset.thumbnailUrl || asset.url) ? (
+                <Image src={asset.thumbnailUrl || asset.url} alt={asset.altText || asset.fileName || "Media"} fill sizes="200px" className="object-cover" unoptimized />
+              ) : (
                 <span className="flex h-full items-center justify-center text-slate-400">
                   <ImageOff className="size-6" strokeWidth={1.5} />
                 </span>
@@ -194,6 +207,10 @@ export default function AdminMediaPage() {
               </span>
               {asset.deletedAt ? (
                 <span className="absolute right-1 top-1 rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold text-white">Trashed</span>
+              ) : asset.inUse || (asset.usageCount ?? 0) > 0 ? (
+                <span className="absolute left-1 top-1 rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold text-white">
+                  In use{(asset.usageCount ?? 0) > 1 ? ` · ${asset.usageCount}` : ""}
+                </span>
               ) : null}
             </button>
           ))}
@@ -246,14 +263,54 @@ export default function AdminMediaPage() {
               </div>
 
               <div className="mt-5 border-t border-slate-200 pt-4">
-                <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Usage</h4>
+                <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                  Usage{usage && usage.length > 0 ? ` · ${usage.length}` : ""}
+                </h4>
                 {usageLoading ? (
                   <Spinner />
                 ) : usage && usage.length > 0 ? (
-                  <ul className="space-y-1 text-xs text-slate-600">
+                  <ul className="space-y-2">
                     {usage.map((u, i) => (
-                      <li key={i}>
-                        {u.model} · {u.field} · <span className="text-slate-400">{u.id.slice(0, 8)}</span>
+                      <li
+                        key={`${u.entityType}-${u.entityId}-${u.field}-${i}`}
+                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700"
+                      >
+                        <p className="font-semibold text-slate-900">{u.label}</p>
+                        <p className="mt-0.5 text-slate-500">
+                          {u.entityType}
+                          <span className="text-slate-300"> · </span>
+                          field <code className="rounded bg-white px-1 py-0.5 text-[10px] text-slate-600">{u.field}</code>
+                          {u.entityId ? (
+                            <>
+                              <span className="text-slate-300"> · </span>
+                              <span className="font-mono text-slate-400" title={u.entityId}>
+                                {u.entityId.slice(0, 8)}
+                              </span>
+                            </>
+                          ) : null}
+                        </p>
+                        {(u.adminPath || u.publicPath) && (
+                          <div className="mt-1.5 flex flex-wrap gap-2">
+                            {u.adminPath ? (
+                              <Link
+                                href={u.adminPath}
+                                className="inline-flex items-center gap-1 font-semibold text-primary-700 hover:underline"
+                              >
+                                Open in admin <ExternalLink className="size-3" strokeWidth={2.25} />
+                              </Link>
+                            ) : null}
+                            {u.publicPath ? (
+                              <Link
+                                href={u.publicPath}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-700 hover:underline"
+                              >
+                                View public <ExternalLink className="size-3" strokeWidth={2.25} />
+                              </Link>
+                            ) : null}
+                          </div>
+                        )}
                       </li>
                     ))}
                   </ul>

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import CmsRichHtml from "@/components/ui/CmsRichHtml";
 import type { TeamMember } from "@/types/home";
 
 type PersonDetailModalProps = {
@@ -166,16 +167,10 @@ export default function PersonDetailModal({
           <div className="space-y-6 px-5 pb-8 sm:px-8 sm:pb-10">
             <section>
               <h3 className="font-heading text-lg font-bold text-slate-900 sm:text-xl">About</h3>
-              {/<\/?[a-z][\s\S]*>/i.test(person.about) ? (
-                <div
-                  className="prose prose-sm mt-2 max-w-none text-slate-600 sm:text-[15px]"
-                  dangerouslySetInnerHTML={{ __html: person.about }}
-                />
-              ) : (
-                <p className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-[15px]">
-                  {person.about}
-                </p>
-              )}
+              <CmsRichHtml
+                html={person.about}
+                className="mt-2 text-sm leading-relaxed text-slate-600 sm:text-[15px]"
+              />
             </section>
 
             <section>

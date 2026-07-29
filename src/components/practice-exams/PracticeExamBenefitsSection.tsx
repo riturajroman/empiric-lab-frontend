@@ -1,22 +1,5 @@
-import {
-  BookOpen,
-  Coins,
-  FilePlus2,
-  Gem,
-  Percent,
-  UserRound,
-  type LucideIcon,
-} from "lucide-react";
+import CmsIcon from "@/components/ui/CmsIcon";
 import type { PracticeExamBenefit } from "@/types/practice-exams";
-
-const ICON_MAP: Record<PracticeExamBenefit["icon"], LucideIcon> = {
-  book: BookOpen,
-  filePlus: FilePlus2,
-  gem: Gem,
-  percent: Percent,
-  user: UserRound,
-  coins: Coins,
-};
 
 const TONE_STYLES = [
   {
@@ -52,10 +35,16 @@ const TONE_STYLES = [
 ] as const;
 
 export default function PracticeExamBenefitsSection({
+  eyebrow,
+  heading,
   benefits,
 }: {
+  eyebrow?: string;
+  heading?: string;
   benefits: PracticeExamBenefit[];
 }) {
+  if (!benefits.length) return null;
+
   return (
     <section className="relative z-0 overflow-hidden bg-white pt-12 pb-12 sm:pt-14 sm:pb-14 lg:pt-28 lg:pb-16">
       <div
@@ -68,16 +57,19 @@ export default function PracticeExamBenefitsSection({
       />
 
       <div className="container relative">
-        <p className="text-xs font-bold tracking-[0.16em] text-secondary-700 uppercase sm:text-[13px]">
-          Why Tests
-        </p>
-        <h2 className="mt-2 max-w-2xl font-heading text-[28px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-3xl lg:text-[36px]">
-          Benefits of Using Practice Tests
-        </h2>
+        {eyebrow ? (
+          <p className="text-xs font-bold tracking-[0.16em] text-secondary-700 uppercase sm:text-[13px]">
+            {eyebrow}
+          </p>
+        ) : null}
+        {heading ? (
+          <h2 className={`max-w-2xl font-heading text-[28px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-3xl lg:text-[36px] ${eyebrow ? "mt-2" : ""}`}>
+            {heading}
+          </h2>
+        ) : null}
 
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+        <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6 ${eyebrow || heading ? "mt-8 sm:mt-10" : ""}`}>
           {benefits.map((benefit, index) => {
-            const Icon = ICON_MAP[benefit.icon];
             const tone = TONE_STYLES[index % TONE_STYLES.length];
 
             return (
@@ -96,7 +88,7 @@ export default function PracticeExamBenefitsSection({
                     className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_10px_22px_rgba(15,23,42,0.16)]"
                     style={{ backgroundImage: tone.iconBg }}
                   >
-                    <Icon className="size-5" strokeWidth={2.1} />
+                    <CmsIcon icon={benefit.icon} className="size-5" fallback="users" />
                   </span>
                   <div className="min-w-0 pt-0.5">
                     <h3 className="font-heading text-lg font-bold tracking-tight text-[#0B1B33]">

@@ -58,11 +58,13 @@ export default function InnerBlogArticle({ data }: { data: InnerBlogArticleData 
             "[&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-5",
             "[&_li]:my-1.5 [&_li]:leading-relaxed",
             "[&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-primary-700 [&_blockquote]:pl-4 [&_blockquote]:italic",
-            "[&_a]:font-semibold [&_a]:text-primary-700 [&_a]:underline",
+            "[&_a]:font-bold [&_a]:text-primary-700 [&_a]:underline",
             "[&_img]:my-5 [&_img]:w-full [&_img]:rounded-xl",
             "[&_table]:my-5 [&_table]:w-full [&_table]:border-collapse [&_table]:overflow-hidden [&_table]:rounded-lg",
             "[&_th]:border [&_th]:border-slate-200 [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-2 [&_th]:text-left [&_th]:font-bold [&_th]:text-[#0A192F]",
             "[&_td]:border [&_td]:border-slate-200 [&_td]:px-3 [&_td]:py-2 [&_td]:align-top",
+            "[&_.brand-tag]:font-bold [&_.brand-tag]:text-primary-700",
+            "[&_span[data-brand-tag]]:font-bold [&_span[data-brand-tag]]:text-primary-700",
           ].join(" ")}
           dangerouslySetInnerHTML={{ __html: data.contentHtml }}
         />
