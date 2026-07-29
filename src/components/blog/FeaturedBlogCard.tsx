@@ -1,20 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Bookmark, Eye } from "lucide-react";
+import { ArrowUpRight, Eye } from "lucide-react";
 import type { FeaturedBlog } from "@/types/blog";
 
 export default function FeaturedBlogCard({ post }: { post: FeaturedBlog }) {
   return (
     <article className="grid overflow-hidden rounded-2xl bg-[#051C33] shadow-[0_12px_40px_rgba(5,28,51,0.18)] lg:grid-cols-2">
       <div className="relative aspect-16/11 min-h-64 w-full lg:aspect-auto lg:min-h-110">
-        <Image
-          src={post.image}
-          alt={post.title}
-          fill
-          priority
-          sizes="(min-width: 1024px) 50vw, 100vw"
-          className="object-cover"
-        />
+        {post.image ? (
+          <Image
+            src={post.image}
+            alt={post.imageAlt || post.title}
+            fill
+            priority
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+          />
+        ) : null}
       </div>
 
       <div className="flex flex-col justify-between gap-8 p-6 sm:p-8 lg:p-10">
@@ -36,10 +38,12 @@ export default function FeaturedBlogCard({ post }: { post: FeaturedBlog }) {
               </div>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
-              <Eye className="size-3.5" strokeWidth={2} />
-              {post.views}
-            </span>
+            {post.views ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
+                <Eye className="size-3.5" strokeWidth={2} />
+                {post.views}
+              </span>
+            ) : null}
           </div>
 
           <div className="flex flex-col gap-3">
@@ -62,14 +66,6 @@ export default function FeaturedBlogCard({ post }: { post: FeaturedBlog }) {
               <ArrowUpRight className="size-3.5" strokeWidth={2.5} />
             </span>
           </Link>
-
-          <button
-            type="button"
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-white/35 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
-          >
-            <Bookmark className="size-4" strokeWidth={2} />
-            {post.saveLabel}
-          </button>
         </div>
       </div>
     </article>

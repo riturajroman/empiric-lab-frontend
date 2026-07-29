@@ -74,12 +74,46 @@ export const adminBlog = {
   list: (params?: AdminListParams & { authorId?: string; topicId?: string }) => apiGetList<AdminBlogPost>(`/admin/blog${qs(params)}`, token()),
   listTopics: () => apiGet<AdminBlogTopic[]>("/blog/topics"),
   listAuthors: () => apiGet<AdminBlogAuthor[]>("/blog/authors"),
-  createAuthor: (data: { name: string; avatarMediaId?: string; bio?: string; role?: string }) => apiPost<AdminBlogAuthor>("/admin/blog/authors", data, token()),
+  createAuthor: (data: { name: string; avatarMediaId?: string | null; bio?: string | null; role?: string | null }) =>
+    apiPost<AdminBlogAuthor>("/admin/blog/authors", data, token()),
+  updateAuthor: (id: string, data: { name?: string; avatarMediaId?: string | null; bio?: string | null; role?: string | null }) =>
+    apiPatch<AdminBlogAuthor>(`/admin/blog/authors/${id}`, data, token()),
+  deleteAuthor: (id: string) => apiDelete<{ deleted: boolean }>(`/admin/blog/authors/${id}`, token()),
   createTopic: (data: { slug: string; label: string }) => apiPost<AdminBlogTopic>("/admin/blog/topics", data, token()),
+  updateTopic: (id: string, data: { slug?: string; label?: string }) => apiPatch<AdminBlogTopic>(`/admin/blog/topics/${id}`, data, token()),
+  deleteTopic: (id: string) => apiDelete<{ deleted: boolean }>(`/admin/blog/topics/${id}`, token()),
+  getPage: () => apiGet<AdminBlogPage>("/admin/blog/page", token()),
+  updatePage: (data: {
+    title?: string | null;
+    description?: string | null;
+    newsletterJson?: unknown;
+    coursesSectionJson?: unknown;
+    leadJson?: unknown;
+    explorerJson?: unknown;
+    inquiryFormJson?: unknown;
+  }) => apiPatch<AdminBlogPage>("/admin/blog/page", data, token()),
 };
 
-export type AdminBlogAuthor = { id: string; name: string; avatarMediaId?: string | null; bio?: string | null; role?: string | null };
-export type AdminBlogTopic = { id: string; slug: string; label: string };
+export type AdminBlogAuthor = {
+  id: string;
+  name: string;
+  avatarMediaId?: string | null;
+  avatarUrl?: string | null;
+  bio?: string | null;
+  role?: string | null;
+  postCount?: number;
+};
+export type AdminBlogTopic = { id: string; slug: string; label: string; postCount?: number };
+export type AdminBlogPage = {
+  id: string;
+  title?: string | null;
+  description?: string | null;
+  newsletterJson?: unknown;
+  coursesSectionJson?: unknown;
+  leadJson?: unknown;
+  explorerJson?: unknown;
+  inquiryFormJson?: unknown;
+} & Record<string, unknown>;
 
 export type ResourceTypeKey =
   | "reference-books"
@@ -479,6 +513,8 @@ export type AdminCategory = {
   version: number;
   deletedAt?: string | null;
   updatedAt: string;
+  courseCount?: number;
+  _count?: { courses?: number };
 } & Record<string, unknown>;
 
 export type AdminCourse = {

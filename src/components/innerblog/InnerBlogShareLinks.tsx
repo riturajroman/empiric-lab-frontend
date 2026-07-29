@@ -116,8 +116,12 @@ export default function InnerBlogShareLinks({ title, shareCount }: InnerBlogShar
 
   return (
     <div className="inline-flex flex-wrap items-center gap-2.5">
-      <span className="text-sm text-slate-500">{shareCount}</span>
-      <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block" aria-hidden />
+      {shareCount ? (
+        <>
+          <span className="text-sm text-slate-500">{shareCount}</span>
+          <span className="hidden h-3.5 w-px bg-slate-200 sm:inline-block" aria-hidden />
+        </>
+      ) : null}
       <span className="text-sm font-medium text-slate-600">Share</span>
       <div className="inline-flex items-center gap-1.5">
         {supportsNativeShare && (

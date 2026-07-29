@@ -155,6 +155,11 @@ export default function AdminCategoryEditorPage() {
                 canManage={canManage}
                 onChange={setItem}
                 onDeleted={() => router.push("/admin/categories")}
+                deleteBlockedReason={
+                  courseCount >= 1
+                    ? `Cannot delete — ${courseCount} course(s) still use this category. Move those courses to another category first.`
+                    : null
+                }
               />
             ) : null}
             {canManage ? (

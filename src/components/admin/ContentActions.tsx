@@ -27,6 +27,8 @@ export function ContentActions<T extends { status: ContentStatus; deletedAt?: st
   onDeleted,
   canManage = true,
   size = "default",
+  /** When set, soft/permanent delete is blocked and this message is shown as a toast warning. */
+  deleteBlockedReason,
 }: {
   item: T;
   client: LifecycleClient<T>;
@@ -34,6 +36,7 @@ export function ContentActions<T extends { status: ContentStatus; deletedAt?: st
   onDeleted?: () => void;
   canManage?: boolean;
   size?: "default" | "compact";
+  deleteBlockedReason?: string | null;
 }) {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
@@ -60,6 +63,10 @@ export function ContentActions<T extends { status: ContentStatus; deletedAt?: st
   }
 
   function handleSoftDelete() {
+    if (deleteBlockedReason) {
+      toast.error(deleteBlockedReason);
+      return;
+    }
     setPermanentTarget(false);
     confirmDialog.ask(async () => {
       const updated = await client.softDelete(id);
@@ -70,6 +77,10 @@ export function ContentActions<T extends { status: ContentStatus; deletedAt?: st
   }
 
   function handlePermanentDelete() {
+    if (deleteBlockedReason) {
+      toast.error(deleteBlockedReason);
+      return;
+    }
     setPermanentTarget(true);
     confirmDialog.ask(async () => {
       await client.permanentDelete(id);
@@ -104,7 +115,12 @@ export function ContentActions<T extends { status: ContentStatus; deletedAt?: st
             )}
           </>
         )}
-        <Button variant="ghost" className="text-red-600 hover:bg-red-50" onClick={item.deletedAt ? handlePermanentDelete : handleSoftDelete}>
+        <Button
+          variant="ghost"
+          className={deleteBlockedReason ? "text-slate-400 hover:bg-slate-50" : "text-red-600 hover:bg-red-50"}
+          title={deleteBlockedReason || undefined}
+          onClick={item.deletedAt ? handlePermanentDelete : handleSoftDelete}
+        >
           <Trash2 className="size-3.5" /> {item.deletedAt ? "Delete forever" : "Delete"}
         </Button>
       </div>

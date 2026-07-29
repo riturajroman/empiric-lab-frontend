@@ -3,6 +3,8 @@ import Link from "next/link";
 import type { InnerBlogMembershipCtaData } from "@/types/innerblog";
 
 export default function InnerBlogMembershipCta({ data }: { data: InnerBlogMembershipCtaData }) {
+  if (!data.heading && !data.image) return null;
+
   return (
     <section className="bg-white pb-10 sm:pb-12 lg:pb-14">
       <div className="container overflow-visible">
@@ -28,14 +30,16 @@ export default function InnerBlogMembershipCta({ data }: { data: InnerBlogMember
                   borderBottomRightRadius: "9999px",
                 }}
               >
+              {data.image ? (
                 <Image
                   src={data.image}
-                  alt={data.imageAlt}
+                  alt={data.imageAlt || data.heading}
                   fill
                   sizes="160px"
                   className="origin-bottom scale-[1.06] object-contain object-bottom"
                   priority={false}
                 />
+              ) : null}
               </div>
 
               <div

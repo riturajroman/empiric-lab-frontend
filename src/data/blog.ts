@@ -1,215 +1,247 @@
 /**
- * Blog listing page content.
- *
- * Every getter is `async` and returns a `Promise` on purpose: today the data
- * is static, but each function can be swapped for a real API call later
- * without changing the section components that consume them.
+ * Blog listing page — backend-only (BlogPage sections + posts/topics/authors).
+ * No marketing copy is hardcoded here; missing fields render empty.
  */
-import type { BlogLeadSectionData, BlogPageData } from "@/types/blog";
+import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
+import type { PublicSeoMeta } from "@/lib/seo";
+import type {
+  BlogAuthor,
+  BlogLeadSectionData,
+  BlogNewsletter,
+  BlogPageData,
+  BlogPost,
+  BlogTopic,
+  FeaturedBlog,
+} from "@/types/blog";
 
-export async function getBlogLeadData(): Promise<BlogLeadSectionData> {
+export const BLOG_PAGE_SIZE = 10;
+
+type BackendAuthor = {
+  id: string;
+  name: string;
+  avatarUrl?: string | null;
+};
+
+type BackendTopic = {
+  id: string;
+  slug: string;
+  label: string;
+};
+
+type BackendPost = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt?: string | null;
+  author: BackendAuthor;
+  topic?: BackendTopic | null;
+  featuredImageUrl?: string | null;
+  featuredImageAlt?: string | null;
+  readTime?: string | null;
+  publishedAt?: string | null;
+  createdAt: string;
+  viewCount?: number | null;
+};
+
+type BackendBlogPage = {
+  title?: string | null;
+  description?: string | null;
+  seo?: PublicSeoMeta | null;
+  newsletterJson?: unknown;
+  coursesSectionJson?: unknown;
+  leadJson?: unknown;
+  explorerJson?: unknown;
+};
+
+function formatDate(iso: string | null | undefined): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function asObj(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+}
+
+function str(obj: Record<string, unknown>, key: string, fallback = ""): string {
+  const v = obj[key];
+  return typeof v === "string" ? v : fallback;
+}
+
+function mapAuthor(author: BackendAuthor): BlogAuthor {
+  return { id: author.id, name: author.name, avatar: author.avatarUrl || "" };
+}
+
+export function mapBlogPost(post: BackendPost): BlogPost {
   return {
-    heading: "We have successfully served",
-    description: "",
-    stats: [
-      {
-        id: "members",
-        icon: "users",
-        value: "3,00,000+",
-        label: "Professionals Trained",
-      },
-      {
-        id: "satisfaction",
-        icon: "shield",
-        value: "100%",
-        label: "Success Rate",
-      },
-      {
-        id: "countries",
-        icon: "globe",
-        value: "100+",
-        label: "Countries",
-      },
-    ],
+    id: post.id,
+    title: post.title,
+    excerpt: post.excerpt || "",
+    image: post.featuredImageUrl || "",
+    imageAlt: (post.featuredImageAlt && post.featuredImageAlt.trim()) || post.title,
+    href: `/blog/${post.slug}`,
+    category: post.topic?.label || "",
+    author: mapAuthor(post.author),
+    date: formatDate(post.publishedAt || post.createdAt),
+    readTime: post.readTime || "",
+    topicId: post.topic?.slug || "",
+  };
+}
+
+function formatViews(count: number | null | undefined): string {
+  const n = Number(count) || 0;
+  if (n <= 0) return "";
+  if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "")}k Views`;
+  return `${n} Views`;
+}
+
+function mapFeatured(post: BackendPost, readCtaLabel: string): FeaturedBlog {
+  return {
+    id: post.id,
+    title: post.title,
+    excerpt: post.excerpt || "",
+    image: post.featuredImageUrl || "",
+    imageAlt: (post.featuredImageAlt && post.featuredImageAlt.trim()) || post.title,
+    href: `/blog/${post.slug}`,
+    author: mapAuthor(post.author),
+    date: formatDate(post.publishedAt || post.createdAt),
+    readTime: post.readTime || "",
+    views: formatViews(post.viewCount),
+    ctaLabel: readCtaLabel,
+  };
+}
+
+function mapNewsletter(raw: unknown): BlogNewsletter {
+  const o = asObj(raw);
+  return {
+    title: str(o, "title"),
+    description: str(o, "description"),
+    placeholder: str(o, "placeholder"),
+    buttonLabel: str(o, "buttonLabel"),
+  };
+}
+
+function mapLead(raw: unknown): BlogLeadSectionData {
+  const o = asObj(raw);
+  const form = asObj(o.form);
+  const statsRaw = Array.isArray(o.stats) ? o.stats : [];
+  const courseOptionsRaw = Array.isArray(form.courseOptions) ? form.courseOptions : [];
+  return {
+    heading: str(o, "heading"),
+    description: str(o, "description"),
+    stats: statsRaw.map((item, i) => {
+      const s = asObj(item);
+      return {
+        id: str(s, "id", `stat-${i}`),
+        icon: str(s, "icon"),
+        value: str(s, "value"),
+        label: str(s, "label"),
+      };
+    }),
     form: {
-      title: "Drop A Query",
-      subtitle: "",
-      firstNameLabel: "First name",
-      lastNameLabel: "Last name",
-      emailLabel: "E-mail",
-      phoneLabel: "Phone",
-      courseLabel: "Course Name",
-      messageLabel: "Purpose",
-      submitLabel: "Enroll Now",
-      courseOptions: [
-        { id: "safe", label: "Leading SAFe®" },
-        { id: "csm", label: "Certified Scrum Master" },
-        { id: "pmp", label: "PMP Certification" },
-        { id: "aws", label: "AWS Solutions Architect" },
-      ],
+      title: str(form, "title"),
+      subtitle: str(form, "subtitle"),
+      firstNameLabel: str(form, "firstNameLabel"),
+      lastNameLabel: str(form, "lastNameLabel"),
+      emailLabel: str(form, "emailLabel"),
+      phoneLabel: str(form, "phoneLabel"),
+      courseLabel: str(form, "courseLabel"),
+      messageLabel: str(form, "messageLabel"),
+      submitLabel: str(form, "submitLabel"),
+      courseOptions: courseOptionsRaw.map((opt, i) => {
+        const c = asObj(opt);
+        return { id: str(c, "id", `course-${i}`), label: str(c, "label") };
+      }),
     },
   };
 }
 
-export async function getBlogPageData(): Promise<BlogPageData> {
-  const lead = await getBlogLeadData();
+/** Shared lead section — stored on BlogPage.leadJson (also reused by category / corporate pages). */
+export async function getBlogLeadData(): Promise<BlogLeadSectionData> {
+  const pageMeta = await getBackendJson<BackendBlogPage>("/blog/page");
+  return mapLead(pageMeta?.leadJson);
+}
+
+export async function getBlogTopics(): Promise<BlogTopic[]> {
+  const topics = (await getBackendJson<BackendTopic[]>("/blog/topics")) || [];
+  return topics.map((t) => ({ id: t.slug, label: t.label }));
+}
+
+/** All published post slugs — used by `sitemap.ts`. */
+export async function getBlogSlugs(): Promise<string[]> {
+  const list = await getBackendJsonList<{ slug: string }>("/blog?page=1&pageSize=200");
+  return (list?.items || []).map((p) => p.slug);
+}
+
+type BlogPageParams = {
+  topic?: string;
+  author?: string;
+  page?: number;
+};
+
+export async function getBlogPageData(params: BlogPageParams = {}): Promise<BlogPageData> {
+  const page = Math.max(1, Number(params.page) || 1);
+  const topic = params.topic?.trim() || "";
+  const authorId = params.author?.trim() || "";
+
+  const listQuery = new URLSearchParams();
+  listQuery.set("page", String(page));
+  listQuery.set("pageSize", String(BLOG_PAGE_SIZE));
+  if (topic) listQuery.set("topic", topic);
+  if (authorId) listQuery.set("author", authorId);
+
+  const [pageMeta, topics, list, trendingPost, authors] = await Promise.all([
+    getBackendJson<BackendBlogPage>("/blog/page"),
+    getBlogTopics(),
+    getBackendJsonList<BackendPost>(`/blog?${listQuery.toString()}`),
+    getBackendJson<BackendPost>("/blog/trending"),
+    authorId ? getBackendJson<BackendAuthor[]>("/blog/authors") : Promise.resolve(null),
+  ]);
+
+  const explorer = asObj(pageMeta?.explorerJson);
+  const courses = asObj(pageMeta?.coursesSectionJson);
+  const allArticlesLabel = str(explorer, "allArticlesLabel", "All Articles");
+  const discoverTitle = str(explorer, "discoverTitle");
+  const byAuthorPrefix = str(explorer, "byAuthorTitlePrefix", "Articles by");
+  const readCtaLabel = str(explorer, "readCtaLabel", "Read this blog");
+
+  const posts = (list?.items || []).map(mapBlogPost);
+  const total = list?.meta.total ?? posts.length;
+  const totalPages = Math.max(1, Math.ceil(total / BLOG_PAGE_SIZE));
+  const activeAuthor = authorId ? authors?.find((a) => a.id === authorId) || null : null;
+
+  const breadcrumbs = [
+    { id: "home", label: "Home", href: "/", isHome: true },
+    { id: "blog", label: "Blog", href: "/blog" },
+    ...(activeAuthor ? [{ id: "author", label: `By ${activeAuthor.name}` }] : []),
+  ];
 
   return {
-    breadcrumbs: [
-      { id: "home", label: "Home", href: "/", isHome: true },
-      { id: "blog", label: "Blog" },
-    ],
-    trending: {
-      title: "Trending Blogs",
-      subtitle:
-        "Insightful articles and realistic stories from our recent artifacts — discover preferences, patterns, and practical takeaways.",
-      featured: {
-        id: "featured-1",
-        title: "Automation Testing Is Shifting Toward Agentic AI and CI Integration",
-        excerpt:
-          "Agentic AI is reshaping how teams design, execute, and maintain automated tests inside modern CI pipelines — with faster feedback and fewer brittle suites.",
-        image: "/images/blog/featured.jpg",
-        href: "/blog/how-to-pass-itil-4-foundation",
-        author: {
-          name: "Renuka Prasad",
-          avatar: "/images/blog/avatar-1.jpg",
-        },
-        date: "24 Sep 2023",
-        readTime: "15 Min read",
-        views: "2.5k Views",
-        ctaLabel: "Read this blog",
-        saveLabel: "Save for later",
-      },
+    meta: {
+      title: pageMeta?.title || "",
+      description: pageMeta?.description || "",
+      seo: pageMeta?.seo ?? null,
     },
+    breadcrumbs,
+    trending: trendingPost ? { featured: mapFeatured(trendingPost, readCtaLabel) } : null,
     explorer: {
-      title: "Discover Blogs by Categories",
-      topicsHeading: "Explore Topics",
-      topics: [
-        { id: "latest", label: "Latest Articles" },
-        { id: "agile", label: "Agile Management" },
-        { id: "project", label: "Project Management" },
-        { id: "cloud", label: "Cloud Computing" },
-        { id: "itsm", label: "IT Service Mgmt" },
-        { id: "strategy", label: "Business Strategy" },
-      ],
-      activeTopicId: "latest",
-      posts: [
-        {
-          id: "post-1",
-          title: "How ITIL 4 Helps Teams Deliver Reliable Digital Services",
-          excerpt:
-            "A practical walkthrough of ITIL practices that reduce incident noise and improve service outcomes across hybrid teams.",
-          image: "/images/blog/post-1.jpg",
-          href: "/blog/how-to-pass-itil-4-foundation",
-          category: "ITIL",
-          author: { name: "John Doe", avatar: "/images/blog/avatar-2.jpg" },
-          date: "12 Jul, 2023",
-          readTime: "5 min read",
-          topicId: "itsm",
-        },
-        {
-          id: "post-2",
-          title: "Strategy Frameworks Leaders Use to Align Delivery Goals",
-          excerpt:
-            "From OKRs to portfolio themes — frameworks that keep strategy visible while teams ship iteratively.",
-          image: "/images/blog/post-2.jpg",
-          href: "/blog/how-to-pass-itil-4-foundation",
-          category: "STRATEGY",
-          author: { name: "Priya Nair", avatar: "/images/blog/avatar-3.jpg" },
-          date: "04 Aug, 2023",
-          readTime: "7 min read",
-          topicId: "strategy",
-        },
-        {
-          id: "post-3",
-          title: "Project Risks Worth Tracking Before Your Next Release",
-          excerpt:
-            "The early signals experienced PMs watch — and how to turn them into actionable mitigation plans.",
-          image: "/images/blog/post-3.jpg",
-          href: "/blog/project-risks",
-          category: "PROJECT",
-          author: { name: "Michael Carter", avatar: "/images/blog/avatar-4.jpg" },
-          date: "19 Sep, 2023",
-          readTime: "6 min read",
-          topicId: "project",
-        },
-        {
-          id: "post-4",
-          title: "Cloud Migration Patterns That Reduce Cost and Complexity",
-          excerpt:
-            "Proven migration patterns for teams moving critical workloads without pausing delivery cadence.",
-          image: "/images/blog/post-4.jpg",
-          href: "/blog/cloud-migration-patterns",
-          category: "CLOUD",
-          author: { name: "Amara Singh", avatar: "/images/blog/avatar-1.jpg" },
-          date: "02 Oct, 2023",
-          readTime: "8 min read",
-          topicId: "cloud",
-        },
-        {
-          id: "post-5",
-          title: "Agile Ceremonies That Actually Improve Team Flow",
-          excerpt:
-            "Which rituals create clarity — and which ones drain energy — when scaling Agile across multiple squads.",
-          image: "/images/blog/post-1.jpg",
-          href: "/blog/agile-ceremonies",
-          category: "AGILE",
-          author: { name: "John Doe", avatar: "/images/blog/avatar-2.jpg" },
-          date: "18 Oct, 2023",
-          readTime: "6 min read",
-          topicId: "agile",
-        },
-        {
-          id: "post-6",
-          title: "Building a Product Roadmap Stakeholders Can Trust",
-          excerpt:
-            "A lightweight roadmap model that balances discovery, delivery commitments, and honest capacity planning.",
-          image: "/images/blog/post-2.jpg",
-          href: "/blog/product-roadmap",
-          category: "PROJECT",
-          author: { name: "Priya Nair", avatar: "/images/blog/avatar-3.jpg" },
-          date: "01 Nov, 2023",
-          readTime: "9 min read",
-          topicId: "project",
-        },
-        {
-          id: "post-7",
-          title: "Service Desk Metrics That Matter Beyond Ticket Volume",
-          excerpt:
-            "Move past raw ticket counts and track the signals that show whether ITSM investments are working.",
-          image: "/images/blog/post-3.jpg",
-          href: "/blog/service-desk-metrics",
-          category: "ITIL",
-          author: { name: "Michael Carter", avatar: "/images/blog/avatar-4.jpg" },
-          date: "14 Nov, 2023",
-          readTime: "5 min read",
-          topicId: "itsm",
-        },
-        {
-          id: "post-8",
-          title: "Multi-Cloud Governance Without Slowing Engineering Teams",
-          excerpt:
-            "Practical guardrails for cost, security, and compliance that still leave room for team autonomy.",
-          image: "/images/blog/post-4.jpg",
-          href: "/blog/multi-cloud-governance",
-          category: "CLOUD",
-          author: { name: "Amara Singh", avatar: "/images/blog/avatar-1.jpg" },
-          date: "28 Nov, 2023",
-          readTime: "7 min read",
-          topicId: "cloud",
-        },
-      ],
-      newsletter: {
-        title: "Weekly Briefing",
-        description: "Get the latest insights delivered to your inbox every week.",
-        placeholder: "Your best email",
-        buttonLabel: "Subscribe",
-      },
+      title: activeAuthor ? `${byAuthorPrefix} ${activeAuthor.name}`.trim() : discoverTitle,
+      topicsHeading: str(explorer, "topicsHeading"),
+      topics: [{ id: "", label: allArticlesLabel }, ...topics],
+      activeTopicId: topic,
+      activeAuthorId: authorId || null,
+      activeAuthorName: activeAuthor?.name ?? null,
+      posts,
+      newsletter: mapNewsletter(pageMeta?.newsletterJson),
+      page,
+      totalPages,
+      total,
     },
     courses: {
-      title: "Discover Our Courses",
-      subtitle: "Elevate your career with industry leading certifications.",
+      title: str(courses, "title"),
+      subtitle: str(courses, "subtitle"),
     },
-    lead,
+    lead: mapLead(pageMeta?.leadJson),
   };
 }

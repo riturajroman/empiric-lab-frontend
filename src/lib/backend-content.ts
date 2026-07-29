@@ -32,6 +32,29 @@ async function fetchBackendJson<T>(path: string): Promise<T | null> {
  * hit the network once. */
 export const getBackendJson = cache(fetchBackendJson) as <T>(path: string) => Promise<T | null>;
 
+export type BackendListMeta = { page: number; pageSize: number; total: number };
+
+async function fetchBackendJsonList<T>(path: string): Promise<{ items: T[]; meta: BackendListMeta } | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { success: boolean; data?: T[]; meta?: BackendListMeta };
+    if (!json.success || json.data === undefined) return null;
+    return { items: json.data, meta: json.meta ?? { page: 1, pageSize: json.data.length, total: json.data.length } };
+  } catch {
+    return null;
+  }
+}
+
+/** Same conventions as `getBackendJson`, but for paginated list endpoints that
+ * also return a `meta: { page, pageSize, total }` envelope alongside `data`. */
+export const getBackendJsonList = cache(fetchBackendJsonList) as <T>(
+  path: string,
+) => Promise<{ items: T[]; meta: BackendListMeta } | null>;
+
 /** `value` if it's a non-empty string, else `fallback` — the core "backend field
  * present and populated?" check used throughout the wired data getters. */
 export function str(value: unknown, fallback: string): string {

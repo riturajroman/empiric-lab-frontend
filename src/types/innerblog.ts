@@ -1,7 +1,9 @@
 import type { BreadcrumbItem } from "@/types/breadcrumb";
 import type { CourseInquiryFormData } from "@/types/courses";
+import type { PublicSeoMeta } from "@/lib/seo";
 
 export type InnerBlogAuthor = {
+  id: string;
   name: string;
   role: string;
   avatar: string;
@@ -16,16 +18,13 @@ export type InnerBlogHeroData = {
   description: string;
   backgroundImage: string;
   primaryCta: { label: string; href: string };
-  secondaryCta: { label: string; href: string };
+  /** Resource title passed to the shared "Download Brochure" lead modal. */
+  brochureCtaLabel: string;
+  brochureResourceTitle: string;
 };
 
-export type InnerBlogContentBlock =
-  | { type: "paragraph"; id: string; text: string }
-  | { type: "heading"; id: string; text: string }
-  | { type: "checklist"; id: string; items: string[] }
-  | { type: "bullets"; id: string; items: string[] }
-  | { type: "cta"; id: string; label: string; href: string };
-
+/** Post body now renders the admin rich-text HTML directly instead of a
+ * hand-authored block union — content is fully CMS-driven. */
 export type InnerBlogArticleData = {
   title: string;
   authorName: string;
@@ -35,12 +34,23 @@ export type InnerBlogArticleData = {
   shareCount: string;
   featuredImage: string;
   featuredImageAlt: string;
-  blocks: InnerBlogContentBlock[];
+  contentHtml: string;
 };
 
 export type InnerBlogMembershipCtaData = {
   heading: string;
   subtitle: string;
+  ctaLabel: string;
+  ctaHref: string;
+  image: string;
+  imageAlt: string;
+};
+
+/** Shared sidebar “Recommended next step” course card (BlogPage.courseCtaJson). */
+export type InnerBlogCourseCtaData = {
+  eyebrow: string;
+  title: string;
+  description: string;
   ctaLabel: string;
   ctaHref: string;
   image: string;
@@ -59,10 +69,12 @@ export type InnerBlogRecommendedPost = {
 
 export type InnerBlogPageData = {
   slug: string;
+  seo: PublicSeoMeta | null;
   hero: InnerBlogHeroData;
   article: InnerBlogArticleData;
   author: InnerBlogAuthor;
   membershipCta: InnerBlogMembershipCtaData;
+  courseCta: InnerBlogCourseCtaData | null;
   inquiryForm: CourseInquiryFormData;
   recommended: {
     title: string;

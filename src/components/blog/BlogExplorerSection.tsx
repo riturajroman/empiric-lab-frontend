@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import Link from "next/link";
 import { LayoutGrid, List } from "lucide-react";
 import BlogCard from "./BlogCard";
 import BlogNewsletterCard from "./BlogNewsletterCard";
@@ -8,41 +9,43 @@ import BlogPagination from "./BlogPagination";
 import BlogTopicsSidebar from "./BlogTopicsSidebar";
 import type { BlogNewsletter, BlogPost, BlogTopic } from "@/types/blog";
 
-const PAGE_SIZE = 4;
-
 type BlogExplorerSectionProps = {
   title: string;
   topicsHeading: string;
   topics: BlogTopic[];
   activeTopicId: string;
+  activeAuthorId: string | null;
+  activeAuthorName: string | null;
   posts: BlogPost[];
   newsletter: BlogNewsletter;
+  page: number;
+  totalPages: number;
 };
 
+/** Category filter + pagination are backend-driven (10 posts/page) via `?topic=&author=&page=`
+ * search params — every button here is a real link so filtering/pagination work without JS
+ * and the server always renders the correct page. */
 export default function BlogExplorerSection({
   title,
   topicsHeading,
   topics,
   activeTopicId,
+  activeAuthorId,
+  activeAuthorName,
   posts,
   newsletter,
+  page,
+  totalPages,
 }: BlogExplorerSectionProps) {
-  const [topicId, setTopicId] = useState(activeTopicId);
   const [view, setView] = useState<"grid" | "list">("grid");
-  const [page, setPage] = useState(1);
 
-  const filtered = useMemo(() => {
-    if (topicId === "latest") return posts;
-    return posts.filter((post) => post.topicId === topicId);
-  }, [posts, topicId]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const visible = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-
-  function changeTopic(id: string) {
-    setTopicId(id);
-    setPage(1);
+  function buildHref(nextTopicId: string, nextPage: number) {
+    const params = new URLSearchParams();
+    if (nextTopicId) params.set("topic", nextTopicId);
+    if (activeAuthorId) params.set("author", activeAuthorId);
+    if (nextPage > 1) params.set("page", String(nextPage));
+    const qs = params.toString();
+    return qs ? `/blog?${qs}` : "/blog";
   }
 
   return (
@@ -55,12 +58,12 @@ export default function BlogExplorerSection({
             </p>
             <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] scrollbar-none [&::-webkit-scrollbar]:hidden">
               {topics.map((topic) => {
-                const isActive = topic.id === topicId;
+                const isActive = topic.id === activeTopicId;
                 return (
-                  <button
-                    key={topic.id}
-                    type="button"
-                    onClick={() => changeTopic(topic.id)}
+                  <Link
+                    key={topic.id || "all"}
+                    href={buildHref(topic.id, 1)}
+                    scroll={false}
                     className={`shrink-0 cursor-pointer rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap transition ${
                       isActive
                         ? "bg-secondary-700 text-white"
@@ -68,27 +71,32 @@ export default function BlogExplorerSection({
                     }`}
                   >
                     {topic.label}
-                  </button>
+                  </Link>
                 );
               })}
             </div>
           </div>
 
-          <div className="hidden lg:block">
+          <div className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
             <BlogTopicsSidebar
               heading={topicsHeading}
               topics={topics}
-              activeTopicId={topicId}
+              activeTopicId={activeTopicId}
               newsletter={newsletter}
-              onTopicChange={changeTopic}
+              buildHref={(topicId) => buildHref(topicId, 1)}
             />
           </div>
 
           <div className="flex min-w-0 flex-col gap-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-heading text-2xl font-bold text-[#0A192F] sm:text-3xl">
-                {title}
-              </h2>
+              <div>
+                <h2 className="font-heading text-2xl font-bold text-[#0A192F] sm:text-3xl">{title}</h2>
+                {activeAuthorName ? (
+                  <Link href="/blog" scroll={false} className="mt-1 inline-block text-sm font-semibold text-primary-700 hover:underline">
+                    ← Back to all posts
+                  </Link>
+                ) : null}
+              </div>
               <div className="inline-flex items-center gap-1 rounded-lg bg-white p-1 shadow-sm ring-1 ring-slate-200">
                 <button
                   type="button"
@@ -113,22 +121,29 @@ export default function BlogExplorerSection({
               </div>
             </div>
 
-            <div
-              className={
-                view === "grid"
-                  ? "grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6"
-                  : "flex flex-col gap-5"
-              }
-            >
-              {visible.map((post) => (
-                <BlogCard key={post.id} post={post} />
-              ))}
-            </div>
+            {posts.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-14 text-center">
+                <p className="font-heading text-lg font-bold text-[#0A192F]">No posts yet</p>
+                <p className="mt-2 text-sm text-slate-500">Check back soon for new articles.</p>
+              </div>
+            ) : (
+              <div
+                className={
+                  view === "grid"
+                    ? "grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6"
+                    : "flex flex-col gap-5"
+                }
+              >
+                {posts.map((post) => (
+                  <BlogCard key={post.id} post={post} />
+                ))}
+              </div>
+            )}
 
             <BlogPagination
-              currentPage={currentPage}
+              currentPage={page}
               totalPages={totalPages}
-              onPageChange={setPage}
+              buildHref={(nextPage) => buildHref(activeTopicId, nextPage)}
             />
 
             <div className="lg:hidden">

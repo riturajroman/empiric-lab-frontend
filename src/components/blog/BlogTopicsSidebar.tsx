@@ -1,6 +1,4 @@
-"use client";
-
-import { useState } from "react";
+import Link from "next/link";
 import { ChevronRight, FolderOpen, Layers } from "lucide-react";
 import BlogNewsletterCard from "./BlogNewsletterCard";
 import type { BlogNewsletter, BlogTopic } from "@/types/blog";
@@ -10,7 +8,7 @@ type BlogTopicsSidebarProps = {
   topics: BlogTopic[];
   activeTopicId: string;
   newsletter: BlogNewsletter;
-  onTopicChange?: (topicId: string) => void;
+  buildHref: (topicId: string) => string;
 };
 
 export default function BlogTopicsSidebar({
@@ -18,15 +16,8 @@ export default function BlogTopicsSidebar({
   topics,
   activeTopicId,
   newsletter,
-  onTopicChange,
+  buildHref,
 }: BlogTopicsSidebarProps) {
-  const [active, setActive] = useState(activeTopicId);
-
-  function selectTopic(id: string) {
-    setActive(id);
-    onTopicChange?.(id);
-  }
-
   return (
     <aside className="flex flex-col gap-6">
       <div>
@@ -35,12 +26,12 @@ export default function BlogTopicsSidebar({
         </p>
         <ul className="flex flex-col gap-1.5">
           {topics.map((topic) => {
-            const isActive = topic.id === active;
+            const isActive = topic.id === activeTopicId;
             return (
-              <li key={topic.id}>
-                <button
-                  type="button"
-                  onClick={() => selectTopic(topic.id)}
+              <li key={topic.id || "all"}>
+                <Link
+                  href={buildHref(topic.id)}
+                  scroll={false}
                   className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition ${
                     isActive
                       ? "bg-secondary-700 text-white shadow-[0_8px_20px_rgba(234,78,26,0.28)]"
@@ -57,7 +48,7 @@ export default function BlogTopicsSidebar({
                     className={`size-4 shrink-0 ${isActive ? "text-white/80" : "text-slate-400"}`}
                     strokeWidth={2}
                   />
-                </button>
+                </Link>
               </li>
             );
           })}

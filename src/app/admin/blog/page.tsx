@@ -19,9 +19,14 @@ export default function AdminBlogPage() {
       client={adminBlog}
       colSpan={5}
       extraFilters={
-        <LinkButton href="/admin/blog/authors" variant="secondary">
-          Authors &amp; Topics
-        </LinkButton>
+        <>
+          <LinkButton href="/admin/blog/page-settings" variant="secondary">
+            Page Settings
+          </LinkButton>
+          <LinkButton href="/admin/blog/authors" variant="secondary">
+            Authors &amp; Topics
+          </LinkButton>
+        </>
       }
       columns={
         <>

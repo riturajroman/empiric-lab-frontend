@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ImageOff, Upload, X } from "lucide-react";
 import { adminMedia, type AdminMediaAsset } from "@/lib/admin-api";
-import { Button, EmptyState, Spinner } from "@/components/admin/ui";
+import { Button, EmptyState, Field, Input, Spinner } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 
 function mediaSrc(asset: {
@@ -44,6 +44,8 @@ export function MediaPickerModal({
   onSelect,
   accept = "image/*",
   defaultFolder = "all",
+  /** When true, selecting an image opens an alt-text step before confirming (featured / body / CTA images). */
+  withAlt = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -52,6 +54,7 @@ export function MediaPickerModal({
   accept?: string;
   /** Initial browse/upload folder when the modal opens. */
   defaultFolder?: string;
+  withAlt?: boolean;
 }) {
   const isClient = useIsClient();
   const toast = useToast();
@@ -61,9 +64,16 @@ export function MediaPickerModal({
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [folder, setFolder] = useState(defaultFolder);
+  const [pending, setPending] = useState<AdminMediaAsset | null>(null);
+  const [altDraft, setAltDraft] = useState("");
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setPending(null);
+      setAltDraft("");
+      return;
+    }
     let cancelled = false;
     async function load() {
       setLoading(true);
@@ -95,7 +105,6 @@ export function MediaPickerModal({
     setUploading(true);
     try {
       const asset = await adminMedia.upload(file, uploadFolder);
-      // If browsing "all" or the upload folder matches the current filter, show it immediately.
       if (folder === "all" || folder === uploadFolder) {
         setItems((prev) => [asset, ...prev]);
         setTotal((t) => t + 1);
@@ -103,6 +112,10 @@ export function MediaPickerModal({
         setFolder(uploadFolder);
       }
       toast.success("Image uploaded.");
+      if (withAlt) {
+        setPending(asset);
+        setAltDraft(asset.altText ?? "");
+      }
     } catch (err) {
       toast.error(errorMessage(err, "Upload failed."));
     } finally {
@@ -110,7 +123,39 @@ export function MediaPickerModal({
     }
   }
 
+  function pick(asset: AdminMediaAsset) {
+    if (withAlt) {
+      setPending(asset);
+      setAltDraft(asset.altText ?? "");
+      return;
+    }
+    onSelect(asset);
+    onClose();
+  }
+
+  async function confirmPending() {
+    if (!pending) return;
+    setConfirming(true);
+    try {
+      let asset = pending;
+      const nextAlt = altDraft.trim();
+      if (nextAlt !== (pending.altText ?? "").trim()) {
+        asset = await adminMedia.rename(pending.id, { altText: nextAlt });
+        setItems((prev) => prev.map((a) => (a.id === asset.id ? { ...a, ...asset, altText: nextAlt } : a)));
+      }
+      onSelect({ ...asset, altText: nextAlt || asset.altText || "" });
+      setPending(null);
+      onClose();
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not save alt text."));
+    } finally {
+      setConfirming(false);
+    }
+  }
+
   if (!open || !isClient) return null;
+
+  const pendingSrc = pending ? mediaSrc(pending) : null;
 
   return createPortal(
     <div className="fixed inset-0 z-180 flex items-center justify-center p-4" role="presentation">
@@ -161,11 +206,6 @@ export function MediaPickerModal({
               ? "Showing all folders · uploads go to Temp / Misc"
               : `Filtering · uploads go to ${FOLDERS.find((f) => f.key === folder)?.label ?? folder}`}
           </span>
-          {folder !== "all" && items.length === 0 && !loading ? (
-            <span className="w-full text-xs text-amber-700">
-              Tip: switch to “All folders” if images were uploaded elsewhere, or upload into this folder.
-            </span>
-          ) : null}
         </div>
 
         <div className="flex-1 overflow-y-auto p-5">
@@ -186,16 +226,18 @@ export function MediaPickerModal({
               {items.map((asset) => {
                 const src = mediaSrc(asset);
                 const isImage = Boolean(asset.mimeType?.startsWith("image/") || src?.match(/\.(webp|png|jpe?g|gif|svg)(\?|$)/i));
+                const selected = pending?.id === asset.id;
                 return (
                   <button
                     key={asset.id}
                     type="button"
-                    onClick={() => onSelect(asset)}
-                    className="group relative aspect-square cursor-pointer overflow-hidden rounded-lg border border-slate-200 bg-slate-50 transition hover:ring-2 hover:ring-primary-700"
+                    onClick={() => pick(asset)}
+                    className={`group relative aspect-square cursor-pointer overflow-hidden rounded-lg border bg-slate-50 transition hover:ring-2 hover:ring-primary-700 ${
+                      selected ? "border-primary-700 ring-2 ring-primary-700" : "border-slate-200"
+                    }`}
                     title={asset.fileName || asset.id}
                   >
                     {isImage && src ? (
-                      // Native img avoids next/image optimizer/CDN edge cases for admin CloudFront URLs.
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={src} alt={asset.altText || asset.fileName || "Media"} className="size-full object-cover" loading="lazy" />
                     ) : (
@@ -212,6 +254,37 @@ export function MediaPickerModal({
             </div>
           )}
         </div>
+
+        {withAlt && pending ? (
+          <div className="border-t border-slate-200 bg-slate-50 px-5 py-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+              <div className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                {pendingSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={pendingSrc} alt="" className="size-full object-cover" />
+                ) : null}
+              </div>
+              <div className="min-w-0 flex-1">
+                <Field label="Image alt text" hint="Describe the image for accessibility and SEO (not used for avatars).">
+                  <Input
+                    value={altDraft}
+                    onChange={(e) => setAltDraft(e.target.value)}
+                    placeholder="e.g. ScrumMaster certificate preview"
+                    autoFocus
+                  />
+                </Field>
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <Button type="button" variant="secondary" onClick={() => setPending(null)}>
+                  Back
+                </Button>
+                <Button type="button" loading={confirming} onClick={confirmPending}>
+                  Use image
+                </Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>,
     document.body,
@@ -227,9 +300,11 @@ export function MediaPickerField({
   kind = "image",
   disabled = false,
   folder = "all",
+  /** Prompt for alt text when picking (featured / CTA images). Off for avatars. */
+  withAlt = false,
 }: {
   label: string;
-  value: { id: string; url: string } | null | undefined;
+  value: { id: string; url: string; altText?: string | null } | null | undefined;
   onChange: (asset: AdminMediaAsset | null) => void;
   accept?: string;
   /** "document" shows a file-icon placeholder instead of trying to render an image preview (e.g. book PDFs). */
@@ -237,9 +312,9 @@ export function MediaPickerField({
   disabled?: boolean;
   /** Default media folder when opening the picker. */
   folder?: string;
+  withAlt?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  // Optimistic preview after pick — keyed by asset id so a parent-driven clear (`value == null`) wins.
   const [picked, setPicked] = useState<{ id: string; url: string } | null>(null);
   const fromValue = value?.url?.trim() || "";
   const fromPicked = value && picked?.id === value.id ? picked.url.trim() : "";
@@ -253,7 +328,7 @@ export function MediaPickerField({
         <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-300 bg-slate-50">
           {showImage ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={previewUrl} alt={label || "Selected media"} className="size-full object-cover" />
+            <img src={previewUrl} alt={value?.altText || label || "Selected media"} className="size-full object-cover" />
           ) : (
             <ImageOff className="size-5 text-slate-300" strokeWidth={1.5} />
           )}
@@ -278,10 +353,11 @@ export function MediaPickerField({
       </div>
       {open ? (
         <MediaPickerModal
-          key={`media-picker-${folder}`}
+          key={`media-picker-${folder}-${withAlt ? "alt" : "plain"}`}
           open
           accept={accept}
           defaultFolder={folder}
+          withAlt={withAlt}
           onClose={() => setOpen(false)}
           onSelect={(asset) => {
             const src = mediaSrc(asset);

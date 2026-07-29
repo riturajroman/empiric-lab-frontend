@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCourseCategorySlugs, getAllCourseParams } from "@/data/category";
-import { getInnerBlogSlugs } from "@/data/innerblog";
+import { getBlogSlugs } from "@/data/blog";
 import { getInterviewQuestionSlugs } from "@/data/interview-questions";
 import { getPracticeExamSlugs } from "@/data/practice-exams";
 import { getUpcomingWebinarSlugs } from "@/data/webinars";
@@ -31,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [categorySlugs, courseParams, blogSlugs, interviewSlugs, practiceExamSlugs, webinarSlugs] = await Promise.all([
     getCourseCategorySlugs(),
     getAllCourseParams(),
-    getInnerBlogSlugs(),
+    getBlogSlugs(),
     getInterviewQuestionSlugs(),
     getPracticeExamSlugs(),
     getUpcomingWebinarSlugs(),

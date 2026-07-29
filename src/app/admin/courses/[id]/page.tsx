@@ -388,7 +388,7 @@ export default function AdminCourseEditorPage() {
                 disabled={!canManage}
               />
             </Field>
-            <Field label="Category" required>
+            <Field label="Category" required hint="Every course must belong to a category.">
               <Select
                 value={(item.categoryId as string) ?? ""}
                 onChange={(e) => {
@@ -399,6 +399,7 @@ export default function AdminCourseEditorPage() {
                   patchPage({ category: pageCategory, isSafe: pageCategory === "safe" });
                 }}
                 disabled={!canManage}
+                required
               >
                 <option value="">Select…</option>
                 {categories.map((c) => (
