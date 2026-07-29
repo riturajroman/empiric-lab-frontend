@@ -161,6 +161,11 @@ export function MediaPickerModal({
               ? "Showing all folders · uploads go to Temp / Misc"
               : `Filtering · uploads go to ${FOLDERS.find((f) => f.key === folder)?.label ?? folder}`}
           </span>
+          {folder !== "all" && items.length === 0 && !loading ? (
+            <span className="w-full text-xs text-amber-700">
+              Tip: switch to “All folders” if images were uploaded elsewhere, or upload into this folder.
+            </span>
+          ) : null}
         </div>
 
         <div className="flex-1 overflow-y-auto p-5">

@@ -1,27 +1,26 @@
 /**
  * Course page content getters.
  *
- * Per-course copy comes from `courseContentBySlug.ts` (docs + missing sections).
- * Per-course price / trainer / batch schedules come from `courseOffers.ts`.
- * Shared chrome (inquiry form, certificate shell, SAFe exam defaults) stays here.
+ * Per-course copy + commercial offer come from CMS (`Course.contentJson` via
+ * `getCourseCmsBundle`), with static files as fallback. Shared chrome (inquiry
+ * form, certificate shell, SAFe exam defaults) stays here. Explore section is
+ * separate and not CMS-driven.
  */
-import { getCourseContentBySlug, type CoursePageContent } from "@/data/courseContentBySlug";
+import { getCourseCmsBundle } from "@/data/courseCms";
+import { getStaticCourseContentBySlug, type CoursePageContent } from "@/data/courseContentBySlug";
+import { DEFAULT_EXAM_GUIDE } from "@/data/courseCmsPayload";
 import {
   buildCourseBatchesSection,
   buildCourseBatchSummary,
   getCourseOffer,
 } from "@/data/courseOffers";
-import { getCourseCertificateMedia, resolveCourseSlug } from "@/data/courseIdentity";
+import { resolveCourseSlug } from "@/data/courseIdentity";
 import type {
   CourseBodyData,
   CourseHeroData,
   CourseHighlightsData,
   CourseNextStepCtaData,
 } from "@/types/courses";
-
-const SHARED_CERTIFICATE = {
-  ctaLabel: "Shareable on LinkedIn",
-};
 
 const SHARED_INQUIRY = {
   title: "Request More Information",
@@ -46,48 +45,14 @@ const SHARED_INQUIRY = {
   submitLabel: "Talk to advisor",
 };
 
-/** SAFe exam guide — shared across all SAFe courses (client reply). */
-const SAFE_EXAM_GUIDE = {
-  badge: "Exam Guide",
-  title: "Prepare for the SAFe Certification Exam with Confidence",
-  description:
-    "Use this summary to plan your preparation, understand the exam structure, and avoid surprises after completing the course.",
-  stats: [
-    {
-      id: "format",
-      label: "FORMAT",
-      value: "45 questions",
-      hint: "90 minutes, closed book",
-    },
-    {
-      id: "delivery",
-      label: "DELIVERY",
-      value: "Web-based",
-      hint: "Closed book, no outside assistance",
-    },
-    {
-      id: "attempts",
-      label: "ATTEMPTS",
-      value: "First two included",
-      hint: "Use within the access window",
-    },
-    {
-      id: "renewal",
-      label: "RENEWAL",
-      value: "Yearly",
-      hint: "Membership + continuing education",
-    },
-  ],
-};
-
-/** SAFe test block — shared across all SAFe courses (client reply). */
-const SAFE_TEST = {
+/** Fallback test block chrome when CMS has no course-specific test. */
+const DEFAULT_TEST = {
   title: "AI-Empowered SAFe Practice Test",
   enrolledLabel: "Enrolled students this week",
   enrolledExtra: "+42",
   avatars: [
-    "/images/course-detail/avatar1.png",
-    "/images/course-detail/avatar2.png",
+    "https://d8woh22woc6bf.cloudfront.net/courses/192308a8-2291-4b35-a459-529f858d745f-original.webp",
+    "https://d8woh22woc6bf.cloudfront.net/courses/25b5c962-67f1-4287-8d1a-fd8437529fe5-original.webp",
   ],
   domains: [
     {
@@ -183,14 +148,16 @@ function fallbackContent(courseLabel: string): CoursePageContent {
     partnerTitle: "Trusted Training Partner",
     partnerDescription: "Delivered by experienced industry instructors.",
     highlightBadge: courseLabel,
+    highlightHeading: "Course Highlights",
     highlightItems: [
       {
         id: "h1",
-        icon: "headset",
+        icon: "lucide:headset",
         text: "Live instructor-led training with certified experts",
       },
     ],
     glanceTitle: "Course at a Glance",
+    glanceCtaLabel: "Download Curriculum",
     glanceRows: [
       { id: "duration", label: "Course duration", value: "2 days / 16 hours" },
       { id: "certification", label: "Certification", value: courseLabel },
@@ -199,15 +166,17 @@ function fallbackContent(courseLabel: string): CoursePageContent {
       { id: "prerequisites", label: "Prerequisites", value: "None required" },
       { id: "renewal", label: "Credential renewal", value: "See exam guide" },
     ],
+    overviewBadge: "Course Overview",
     overviewTitle: `${courseLabel} Overview`,
     overviewDescription:
       "This course helps professionals build practical skills and prepare for a globally recognized certification.",
     overviewFeatures: [
-      { id: "f1", icon: "check", label: "Instructor-led learning" },
-      { id: "f2", icon: "check", label: "Practical exercises" },
-      { id: "f3", icon: "check", label: "Certification preparation" },
+      { id: "f1", icon: "lucide:check", label: "Instructor-led learning" },
+      { id: "f2", icon: "lucide:check", label: "Practical exercises" },
+      { id: "f3", icon: "lucide:check", label: "Certification preparation" },
     ],
     curriculumTitle: `${courseLabel} Curriculum`,
+    curriculumDownloadLabel: "Download Curriculum",
     modules: [
       {
         id: "mod-1",
@@ -215,6 +184,9 @@ function fallbackContent(courseLabel: string): CoursePageContent {
         content: "Core concepts, principles, and practices covered in this course.",
       },
     ],
+    batchesBadge: "Batch Schedule",
+    batchesTitle: "Running Batches",
+    aboutBadge: "About Certification",
     aboutTitle: "About the Course",
     aboutItems: [
       {
@@ -223,6 +195,7 @@ function fallbackContent(courseLabel: string): CoursePageContent {
         content: "Practical skills and frameworks aligned to the certification outcomes.",
       },
     ],
+    objectivesBadge: "Learning Objectives",
     objectivesTitle: "What You Will Learn",
     objectives: [
       {
@@ -233,6 +206,7 @@ function fallbackContent(courseLabel: string): CoursePageContent {
         description: "Apply the course framework with confidence in real-world scenarios.",
       },
     ],
+    faqBadge: "Frequently Asked Questions",
     faqTitle: `${courseLabel} FAQs`,
     faqs: [
       {
@@ -242,7 +216,18 @@ function fallbackContent(courseLabel: string): CoursePageContent {
           "Professionals who want to strengthen their skills and earn a recognized certification.",
       },
     ],
+    nextStepEyebrow: "TAKE THE NEXT STEP",
+    nextStepTitleBefore: "Ready to Prepare for Your ",
     nextStepHighlight: courseLabel,
+    nextStepTitleAfter: " Certification?",
+    nextStepDescription: "",
+    nextStepPrimaryLabel: "View Upcoming Batch",
+    nextStepPrimaryHref: "#batches",
+    nextStepSecondaryLabel: "View all Schedules",
+    nextStepSecondaryHref: "#batches",
+    nextStepImage:
+      "https://d8woh22woc6bf.cloudfront.net/courses/9a0c964c-2369-4fe2-8cf5-e776d3f4de41-original.webp",
+    nextStepImageAlt: "Course advisor ready to help you enroll",
   };
 }
 
@@ -255,10 +240,20 @@ export async function getCourseHeroData(
   const categoryMeta = await getCategoryMeta(category);
   const categoryLabel = categoryMeta?.label ?? category;
   const categoryHref = `/${category}`;
+  const bundle = courseSlug ? await getCourseCmsBundle(courseSlug) : null;
   const content =
-    (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
+    bundle?.page ??
+    (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
     fallbackContent(courseLabel);
-  const offer = getCourseOffer(resolveCourseSlug(courseSlug));
+  const offer = bundle?.offer ?? getCourseOffer(resolveCourseSlug(courseSlug));
+  const hero = bundle?.hero;
+
+  // Prefer CMS info grid; keep duration/credential in sync with page copy when present.
+  const infoItems = (hero?.infoItems ?? []).map((item) => {
+    if (item.id === "duration") return { ...item, value: content.duration || item.value };
+    if (item.id === "credential") return { ...item, value: content.credential || item.value };
+    return item;
+  });
 
   return {
     breadcrumbs: [
@@ -274,82 +269,37 @@ export async function getCourseHeroData(
     titleHighlight: content.titleHighlight,
     titleAfter: content.titleAfter,
     description: content.description,
-    infoItems: [
-      {
-        id: "duration",
-        icon: "clock",
-        tone: "purple",
-        label: "Duration",
-        value: content.duration,
-      },
-      {
-        id: "format",
-        icon: "monitor",
-        tone: "orange",
-        label: "Format",
-        value: "Live Online",
-      },
-      {
-        id: "learning",
-        icon: "user",
-        tone: "blue",
-        label: "Learning",
-        value: "Instructor-led",
-      },
-      {
-        id: "credential",
-        icon: "shield",
-        tone: "teal",
-        label: "Credential",
-        value: content.credential,
-      },
-    ],
-    primaryCta: {
-      label: "View Upcoming Dates",
-      href: "#upcoming-dates",
-    },
-    secondaryCta: {
-      label: "Download Course Brochure",
-      href: "#brochure",
-    },
+    infoItems:
+      infoItems.length > 0
+        ? infoItems
+        : [
+            { id: "duration", icon: "clock", tone: "purple", label: "Duration", value: content.duration },
+            { id: "format", icon: "monitor", tone: "orange", label: "Format", value: "Live Online" },
+            { id: "learning", icon: "user", tone: "blue", label: "Learning", value: "Instructor-led" },
+            { id: "credential", icon: "shield", tone: "teal", label: "Credential", value: content.credential },
+          ],
+    primaryCta: hero?.primaryCta ?? { label: "View Upcoming Dates", href: "#upcoming-dates" },
+    secondaryCta: hero?.secondaryCta ?? { label: "Download Course Brochure", href: "#brochure" },
     highlights: content.heroBullets,
     pricingCard: {
-      image: "/images/course-detail/hero.jpg",
-      imageAlt: "Professional reviewing analytics during live training",
-      liveBadge: "LIVE, PRACTITIONER-LED TRAINING",
-      feeLabel: "COURSE FEE",
+      image: hero?.pricingCard.image ?? "/images/course-detail/hero.jpg",
+      imageAlt:
+        hero?.pricingCard.imageAlt ?? "Professional reviewing analytics during live training",
+      liveBadge: hero?.pricingCard.liveBadge ?? "LIVE, PRACTITIONER-LED TRAINING",
+      feeLabel: hero?.pricingCard.feeLabel ?? "COURSE FEE",
       price: offer.price,
       examFeeBadge: offer.examFeeBadge,
       features: content.pricingFeatures,
-      ctaLabel: "Check Schedule & Enroll",
-      ctaHref: "#enroll",
-      noPrereqLabel: "No prerequisites required",
-      advisorLabel: "Advisor support available",
+      ctaLabel: hero?.pricingCard.ctaLabel ?? "Check Schedule & Enroll",
+      ctaHref: hero?.pricingCard.ctaHref ?? "#enroll",
+      noPrereqLabel: hero?.pricingCard.noPrereqLabel ?? "No prerequisites required",
+      advisorLabel: hero?.pricingCard.advisorLabel ?? "Advisor support available",
     },
-    trustBar: {
+    trustBar: hero?.trustBar ?? {
       stats: [
-        {
-          id: "rating",
-          icon: "star",
-          tone: "purple",
-          value: "4.9/5",
-          label: "Learner Rating",
-          showStars: true,
-        },
-        {
-          id: "learners",
-          icon: "users",
-          tone: "purple",
-          value: "10,000+",
-          label: "Learners Worldwide",
-        },
-        {
-          id: "mode",
-          icon: "live",
-          tone: "green",
-          value: "Live",
-          label: "Instructor-Led",
-        },
+        { id: "rating", icon: "star", tone: "purple", value: "4.9/5", label: "Learner Rating", showStars: true },
+        { id: "learners", icon: "users", tone: "purple", value: "10,000+", label: "Learners Worldwide" },
+        { id: "mode", icon: "live", tone: "green", value: "Live", label: "Instructor-Led" },
       ],
       trustedLabel: "The most trusted certification by leading organizations",
       logos: [
@@ -360,12 +310,18 @@ export async function getCourseHeroData(
       ],
     },
     guaranteeBar: {
-      guaranteeTitle: "7-Day Learning Guarantee",
+      guaranteeTitle: hero?.guaranteeBar.guaranteeTitle ?? "7-Day Learning Guarantee",
       guaranteeDescription:
+        hero?.guaranteeBar.guaranteeDescription ??
         "Not satisfied? Get a full refund within 7 days of your purchase.",
-      partnerTitle: content.partnerTitle,
-      partnerDescription: content.partnerDescription,
-      partnerLogoAlt: content.partnerTitle,
+      partnerTitle: hero?.guaranteeBar.partnerTitle || content.partnerTitle,
+      partnerDescription: hero?.guaranteeBar.partnerDescription || content.partnerDescription,
+      partnerLogoAlt:
+        hero?.guaranteeBar.partnerLogoAlt || content.partnerTitle || "Partner",
+      badgeTitle: hero?.guaranteeBar.badgeTitle ?? "SAFe",
+      badgeEyebrow: hero?.guaranteeBar.badgeEyebrow ?? "Provided by",
+      badgeSubtitle: hero?.guaranteeBar.badgeSubtitle ?? "Scaled Agile",
+      partnerLogo: hero?.guaranteeBar.partnerLogoImage,
     },
   };
 }
@@ -373,19 +329,21 @@ export async function getCourseHeroData(
 export async function getCourseHighlightsData(
   courseSlug = "",
 ): Promise<CourseHighlightsData> {
+  const bundle = courseSlug ? await getCourseCmsBundle(courseSlug) : null;
   const content =
-    (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
+    bundle?.page ??
+    (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
     fallbackContent("Certification Course");
 
   return {
     badge: content.highlightBadge,
-    heading: "Course Highlights",
+    heading: content.highlightHeading || "Course Highlights",
+    courseTitle: content.title,
     items: content.highlightItems,
     glance: {
       title: content.glanceTitle,
       rows: content.glanceRows,
-      ctaLabel: "Download Curriculum",
-      ctaHref: "#curriculum",
+      ctaLabel: content.glanceCtaLabel || "Download Curriculum",
     },
   };
 }
@@ -394,28 +352,38 @@ export async function getCourseBodyData(
   courseSlug = "",
 ): Promise<CourseBodyData> {
   const canonicalSlug = resolveCourseSlug(courseSlug);
+  const bundle = courseSlug ? await getCourseCmsBundle(courseSlug) : null;
   const content =
-    (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
+    bundle?.page ??
+    (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
     fallbackContent("Certification Course");
-  const offer = getCourseOffer(canonicalSlug);
-  const certificateMedia = getCourseCertificateMedia(canonicalSlug);
+  const offer = bundle?.offer ?? getCourseOffer(canonicalSlug);
+  const certificateImage =
+    bundle?.certificateImage ?? "/images/course-detail/certificate.png";
+  const certificateImageAlt =
+    bundle?.certificateImageAlt ?? "Course completion certificate preview";
+  const certificateCtaLabel = bundle?.certificateCtaLabel || "Shareable on LinkedIn";
+  const certificateShareTitle = bundle?.certificateShareTitle || content.title;
+  const certificateShareMessage =
+    bundle?.certificateShareMessage ||
+    `Proud to share my ${content.title} credential from Empiric Management Solutions! ${offer.shareHashtags}`;
 
-  const examGuide = content.isSafe
-    ? SAFE_EXAM_GUIDE
-    : (content.examGuide ?? SAFE_EXAM_GUIDE);
+  const examGuide = content.examGuide ?? DEFAULT_EXAM_GUIDE;
 
+  const testCms = content.test;
+  const customAvatars = (testCms?.avatars ?? []).filter((url) => typeof url === "string" && url.trim());
   const test = {
-    ...SAFE_TEST,
-    ...(content.test ?? {}),
-    avatars: SAFE_TEST.avatars,
-    decorationImage: SAFE_TEST.decorationImage,
-    ctaHref: "#start-quiz",
+    ...DEFAULT_TEST,
+    ...(testCms ?? {}),
+    avatars: customAvatars.length > 0 ? customAvatars : DEFAULT_TEST.avatars,
+    decorationImage: DEFAULT_TEST.decorationImage,
+    ctaHref: testCms?.ctaHref?.trim() || DEFAULT_TEST.ctaHref,
   };
 
   return {
     tabs: BODY_TABS,
     overview: {
-      badge: "Course Overview",
+      badge: content.overviewBadge || "Course Overview",
       title: content.overviewTitle,
       description: content.overviewDescription,
       features: content.overviewFeatures,
@@ -423,57 +391,70 @@ export async function getCourseBodyData(
     curriculum: {
       badge: "Course Curriculum",
       title: content.curriculumTitle,
-      downloadLabel: "Download Curriculum",
-      downloadHref: "#curriculum-download",
+      downloadLabel: content.curriculumDownloadLabel || "Download Curriculum",
+      courseTitle: content.title,
       modules: content.modules,
     },
     aboutCertification: {
-      badge: "About Certification",
+      badge: content.aboutBadge || "About Certification",
       title: content.aboutTitle,
       items: content.aboutItems,
     },
     objectives: {
-      badge: "Learning Objectives",
+      badge: content.objectivesBadge || "Learning Objectives",
       title: content.objectivesTitle,
       items: content.objectives,
     },
-    batches: buildCourseBatchesSection(canonicalSlug),
+    batches: buildCourseBatchesSection(canonicalSlug, offer, {
+      badge: content.batchesBadge,
+      title: content.batchesTitle,
+    }),
     examGuide,
     test,
     faq: {
-      badge: "Frequently Asked Questions",
+      badge: content.faqBadge || "Frequently Asked Questions",
       title: content.faqTitle,
       items: content.faqs,
     },
     certificate: {
-      ...SHARED_CERTIFICATE,
-      image: certificateMedia.image,
-      imageAlt: certificateMedia.imageAlt,
-      shareTitle: content.title,
-      shareMessage: `Proud to share my ${content.title} credential from Empiric Management Solutions! ${offer.shareHashtags}`,
+      image: certificateImage,
+      imageAlt: certificateImageAlt,
+      ctaLabel: certificateCtaLabel,
+      shareTitle: certificateShareTitle,
+      shareMessage: certificateShareMessage,
     },
     inquiryForm: SHARED_INQUIRY,
-    batchSummary: buildCourseBatchSummary(canonicalSlug),
+    batchSummary: buildCourseBatchSummary(canonicalSlug, offer),
   };
 }
 
 export async function getCourseNextStepCtaData(
   courseSlug = "",
 ): Promise<CourseNextStepCtaData> {
+  const bundle = courseSlug ? await getCourseCmsBundle(courseSlug) : null;
   const content =
-    (courseSlug ? getCourseContentBySlug(courseSlug) : null) ??
+    bundle?.page ??
+    (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
     fallbackContent("Certification");
-  const offer = getCourseOffer(courseSlug);
+  const offer = bundle?.offer ?? getCourseOffer(courseSlug);
 
   return {
-    eyebrow: "TAKE THE NEXT STEP",
-    titleBefore: "Ready to Prepare for Your ",
+    eyebrow: content.nextStepEyebrow || "TAKE THE NEXT STEP",
+    titleBefore: content.nextStepTitleBefore || "Ready to Prepare for Your ",
     titleHighlight: content.nextStepHighlight,
-    titleAfter: " Certification?",
-    description: offer.nextStepDescription,
-    primaryCta: { label: "View Upcoming Batch", href: "#batches" },
-    secondaryCta: { label: "View all Schedules", href: "#batches" },
-    image: "/images/course-detail/cta-person-original.png",
-    imageAlt: "Course advisor ready to help you enroll",
+    titleAfter: content.nextStepTitleAfter ?? " Certification?",
+    description: content.nextStepDescription || offer.nextStepDescription,
+    primaryCta: {
+      label: content.nextStepPrimaryLabel || "View Upcoming Batch",
+      href: content.nextStepPrimaryHref || "#batches",
+    },
+    secondaryCta: {
+      label: content.nextStepSecondaryLabel || "View all Schedules",
+      href: content.nextStepSecondaryHref || "#batches",
+    },
+    image:
+      content.nextStepImage ||
+      "https://d8woh22woc6bf.cloudfront.net/courses/9a0c964c-2369-4fe2-8cf5-e776d3f4de41-original.webp",
+    imageAlt: content.nextStepImageAlt || "Course advisor ready to help you enroll",
   };
 }

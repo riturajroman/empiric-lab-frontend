@@ -11,6 +11,28 @@ const LEGACY_ICONIFY: Record<string, string> = {
   building: "lucide:building-2",
   globe: "lucide:globe",
   shield: "lucide:shield-check",
+  clock: "lucide:clock",
+  monitor: "lucide:monitor",
+  book: "lucide:book-open",
+  star: "lucide:star",
+  award: "lucide:award",
+  check: "lucide:check",
+  headset: "lucide:headset",
+  box: "lucide:box",
+  compass: "lucide:compass",
+  headphones: "lucide:headphones",
+  guide: "lucide:compass",
+  swap: "lucide:arrow-left-right",
+  // Course body legacy keys (objectives / practice test)
+  lightbulb: "lucide:lightbulb",
+  network: "lucide:network",
+  target: "lucide:target",
+  sparkles: "lucide:sparkles",
+  layers: "lucide:layers",
+  badge: "lucide:badge-check",
+  help: "lucide:circle-help",
+  train: "lucide:train-front",
+  calendar: "lucide:calendar",
 };
 
 const LEGACY_LUCIDE = {

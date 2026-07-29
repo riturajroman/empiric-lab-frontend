@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { Download, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import type { CourseCurriculumData } from "@/types/courses";
+import DownloadCurriculumButton from "@/components/shared/DownloadCurriculumButton";
 import {
   AccordionViewMoreButton,
   useExpandableItems,
@@ -36,10 +36,11 @@ export default function CourseCurriculumBlock({ data }: { data: CourseCurriculum
             {data.title}
           </h2>
         </div>
-        <Link href={data.downloadHref} className={`${DOWNLOAD_CURRICULUM_BTN} cursor-pointer`}>
-          <Download className="size-4" strokeWidth={2.2} />
-          {data.downloadLabel}
-        </Link>
+        <DownloadCurriculumButton
+          label={data.downloadLabel}
+          courseTitle={data.courseTitle}
+          className={`${DOWNLOAD_CURRICULUM_BTN} cursor-pointer`}
+        />
       </div>
 
       <ul className={ACCORDION_LIST}>

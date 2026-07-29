@@ -1,0 +1,1866 @@
+"use client";
+
+import { Plus, Trash2 } from "lucide-react";
+import { Button, Field, Input, Select, Textarea } from "@/components/admin/ui";
+import { StringListEditor } from "@/components/admin/HomeStructuredFields";
+import { IconPickerField } from "@/components/admin/IconPickerField";
+import { MediaPickerField } from "@/components/admin/MediaPickerField";
+import type { CourseBatchOffer, CourseOffer } from "@/data/courseOffers";
+import type {
+  CourseAboutCertificationItem,
+  CourseCurriculumModule,
+  CourseExamGuideData,
+  CourseExamStat,
+  CourseFaqItem,
+  CourseGlanceRow,
+  CourseHighlightItem,
+  CourseInfoItem,
+  CourseInfoTone,
+  CourseObjectiveItem,
+  CoursePricingFeature,
+  CourseTestDomain,
+  CourseTrustLogo,
+  CourseTrustStat,
+} from "@/types/courses";
+
+function newId(prefix: string) {
+  return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function asRecordArray(value: unknown): Record<string, unknown>[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object");
+}
+
+const INFO_TONES: CourseInfoTone[] = ["purple", "orange", "blue", "teal"];
+
+export { StringListEditor };
+
+export function PricingFeaturesEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CoursePricingFeature[]) => void;
+  disabled?: boolean;
+}) {
+  const items: CoursePricingFeature[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `pf-${i}`,
+    icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:book-open",
+    tone: INFO_TONES.includes(v.tone as CourseInfoTone) ? (v.tone as CourseInfoTone) : "purple",
+    label: typeof v.label === "string" ? v.label : "",
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">Pricing card features</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() =>
+              onChange([...items, { id: newId("pf"), icon: "lucide:book-open", tone: "purple", label: "" }])
+            }
+          >
+            <Plus className="size-3.5" /> Add feature
+          </Button>
+        ) : null}
+      </div>
+      <p className="text-xs text-slate-500">Left pricing card checklist — not the inquiry form.</p>
+      {items.length === 0 ? <p className="text-xs text-slate-400">No features yet.</p> : null}
+      {items.map((item, index) => (
+        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Feature {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Id">
+              <Input
+                value={item.id}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, id: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <IconPickerField
+                label="Icon"
+                value={item.icon}
+                disabled={disabled}
+                onChange={(icon) => {
+                  const next = [...items];
+                  next[index] = { ...item, icon: icon || "lucide:book-open" };
+                  onChange(next);
+                }}
+              />
+            </div>
+            <Field label="Tone">
+              <Select
+                value={item.tone}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, tone: e.target.value as CourseInfoTone };
+                  onChange(next);
+                }}
+              >
+                {INFO_TONES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Label" className="sm:col-span-2">
+              <Input
+                value={item.label}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, label: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function HighlightItemsEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CourseHighlightItem[]) => void;
+  disabled?: boolean;
+}) {
+  const items: CourseHighlightItem[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `h-${i}`,
+    icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:headset",
+    text: typeof v.text === "string" ? v.text : "",
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">Highlight items</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => onChange([...items, { id: newId("h"), icon: "lucide:headset", text: "" }])}
+          >
+            <Plus className="size-3.5" /> Add item
+          </Button>
+        ) : null}
+      </div>
+      {items.map((item, index) => (
+        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Item {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                aria-label="Remove"
+                className="cursor-pointer rounded-lg p-2 text-red-600 hover:bg-red-50"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                <Trash2 className="size-4" />
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Id">
+              <Input
+                value={item.id}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, id: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <div className="sm:col-span-1">
+              <IconPickerField
+                label="Icon"
+                value={item.icon}
+                disabled={disabled}
+                onChange={(icon) => {
+                  const next = [...items];
+                  next[index] = { ...item, icon: icon || "lucide:headset" };
+                  onChange(next);
+                }}
+              />
+            </div>
+            <Field label="Text" className="sm:col-span-2">
+              <Textarea
+                value={item.text}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, text: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function GlanceRowsEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CourseGlanceRow[]) => void;
+  disabled?: boolean;
+}) {
+  const items: CourseGlanceRow[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `glance-${i}`,
+    label: typeof v.label === "string" ? v.label : "",
+    value: typeof v.value === "string" ? v.value : "",
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">Glance rows</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => onChange([...items, { id: newId("glance"), label: "", value: "" }])}
+          >
+            <Plus className="size-3.5" /> Add row
+          </Button>
+        ) : null}
+      </div>
+      {items.map((item, index) => (
+        <div key={item.id} className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+          <Field label="Id">
+            <Input
+              value={item.id}
+              disabled={disabled}
+              onChange={(e) => {
+                const next = [...items];
+                next[index] = { ...item, id: e.target.value };
+                onChange(next);
+              }}
+            />
+          </Field>
+          <Field label="Label">
+            <Input
+              value={item.label}
+              disabled={disabled}
+              onChange={(e) => {
+                const next = [...items];
+                next[index] = { ...item, label: e.target.value };
+                onChange(next);
+              }}
+            />
+          </Field>
+          <Field label="Value">
+            <Input
+              value={item.value}
+              disabled={disabled}
+              onChange={(e) => {
+                const next = [...items];
+                next[index] = { ...item, value: e.target.value };
+                onChange(next);
+              }}
+            />
+          </Field>
+          {!disabled ? (
+            <button
+              type="button"
+              aria-label="Remove"
+              className="mt-6 cursor-pointer self-start rounded-lg p-2 text-red-600 hover:bg-red-50"
+              onClick={() => onChange(items.filter((_, i) => i !== index))}
+            >
+              <Trash2 className="size-4" />
+            </button>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function OverviewFeaturesEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: { id: string; icon: string; label: string }[]) => void;
+  disabled?: boolean;
+}) {
+  const items = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `f-${i}`,
+    icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:check",
+    label: typeof v.label === "string" ? v.label : "",
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">Overview features</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => onChange([...items, { id: newId("f"), icon: "lucide:check", label: "" }])}
+          >
+            <Plus className="size-3.5" /> Add feature
+          </Button>
+        ) : null}
+      </div>
+      {items.map((item, index) => (
+        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Feature {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Id">
+              <Input
+                value={item.id}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, id: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <IconPickerField
+              label="Icon"
+              value={item.icon}
+              disabled={disabled}
+              onChange={(icon) => {
+                const next = [...items];
+                next[index] = { ...item, icon: icon || "lucide:check" };
+                onChange(next);
+              }}
+            />
+            <Field label="Label" className="sm:col-span-2">
+              <Input
+                value={item.label}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, label: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function CurriculumModulesEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CourseCurriculumModule[]) => void;
+  disabled?: boolean;
+}) {
+  const items: CourseCurriculumModule[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `mod-${i}`,
+    title: typeof v.title === "string" ? v.title : "",
+    content: typeof v.content === "string" ? v.content : "",
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">Curriculum modules</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => onChange([...items, { id: newId("mod"), title: "", content: "" }])}
+          >
+            <Plus className="size-3.5" /> Add module
+          </Button>
+        ) : null}
+      </div>
+      {items.map((item, index) => (
+        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Module {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3">
+            <Field label="Id">
+              <Input
+                value={item.id}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, id: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Title">
+              <Input
+                value={item.title}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, title: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Content">
+              <Textarea
+                value={item.content}
+                disabled={disabled}
+                rows={4}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, content: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function AboutItemsEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CourseAboutCertificationItem[]) => void;
+  disabled?: boolean;
+}) {
+  const items: CourseAboutCertificationItem[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `about-${i}`,
+    title: typeof v.title === "string" ? v.title : "",
+    content: typeof v.content === "string" ? v.content : "",
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">About items</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => onChange([...items, { id: newId("about"), title: "", content: "" }])}
+          >
+            <Plus className="size-3.5" /> Add item
+          </Button>
+        ) : null}
+      </div>
+      {items.map((item, index) => (
+        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Item {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3">
+            <Field label="Title">
+              <Input
+                value={item.title}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, title: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Content">
+              <Textarea
+                value={item.content}
+                disabled={disabled}
+                rows={3}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, content: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function FaqsEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CourseFaqItem[]) => void;
+  disabled?: boolean;
+}) {
+  const items: CourseFaqItem[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `faq-${i + 1}`,
+    question: typeof v.question === "string" ? v.question : "",
+    answer: typeof v.answer === "string" ? v.answer : "",
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">FAQ items</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => onChange([...items, { id: newId("faq"), question: "", answer: "" }])}
+          >
+            <Plus className="size-3.5" /> Add FAQ
+          </Button>
+        ) : null}
+      </div>
+      {items.length === 0 ? <p className="text-xs text-slate-400">No FAQs yet.</p> : null}
+      {items.map((item, index) => (
+        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              FAQ {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3">
+            <Field label="Question">
+              <Input
+                value={item.question}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, question: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Answer">
+              <Textarea
+                value={item.answer}
+                disabled={disabled}
+                rows={3}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, answer: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ObjectivesEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CourseObjectiveItem[]) => void;
+  disabled?: boolean;
+}) {
+  const items: CourseObjectiveItem[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `o-${i}`,
+    number: typeof v.number === "string" ? v.number : String(i + 1).padStart(2, "0"),
+    icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:lightbulb",
+    title: typeof v.title === "string" ? v.title : "",
+    description: typeof v.description === "string" ? v.description : "",
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">Learning objectives</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() =>
+              onChange([
+                ...items,
+                {
+                  id: newId("o"),
+                  number: String(items.length + 1).padStart(2, "0"),
+                  icon: "lucide:lightbulb",
+                  title: "",
+                  description: "",
+                },
+              ])
+            }
+          >
+            <Plus className="size-3.5" /> Add objective
+          </Button>
+        ) : null}
+      </div>
+      {items.map((item, index) => (
+        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Objective {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Number">
+              <Input
+                value={item.number}
+                disabled={disabled}
+                placeholder="01"
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, number: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Title">
+              <Input
+                value={item.title}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, title: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <IconPickerField
+                label="Icon"
+                value={item.icon}
+                disabled={disabled}
+                onChange={(icon) => {
+                  const next = [...items];
+                  next[index] = { ...item, icon: icon || "lucide:lightbulb" };
+                  onChange(next);
+                }}
+              />
+            </div>
+            <Field label="Description" className="sm:col-span-2">
+              <Textarea
+                value={item.description}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, description: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const EMPTY_EXAM_GUIDE: CourseExamGuideData = {
+  badge: "Exam Guide",
+  title: "",
+  description: "",
+  stats: [],
+};
+
+export function ExamGuideEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CourseExamGuideData) => void;
+  disabled?: boolean;
+}) {
+  const data: CourseExamGuideData =
+    value && typeof value === "object"
+      ? {
+          ...EMPTY_EXAM_GUIDE,
+          ...(value as Partial<CourseExamGuideData>),
+          stats: Array.isArray((value as CourseExamGuideData).stats)
+            ? (value as CourseExamGuideData).stats
+            : [],
+        }
+      : EMPTY_EXAM_GUIDE;
+
+  const stats: CourseExamStat[] = asRecordArray(data.stats).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `stat-${i}`,
+    label: typeof v.label === "string" ? v.label : "",
+    value: typeof v.value === "string" ? v.value : "",
+    hint: typeof v.hint === "string" ? v.hint : "",
+  }));
+
+  function setGuide(patch: Partial<CourseExamGuideData>) {
+    onChange({ ...data, stats, ...patch });
+  }
+
+  function setStats(next: CourseExamStat[]) {
+    onChange({ ...data, stats: next });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="Badge">
+          <Input value={data.badge} disabled={disabled} onChange={(e) => setGuide({ badge: e.target.value })} />
+        </Field>
+        <Field label="Title" className="sm:col-span-2">
+          <Input value={data.title} disabled={disabled} onChange={(e) => setGuide({ title: e.target.value })} />
+        </Field>
+        <Field label="Description" className="sm:col-span-2">
+          <Textarea
+            value={data.description}
+            disabled={disabled}
+            onChange={(e) => setGuide({ description: e.target.value })}
+          />
+        </Field>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-semibold text-slate-800">Exam guide stats</span>
+          {!disabled ? (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setStats([...stats, { id: newId("stat"), label: "", value: "", hint: "" }])}
+            >
+              <Plus className="size-3.5" /> Add stat
+            </Button>
+          ) : null}
+        </div>
+        {stats.map((stat, index) => (
+          <div key={stat.id} className="rounded-xl border border-slate-200 p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Stat {index + 1}
+              </span>
+              {!disabled ? (
+                <button
+                  type="button"
+                  className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                  onClick={() => setStats(stats.filter((_, i) => i !== index))}
+                >
+                  Remove
+                </button>
+              ) : null}
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Id">
+                <Input
+                  value={stat.id}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const next = [...stats];
+                    next[index] = { ...stat, id: e.target.value };
+                    setStats(next);
+                  }}
+                />
+              </Field>
+              <Field label="Label">
+                <Input
+                  value={stat.label}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const next = [...stats];
+                    next[index] = { ...stat, label: e.target.value };
+                    setStats(next);
+                  }}
+                />
+              </Field>
+              <Field label="Value">
+                <Input
+                  value={stat.value}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const next = [...stats];
+                    next[index] = { ...stat, value: e.target.value };
+                    setStats(next);
+                  }}
+                />
+              </Field>
+              <Field label="Hint">
+                <Input
+                  value={stat.hint}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const next = [...stats];
+                    next[index] = { ...stat, hint: e.target.value };
+                    setStats(next);
+                  }}
+                />
+              </Field>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+type TestFields = {
+  title: string;
+  enrolledLabel: string;
+  enrolledExtra: string;
+  avatars: string[];
+  domains: CourseTestDomain[];
+  mockTestsLabel: string;
+  durationLabel: string;
+  marksLabel: string;
+  ctaLabel: string;
+  ctaHref: string;
+};
+
+const EMPTY_TEST: TestFields = {
+  title: "",
+  enrolledLabel: "",
+  enrolledExtra: "",
+  avatars: [],
+  domains: [],
+  mockTestsLabel: "",
+  durationLabel: "",
+  marksLabel: "",
+  ctaLabel: "",
+  ctaHref: "#start-quiz",
+};
+
+export function TestFieldsEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: TestFields) => void;
+  disabled?: boolean;
+}) {
+  const data: TestFields =
+    value && typeof value === "object"
+      ? {
+          ...EMPTY_TEST,
+          ...(Object.fromEntries(
+            Object.entries(value as Record<string, unknown>).filter(
+              ([key, v]) => key !== "domains" && key !== "avatars" && typeof v === "string",
+            ),
+          ) as Partial<TestFields>),
+          avatars: Array.isArray((value as { avatars?: unknown }).avatars)
+            ? ((value as { avatars: unknown[] }).avatars.filter(
+                (v): v is string => typeof v === "string" && v.trim() !== "",
+              ) as string[])
+            : [],
+          domains: Array.isArray((value as { domains?: unknown }).domains)
+            ? asRecordArray((value as { domains: unknown }).domains).map((v, i) => ({
+                id: typeof v.id === "string" && v.id ? v.id : `d-${i}`,
+                icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:shield-check",
+                title: typeof v.title === "string" ? v.title : "",
+                subtitle: typeof v.subtitle === "string" ? v.subtitle : "",
+              }))
+            : [],
+        }
+      : EMPTY_TEST;
+
+  function set<K extends keyof TestFields>(key: K, next: TestFields[K]) {
+    onChange({ ...data, [key]: next });
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-xs text-slate-500">
+        Matches <code className="rounded bg-slate-100 px-1">CourseTestBlock</code>. Upload avatars via Media
+        Library; leave empty to use site defaults.
+      </p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="Title" className="sm:col-span-2">
+          <Input value={data.title} disabled={disabled} onChange={(e) => set("title", e.target.value)} />
+        </Field>
+        <Field label="Enrolled label">
+          <Input
+            value={data.enrolledLabel}
+            disabled={disabled}
+            onChange={(e) => set("enrolledLabel", e.target.value)}
+          />
+        </Field>
+        <Field label="Enrolled extra">
+          <Input
+            value={data.enrolledExtra}
+            disabled={disabled}
+            placeholder="+38"
+            onChange={(e) => set("enrolledExtra", e.target.value)}
+          />
+        </Field>
+        <Field label="Mock tests label">
+          <Input
+            value={data.mockTestsLabel}
+            disabled={disabled}
+            onChange={(e) => set("mockTestsLabel", e.target.value)}
+          />
+        </Field>
+        <Field label="Duration label">
+          <Input
+            value={data.durationLabel}
+            disabled={disabled}
+            onChange={(e) => set("durationLabel", e.target.value)}
+          />
+        </Field>
+        <Field label="Marks label">
+          <Input value={data.marksLabel} disabled={disabled} onChange={(e) => set("marksLabel", e.target.value)} />
+        </Field>
+        <Field label="CTA label">
+          <Input value={data.ctaLabel} disabled={disabled} onChange={(e) => set("ctaLabel", e.target.value)} />
+        </Field>
+        <Field label="CTA href">
+          <Input
+            value={data.ctaHref || "#start-quiz"}
+            disabled={disabled}
+            onChange={(e) => set("ctaHref", e.target.value)}
+          />
+        </Field>
+        <div className="sm:col-span-2 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-semibold text-slate-800">Avatar images</span>
+            {!disabled ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => set("avatars", [...data.avatars, ""])}
+              >
+                <Plus className="size-3.5" /> Add avatar
+              </Button>
+            ) : null}
+          </div>
+          {data.avatars.length === 0 ? (
+            <p className="text-xs text-slate-400">No custom avatars — public page uses defaults.</p>
+          ) : null}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {data.avatars.map((src, index) => (
+              <div key={`avatar-${index}`} className="rounded-xl border border-slate-200 p-3">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Avatar {index + 1}
+                  </span>
+                  {!disabled ? (
+                    <button
+                      type="button"
+                      className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                      onClick={() => set("avatars", data.avatars.filter((_, i) => i !== index))}
+                    >
+                      Remove
+                    </button>
+                  ) : null}
+                </div>
+                <MediaPickerField
+                  label="Image"
+                  folder="courses"
+                  value={src ? { id: src, url: src } : null}
+                  disabled={disabled}
+                  onChange={(asset) => {
+                    const next = [...data.avatars];
+                    next[index] = asset?.url ?? "";
+                    set("avatars", next);
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-semibold text-slate-800">Test domains</span>
+          {!disabled ? (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() =>
+                set("domains", [
+                  ...data.domains,
+                  { id: newId("d"), icon: "lucide:shield-check", title: "", subtitle: "" },
+                ])
+              }
+            >
+              <Plus className="size-3.5" /> Add domain
+            </Button>
+          ) : null}
+        </div>
+        {data.domains.map((item, index) => (
+          <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Domain {index + 1}
+              </span>
+              {!disabled ? (
+                <button
+                  type="button"
+                  className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                  onClick={() => set("domains", data.domains.filter((_, i) => i !== index))}
+                >
+                  Remove
+                </button>
+              ) : null}
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Title">
+                <Input
+                  value={item.title}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const next = [...data.domains];
+                    next[index] = { ...item, title: e.target.value };
+                    set("domains", next);
+                  }}
+                />
+              </Field>
+              <Field label="Subtitle">
+                <Input
+                  value={item.subtitle}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const next = [...data.domains];
+                    next[index] = { ...item, subtitle: e.target.value };
+                    set("domains", next);
+                  }}
+                />
+              </Field>
+              <div className="sm:col-span-2">
+                <IconPickerField
+                  label="Icon"
+                  value={item.icon}
+                  disabled={disabled}
+                  onChange={(icon) => {
+                    const next = [...data.domains];
+                    next[index] = { ...item, icon: icon || "lucide:shield-check" };
+                    set("domains", next);
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function OfferBatchesEditor({
+  value,
+  onChange,
+  disabled,
+  defaultPrice = 0,
+  defaultOriginalPrice = 0,
+}: {
+  value: unknown;
+  onChange: (next: CourseBatchOffer[]) => void;
+  disabled?: boolean;
+  defaultPrice?: number;
+  defaultOriginalPrice?: number;
+}) {
+  const items: CourseBatchOffer[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `batch-${i + 1}`,
+    timingBadge: v.timingBadge === "Weekend" ? "Weekend" : "Weekday",
+    dateRange: typeof v.dateRange === "string" ? v.dateRange : "",
+    timeRange: typeof v.timeRange === "string" ? v.timeRange : "",
+    modeLabel: typeof v.modeLabel === "string" ? v.modeLabel : "",
+    batchTypeLabel: typeof v.batchTypeLabel === "string" ? v.batchTypeLabel : "",
+    trainerName: typeof v.trainerName === "string" ? v.trainerName : "",
+    price:
+      typeof v.price === "number" && Number.isFinite(v.price)
+        ? v.price
+        : typeof v.price === "string" && v.price.trim() !== ""
+          ? Number(v.price) || defaultPrice
+          : defaultPrice,
+    originalPrice:
+      typeof v.originalPrice === "number" && Number.isFinite(v.originalPrice)
+        ? v.originalPrice
+        : typeof v.originalPrice === "string" && v.originalPrice.trim() !== ""
+          ? Number(v.originalPrice) || defaultOriginalPrice
+          : defaultOriginalPrice,
+    emiLabel: typeof v.emiLabel === "string" ? v.emiLabel : "",
+    downloadLabel:
+      typeof v.downloadLabel === "string" && v.downloadLabel.trim()
+        ? v.downloadLabel.trim()
+        : "Download Curriculum",
+    enrollLabel:
+      typeof v.enrollLabel === "string" && v.enrollLabel.trim()
+        ? v.enrollLabel.trim()
+        : "Enroll Now",
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">Batches</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() =>
+              onChange([
+                ...items,
+                {
+                  id: newId("batch"),
+                  timingBadge: "Weekday",
+                  dateRange: "",
+                  timeRange: "IST 10:00 AM – 06:00 PM",
+                  modeLabel: "Online Classroom",
+                  batchTypeLabel: "Weekday Batch",
+                  trainerName: "",
+                  price: items[items.length - 1]?.price ?? defaultPrice,
+                  originalPrice: items[items.length - 1]?.originalPrice ?? defaultOriginalPrice,
+                  emiLabel: "",
+                  downloadLabel: "Download Curriculum",
+                  enrollLabel: "Enroll Now",
+                },
+              ])
+            }
+          >
+            <Plus className="size-3.5" /> Add batch
+          </Button>
+        ) : null}
+      </div>
+      <p className="text-xs text-slate-500">
+        Fields match the public batch card. Discount % is calculated from prices. Leave EMI blank to
+        auto-generate from price (÷6).
+      </p>
+      {items.length === 0 ? <p className="text-xs text-slate-400">No batches yet.</p> : null}
+      {items.map((item, index) => (
+        <div key={item.id} className="space-y-3 rounded-xl border border-slate-200 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Batch {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Timing badge">
+              <Select
+                value={item.timingBadge}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = {
+                    ...item,
+                    timingBadge: e.target.value as CourseBatchOffer["timingBadge"],
+                  };
+                  onChange(next);
+                }}
+              >
+                <option value="Weekday">Weekday</option>
+                <option value="Weekend">Weekend</option>
+              </Select>
+            </Field>
+            <Field label="Date range">
+              <Input
+                value={item.dateRange}
+                disabled={disabled}
+                placeholder="Aug 18 – Aug 20"
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, dateRange: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Trainer" className="sm:col-span-2">
+              <Input
+                value={item.trainerName}
+                disabled={disabled}
+                placeholder="Trainer name"
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, trainerName: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Mode">
+              <Input
+                value={item.modeLabel}
+                disabled={disabled}
+                placeholder="Online Classroom"
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, modeLabel: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Batch type">
+              <Input
+                value={item.batchTypeLabel}
+                disabled={disabled}
+                placeholder="Weekday Batch"
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, batchTypeLabel: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Time range" className="sm:col-span-2">
+              <Input
+                value={item.timeRange}
+                disabled={disabled}
+                placeholder="IST 10:00 AM – 06:00 PM"
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, timeRange: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Price (₹)">
+              <Input
+                type="number"
+                value={item.price || ""}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, price: e.target.value === "" ? 0 : Number(e.target.value) };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Original price (₹)">
+              <Input
+                type="number"
+                value={item.originalPrice || ""}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = {
+                    ...item,
+                    originalPrice: e.target.value === "" ? 0 : Number(e.target.value),
+                  };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="EMI label" className="sm:col-span-2" hint="Leave blank to auto-generate from price.">
+              <Input
+                value={item.emiLabel || ""}
+                disabled={disabled}
+                placeholder="EMI from ₹6,500/month"
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, emiLabel: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Download curriculum label">
+              <Input
+                value={item.downloadLabel || "Download Curriculum"}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, downloadLabel: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Enroll button label">
+              <Input
+                value={item.enrollLabel || "Enroll Now"}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, enrollLabel: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function UpcomingBatchEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: CourseOffer["upcomingBatch"] | null | undefined;
+  onChange: (next: NonNullable<CourseOffer["upcomingBatch"]>) => void;
+  disabled?: boolean;
+}) {
+  const data = {
+    title: value?.title || "Upcoming batch",
+    timingBadge: value?.timingBadge || "Weekday",
+    dateRange: value?.dateRange || "",
+    timeRange: value?.timeRange || "",
+    modeLabel: value?.modeLabel || "Online Classroom",
+    batchTypeLabel: value?.batchTypeLabel || "Weekday Batch",
+    instructorName: value?.instructorName || "",
+    price: typeof value?.price === "number" && Number.isFinite(value.price) ? value.price : 0,
+    originalPrice:
+      typeof value?.originalPrice === "number" && Number.isFinite(value.originalPrice)
+        ? value.originalPrice
+        : 0,
+    emiLabel: value?.emiLabel || "",
+    enrollLabel: value?.enrollLabel || "Enroll Now",
+    viewDatesLabel: value?.viewDatesLabel || "View all Schedules",
+  };
+
+  function set<K extends keyof typeof data>(key: K, nextValue: (typeof data)[K]) {
+    onChange({ ...data, [key]: nextValue });
+  }
+
+  return (
+    <div className="space-y-4">
+      <p className="text-xs text-slate-500">
+        Fields match the public sidebar upcoming card. Discount % is calculated from prices. Leave EMI
+        blank to auto-generate from price (÷6).
+      </p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field label="Card title" className="sm:col-span-2">
+          <Input value={data.title} disabled={disabled} onChange={(e) => set("title", e.target.value)} />
+        </Field>
+        <Field label="Timing badge">
+          <Select
+            value={data.timingBadge === "Weekend" ? "Weekend" : "Weekday"}
+            disabled={disabled}
+            onChange={(e) => set("timingBadge", e.target.value)}
+          >
+            <option value="Weekday">Weekday</option>
+            <option value="Weekend">Weekend</option>
+          </Select>
+        </Field>
+        <Field label="Instructor">
+          <Input
+            value={data.instructorName}
+            disabled={disabled}
+            onChange={(e) => set("instructorName", e.target.value)}
+          />
+        </Field>
+        <Field label="Date range">
+          <Input
+            value={data.dateRange}
+            disabled={disabled}
+            placeholder="Aug 11 – Aug 12"
+            onChange={(e) => set("dateRange", e.target.value)}
+          />
+        </Field>
+        <Field label="Time range">
+          <Input
+            value={data.timeRange}
+            disabled={disabled}
+            placeholder="IST 10:00 AM – 06:00 PM"
+            onChange={(e) => set("timeRange", e.target.value)}
+          />
+        </Field>
+        <Field label="Mode">
+          <Input value={data.modeLabel} disabled={disabled} onChange={(e) => set("modeLabel", e.target.value)} />
+        </Field>
+        <Field label="Batch type">
+          <Input
+            value={data.batchTypeLabel}
+            disabled={disabled}
+            onChange={(e) => set("batchTypeLabel", e.target.value)}
+          />
+        </Field>
+        <Field label="Price (₹)">
+          <Input
+            type="number"
+            value={data.price || ""}
+            disabled={disabled}
+            onChange={(e) => set("price", e.target.value === "" ? 0 : Number(e.target.value))}
+          />
+        </Field>
+        <Field label="Original price (₹)">
+          <Input
+            type="number"
+            value={data.originalPrice || ""}
+            disabled={disabled}
+            onChange={(e) => set("originalPrice", e.target.value === "" ? 0 : Number(e.target.value))}
+          />
+        </Field>
+        <Field label="EMI label" className="sm:col-span-2" hint="Leave blank to auto-generate from price.">
+          <Input
+            value={data.emiLabel}
+            disabled={disabled}
+            placeholder="EMI from ₹6,500/month"
+            onChange={(e) => set("emiLabel", e.target.value)}
+          />
+        </Field>
+        <Field label="Enroll button label">
+          <Input value={data.enrollLabel} disabled={disabled} onChange={(e) => set("enrollLabel", e.target.value)} />
+        </Field>
+        <Field label="View schedules label" hint="Scrolls to the Running Batches section on the left.">
+          <Input
+            value={data.viewDatesLabel}
+            disabled={disabled}
+            onChange={(e) => set("viewDatesLabel", e.target.value)}
+          />
+        </Field>
+      </div>
+    </div>
+  );
+}
+
+export function CourseInfoItemsEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CourseInfoItem[]) => void;
+  disabled?: boolean;
+}) {
+  const items: CourseInfoItem[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `info-${i}`,
+    icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:clock",
+    tone: INFO_TONES.includes(v.tone as CourseInfoTone) ? (v.tone as CourseInfoTone) : "purple",
+    label: typeof v.label === "string" ? v.label : "",
+    value: typeof v.value === "string" ? v.value : "",
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">Info grid</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() =>
+              onChange([
+                ...items,
+                { id: newId("info"), icon: "lucide:clock", tone: "purple", label: "", value: "" },
+              ])
+            }
+          >
+            <Plus className="size-3.5" /> Add item
+          </Button>
+        ) : null}
+      </div>
+      {items.map((item, index) => (
+        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Item {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Label">
+              <Input
+                value={item.label}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, label: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Value">
+              <Input
+                value={item.value}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, value: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <IconPickerField
+                label="Icon"
+                value={item.icon}
+                disabled={disabled}
+                onChange={(icon) => {
+                  const next = [...items];
+                  next[index] = { ...item, icon: icon || "lucide:clock" };
+                  onChange(next);
+                }}
+              />
+            </div>
+            <Field label="Tone">
+              <Select
+                value={item.tone}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, tone: e.target.value as CourseInfoTone };
+                  onChange(next);
+                }}
+              >
+                {INFO_TONES.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function TrustStatsEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CourseTrustStat[]) => void;
+  disabled?: boolean;
+}) {
+  const items: CourseTrustStat[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `stat-${i}`,
+    icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:star",
+    tone: v.tone === "green" ? "green" : "purple",
+    value: typeof v.value === "string" ? v.value : "",
+    label: typeof v.label === "string" ? v.label : "",
+    showStars: Boolean(v.showStars),
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">Trust bar stats</span>
+        {!disabled ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() =>
+              onChange([
+                ...items,
+                { id: newId("stat"), icon: "lucide:star", tone: "purple", value: "", label: "" },
+              ])
+            }
+          >
+            <Plus className="size-3.5" /> Add stat
+          </Button>
+        ) : null}
+      </div>
+      {items.map((item, index) => (
+        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="mb-3 flex justify-end">
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Value">
+              <Input
+                value={item.value}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, value: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Label">
+              <Input
+                value={item.label}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, label: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <IconPickerField
+                label="Icon (use “live” for the pulsing green dot)"
+                value={item.icon === "live" ? "" : item.icon}
+                disabled={disabled}
+                onChange={(icon) => {
+                  const next = [...items];
+                  next[index] = { ...item, icon: icon || "lucide:star" };
+                  onChange(next);
+                }}
+              />
+              {!disabled ? (
+                <button
+                  type="button"
+                  className="mt-2 cursor-pointer text-xs font-semibold text-primary-700 hover:underline"
+                  onClick={() => {
+                    const next = [...items];
+                    next[index] = { ...item, icon: "live" };
+                    onChange(next);
+                  }}
+                >
+                  Use live pulse indicator
+                </button>
+              ) : null}
+              {item.icon === "live" ? (
+                <p className="mt-1 text-xs text-slate-500">Current: live pulse indicator</p>
+              ) : null}
+            </div>
+            <Field label="Tone">
+              <Select
+                value={item.tone}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, tone: e.target.value as "purple" | "green" };
+                  onChange(next);
+                }}
+              >
+                <option value="purple">purple</option>
+                <option value="green">green</option>
+              </Select>
+            </Field>
+            <label className="flex items-center gap-2 text-sm text-slate-700 sm:col-span-2">
+              <input
+                type="checkbox"
+                className="size-4 rounded border-slate-300"
+                checked={Boolean(item.showStars)}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, showStars: e.target.checked };
+                  onChange(next);
+                }}
+              />
+              Show star rating
+            </label>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const TRUST_BRAND_PRESETS: { id: string; name: string; src: string }[] = [
+  { id: "intel", name: "Intel", src: "/images/course-detail/trust/intel.png" },
+  { id: "dell", name: "Dell", src: "/images/course-detail/trust/dell.png" },
+  { id: "cisco", name: "Cisco", src: "/images/course-detail/trust/cisco.png" },
+  { id: "siemens", name: "Siemens", src: "/images/course-detail/trust/siemens.png" },
+];
+
+export function TrustLogosEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: unknown;
+  onChange: (next: CourseTrustLogo[]) => void;
+  disabled?: boolean;
+}) {
+  const items: CourseTrustLogo[] = asRecordArray(value).map((v, i) => ({
+    id: typeof v.id === "string" && v.id ? v.id : `logo-${i}`,
+    name: typeof v.name === "string" ? v.name : "",
+    ...(typeof v.src === "string" && v.src ? { src: v.src } : {}),
+  }));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-slate-800">Trust logos</span>
+        {!disabled ? (
+          <div className="flex flex-wrap gap-2">
+            {TRUST_BRAND_PRESETS.map((p) => (
+              <Button
+                key={p.id}
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  if (items.some((x) => x.id === p.id)) return;
+                  onChange([...items, { id: p.id, name: p.name, src: p.src }]);
+                }}
+              >
+                + {p.name}
+              </Button>
+            ))}
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => onChange([...items, { id: newId("logo"), name: "", src: "" }])}
+            >
+              <Plus className="size-3.5" /> Custom logo
+            </Button>
+          </div>
+        ) : null}
+      </div>
+      <p className="text-xs text-slate-500">
+        Logo images are stored in the Media Library (Courses folder). Change an image to pick a different
+        upload from the backend.
+      </p>
+      {items.length === 0 ? <p className="text-xs text-slate-400">No logos yet — click a brand preset above.</p> : null}
+      {items.map((item, index) => (
+        <div key={`${item.id}-${index}`} className="space-y-3 rounded-xl border border-slate-200 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Logo {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Display name">
+              <Input
+                value={item.name}
+                disabled={disabled}
+                placeholder="Intel"
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, name: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Brand key (optional)" hint="intel / dell / cisco / siemens">
+              <Input
+                value={item.id}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, id: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <div className="sm:col-span-2">
+              <MediaPickerField
+                label="Logo image"
+                folder="courses"
+                value={item.src ? { id: item.src, url: item.src } : null}
+                onChange={(asset) => {
+                  const next = [...items];
+                  const src = asset?.url ?? "";
+                  next[index] = src ? { ...item, src } : { id: item.id, name: item.name };
+                  onChange(next);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+

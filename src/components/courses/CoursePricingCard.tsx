@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, Headphones } from "lucide-react";
 import type { CoursePricingCardData } from "@/types/courses";
-import { COURSE_ICON_MAP, INFO_TONE_STYLES, ORANGE_GRADIENT } from "./courseStyles";
+import CmsIcon from "@/components/ui/CmsIcon";
+import { INFO_TONE_STYLES, ORANGE_GRADIENT } from "./courseStyles";
 
 type CoursePricingCardProps = {
   data: CoursePricingCardData;
@@ -36,7 +37,7 @@ export default function CoursePricingCard({ data }: CoursePricingCardProps) {
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2.5">
             <p className="font-heading text-[28px] leading-none font-bold text-[#001533] sm:text-[32px]">
-              ₹ {data.price.toLocaleString("en-IN")}
+              ₹ {Number(data.price || 0).toLocaleString("en-IN")}
             </p>
             <span className="rounded-full border border-[#FFD4B8] bg-[#FFF1E7] px-2.5 py-1 text-xs font-semibold text-[#C2410C]">
               {data.examFeeBadge}
@@ -48,14 +49,13 @@ export default function CoursePricingCard({ data }: CoursePricingCardProps) {
 
         <ul className="flex flex-col gap-3.5">
           {data.features.map((feature) => {
-            const Icon = COURSE_ICON_MAP[feature.icon];
-            const tone = INFO_TONE_STYLES[feature.tone];
+            const tone = INFO_TONE_STYLES[feature.tone] ?? INFO_TONE_STYLES.purple;
             return (
               <li key={feature.id} className="flex items-start gap-3 text-sm text-black">
                 <span
                   className={`mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full ${tone.bg}`}
                 >
-                  {Icon && <Icon className={`size-4 ${tone.icon}`} strokeWidth={2} />}
+                  <CmsIcon icon={feature.icon} className={`size-4 ${tone.icon}`} strokeWidth={2} />
                 </span>
                 <span className="pt-1 leading-snug">{feature.label}</span>
               </li>

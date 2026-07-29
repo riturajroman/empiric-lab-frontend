@@ -6,12 +6,17 @@ import DownloadBrochureButton from "@/components/shared/DownloadBrochureButton";
 import CourseHeroHighlights from "./CourseHeroHighlights";
 import CourseInfoGrid from "./CourseInfoGrid";
 import { ORANGE_GRADIENT } from "./courseStyles";
+import { courseTitleGap, formatCourseTitleParts } from "@/data/courseHeroCms";
 
 type CourseHeroContentProps = {
   data: CourseHeroData;
 };
 
 export default function CourseHeroContent({ data }: CourseHeroContentProps) {
+  const before = data.titleBefore ?? "";
+  const highlight = data.titleHighlight ?? "";
+  const after = data.titleAfter ?? "";
+
   return (
     <div className="flex min-w-0 flex-col gap-5 lg:pr-2 lg:gap-6">
       <Breadcrumbs items={data.breadcrumbs} />
@@ -25,7 +30,8 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
 
       <div>
         <h1 className="font-heading text-[24px] leading-[1.2] font-bold tracking-tight text-balance text-[#001533] sm:text-[30px] sm:leading-[1.18] lg:text-[34px] lg:leading-[1.15] xl:text-[36px]">
-          {data.titleBefore}
+          {before}
+          {courseTitleGap(before, highlight)}
           <span
             className="bg-clip-text text-transparent"
             style={{
@@ -34,9 +40,10 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
               backgroundClip: "text",
             }}
           >
-            {data.titleHighlight}
+            {highlight}
           </span>
-          {data.titleAfter}
+          {courseTitleGap(highlight, after)}
+          {after}
         </h1>
         <div className="mt-3 h-0.75 w-9 rounded-full bg-[#FF6B00]" aria-hidden />
       </div>
@@ -59,7 +66,7 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
 
         <DownloadBrochureButton
           label={data.secondaryCta.label}
-          resourceTitle={`${data.titleBefore}${data.titleHighlight}${data.titleAfter}`}
+          resourceTitle={formatCourseTitleParts(before, highlight, after)}
           className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#001533] bg-white px-5 py-3.5 text-sm font-bold whitespace-nowrap text-[#001533] transition hover:bg-white/80 sm:text-[15px]"
         />
       </div>
@@ -68,3 +75,4 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
     </div>
   );
 }
+

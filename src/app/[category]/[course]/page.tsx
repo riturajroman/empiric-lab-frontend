@@ -13,9 +13,8 @@ import {
   getCourseInCategory,
   isCourseCategorySlug,
 } from "@/data/category";
-import { getCourseContentBySlug } from "@/data/courseContentBySlug";
+import { getCourseCmsBundle } from "@/data/courseCms";
 import { getCourseIdentity, resolveCourseSlug } from "@/data/courseIdentity";
-import { getCourseOffer } from "@/data/courseOffers";
 import { JsonLd } from "@/components/seo/JsonLd";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in").replace(/\/$/, "");
@@ -39,20 +38,24 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  const content = getCourseContentBySlug(course.slug);
+  const bundle = await getCourseCmsBundle(course.slug);
+  const content = bundle?.page ?? null;
+  const seoDescription = bundle?.seoDescription ?? identity.seoDescription;
+  const certificateImage = bundle?.certificateImage ?? identity.certificateImage;
+  const certificateImageAlt = bundle?.certificateImageAlt ?? identity.certificateImageAlt;
 
   return {
     title: `${identity.title} | Empiric Management Solutions`,
-    description: identity.seoDescription,
+    description: seoDescription,
     alternates: {
       canonical: `/${identity.category}/${identity.slug}`,
     },
     openGraph: {
       title: identity.title,
-      description: identity.seoDescription,
+      description: seoDescription,
       url: `/${identity.category}/${identity.slug}`,
       type: "website",
-      images: [{ url: identity.certificateImage, alt: identity.certificateImageAlt }],
+      images: [{ url: certificateImage, alt: certificateImageAlt }],
     },
     keywords: [
       identity.title,
@@ -78,8 +81,10 @@ export default async function CourseInnerPage({ params }: PageProps) {
   const course = await getCourseInCategory(category, canonicalSlug);
   if (!course) notFound();
 
-  const content = getCourseContentBySlug(course.slug);
-  const offer = getCourseOffer(course.slug);
+  const bundle = await getCourseCmsBundle(course.slug);
+  const content = bundle?.page ?? null;
+  const offer = bundle?.offer;
+  const seoDescription = bundle?.seoDescription ?? identity.seoDescription;
   const pageUrl = `${SITE_URL}/${category}/${course.slug}`;
 
   // Course + FAQPage schema (plan Section 8A) — built from the exact same
@@ -88,10 +93,10 @@ export default async function CourseInnerPage({ params }: PageProps) {
     "@context": "https://schema.org",
     "@type": "Course",
     name: identity.title,
-    description: identity.seoDescription,
+    description: seoDescription,
     url: pageUrl,
     provider: { "@type": "Organization", name: "Empiric Management Solutions", sameAs: SITE_URL },
-    ...(offer.price ? { offers: { "@type": "Offer", price: offer.price, priceCurrency: "INR", url: pageUrl } } : {}),
+    ...(offer?.price ? { offers: { "@type": "Offer", price: offer.price, priceCurrency: "INR", url: pageUrl } } : {}),
   };
   const faqJsonLd =
     content && content.faqs.length > 0

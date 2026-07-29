@@ -1,5 +1,6 @@
 import type { CourseInfoItem } from "@/types/courses";
-import { COURSE_ICON_MAP, INFO_TONE_STYLES } from "./courseStyles";
+import CmsIcon from "@/components/ui/CmsIcon";
+import { INFO_TONE_STYLES } from "./courseStyles";
 
 type CourseInfoGridProps = {
   items: CourseInfoItem[];
@@ -9,8 +10,7 @@ export default function CourseInfoGrid({ items }: CourseInfoGridProps) {
   return (
     <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
       {items.map((item) => {
-        const Icon = COURSE_ICON_MAP[item.icon];
-        const tone = INFO_TONE_STYLES[item.tone];
+        const tone = INFO_TONE_STYLES[item.tone] ?? INFO_TONE_STYLES.purple;
 
         return (
           <div
@@ -20,7 +20,7 @@ export default function CourseInfoGrid({ items }: CourseInfoGridProps) {
             <span
               className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10 ${tone.bg}`}
             >
-              {Icon && <Icon className={`size-4 sm:size-4.5 ${tone.icon}`} strokeWidth={2} />}
+              <CmsIcon icon={item.icon} className={`size-4 sm:size-4.5 ${tone.icon}`} strokeWidth={2} />
             </span>
             <div className="min-w-0">
               <p className="text-[11px] leading-tight text-black sm:text-[12px]">{item.label}</p>

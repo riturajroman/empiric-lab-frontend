@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Clock, Download, Minus, Monitor, Plus, Sun, User } from "lucide-react";
+import { Clock, Minus, Monitor, Plus, Sun, User } from "lucide-react";
 import type { CourseBatchesData } from "@/types/courses";
+import DownloadCurriculumButton from "@/components/shared/DownloadCurriculumButton";
 import { ORANGE_GRADIENT, SECTION_LABEL_NEUTRAL } from "./courseBodyStyles";
 
 type CourseBatchesBlockProps = {
   data: CourseBatchesData;
+  courseTitle: string;
 };
 
-export default function CourseBatchesBlock({ data }: CourseBatchesBlockProps) {
+export default function CourseBatchesBlock({ data, courseTitle }: CourseBatchesBlockProps) {
   const [selectedId, setSelectedId] = useState(data.batches[0]?.id ?? "");
   const [quantities, setQuantities] = useState<Record<string, number>>(() =>
     Object.fromEntries(data.batches.map((batch) => [batch.id, 1])),
@@ -52,43 +54,29 @@ export default function CourseBatchesBlock({ data }: CourseBatchesBlockProps) {
 
               <div className="relative z-10 mt-5 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 xl:gap-8">
                 <div className="min-w-0 shrink lg:max-w-[46%]">
-                  <p className="font-heading text-2xl font-bold text-black">
-                    {batch.dateRange}
-                  </p>
+                  <p className="font-heading text-2xl font-bold text-black">{batch.dateRange}</p>
 
                   <ul className="mt-4 flex flex-col gap-2.5">
                     <li className="flex items-center gap-2.5 text-sm font-bold text-black">
-                      <User
-                        className="size-4 shrink-0 text-secondary-700"
-                        strokeWidth={2.2}
-                      />
+                      <User className="size-4 shrink-0 text-secondary-700" strokeWidth={2.2} />
                       {batch.trainerName}
                     </li>
                     <li className="flex items-center gap-2.5 text-sm font-bold whitespace-nowrap text-black">
-                      <Monitor
-                        className="size-4 shrink-0 text-secondary-700"
-                        strokeWidth={2.2}
-                      />
+                      <Monitor className="size-4 shrink-0 text-secondary-700" strokeWidth={2.2} />
                       <span>
                         {batch.modeLabel} - {batch.batchTypeLabel}
                       </span>
                     </li>
                     <li className="flex items-center gap-2.5 text-sm font-bold text-black">
-                      <Clock
-                        className="size-4 shrink-0 text-secondary-700"
-                        strokeWidth={2.2}
-                      />
+                      <Clock className="size-4 shrink-0 text-secondary-700" strokeWidth={2.2} />
                       {batch.timeRange}
                     </li>
                     <li>
-                      <Link
-                        href={batch.downloadHref}
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-2 text-sm font-medium text-primary-700 underline-offset-2 hover:underline"
-                      >
-                        <Download className="size-4 shrink-0" strokeWidth={2.2} />
-                        {batch.downloadLabel}
-                      </Link>
+                      <DownloadCurriculumButton
+                        label={batch.downloadLabel}
+                        courseTitle={courseTitle}
+                        className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-primary-700 underline-offset-2 hover:underline"
+                      />
                     </li>
                   </ul>
                 </div>

@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import type { CourseInfoIcon, CourseInfoTone } from "@/types/courses";
 
-export const COURSE_ICON_MAP: Record<CourseInfoIcon | "live", LucideIcon | null> = {
+export const COURSE_ICON_MAP: Record<string, LucideIcon | null> = {
   clock: Clock,
   monitor: Monitor,
   user: User,

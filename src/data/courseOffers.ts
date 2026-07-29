@@ -12,9 +12,20 @@ export type CourseBatchOffer = {
   modeLabel: string;
   batchTypeLabel: string;
   trainerName: string;
+  /** Per-batch sale price (₹). Independent of course listing price. */
+  price: number;
+  /** Per-batch struck-through original price (₹). */
+  originalPrice: number;
+  /** Optional override — defaults to “EMI from ₹…/month” from price. */
+  emiLabel?: string;
+  /** Optional override — defaults to “Download Curriculum”. */
+  downloadLabel?: string;
+  /** Optional override — defaults to “Enroll Now”. */
+  enrollLabel?: string;
 };
 
 export type CourseOffer = {
+  /** Listing / hero card price (₹). Not applied to every batch. */
   price: number;
   originalPrice: number;
   examFeeBadge: string;
@@ -23,6 +34,23 @@ export type CourseOffer = {
   weekdayTrainer: string;
   weekendTrainer: string;
   batches: CourseBatchOffer[];
+  /**
+   * Sidebar “Upcoming batch” card. When omitted, public UI falls back to the first running batch.
+   */
+  upcomingBatch?: {
+    title?: string;
+    timingBadge: string;
+    dateRange: string;
+    timeRange: string;
+    modeLabel: string;
+    batchTypeLabel: string;
+    instructorName: string;
+    price?: number;
+    originalPrice?: number;
+    emiLabel?: string;
+    enrollLabel?: string;
+    viewDatesLabel?: string;
+  };
   shareHashtags: string;
   nextStepDescription: string;
 };
@@ -61,6 +89,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekday Batch",
         trainerName: "Rajesh Iyer",
+        price: 38999,
+        originalPrice: 71999,
       },
       {
         id: "batch-2",
@@ -70,6 +100,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekend Batch",
         trainerName: "Priya Nair",
+        price: 38999,
+        originalPrice: 71999,
       },
     ],
   },
@@ -92,6 +124,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekday Batch",
         trainerName: "Ananya Krishnan",
+        price: 36999,
+        originalPrice: 68999,
       },
       {
         id: "batch-2",
@@ -101,6 +135,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekend Batch",
         trainerName: "Vikram Desai",
+        price: 36999,
+        originalPrice: 68999,
       },
     ],
   },
@@ -123,6 +159,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekday Batch",
         trainerName: "Meera Kapoor",
+        price: 39999,
+        originalPrice: 74999,
       },
       {
         id: "batch-2",
@@ -132,6 +170,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekend Batch",
         trainerName: "Rohan Mehta",
+        price: 39999,
+        originalPrice: 74999,
       },
     ],
   },
@@ -154,6 +194,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekday Evening Batch",
         trainerName: "Surya R Gandi",
+        price: 27999,
+        originalPrice: 54999,
       },
       {
         id: "batch-2",
@@ -163,6 +205,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekend Batch",
         trainerName: "Neha Malhotra",
+        price: 27999,
+        originalPrice: 54999,
       },
     ],
   },
@@ -185,6 +229,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekday Batch",
         trainerName: "Michael Carter",
+        price: 32999,
+        originalPrice: 59999,
       },
       {
         id: "batch-2",
@@ -194,6 +240,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekend Batch",
         trainerName: "Amara Singh",
+        price: 32999,
+        originalPrice: 59999,
       },
     ],
   },
@@ -216,6 +264,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekday Batch",
         trainerName: "Daniel Osei",
+        price: 29999,
+        originalPrice: 54999,
       },
       {
         id: "batch-2",
@@ -225,6 +275,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekend Batch",
         trainerName: "Elena Fischer",
+        price: 29999,
+        originalPrice: 54999,
       },
     ],
   },
@@ -247,6 +299,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekday Batch",
         trainerName: "James Okafor",
+        price: 34999,
+        originalPrice: 62999,
       },
       {
         id: "batch-2",
@@ -256,6 +310,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekend Batch",
         trainerName: "Cristina Shuval",
+        price: 34999,
+        originalPrice: 62999,
       },
     ],
   },
@@ -278,6 +334,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekday Batch",
         trainerName: "Priya Nair",
+        price: 21999,
+        originalPrice: 39999,
       },
       {
         id: "batch-2",
@@ -287,6 +345,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekend Batch",
         trainerName: "Vikram Desai",
+        price: 21999,
+        originalPrice: 39999,
       },
     ],
   },
@@ -309,6 +369,8 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekday Batch",
         trainerName: "Amara Singh",
+        price: 44999,
+        originalPrice: 79999,
       },
       {
         id: "batch-2",
@@ -318,12 +380,14 @@ export const COURSE_OFFERS_BY_SLUG: Record<string, CourseOffer> = {
         modeLabel: "Online Classroom",
         batchTypeLabel: "Weekend Batch",
         trainerName: "Rohan Mehta",
+        price: 44999,
+        originalPrice: 79999,
       },
     ],
   },
 };
 
-const FALLBACK_OFFER: CourseOffer = {
+export const FALLBACK_OFFER: CourseOffer = {
   price: 34999,
   originalPrice: 64999,
   examFeeBadge: "Certification pathway included",
@@ -342,6 +406,8 @@ const FALLBACK_OFFER: CourseOffer = {
       modeLabel: "Online Classroom",
       batchTypeLabel: "Weekday Batch",
       trainerName: "Empiric Faculty",
+        price: 34999,
+        originalPrice: 64999,
     },
     {
       id: "batch-2",
@@ -351,6 +417,8 @@ const FALLBACK_OFFER: CourseOffer = {
       modeLabel: "Online Classroom",
       batchTypeLabel: "Weekend Batch",
       trainerName: "Empiric Faculty",
+        price: 34999,
+        originalPrice: 64999,
     },
   ],
 };
@@ -385,25 +453,33 @@ export function getCourseListingDate(slug: string, year = 2026): string {
   return `${match[2]} ${MONTH_FULL[match[1]]} ${year}`;
 }
 
-export function buildCourseBatchesSection(slug: string) {
-  const offer = getCourseOffer(slug);
-  const discount = discountBadge(offer.price, offer.originalPrice);
-  const emi = emiLabel(offer.price);
+export function buildCourseBatchesSection(
+  slug: string,
+  offerOverride?: CourseOffer,
+  section?: { badge?: string; title?: string },
+) {
+  const offer = offerOverride ?? getCourseOffer(slug);
 
   return {
-    badge: "Batch Schedule",
-    title: "Running Batches",
-    batches: offer.batches.map((batch) => ({
-      ...batch,
-      discountBadge: discount,
-      price: offer.price,
-      originalPrice: offer.originalPrice,
-      emiLabel: emi,
-      downloadLabel: "Download Curriculum",
-      downloadHref: "#curriculum-download",
-      enrollLabel: "Enroll Now",
-      enrollHref: "#enroll",
-    })),
+    badge: section?.badge || "Batch Schedule",
+    title: section?.title || "Running Batches",
+    batches: offer.batches.map((batch) => {
+      const price = Number.isFinite(batch.price) ? batch.price : offer.price;
+      const originalPrice = Number.isFinite(batch.originalPrice)
+        ? batch.originalPrice
+        : offer.originalPrice;
+      return {
+        ...batch,
+        discountBadge: discountBadge(price, originalPrice),
+        price,
+        originalPrice,
+        emiLabel: batch.emiLabel?.trim() || emiLabel(price),
+        downloadLabel: batch.downloadLabel?.trim() || "Download Curriculum",
+        downloadHref: "#curriculum-download",
+        enrollLabel: batch.enrollLabel?.trim() || "Enroll Now",
+        enrollHref: "#enroll",
+      };
+    }),
   };
 }
 
@@ -414,25 +490,43 @@ function toSummaryTimeRange(timeRange: string): string {
   return timeRange;
 }
 
-export function buildCourseBatchSummary(slug: string) {
-  const offer = getCourseOffer(slug);
+export function buildCourseBatchSummary(slug: string, offerOverride?: CourseOffer) {
+  const offer = offerOverride ?? getCourseOffer(slug);
   const first = offer.batches[0];
-  const discount = discountBadge(offer.price, offer.originalPrice);
+  const upcoming = offer.upcomingBatch;
+  const price =
+    (typeof upcoming?.price === "number" && Number.isFinite(upcoming.price)
+      ? upcoming.price
+      : undefined) ??
+    (typeof first?.price === "number" && Number.isFinite(first.price) ? first.price : undefined) ??
+    offer.price;
+  const originalPrice =
+    (typeof upcoming?.originalPrice === "number" && Number.isFinite(upcoming.originalPrice)
+      ? upcoming.originalPrice
+      : undefined) ??
+    (typeof first?.originalPrice === "number" && Number.isFinite(first.originalPrice)
+      ? first.originalPrice
+      : undefined) ??
+    offer.originalPrice;
 
   return {
-    timingBadge: first?.timingBadge ?? "Weekday",
-    discountBadge: discount,
-    dateRange: first?.dateRange ?? "Upcoming",
-    timeRange: toSummaryTimeRange(first?.timeRange ?? "IST 10:00 AM – 06:00 PM"),
-    modeLabel: first?.modeLabel ?? "Online Classroom",
-    batchTypeLabel: first?.batchTypeLabel ?? "Weekday Batch",
-    instructorName: first?.trainerName ?? offer.weekdayTrainer,
-    price: offer.price,
-    originalPrice: offer.originalPrice,
-    emiLabel: emiLabel(offer.price),
-    enrollLabel: "Enroll Now",
+    title: upcoming?.title?.trim() || "Upcoming batch",
+    timingBadge: upcoming?.timingBadge || first?.timingBadge || "Weekday",
+    discountBadge: discountBadge(price, originalPrice),
+    dateRange: upcoming?.dateRange || first?.dateRange || "Upcoming",
+    timeRange: toSummaryTimeRange(
+      upcoming?.timeRange || first?.timeRange || "IST 10:00 AM – 06:00 PM",
+    ),
+    modeLabel: upcoming?.modeLabel || first?.modeLabel || "Online Classroom",
+    batchTypeLabel: upcoming?.batchTypeLabel || first?.batchTypeLabel || "Weekday Batch",
+    instructorName:
+      upcoming?.instructorName || first?.trainerName || offer.weekdayTrainer,
+    price,
+    originalPrice,
+    emiLabel: upcoming?.emiLabel?.trim() || emiLabel(price),
+    enrollLabel: upcoming?.enrollLabel?.trim() || "Enroll Now",
     enrollHref: "#enroll",
-    viewDatesLabel: "View all Schedules",
+    viewDatesLabel: upcoming?.viewDatesLabel?.trim() || "View all Schedules",
     viewDatesHref: "#batches",
   };
 }

@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import CmsIcon from "@/components/ui/CmsIcon";
 import type { CourseTestData } from "@/types/courses";
-import { BODY_ICON_MAP, CARD_SHELL, ORANGE_GRADIENT } from "./courseBodyStyles";
+import { CARD_SHELL, ORANGE_GRADIENT } from "./courseBodyStyles";
 
 export default function CourseTestBlock({ data }: { data: CourseTestData }) {
   return (
@@ -15,7 +16,7 @@ export default function CourseTestBlock({ data }: { data: CourseTestData }) {
         <div className="flex items-center -space-x-2.5">
           {data.avatars.map((src, index) => (
             <span
-              key={src}
+              key={`${src}-${index}`}
               className="relative inline-flex size-8 overflow-hidden rounded-full border-2 border-white bg-white shadow-sm sm:size-9"
               style={{ zIndex: data.avatars.length - index }}
             >
@@ -37,25 +38,26 @@ export default function CourseTestBlock({ data }: { data: CourseTestData }) {
 
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(220px,0.85fr)] lg:items-end">
         <ul className="flex flex-col gap-3">
-          {data.domains.map((domain) => {
-            const Icon = BODY_ICON_MAP[domain.icon] ?? BODY_ICON_MAP.check;
-            return (
-              <li
-                key={domain.id}
-                className="flex items-center gap-4 rounded-2xl bg-[#EEF0FF] px-4 py-3.5 sm:px-5 sm:py-4"
-              >
-                <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-b from-[#1d349a] to-[#0a1234] sm:size-11">
-                  <Icon className="size-5 text-white" strokeWidth={2} />
-                </span>
-                <div className="min-w-0">
-                  <p className="font-heading text-sm font-bold text-slate-900 sm:text-base">
-                    {domain.title}
-                  </p>
-                  <p className="mt-0.5 text-sm leading-snug text-slate-500">{domain.subtitle}</p>
-                </div>
-              </li>
-            );
-          })}
+          {data.domains.map((domain) => (
+            <li
+              key={domain.id}
+              className="flex items-center gap-4 rounded-2xl bg-[#EEF0FF] px-4 py-3.5 sm:px-5 sm:py-4"
+            >
+              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-b from-[#1d349a] to-[#0a1234] sm:size-11">
+                <CmsIcon
+                  icon={domain.icon || "lucide:shield-check"}
+                  className="size-5 text-white"
+                  strokeWidth={2}
+                />
+              </span>
+              <div className="min-w-0">
+                <p className="font-heading text-sm font-bold text-slate-900 sm:text-base">
+                  {domain.title}
+                </p>
+                <p className="mt-0.5 text-sm leading-snug text-slate-500">{domain.subtitle}</p>
+              </div>
+            </li>
+          ))}
         </ul>
 
         <div className="flex flex-col items-start gap-3 lg:items-end">

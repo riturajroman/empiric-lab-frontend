@@ -1,8 +1,9 @@
+import Image from "next/image";
 import { Star } from "lucide-react";
 import { SiCisco, SiDell, SiIntel, SiSiemens } from "react-icons/si";
 import type { IconType } from "react-icons";
-import type { CourseTrustBarData, CourseTrustStat } from "@/types/courses";
-import { COURSE_ICON_MAP } from "./courseStyles";
+import type { CourseTrustBarData, CourseTrustLogo, CourseTrustStat } from "@/types/courses";
+import CmsIcon from "@/components/ui/CmsIcon";
 
 type CourseTrustBarProps = {
   data: CourseTrustBarData;
@@ -26,7 +27,6 @@ function RatingStars() {
 }
 
 function StatCell({ stat }: { stat: CourseTrustStat }) {
-  const Icon = COURSE_ICON_MAP[stat.icon];
   const isGreen = stat.tone === "green";
 
   return (
@@ -42,13 +42,11 @@ function StatCell({ stat }: { stat: CourseTrustStat }) {
             <span className="relative inline-flex size-2.5 rounded-full bg-[#16A34A]" />
           </span>
         ) : (
-          Icon && (
-            <Icon
-              className={isGreen ? "size-4.5 text-[#16A34A]" : "size-4.5 text-[#7C3AED]"}
-              strokeWidth={2}
-              fill={stat.icon === "star" ? "currentColor" : "none"}
-            />
-          )
+          <CmsIcon
+            icon={stat.icon}
+            className={`size-4.5 ${isGreen ? "text-[#16A34A]" : "text-[#7C3AED]"}`}
+            strokeWidth={2}
+          />
         )}
       </span>
       <div className="min-w-0">
@@ -62,10 +60,40 @@ function StatCell({ stat }: { stat: CourseTrustStat }) {
   );
 }
 
+function LogoMark({ logo }: { logo: CourseTrustLogo }) {
+  if (logo.src) {
+    return (
+      <div className="relative flex h-7 w-full max-w-20 items-center justify-center">
+        <Image
+          src={logo.src}
+          alt={logo.name}
+          width={80}
+          height={28}
+          className="h-6 w-auto max-w-full object-contain xl:h-7"
+        />
+      </div>
+    );
+  }
+
+  const brand = BRAND_ICONS[logo.id];
+  if (brand) {
+    const { Icon, color } = brand;
+    return (
+      <Icon
+        title={logo.name}
+        className="h-6 w-auto max-w-full opacity-90 transition hover:opacity-100 xl:h-7"
+        style={{ color }}
+        aria-label={logo.name}
+      />
+    );
+  }
+
+  return <span className="text-xs font-semibold text-slate-500">{logo.name}</span>;
+}
+
 export default function CourseTrustBar({ data }: CourseTrustBarProps) {
   return (
     <div className="overflow-hidden rounded-2xl border border-[#EEF2F6] bg-white shadow-[0_2px_12px_rgba(15,23,42,0.04)]">
-      {/* Mobile / tablet */}
       <div className="flex flex-col gap-5 p-4 sm:p-5 lg:hidden">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {data.stats.map((stat) => (
@@ -76,26 +104,15 @@ export default function CourseTrustBar({ data }: CourseTrustBarProps) {
         <div className="border-t border-[#EEF2F6] pt-4">
           <p className="text-[13px] leading-snug text-black">{data.trustedLabel}</p>
           <div className="mt-4 grid grid-cols-4 items-center gap-3">
-            {data.logos.map((logo) => {
-              const brand = BRAND_ICONS[logo.id];
-              if (!brand) return null;
-              const { Icon, color } = brand;
-              return (
-                <div key={logo.id} className="flex items-center justify-center">
-                  <Icon
-                    title={logo.name}
-                    className="h-6 w-auto max-w-full"
-                    style={{ color }}
-                    aria-label={logo.name}
-                  />
-                </div>
-              );
-            })}
+            {data.logos.map((logo) => (
+              <div key={logo.id} className="flex items-center justify-center">
+                <LogoMark logo={logo} />
+              </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Desktop — full-width premium distribution */}
       <div className="hidden lg:grid lg:grid-cols-[minmax(150px,1fr)_minmax(150px,1fr)_minmax(120px,0.85fr)_minmax(320px,2.4fr)] lg:items-center">
         {data.stats.map((stat, index) => (
           <div
@@ -114,21 +131,11 @@ export default function CourseTrustBar({ data }: CourseTrustBarProps) {
           </p>
 
           <div className="flex min-w-0 flex-1 items-center justify-between gap-4 xl:gap-6">
-            {data.logos.map((logo) => {
-              const brand = BRAND_ICONS[logo.id];
-              if (!brand) return null;
-              const { Icon, color } = brand;
-              return (
-                <div key={logo.id} className="flex flex-1 items-center justify-center">
-                  <Icon
-                    title={logo.name}
-                    className="h-6 w-auto opacity-90 transition hover:opacity-100 xl:h-7"
-                    style={{ color }}
-                    aria-label={logo.name}
-                  />
-                </div>
-              );
-            })}
+            {data.logos.map((logo) => (
+              <div key={logo.id} className="flex flex-1 items-center justify-center">
+                <LogoMark logo={logo} />
+              </div>
+            ))}
           </div>
         </div>
       </div>

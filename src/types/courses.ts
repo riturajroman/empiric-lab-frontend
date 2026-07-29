@@ -13,11 +13,13 @@ export type CourseInfoIcon =
   | "book"
   | "users"
   | "star"
-  | "award";
+  | "award"
+  | (string & {});
 
 export type CourseInfoItem = {
   id: string;
-  icon: CourseInfoIcon;
+  /** Legacy key, Iconify `prefix:name`, or image URL */
+  icon: string;
   tone: CourseInfoTone;
   label: string;
   value: string;
@@ -25,7 +27,7 @@ export type CourseInfoItem = {
 
 export type CoursePricingFeature = {
   id: string;
-  icon: CourseInfoIcon;
+  icon: string;
   tone: CourseInfoTone;
   label: string;
 };
@@ -46,7 +48,8 @@ export type CoursePricingCardData = {
 
 export type CourseTrustStat = {
   id: string;
-  icon: CourseInfoIcon | "live";
+  /** Legacy key, `live`, Iconify name, or image URL */
+  icon: string;
   tone: "purple" | "green";
   value: string;
   label: string;
@@ -56,6 +59,7 @@ export type CourseTrustStat = {
 export type CourseTrustLogo = {
   id: string;
   name: string;
+  /** Optional uploaded / static image — preferred over built-in brand icons */
   src?: string;
 };
 
@@ -72,6 +76,10 @@ export type CourseGuaranteeBarData = {
   partnerDescription: string;
   partnerLogo?: string;
   partnerLogoAlt: string;
+  /** Right badge text lines (defaults match the SAFe “Provided by” block) */
+  badgeTitle?: string;
+  badgeEyebrow?: string;
+  badgeSubtitle?: string;
 };
 
 export type CourseHighlightIcon =
@@ -84,7 +92,8 @@ export type CourseHighlightIcon =
 
 export type CourseHighlightItem = {
   id: string;
-  icon: CourseHighlightIcon;
+  /** Iconify name (`lucide:headset`) or legacy key (`headset`). */
+  icon: string;
   text: string;
 };
 
@@ -97,12 +106,13 @@ export type CourseGlanceRow = {
 export type CourseHighlightsData = {
   badge: string;
   heading: string;
+  /** Full course title — prefilled into the curriculum download lead form. */
+  courseTitle: string;
   items: CourseHighlightItem[];
   glance: {
     title: string;
     rows: CourseGlanceRow[];
     ctaLabel: string;
-    ctaHref: string;
   };
 };
 
@@ -131,7 +141,8 @@ export type CourseCurriculumData = {
   badge: string;
   title: string;
   downloadLabel: string;
-  downloadHref: string;
+  /** Full course title — prefilled into the curriculum download lead form. */
+  courseTitle: string;
   modules: CourseCurriculumModule[];
 };
 
@@ -276,6 +287,8 @@ export type CourseNextStepCtaData = {
 };
 
 export type CourseBatchSummaryData = {
+  /** Sidebar card heading, e.g. “Upcoming batch”. */
+  title: string;
   timingBadge: string;
   discountBadge: string;
   dateRange: string;

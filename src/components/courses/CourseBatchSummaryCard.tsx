@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { ChevronRight, Globe, Minus, Plus, Sun, User } from "lucide-react";
 import type { CourseBatchSummaryData } from "@/types/courses";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
@@ -13,6 +12,12 @@ type CourseBatchSummaryCardProps = {
 export default function CourseBatchSummaryCard({ data }: CourseBatchSummaryCardProps) {
   const [quantity, setQuantity] = useState(1);
 
+  function scrollToBatches() {
+    const el = document.getElementById("batches");
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
     <aside
       className="overflow-hidden rounded-[23px] p-5 shadow-[-1px_4px_4px_rgba(0,0,0,0.25)] sm:p-6"
@@ -20,7 +25,11 @@ export default function CourseBatchSummaryCard({ data }: CourseBatchSummaryCardP
         backgroundImage: "linear-gradient(180deg, #FFFFFF 11.54%, #C2DCFF 100%)",
       }}
     >
-      <div className="flex flex-wrap items-center gap-2.5">
+      <h3 className="font-heading text-lg font-bold tracking-tight text-[#001533] sm:text-xl">
+        {data.title}
+      </h3>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2.5">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-700 px-3.5 py-1.5 text-sm font-bold text-white">
           <Sun className="size-4" strokeWidth={2.4} />
           {data.timingBadge}
@@ -84,20 +93,21 @@ export default function CourseBatchSummaryCard({ data }: CourseBatchSummaryCardP
           </div>
         </div>
 
-        <Link
+        <a
           href={data.enrollHref}
           className={`mt-5 inline-flex h-13.5 w-full items-center justify-center rounded-xl text-lg font-bold ${ORANGE_GRADIENT}`}
         >
           {data.enrollLabel}
-        </Link>
+        </a>
 
-        <Link
-          href={data.viewDatesHref}
-          className="mt-4 flex items-center justify-center gap-1 text-base font-normal text-[#5995e7] transition hover:underline"
+        <button
+          type="button"
+          onClick={scrollToBatches}
+          className="mt-4 flex w-full cursor-pointer items-center justify-center gap-1 text-base font-normal text-[#5995e7] transition hover:underline"
         >
           {data.viewDatesLabel}
           <ChevronRight className="size-4" strokeWidth={2.4} />
-        </Link>
+        </button>
       </div>
     </aside>
   );
