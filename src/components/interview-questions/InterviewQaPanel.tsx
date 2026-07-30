@@ -29,9 +29,14 @@ export default function InterviewQaPanel({
   const [openId, setOpenId] = useState<string | null>(beginner[0]?.id ?? null);
   const [authOpen, setAuthOpen] = useState(false);
 
+  // Empty CMS strings must not wipe defaults (`""` is not `undefined`).
+  const beginnerLabel = beginnerHeading.trim() || "Beginner";
+  const advancedLabel = advancedHeading.trim() || "Advanced";
+  const moreLabel = viewMoreLabel.trim() || "View questions";
+
   const items = level === "beginner" ? beginner : advanced;
   const visible = useMemo(() => items.slice(0, PREVIEW_COUNT), [items]);
-  const levelHeading = level === "beginner" ? beginnerHeading : advancedHeading;
+  const levelHeading = level === "beginner" ? beginnerLabel : advancedLabel;
 
   function switchLevel(next: Level) {
     setLevel(next);
@@ -52,8 +57,8 @@ export default function InterviewQaPanel({
           aria-label="Question difficulty"
         >
           {([
-            { key: "beginner" as const, label: beginnerHeading },
-            { key: "advanced" as const, label: advancedHeading },
+            { key: "beginner" as const, label: beginnerLabel },
+            { key: "advanced" as const, label: advancedLabel },
           ]).map(({ key, label }) => {
             const active = level === key;
             return (
@@ -140,7 +145,7 @@ export default function InterviewQaPanel({
             onClick={() => setAuthOpen(true)}
             className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#0B1B33] underline underline-offset-4 transition hover:text-primary-700"
           >
-            {viewMoreLabel}
+            {moreLabel}
             <ChevronsDown className="size-4" strokeWidth={2.25} />
           </button>
         </div>

@@ -21,6 +21,7 @@ import {
   Award,
   LogOut,
   Laptop,
+  UserRound,
   X,
   ChevronDown,
 } from "lucide-react";
@@ -52,6 +53,7 @@ const NAV: NavItem[] = [
   { href: "/admin/settings", label: "Site Settings & SEO", icon: Settings },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/admins", label: "Admins", icon: ShieldCheck, superAdminOnly: true },
+  { href: "/admin/profile", label: "My Profile", icon: UserRound },
   { href: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText },
   { href: "/admin/sessions", label: "My Sessions", icon: Laptop },
 ];
@@ -105,9 +107,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="hidden lg:block" />
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <p className="text-sm font-semibold text-slate-900">{user?.email}</p>
+              <p className="text-sm font-semibold text-slate-900">{user?.name || user?.email}</p>
               <p className="text-xs text-slate-500">{user?.role === "SUPER_ADMIN" ? "Super Admin" : "View Admin"}</p>
             </div>
+            {user?.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={user.avatarUrl}
+                alt=""
+                className="size-9 rounded-full object-cover ring-1 ring-slate-200"
+              />
+            ) : (
+              <span className="inline-flex size-9 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                <UserRound className="size-4" strokeWidth={2} />
+              </span>
+            )}
             <button
               type="button"
               onClick={() => logout()}

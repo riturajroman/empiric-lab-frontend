@@ -258,9 +258,9 @@ export async function getInterviewQuestionBySlug(
     },
     qaTitle: card.title,
     qaSection: {
-      beginnerHeading: intro.beginnerHeading?.trim() || "",
-      advancedHeading: intro.advancedHeading?.trim() || "",
-      viewMoreLabel: intro.viewMoreLabel?.trim() || "",
+      beginnerHeading: intro.beginnerHeading?.trim() || "Beginner",
+      advancedHeading: intro.advancedHeading?.trim() || "Advanced",
+      viewMoreLabel: intro.viewMoreLabel?.trim() || "View questions",
     },
     beginner: (guide.beginner ?? []).map((q) => ({ id: q.id, question: q.question, answer: q.answer })),
     advanced: (guide.advanced ?? []).map((q) => ({ id: q.id, question: q.question, answer: q.answer })),

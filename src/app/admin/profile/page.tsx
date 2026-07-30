@@ -1,0 +1,228 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Trash2, UserRound } from "lucide-react";
+import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { deleteMe, clearAccessToken } from "@/lib/auth-client";
+import { ApiRequestError } from "@/lib/api";
+import { Button, Field, Input, PageHeader, Select } from "@/components/admin/ui";
+import { MediaPickerField } from "@/components/admin/MediaPickerField";
+import { useToast, errorMessage } from "@/components/admin/Toast";
+import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
+
+export default function AdminProfilePage() {
+  const router = useRouter();
+  const toast = useToast();
+  const { user, loading, refreshProfile, updateProfile, logout } = useAdminAuth();
+  const confirmDialog = useConfirm();
+
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    company: "",
+    jobTitle: "",
+    role: "",
+    emailOptIn: true,
+    avatarMediaId: "" as string,
+    avatarUrl: "" as string,
+  });
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    void refreshProfile();
+  }, [refreshProfile]);
+
+  useEffect(() => {
+    if (!user) return;
+    setForm({
+      name: user.name ?? "",
+      email: user.email ?? "",
+      phone: user.phone ?? "",
+      company: user.company ?? "",
+      jobTitle: user.jobTitle ?? "",
+      role: user.role ?? "",
+      emailOptIn: user.emailOptIn ?? true,
+      avatarMediaId: user.avatarMediaId ?? "",
+      avatarUrl: user.avatarUrl ?? "",
+    });
+  }, [user]);
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await updateProfile({
+        name: form.name.trim() || undefined,
+        phone: form.phone.trim() || null,
+        company: form.company.trim() || null,
+        jobTitle: form.jobTitle.trim() || null,
+        emailOptIn: form.emailOptIn,
+        avatarMediaId: form.avatarMediaId || null,
+      });
+      toast.success("Profile updated.");
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not update profile."));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function handleDelete() {
+    confirmDialog.ask(async () => {
+      setDeleting(true);
+      try {
+        await deleteMe();
+        clearAccessToken();
+        await logout().catch(() => undefined);
+        toast.success("Account deleted.");
+        router.replace("/admin/login");
+      } catch (err) {
+        toast.error(
+          err instanceof ApiRequestError
+            ? err.message
+            : "Could not delete account. Promote another Super Admin first if you are the only one.",
+        );
+      } finally {
+        setDeleting(false);
+      }
+    });
+  }
+
+  if (loading && !user) {
+    return <p className="text-sm text-slate-500">Loading profile…</p>;
+  }
+
+  if (!user) {
+    return <p className="text-sm text-slate-500">Sign in to view your profile.</p>;
+  }
+
+  const canDelete = user.role === "SUPER_ADMIN";
+
+  return (
+    <div className="max-w-2xl">
+      <PageHeader
+        title="My profile"
+        description="View and update your admin account details. Email is fixed and used for OTP sign-in."
+      />
+
+      <div className="mb-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+        {form.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={form.avatarUrl}
+            alt={form.name || "Avatar"}
+            className="size-12 rounded-full object-cover ring-1 ring-slate-200"
+          />
+        ) : (
+          <span className="inline-flex size-12 items-center justify-center rounded-full bg-primary-700/10 text-primary-700">
+            <UserRound className="size-6" strokeWidth={2} />
+          </span>
+        )}
+        <div>
+          <p className="font-heading text-base font-bold text-slate-900">{form.name || "Admin"}</p>
+          <p className="text-sm text-slate-500">{form.email}</p>
+          <p className="mt-0.5 text-xs font-semibold tracking-wide text-primary-700 uppercase">
+            {form.role === "SUPER_ADMIN" ? "Super Admin" : form.role === "VIEW_ADMIN" ? "View Admin" : form.role}
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSave} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+        <MediaPickerField
+          label="Profile photo"
+          folder="users"
+          value={form.avatarMediaId ? { id: form.avatarMediaId, url: form.avatarUrl } : null}
+          onChange={(asset) =>
+            setForm((p) => ({
+              ...p,
+              avatarMediaId: asset?.id ?? "",
+              avatarUrl: asset?.url || asset?.cloudfrontUrl || "",
+            }))
+          }
+        />
+
+        <Field label="Full name" required>
+          <Input
+            required
+            value={form.name}
+            onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+            placeholder="Your full name"
+          />
+        </Field>
+        <Field label="Email" hint="Used for OTP login — cannot be changed here.">
+          <Input value={form.email} disabled />
+        </Field>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Phone">
+            <Input
+              value={form.phone}
+              onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+              placeholder="+91 …"
+            />
+          </Field>
+          <Field label="Job title">
+            <Input
+              value={form.jobTitle}
+              onChange={(e) => setForm((p) => ({ ...p, jobTitle: e.target.value }))}
+              placeholder="e.g. Learning Advisor"
+            />
+          </Field>
+        </div>
+        <Field label="Company">
+          <Input
+            value={form.company}
+            onChange={(e) => setForm((p) => ({ ...p, company: e.target.value }))}
+            placeholder="Empiric Management Solutions"
+          />
+        </Field>
+        <Field label="Email updates">
+          <Select
+            value={form.emailOptIn ? "yes" : "no"}
+            onChange={(e) => setForm((p) => ({ ...p, emailOptIn: e.target.value === "yes" }))}
+          >
+            <option value="yes">Subscribed</option>
+            <option value="no">Unsubscribed</option>
+          </Select>
+        </Field>
+
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <Button type="submit" loading={saving}>
+            Save changes
+          </Button>
+        </div>
+      </form>
+
+      {canDelete ? (
+        <div className="mt-8 rounded-2xl border border-red-200 bg-red-50/60 p-5">
+          <h3 className="font-heading text-sm font-bold text-red-800">Danger zone</h3>
+          <p className="mt-1 text-sm text-red-700/90">
+            Delete your Super Admin account only if at least one other Super Admin exists. This signs you out immediately.
+          </p>
+          <Button
+            type="button"
+            variant="danger"
+            className="mt-4"
+            loading={deleting}
+            onClick={handleDelete}
+          >
+            <Trash2 className="size-3.5" /> Delete my account
+          </Button>
+        </div>
+      ) : null}
+
+      <ConfirmDialog
+        open={confirmDialog.open}
+        title="Delete your Super Admin account?"
+        description="This only works when another Super Admin already exists. You will be signed out immediately."
+        confirmLabel="Delete permanently"
+        destructive
+        loading={confirmDialog.loading}
+        onConfirm={confirmDialog.confirm}
+        onCancel={confirmDialog.cancel}
+      />
+    </div>
+  );
+}

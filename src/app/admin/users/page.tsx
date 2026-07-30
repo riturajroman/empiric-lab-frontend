@@ -1,12 +1,31 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { UserX, UserCheck } from "lucide-react";
+import { Trash2, UserCheck, UserX } from "lucide-react";
 import { adminUsers, type AdminUserRow } from "@/lib/admin-api";
-import { Button, EmptyState, Input, LoadingRow, PageHeader, Pagination, Table, Td, Th, Thead, Tr } from "@/components/admin/ui";
+import {
+  Button,
+  EmptyState,
+  Input,
+  LoadingRow,
+  PageHeader,
+  Pagination,
+  Select,
+  Table,
+  Td,
+  Th,
+  Thead,
+  Tr,
+} from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
+
+const ROLE_LABEL: Record<AdminUserRow["role"], string> = {
+  SUPER_ADMIN: "Super Admin",
+  VIEW_ADMIN: "View Admin",
+  USER: "User",
+};
 
 export default function AdminUsersPage() {
   const toast = useToast();
@@ -17,7 +36,10 @@ export default function AdminUsersPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<"all" | "active" | "deactivated">("all");
+  const [role, setRole] = useState<"ALL" | "USER" | "VIEW_ADMIN" | "SUPER_ADMIN">("ALL");
   const [actingId, setActingId] = useState<string | null>(null);
+  const [confirmKind, setConfirmKind] = useState<"toggle" | "delete">("toggle");
   const confirmDialog = useConfirm();
   const pageSize = 20;
 
@@ -26,7 +48,13 @@ export default function AdminUsersPage() {
     async function load() {
       setLoading(true);
       try {
-        const res = await adminUsers.list({ page, pageSize, search: search || undefined });
+        const res = await adminUsers.list({
+          page,
+          pageSize,
+          search: search || undefined,
+          status,
+          role,
+        });
         if (cancelled) return;
         setItems(res.items);
         setTotal(res.total);
@@ -41,9 +69,10 @@ export default function AdminUsersPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, search]);
+  }, [page, search, status, role]);
 
   function toggleActive(row: AdminUserRow) {
+    setConfirmKind("toggle");
     confirmDialog.ask(async () => {
       setActingId(row.id);
       try {
@@ -58,12 +87,33 @@ export default function AdminUsersPage() {
     });
   }
 
+  function permanentlyDelete(row: AdminUserRow) {
+    setConfirmKind("delete");
+    confirmDialog.ask(async () => {
+      setActingId(row.id);
+      try {
+        await adminUsers.permanentlyDelete(row.id);
+        setItems((prev) => prev.filter((r) => r.id !== row.id));
+        setTotal((t) => Math.max(0, t - 1));
+        toast.success("User permanently deleted.");
+      } catch (err) {
+        toast.error(errorMessage(err));
+      } finally {
+        setActingId(null);
+      }
+    });
+  }
+
   return (
     <div>
-      <PageHeader title="Users" description="Learners registered on the site (role: USER)." />
+      <PageHeader
+        title="Users"
+        description="All accounts on the platform — learners and admins. Deactivate to block sign-in; permanently delete only when there is no purchase history."
+      />
 
-      <div className="mb-4 max-w-xs">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <Input
+          className="max-w-xs"
           placeholder="Search by name or email…"
           value={search}
           onChange={(e) => {
@@ -71,6 +121,31 @@ export default function AdminUsersPage() {
             setPage(1);
           }}
         />
+        <Select
+          value={status}
+          onChange={(e) => {
+            setStatus(e.target.value as typeof status);
+            setPage(1);
+          }}
+          className="w-auto"
+        >
+          <option value="all">All statuses</option>
+          <option value="active">Active</option>
+          <option value="deactivated">Deactivated</option>
+        </Select>
+        <Select
+          value={role}
+          onChange={(e) => {
+            setRole(e.target.value as typeof role);
+            setPage(1);
+          }}
+          className="w-auto"
+        >
+          <option value="ALL">All roles</option>
+          <option value="USER">Users</option>
+          <option value="VIEW_ADMIN">View Admins</option>
+          <option value="SUPER_ADMIN">Super Admins</option>
+        </Select>
       </div>
 
       <Table>
@@ -78,6 +153,7 @@ export default function AdminUsersPage() {
           <tr>
             <Th>Name</Th>
             <Th>Email</Th>
+            <Th>Role</Th>
             <Th>Joined</Th>
             <Th>Status</Th>
             {canManage ? <Th className="text-right">Actions</Th> : null}
@@ -85,10 +161,10 @@ export default function AdminUsersPage() {
         </Thead>
         <tbody>
           {loading ? (
-            <LoadingRow colSpan={canManage ? 5 : 4} />
+            <LoadingRow colSpan={canManage ? 6 : 5} />
           ) : items.length === 0 ? (
             <tr>
-              <td colSpan={canManage ? 5 : 4}>
+              <td colSpan={canManage ? 6 : 5}>
                 <EmptyState message="No users found." />
               </td>
             </tr>
@@ -97,25 +173,48 @@ export default function AdminUsersPage() {
               <Tr key={row.id}>
                 <Td className="font-semibold text-slate-900">{row.name || "—"}</Td>
                 <Td className="text-slate-600">{row.email}</Td>
-                <Td className="whitespace-nowrap text-xs text-slate-500">{new Date(row.createdAt).toLocaleDateString()}</Td>
                 <Td>
-                  <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${row.deletedAt ? "bg-slate-100 text-slate-500" : "bg-green-100 text-green-700"}`}>
+                  <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                    {ROLE_LABEL[row.role] ?? row.role}
+                  </span>
+                </Td>
+                <Td className="whitespace-nowrap text-xs text-slate-500">
+                  {new Date(row.createdAt).toLocaleDateString()}
+                </Td>
+                <Td>
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      row.deletedAt ? "bg-slate-100 text-slate-500" : "bg-green-100 text-green-700"
+                    }`}
+                  >
                     {row.deletedAt ? "Deactivated" : "Active"}
                   </span>
                 </Td>
                 {canManage ? (
                   <Td className="text-right">
-                    <Button variant="ghost" loading={actingId === row.id} onClick={() => toggleActive(row)}>
-                      {row.deletedAt ? (
-                        <>
-                          <UserCheck className="size-3.5" /> Reactivate
-                        </>
-                      ) : (
-                        <>
-                          <UserX className="size-3.5" /> Deactivate
-                        </>
-                      )}
-                    </Button>
+                    <div className="inline-flex items-center gap-1">
+                      <Button variant="ghost" loading={actingId === row.id} onClick={() => toggleActive(row)}>
+                        {row.deletedAt ? (
+                          <>
+                            <UserCheck className="size-3.5" /> Reactivate
+                          </>
+                        ) : (
+                          <>
+                            <UserX className="size-3.5" /> Deactivate
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                        loading={actingId === row.id}
+                        onClick={() => permanentlyDelete(row)}
+                        disabled={row.id === user?.id}
+                        title={row.id === user?.id ? "You cannot delete your own account" : "Permanently delete"}
+                      >
+                        <Trash2 className="size-3.5" /> Delete
+                      </Button>
+                    </div>
                   </Td>
                 ) : null}
               </Tr>
@@ -128,10 +227,14 @@ export default function AdminUsersPage() {
 
       <ConfirmDialog
         open={confirmDialog.open}
-        title="Change user access?"
-        description="Deactivated users can no longer sign in, but their orders, enrollments, and certificates are preserved."
-        confirmLabel="Confirm"
-        destructive={false}
+        title={confirmKind === "delete" ? "Permanently delete this user?" : "Change user access?"}
+        description={
+          confirmKind === "delete"
+            ? "This cannot be undone. Accounts with orders, enrollments, or certificates cannot be permanently deleted — deactivate them instead."
+            : "Deactivated users can no longer sign in, but their orders, enrollments, and certificates are preserved."
+        }
+        confirmLabel={confirmKind === "delete" ? "Delete permanently" : "Confirm"}
+        destructive={confirmKind === "delete"}
         loading={confirmDialog.loading}
         onConfirm={confirmDialog.confirm}
         onCancel={confirmDialog.cancel}

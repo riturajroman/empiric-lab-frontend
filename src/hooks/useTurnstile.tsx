@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 declare global {
   interface Window {
@@ -9,87 +9,174 @@ declare global {
       render: (container: HTMLElement, options: Record<string, unknown>) => string;
       reset: (widgetId?: string) => void;
       remove: (widgetId?: string) => void;
+      execute?: (container: HTMLElement | string, options?: Record<string, unknown>) => void;
+      getResponse?: (widgetId?: string) => string;
     };
   }
 }
 
-const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+/**
+ * Cloudflare Turnstile site keys:
+ * - localhost / 127.0.0.1 → official dummy key (always works; shows "For testing only")
+ * - real domains → NEXT_PUBLIC_TURNSTILE_SITE_KEY (must include that hostname in CF dashboard)
+ *
+ * Production keys return error 110200 on unauthorized hostnames — never use them on
+ * localhost unless `localhost` is added under Hostname Management.
+ *
+ * @see https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+ */
+const TEST_SITE_KEY = "1x00000000000000000000AA"; // always passes, visible widget
+const PROD_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
+
+function isLocalHostname(hostname: string) {
+  return (
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "0.0.0.0" ||
+    hostname.endsWith(".local")
+  );
+}
+
+function resolveSiteKey(hostname: string): string | null {
+  // Localhost cannot use the production widget unless CF allows it — use test key.
+  if (isLocalHostname(hostname)) return TEST_SITE_KEY;
+  return PROD_SITE_KEY || null;
+}
+
+function subscribeNoop() {
+  return () => {};
+}
+
+function getClientSiteKey() {
+  return resolveSiteKey(window.location.hostname);
+}
+
+function getServerSiteKey() {
+  // Avoid SSR/client key mismatch (localhost uses the Cloudflare test sitekey).
+  return null;
+}
 
 /**
- * Spam protection for the 8 lead-capture forms (Section 13 / 16 of the
- * architecture plan): Cloudflare Turnstile in fully invisible mode — no
- * badge, no disclaimer text, zero visible pixels — matching the "zero pixel
- * change" constraint. Renders/does nothing and `execute()` resolves to ""
- * when NEXT_PUBLIC_TURNSTILE_SITE_KEY isn't configured yet, in which case
- * the backend (lib/turnstile.ts) fails open, exactly as documented.
- *
- * Usage inside a lead-form client component:
- *   const turnstile = useTurnstile();
- *   ...
- *   {turnstile.node}
- *   ...
- *   const turnstileToken = await turnstile.execute();
- *   await submitLead({ ..., turnstileToken });
+ * Visible Cloudflare Turnstile for lead forms.
+ * Localhost always uses the official test sitekey so the checkbox renders
+ * and forms can be submitted without dashboard hostname changes.
  */
 export function useTurnstile() {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | undefined>(undefined);
-  // A ref (not state) is intentional: nothing in this hook's render output
-  // depends on the token value — execute() below reads it via polling —
-  // so there's no reason to trigger a re-render every time it changes.
   const tokenRef = useRef("");
-
-  const setTokenValue = useCallback((t: string) => {
-    tokenRef.current = t;
-  }, []);
+  const failedRef = useRef(false);
+  const siteKey = useSyncExternalStore(subscribeNoop, getClientSiteKey, getServerSiteKey);
+  const [status, setStatus] = useState<"idle" | "solved" | "error">("idle");
 
   const renderWidget = useCallback(() => {
-    if (!SITE_KEY || !window.turnstile || !containerRef.current || widgetIdRef.current) return;
-    widgetIdRef.current = window.turnstile.render(containerRef.current, {
-      sitekey: SITE_KEY,
-      size: "invisible",
-      callback: (t: string) => setTokenValue(t),
-      "error-callback": () => setTokenValue(""),
-      "expired-callback": () => setTokenValue(""),
-    });
-  }, [setTokenValue]);
+    if (!siteKey || !window.turnstile || !containerRef.current || widgetIdRef.current) return;
+    try {
+      widgetIdRef.current = window.turnstile.render(containerRef.current, {
+        sitekey: siteKey,
+        size: "flexible",
+        theme: "light",
+        appearance: "always",
+        // Status updates only from Turnstile callbacks (external), never sync in effects.
+        callback: (t: string) => {
+          tokenRef.current = t;
+          failedRef.current = false;
+          setStatus("solved");
+        },
+        "error-callback": () => {
+          tokenRef.current = "";
+          failedRef.current = true;
+          setStatus("error");
+        },
+        "expired-callback": () => {
+          tokenRef.current = "";
+          setStatus("idle");
+        },
+        "timeout-callback": () => {
+          tokenRef.current = "";
+          failedRef.current = true;
+          setStatus("error");
+        },
+      });
+    } catch {
+      failedRef.current = true;
+      setStatus("error");
+    }
+  }, [siteKey]);
 
   useEffect(() => {
-    // In case the script (loaded elsewhere on the page) is already ready by mount time.
-    if (window.turnstile) renderWidget();
-  }, [renderWidget]);
+    if (!siteKey) return;
 
-  /** Resolves with a fresh token (or "" if unconfigured/errored — backend fails open). */
+    let cancelled = false;
+    const tryRender = () => {
+      if (!cancelled && window.turnstile) renderWidget();
+    };
+
+    // Defer so widget mount is not a synchronous setState cascade inside this effect.
+    const timer = window.setTimeout(tryRender, 0);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      if (window.turnstile && widgetIdRef.current) {
+        try {
+          window.turnstile.remove(widgetIdRef.current);
+        } catch {
+          /* ignore */
+        }
+      }
+      widgetIdRef.current = undefined;
+      tokenRef.current = "";
+      failedRef.current = false;
+    };
+  }, [siteKey, renderWidget]);
+
   const execute = useCallback((): Promise<string> => {
-    if (!SITE_KEY) return Promise.resolve("");
+    if (!siteKey) return Promise.resolve("");
     if (tokenRef.current) return Promise.resolve(tokenRef.current);
+
     return new Promise((resolve) => {
       const start = Date.now();
       const poll = setInterval(() => {
-        if (tokenRef.current || Date.now() - start > 4000) {
+        if (tokenRef.current) {
+          clearInterval(poll);
+          resolve(tokenRef.current);
+          return;
+        }
+        if (failedRef.current || Date.now() - start > 15_000) {
           clearInterval(poll);
           resolve(tokenRef.current);
         }
       }, 150);
     });
+  }, [siteKey]);
+
+  const reset = useCallback(() => {
+    tokenRef.current = "";
+    failedRef.current = false;
+    setStatus("idle");
+    if (window.turnstile && widgetIdRef.current) window.turnstile.reset(widgetIdRef.current);
   }, []);
 
-  /** Call after a submit attempt (success or failure) so the next submit gets a fresh token. */
-  const reset = useCallback(() => {
-    setTokenValue("");
-    if (window.turnstile && widgetIdRef.current) window.turnstile.reset(widgetIdRef.current);
-  }, [setTokenValue]);
-
-  const node: ReactNode = SITE_KEY ? (
-    <>
+  const node: ReactNode = siteKey ? (
+    <div className="w-full max-w-sm space-y-1.5">
+      <p className="text-xs font-medium text-[#64748B]">Security check</p>
       <Script
-        src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         strategy="afterInteractive"
         onReady={renderWidget}
       />
-      <div ref={containerRef} aria-hidden className="sr-only" />
-    </>
+      <div ref={containerRef} className="min-h-16.25 w-full" />
+      {status === "solved" ? (
+        <p className="text-xs text-[#64748B]">Verified successfully.</p>
+      ) : null}
+      {status === "error" ? (
+        <p className="text-xs text-red-600">
+          Captcha failed to load. Refresh the page, or add this hostname in Cloudflare Turnstile → Hostname Management.
+        </p>
+      ) : null}
+    </div>
   ) : null;
 
-  return { node, execute, reset };
+  return { node, execute, reset, enabled: Boolean(siteKey) };
 }

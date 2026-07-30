@@ -51,7 +51,7 @@ export default function MyCoursesPage() {
   async function handleBuy(course: DashboardCourse) {
     setBuyingId(course.id);
     try {
-      await purchaseItem({ itemType: "COURSE", itemId: course.id, prefill: { name: user?.name, email: user?.email } });
+      await purchaseItem({ itemType: "COURSE", itemId: course.id, prefill: { name: user?.name ?? undefined, email: user?.email } });
       toast.success(`Enrolled in "${course.title}"!`);
       const [mine, all] = await Promise.all([userDashboard.courses(), publicCourses.list()]);
       setEnrollments(mine);

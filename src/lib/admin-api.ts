@@ -535,13 +535,16 @@ export type AdminLead = {
   relatedEntityId?: string | null;
   handledAt?: string | null;
   createdAt: string;
+  updatedAt?: string;
 } & Record<string, unknown>;
 
 export const adminLeads = {
   list: (params?: { page?: number; pageSize?: number; source?: string; handled?: boolean }) =>
     apiGetList<AdminLead>(`/admin/leads${qs(params)}`, token()),
+  get: (id: string) => apiGet<AdminLead>(`/admin/leads/${id}`, token()),
   markHandled: (id: string) => apiPost<AdminLead>(`/admin/leads/${id}/handled`, undefined, token()),
   markUnhandled: (id: string) => apiPost<AdminLead>(`/admin/leads/${id}/unhandled`, undefined, token()),
+  remove: (id: string) => apiDelete<{ deleted: boolean; id: string }>(`/admin/leads/${id}`, token()),
 };
 
 // ---- Orders / Certificates ----
@@ -664,11 +667,17 @@ export type AdminUserRow = {
 };
 
 export const adminUsers = {
-  list: (params?: { page?: number; pageSize?: number; search?: string }) =>
-    apiGetList<AdminUserRow>(`/admin/users${qs(params)}`, token()),
+  list: (params?: {
+    page?: number;
+    pageSize?: number;
+    search?: string;
+    status?: "active" | "deactivated" | "all";
+    role?: "USER" | "VIEW_ADMIN" | "SUPER_ADMIN" | "ALL";
+  }) => apiGetList<AdminUserRow>(`/admin/users${qs(params)}`, token()),
   get: (id: string) => apiGet<AdminUserRow>(`/admin/users/${id}`, token()),
   deactivate: (id: string) => apiPost<AdminUserRow>(`/admin/users/${id}/deactivate`, undefined, token()),
   reactivate: (id: string) => apiPost<AdminUserRow>(`/admin/users/${id}/reactivate`, undefined, token()),
+  permanentlyDelete: (id: string) => apiDelete<{ deleted: boolean; id: string }>(`/admin/users/${id}`, token()),
 };
 
 export type AdminSession = {

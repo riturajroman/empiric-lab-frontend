@@ -3,12 +3,16 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   type AuthUser,
+  type OtpRequestResult,
   clearAccessToken,
   getAccessToken,
+  getMe,
   logout as logoutRequest,
   refreshSession,
-  requestOtp,
-  verifyOtp,
+  requestAdminOtp,
+  resendAdminOtp,
+  updateMe,
+  verifyAdminOtp,
 } from "@/lib/auth-client";
 
 type AdminAuthState = {
@@ -16,8 +20,11 @@ type AdminAuthState = {
   /** true while the initial silent-refresh (via the httpOnly cookie) is in flight. */
   loading: boolean;
   isAdmin: boolean;
-  requestOtp: (input: { name: string; email: string }) => Promise<void>;
+  requestOtp: (input: { email: string }) => Promise<OtpRequestResult>;
+  resendOtp: (input: { email: string }) => Promise<OtpRequestResult>;
   verifyOtp: (input: { email: string; code: string; name?: string }) => Promise<AuthUser>;
+  refreshProfile: () => Promise<AuthUser | null>;
+  updateProfile: (data: Partial<Pick<AuthUser, "name" | "phone" | "company" | "jobTitle" | "emailOptIn" | "avatarMediaId">>) => Promise<AuthUser>;
   logout: () => Promise<void>;
 };
 
@@ -30,9 +37,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     async function hydrate() {
-      // A page reload loses in-memory state but the refresh-token cookie
-      // (httpOnly, path=/api/v1/auth) survives — use it to silently resume
-      // the admin session without forcing a fresh OTP login every time.
       try {
         const existing = getAccessToken();
         const data = existing ? null : await refreshSession().catch(() => null);
@@ -40,8 +44,6 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         if (data) {
           setUser(data.user);
         } else if (existing) {
-          // We have a token from an earlier verify in this tab session;
-          // trust it until an API call proves otherwise (401 → redirected by caller).
           const refreshed = await refreshSession().catch(() => null);
           if (!cancelled && refreshed) setUser(refreshed.user);
         }
@@ -55,12 +57,25 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const handleRequestOtp = useCallback((input: { name: string; email: string }) => requestOtp(input).then(() => undefined), []);
+  const handleRequestOtp = useCallback((input: { email: string }) => requestAdminOtp(input), []);
+  const handleResendOtp = useCallback((input: { email: string }) => resendAdminOtp(input), []);
 
   const handleVerifyOtp = useCallback(async (input: { email: string; code: string; name?: string }) => {
-    const data = await verifyOtp(input);
+    const data = await verifyAdminOtp(input);
     setUser(data.user);
     return data.user;
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    const profile = await getMe().catch(() => null);
+    if (profile) setUser(profile);
+    return profile;
+  }, []);
+
+  const handleUpdateProfile = useCallback(async (data: Partial<Pick<AuthUser, "name" | "phone" | "company" | "jobTitle" | "emailOptIn" | "avatarMediaId">>) => {
+    const updated = await updateMe(data);
+    setUser(updated);
+    return updated;
   }, []);
 
   const handleLogout = useCallback(async () => {
@@ -78,10 +93,13 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       loading,
       isAdmin: user?.role === "SUPER_ADMIN" || user?.role === "VIEW_ADMIN",
       requestOtp: handleRequestOtp,
+      resendOtp: handleResendOtp,
       verifyOtp: handleVerifyOtp,
+      refreshProfile,
+      updateProfile: handleUpdateProfile,
       logout: handleLogout,
     }),
-    [user, loading, handleRequestOtp, handleVerifyOtp, handleLogout],
+    [user, loading, handleRequestOtp, handleResendOtp, handleVerifyOtp, refreshProfile, handleUpdateProfile, handleLogout],
   );
 
   return <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>;

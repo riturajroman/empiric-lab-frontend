@@ -32,6 +32,7 @@ export type ContactEnquiryData = {
     emailPlaceholder: string;
     phoneLabel: string;
     phonePlaceholder: string;
+    reasonLabel?: string;
     messageLabel: string;
     messagePlaceholder: string;
     submitLabel: string;
