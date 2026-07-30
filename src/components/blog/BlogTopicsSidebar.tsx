@@ -1,13 +1,11 @@
 import Link from "next/link";
 import { ChevronRight, FolderOpen, Layers } from "lucide-react";
-import BlogNewsletterCard from "./BlogNewsletterCard";
-import type { BlogNewsletter, BlogTopic } from "@/types/blog";
+import type { BlogTopic } from "@/types/blog";
 
 type BlogTopicsSidebarProps = {
   heading: string;
   topics: BlogTopic[];
   activeTopicId: string;
-  newsletter: BlogNewsletter;
   buildHref: (topicId: string) => string;
 };
 
@@ -15,7 +13,6 @@ export default function BlogTopicsSidebar({
   heading,
   topics,
   activeTopicId,
-  newsletter,
   buildHref,
 }: BlogTopicsSidebarProps) {
   return (
@@ -54,8 +51,6 @@ export default function BlogTopicsSidebar({
           })}
         </ul>
       </div>
-
-      <BlogNewsletterCard data={newsletter} />
     </aside>
   );
 }

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getFooterData } from "@/data/home";
 import FooterLinkColumn from "./FooterLinkColumn";
+import FooterPaymentStrip from "./FooterPaymentStrip";
 
 export default async function Footer() {
   const data = await getFooterData();
@@ -75,7 +76,7 @@ export default async function Footer() {
         </div>
       </div>
 
-      {/* Certifications & courses */}
+      {/* Certifications & courses — live categories (max 4 × 7 latest) */}
       <div className="relative border-t border-[#9D9EA7]/60">
         <div className="container py-7.5 sm:py-9.5 lg:py-11.5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
@@ -105,20 +106,7 @@ export default async function Footer() {
         </div>
       </div>
 
-      {/* Payment logos */}
-      <div className="relative bg-white">
-        <div className="mx-auto w-full max-w-360 px-5 py-2 sm:px-8 lg:px-12 xl:px-16">
-          <Image
-            src="/images/footer/payment-methods.png"
-            alt="Accepted payment methods: Amex, Apple Pay, Google Pay, Diners Club, Mastercard, Discover, Visa, Shop Pay"
-            width={1340}
-            height={90}
-            className="h-auto w-full"
-            style={{ height: "auto" }}
-            priority={false}
-          />
-        </div>
-      </div>
+      <FooterPaymentStrip copyright={data.copyright} />
     </footer>
   );
 }

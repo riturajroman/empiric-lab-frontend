@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Lock, X } from "lucide-react";
-import { requestOtp, resendOtp, verifyOtp } from "@/lib/auth-client";
+import { requestOtp, resendOtp, verifyOtp, type AuthUser } from "@/lib/auth-client";
 import { ApiRequestError } from "@/lib/api";
 
 type AuthModalProps = {
   open: boolean;
   onClose: () => void;
+  /** Called after a successful OTP verify (signup or login). */
+  onSuccess?: (user: AuthUser) => void;
 };
 
 function useIsClient() {
@@ -25,7 +27,7 @@ function useIsClient() {
  * Central Sign up / Login modal — reusable across the app.
  * Fields: Name + Email (OTP flow). Left panel uses /signin.jpg.
  */
-export default function AuthModal({ open, onClose }: AuthModalProps) {
+export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const isClient = useIsClient();
@@ -86,7 +88,8 @@ export default function AuthModal({ open, onClose }: AuthModalProps) {
     setStatus("submitting");
     setStatusMessage("");
     try {
-      await verifyOtp({ email: form.email, code, name: form.name });
+      const data = await verifyOtp({ email: form.email, code, name: form.name });
+      onSuccess?.(data.user);
       handleClose();
     } catch (err) {
       setStatus("error");

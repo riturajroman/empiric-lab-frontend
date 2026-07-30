@@ -243,7 +243,7 @@ export async function getHomeSeo() {
   return FALLBACK;
 }
 
-// ---- Header / footer (still local until navigation module is public-wired) ----
+// ---- Header / footer (static site links; courses mega menu + footer paths come from categories) ----
 
 export async function getNavLinks(): Promise<NavLink[]> {
   return [
@@ -399,6 +399,27 @@ export async function getTrainingPartners(): Promise<TrainingPartner[]> {
 }
 
 export async function getFooterData(): Promise<FooterData> {
+  const { getCoursesMegaMenuData } = await import("@/data/category");
+  const mega = await getCoursesMegaMenuData();
+
+  /** Footer shows at most 4 categories × 7 latest courses each (newest last from API → reverse). */
+  const learningPaths = mega.categories.slice(0, 4).map((category) => {
+    const latest = [...category.courses].reverse().slice(0, 7);
+    return {
+      id: category.id,
+      heading: category.label,
+      links: latest.map((course) => ({
+        id: course.id,
+        label: course.title,
+        href: course.href,
+      })),
+    };
+  });
+
+  const totalCourses = mega.categories.reduce((sum, c) => sum + c.courseCount, 0);
+  const activeProgramsLabel =
+    totalCourses > 0 ? `${totalCourses} active programs` : "Active programs";
+
   return {
     description:
       "Instructor-led Agile, SAFe, Scrum, PMP, Kanban and AI training for professionals, teams, and organizations. Reliable. Every Time.",
@@ -466,89 +487,9 @@ export async function getFooterData(): Promise<FooterData> {
         icon: "/images/footer/icon-youtube.svg",
       },
     ],
-    learningPaths: [
-      {
-        id: "safe",
-        heading: "SAFe",
-        links: [
-          {
-            id: "ai-empowered-leading-safe-agilist-certification-training",
-            label: "AI-Empowered Leading SAFe® Agilist Certification Training",
-            href: "/safe/ai-empowered-leading-safe-agilist-certification-training",
-          },
-          {
-            id: "ai-empowered-safe-scrum-master-certification-training",
-            label: "AI-Empowered SAFe® Scrum Master (SSM) Certification Training",
-            href: "/safe/ai-empowered-safe-scrum-master-certification-training",
-          },
-          {
-            id: "ai-empowered-safe-popm-certification-training",
-            label:
-              "AI-Empowered SAFe® Product Owner / Product Manager (POPM) Certification Training",
-            href: "/safe/ai-empowered-safe-popm-certification-training",
-          },
-        ],
-      },
-      {
-        id: "pmi",
-        heading: "PMI",
-        links: [
-          {
-            id: "pmp-certification-training",
-            label: "Project Management Professional (PMP®) Certification Training",
-            href: "/pmi/pmp-certification-training",
-          },
-          {
-            id: "disciplined-agile-leadership-dal-certification-training",
-            label: "Disciplined Agile® Leadership (DAL®) Certification Training",
-            href: "/pmi/disciplined-agile-leadership-dal-certification-training",
-          },
-          {
-            id: "disciplined-agile-foundations-daf-certification-training",
-            label: "Disciplined Agile® Foundations (DAF®) Certification Training",
-            href: "/pmi/disciplined-agile-foundations-daf-certification-training",
-          },
-        ],
-      },
-      {
-        id: "kanban",
-        heading: "Kanban",
-        links: [
-          {
-            id: "kanban-system-design-ksd-certification-training",
-            label: "Kanban System Design (KSD) Certification Training",
-            href: "/kanban/kanban-system-design-ksd-certification-training",
-          },
-          {
-            id: "scrum-better-with-kanban-sbk-certification-training",
-            label: "Scrum Better with Kanban (SBK) Certification Training",
-            href: "/kanban/scrum-better-with-kanban-sbk-certification-training",
-          },
-        ],
-      },
-      {
-        id: "agile",
-        heading: "Agile",
-        links: [
-          {
-            id: "agile-coaching-icp-acc-certification-training",
-            label: "Agile Coaching (ICP-ACC) Certification Training",
-            href: "/agile/agile-coaching-icp-acc-certification-training",
-          },
-        ],
-      },
-    ],
-    activeProgramsLabel: "24 active programs",
-    paymentMethods: [
-      { id: "amex", name: "American Express", logo: "/images/footer/pay-amex-clean.png" },
-      { id: "apple-pay", name: "Apple Pay", logo: "/images/footer/pay-applepay-clean.png" },
-      { id: "google-pay", name: "Google Pay", logo: "/images/footer/pay-googlepay-clean.png" },
-      { id: "diners", name: "Diners Club", logo: "/images/footer/pay-diners-clean.png" },
-      { id: "mastercard", name: "Mastercard", logo: "/images/footer/pay-mastercard-clean.png" },
-      { id: "discover", name: "Discover", logo: "/images/footer/pay-discover-clean.png" },
-      { id: "visa", name: "Visa", logo: "/images/footer/pay-visa-clean.png" },
-      { id: "shop", name: "Shop Pay", logo: "/images/footer/pay-shop-clean.png" },
-    ],
+    learningPaths,
+    activeProgramsLabel,
+    copyright: "© 2026 Empiric Management Solutions. All rights reserved.",
     copyrightContacts: {
       email: "info@empiriclab.in",
       phone: "+91 73 38 38 6668",

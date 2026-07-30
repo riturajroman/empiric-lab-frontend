@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { ChevronDown, ChevronsDown } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 import CmsRichHtml from "@/components/ui/CmsRichHtml";
+import { useOptionalSiteAuth } from "@/contexts/SiteAuthContext";
 import type { InterviewQaItem } from "@/types/interview-questions";
 
 type Level = "beginner" | "advanced";
@@ -28,6 +29,7 @@ export default function InterviewQaPanel({
   const [level, setLevel] = useState<Level>("beginner");
   const [openId, setOpenId] = useState<string | null>(beginner[0]?.id ?? null);
   const [authOpen, setAuthOpen] = useState(false);
+  const siteAuth = useOptionalSiteAuth();
 
   // Empty CMS strings must not wipe defaults (`""` is not `undefined`).
   const beginnerLabel = beginnerHeading.trim() || "Beginner";
@@ -151,7 +153,11 @@ export default function InterviewQaPanel({
         </div>
       </div>
 
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSuccess={(user) => siteAuth?.setUser(user)}
+      />
     </>
   );
 }

@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCoursesMegaMenuData } from "@/data/category";
 import { getNavDropdowns, getNavLinks } from "@/data/home";
+import PromoTopBar from "@/components/layout/PromoTopBar";
 import type { MobileNavProps } from "@/types/home";
 import CoursesMegaMenu from "./CoursesMegaMenu";
 import HeaderNav from "./HeaderNav";
@@ -23,6 +24,7 @@ export default async function Header() {
 
   return (
     <header className="relative z-50 w-full border-b border-black/4 bg-white">
+      <PromoTopBar />
       <nav className="container flex h-24 items-center justify-between gap-4 sm:h-28 sm:gap-6">
         <div className="flex min-w-0 items-center gap-8 lg:gap-10 xl:gap-12">
           <Link href="/" className="shrink-0">

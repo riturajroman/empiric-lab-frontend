@@ -20,12 +20,9 @@ declare global {
  * - localhost / 127.0.0.1 → official dummy key (always works; shows "For testing only")
  * - real domains → NEXT_PUBLIC_TURNSTILE_SITE_KEY (must include that hostname in CF dashboard)
  *
- * Production keys return error 110200 on unauthorized hostnames — never use them on
- * localhost unless `localhost` is added under Hostname Management.
- *
  * @see https://developers.cloudflare.com/turnstile/troubleshooting/testing/
  */
-const TEST_SITE_KEY = "1x00000000000000000000AA"; // always passes, visible widget
+const TEST_SITE_KEY = "1x00000000000000000000AA";
 const PROD_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() || "";
 
 function isLocalHostname(hostname: string) {
@@ -38,7 +35,6 @@ function isLocalHostname(hostname: string) {
 }
 
 function resolveSiteKey(hostname: string): string | null {
-  // Localhost cannot use the production widget unless CF allows it — use test key.
   if (isLocalHostname(hostname)) return TEST_SITE_KEY;
   return PROD_SITE_KEY || null;
 }
@@ -52,14 +48,12 @@ function getClientSiteKey() {
 }
 
 function getServerSiteKey() {
-  // Avoid SSR/client key mismatch (localhost uses the Cloudflare test sitekey).
   return null;
 }
 
 /**
  * Visible Cloudflare Turnstile for lead forms.
- * Localhost always uses the official test sitekey so the checkbox renders
- * and forms can be submitted without dashboard hostname changes.
+ * Kept compact and clipped so the widget never overflows its parent form.
  */
 export function useTurnstile() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -74,10 +68,9 @@ export function useTurnstile() {
     try {
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
-        size: "compact",
+        size: "flexible",
         theme: "light",
         appearance: "always",
-        // Status updates only from Turnstile callbacks (external), never sync in effects.
         callback: (t: string) => {
           tokenRef.current = t;
           failedRef.current = false;
@@ -112,7 +105,6 @@ export function useTurnstile() {
       if (!cancelled && window.turnstile) renderWidget();
     };
 
-    // Defer so widget mount is not a synchronous setState cascade inside this effect.
     const timer = window.setTimeout(tryRender, 0);
 
     return () => {
@@ -159,19 +151,16 @@ export function useTurnstile() {
   }, []);
 
   const node: ReactNode = siteKey ? (
-    <div className="w-full overflow-hidden rounded-xl border border-[#E8EEF5] bg-[#F8FAFC] px-3 py-2.5">
-      <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#94A3B8] uppercase">
-        Quick security check
-      </p>
+    <div className="w-full max-w-full overflow-hidden">
       <Script
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         strategy="afterInteractive"
         onReady={renderWidget}
       />
-      <div ref={containerRef} className="flex min-h-10 w-full justify-start [&_iframe]:max-w-full" />
-      {status === "solved" ? (
-        <p className="mt-1.5 text-xs font-medium text-emerald-700">Verified — you can continue.</p>
-      ) : null}
+      <div
+        ref={containerRef}
+        className="w-full max-w-full overflow-hidden [&_iframe]:max-w-full!"
+      />
       {status === "error" ? (
         <p className="mt-1.5 text-xs text-red-600">
           Security check failed to load. Refresh the page and try again.

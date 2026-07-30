@@ -23,13 +23,9 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   agile: RefreshCw,
 };
 
-function resolveActiveSlug(
-  categories: MegaMenuCategory[],
-  pathname: string,
-): string {
+function resolveActiveSlug(categories: MegaMenuCategory[], pathname: string): string {
   const match = categories.find(
-    (category) =>
-      pathname === category.href || pathname.startsWith(`${category.href}/`),
+    (category) => pathname === category.href || pathname.startsWith(`${category.href}/`),
   );
   return match?.slug ?? categories[0]?.slug ?? "";
 }
@@ -37,25 +33,49 @@ function resolveActiveSlug(
 export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [activeSlug, setActiveSlug] = useState(() =>
-    resolveActiveSlug(data.categories, pathname),
-  );
+  const [activeSlug, setActiveSlug] = useState(() => resolveActiveSlug(data.categories, pathname));
+  const [panelTop, setPanelTop] = useState(112);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
 
   useEffect(() => {
     setActiveSlug(resolveActiveSlug(data.categories, pathname));
+    setOpen(false);
   }, [pathname, data.categories]);
 
   useEffect(() => {
     if (!open) return;
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const syncTop = () => {
+      const header = rootRef.current?.closest("header");
+      const bottom = header?.getBoundingClientRect().bottom;
+      setPanelTop(bottom && bottom > 0 ? Math.round(bottom) : 112);
+    };
+    syncTop();
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && rootRef.current && !rootRef.current.contains(target)) {
+        setOpen(false);
+      }
+    };
 
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", syncTop);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", syncTop);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+    };
   }, [open]);
 
   const clearCloseTimer = () => {
@@ -77,13 +97,13 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
   const close = () => setOpen(false);
 
   const activeCategory =
-    data.categories.find((category) => category.slug === activeSlug) ??
-    data.categories[0];
+    data.categories.find((category) => category.slug === activeSlug) ?? data.categories[0];
 
   if (!activeCategory) return null;
 
   return (
     <div
+      ref={rootRef}
       className="relative hidden lg:block"
       onMouseEnter={handleEnter}
       onMouseLeave={handleLeave}
@@ -109,11 +129,11 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
         />
       </button>
 
-      {open && (
+      {open ? (
         <>
           <div
             aria-hidden
-            className="fixed inset-0 z-40"
+            className="fixed inset-0 z-40 bg-slate-900/20"
             onClick={close}
           />
 
@@ -121,13 +141,13 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
             id={panelId}
             role="dialog"
             aria-label="All courses"
-            className="fixed inset-x-0 top-24 z-50 sm:top-28"
+            className="fixed inset-x-0 z-50"
+            style={{ top: panelTop }}
           >
             <div className="container pt-2 pb-4">
-              <div className="overflow-hidden rounded-2xl border border-black/6 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.14)]">
-                <div className="grid min-h-105 grid-cols-[minmax(220px,280px)_1fr]">
-                  {/* Left — categories */}
-                  <aside className="border-r border-black/6 bg-[#F8FAFC] p-4">
+              <div className="max-h-[min(72vh,640px)] overflow-hidden rounded-2xl border border-black/6 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.14)]">
+                <div className="grid h-full min-h-105 max-h-[min(72vh,640px)] grid-cols-[minmax(220px,280px)_1fr]">
+                  <aside className="overflow-y-auto border-r border-black/6 bg-[#F8FAFC] p-4">
                     <p className="px-2 text-[11px] font-bold tracking-[0.14em] text-slate-400 uppercase">
                       Course Categories
                     </p>
@@ -135,8 +155,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                     <ul className="mt-3 flex flex-col gap-0.5">
                       {data.categories.map((category) => {
                         const isActive = category.slug === activeCategory.slug;
-                        const Icon =
-                          CATEGORY_ICONS[category.slug] ?? Layers;
+                        const Icon = CATEGORY_ICONS[category.slug] ?? Layers;
 
                         return (
                           <li key={category.id}>
@@ -167,9 +186,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
 
                               <ChevronRight
                                 className={`size-4 shrink-0 ${
-                                  isActive
-                                    ? "text-secondary-700"
-                                    : "text-slate-300"
+                                  isActive ? "text-secondary-700" : "text-slate-300"
                                 }`}
                                 strokeWidth={2.2}
                               />
@@ -180,9 +197,8 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                     </ul>
                   </aside>
 
-                  {/* Right — courses for active category */}
-                  <div className="flex min-w-0 flex-col">
-                    <div className="flex items-start justify-between gap-4 border-b border-black/5 px-6 py-5">
+                  <div className="flex min-h-0 min-w-0 flex-col">
+                    <div className="flex shrink-0 items-start justify-between gap-4 border-b border-black/5 px-6 py-5">
                       <div className="min-w-0">
                         <p className="text-xs font-semibold tracking-wide text-slate-400 uppercase">
                           Explore courses
@@ -198,9 +214,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                       <div className="flex shrink-0 flex-col items-end gap-2">
                         <span className="rounded-full bg-primary-700/10 px-3 py-1 text-xs font-bold text-primary-700">
                           {activeCategory.courseCount}{" "}
-                          {activeCategory.courseCount === 1
-                            ? "course"
-                            : "courses"}
+                          {activeCategory.courseCount === 1 ? "course" : "courses"}
                         </span>
                         <Link
                           href={activeCategory.href}
@@ -213,7 +227,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                       </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto px-6 py-5">
+                    <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
                       {activeCategory.courses.length === 0 ? (
                         <p className="text-sm text-slate-500">
                           Courses for this category are coming soon.
@@ -221,8 +235,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                       ) : (
                         <ul className="grid grid-cols-2 gap-3">
                           {activeCategory.courses.map((course) => {
-                            const Icon =
-                              CATEGORY_ICONS[activeCategory.slug] ?? Layers;
+                            const Icon = CATEGORY_ICONS[activeCategory.slug] ?? Layers;
 
                             return (
                               <li key={course.id}>
@@ -232,10 +245,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                                   className="group flex h-full items-start gap-3 rounded-xl border border-black/6 bg-white p-3.5 transition hover:border-primary-700/25 hover:bg-primary-700/3 hover:shadow-[0_8px_20px_rgba(29,89,171,0.08)]"
                                 >
                                   <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-700/10 text-primary-700 transition group-hover:bg-primary-700 group-hover:text-white">
-                                    <Icon
-                                      className="size-4.5"
-                                      strokeWidth={2.2}
-                                    />
+                                    <Icon className="size-4.5" strokeWidth={2.2} />
                                   </span>
                                   <span className="min-w-0">
                                     <span className="block text-sm font-bold text-slate-900 transition group-hover:text-primary-700">
@@ -253,7 +263,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                       )}
                     </div>
 
-                    <div className="mt-auto flex items-center justify-between gap-4 bg-primary-700 px-6 py-4">
+                    <div className="mt-auto flex shrink-0 items-center justify-between gap-4 bg-primary-700 px-6 py-4">
                       <p className="text-sm font-medium text-white/90">
                         Not sure which certification fits your goal?
                       </p>
@@ -272,7 +282,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
             </div>
           </div>
         </>
-      )}
+      ) : null}
     </div>
   );
 }

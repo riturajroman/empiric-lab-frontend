@@ -49,7 +49,6 @@ const NAV: NavItem[] = [
   { href: "/admin/leads", label: "Leads", icon: Inbox },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/certificates", label: "Certificates", icon: Award },
-  { href: "/admin/navigation", label: "Header & Footer", icon: MenuIcon },
   { href: "/admin/settings", label: "Site Settings & SEO", icon: Settings },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/admins", label: "Admins", icon: ShieldCheck, superAdminOnly: true },

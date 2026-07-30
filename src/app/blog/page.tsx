@@ -46,7 +46,6 @@ export default async function BlogPage({ searchParams }: PageProps) {
           activeAuthorId={data.explorer.activeAuthorId}
           activeAuthorName={data.explorer.activeAuthorName}
           posts={data.explorer.posts}
-          newsletter={data.explorer.newsletter}
           page={data.explorer.page}
           totalPages={data.explorer.totalPages}
         />

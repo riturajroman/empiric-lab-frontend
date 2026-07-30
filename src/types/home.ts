@@ -177,12 +177,6 @@ export type FooterSocialLink = {
   icon: string;
 };
 
-export type PaymentMethod = {
-  id: string;
-  name: string;
-  logo: string;
-};
-
 export type FooterData = {
   description: string;
   phone: string;
@@ -195,7 +189,7 @@ export type FooterData = {
     links: FooterLink[];
   }[];
   activeProgramsLabel: string;
-  paymentMethods: PaymentMethod[];
+  copyright: string;
   copyrightContacts: {
     email: string;
     phone: string;

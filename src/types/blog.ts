@@ -44,13 +44,6 @@ export type BlogPost = {
   topicId: string;
 };
 
-export type BlogNewsletter = {
-  title: string;
-  description: string;
-  placeholder: string;
-  buttonLabel: string;
-};
-
 export type BlogLeadStat = {
   id: string;
   /** Iconify name or legacy key (`users` / `shield` / `globe`). */
@@ -105,7 +98,6 @@ export type BlogPageData = {
     activeAuthorId: string | null;
     activeAuthorName: string | null;
     posts: BlogPost[];
-    newsletter: BlogNewsletter;
     page: number;
     totalPages: number;
     total: number;

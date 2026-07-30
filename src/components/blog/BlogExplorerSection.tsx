@@ -4,10 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { LayoutGrid, List } from "lucide-react";
 import BlogCard from "./BlogCard";
-import BlogNewsletterCard from "./BlogNewsletterCard";
 import BlogPagination from "./BlogPagination";
 import BlogTopicsSidebar from "./BlogTopicsSidebar";
-import type { BlogNewsletter, BlogPost, BlogTopic } from "@/types/blog";
+import type { BlogPost, BlogTopic } from "@/types/blog";
 
 type BlogExplorerSectionProps = {
   title: string;
@@ -17,7 +16,6 @@ type BlogExplorerSectionProps = {
   activeAuthorId: string | null;
   activeAuthorName: string | null;
   posts: BlogPost[];
-  newsletter: BlogNewsletter;
   page: number;
   totalPages: number;
 };
@@ -33,7 +31,6 @@ export default function BlogExplorerSection({
   activeAuthorId,
   activeAuthorName,
   posts,
-  newsletter,
   page,
   totalPages,
 }: BlogExplorerSectionProps) {
@@ -82,7 +79,6 @@ export default function BlogExplorerSection({
               heading={topicsHeading}
               topics={topics}
               activeTopicId={activeTopicId}
-              newsletter={newsletter}
               buildHref={(topicId) => buildHref(topicId, 1)}
             />
           </div>
@@ -145,10 +141,6 @@ export default function BlogExplorerSection({
               totalPages={totalPages}
               buildHref={(nextPage) => buildHref(activeTopicId, nextPage)}
             />
-
-            <div className="lg:hidden">
-              <BlogNewsletterCard data={newsletter} />
-            </div>
           </div>
         </div>
       </div>

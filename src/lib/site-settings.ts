@@ -1,13 +1,6 @@
 /**
- * Public SiteSetting reader (plan Section 14 "integrations") — server-side only
- * (Server Components / layout.tsx, called on every request), backed by
- * `GET /api/v1/settings`. Powers optional enhancements (GTM, verification
- * tags) that must NEVER hang or break page rendering:
- * - Bounded with a short timeout (backend/DB hiccups must not stall every
- *   page — see the earlier smoke-test finding that a stalled DB connection
- *   can hang requests indefinitely).
- * - Revalidated periodically rather than fetched fresh on every request.
- * - Always fails open (empty settings) on any error/timeout.
+ * Public SiteSetting reader — server-side (Root layout / Server Components).
+ * Coupon/promo bar uses a separate client fetch so admin edits show instantly.
  */
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
 const TIMEOUT_MS = 2000;
@@ -21,7 +14,7 @@ export async function getSiteSettings(): Promise<Record<string, unknown>> {
   try {
     const res = await fetch(`${API_BASE_URL}/settings`, {
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      next: { revalidate: 300 },
+      cache: "no-store",
     });
     if (!res.ok) return {};
     const json = (await res.json()) as { success: boolean; data?: PublicSettingsResponse };

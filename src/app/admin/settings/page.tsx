@@ -6,22 +6,46 @@ import { adminSettings, type AdminSocialLink } from "@/lib/admin-api";
 import { Button, Card, Checkbox, Field, Input, PageHeader, Spinner } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { bustCmsCache } from "@/lib/cms-revalidate";
+import { DEFAULT_SITE_COUPON, SITE_COUPON_KEY, type SiteCoupon } from "@/lib/site-coupon";
 
 /**
  * Known SiteSetting keys used elsewhere in the codebase (plan Section 8A/14):
  * - gtm.containerId: injected once in the root layout via next/script (Section 14 integrations)
  * - SITE_VERIFICATION_GOOGLE / SITE_VERIFICATION_BING: rendered once via root layout metadata.verification
  * - ROBOTS_BLOCK_ALL: read by app/robots.ts to block-all on staging (Section 8A)
- * - FOOTER_COPYRIGHT_TEXT / CONTACT_EMAIL / CONTACT_PHONE / ANNOUNCEMENT_BAR: shared site-wide content
+ * - SITE_COUPON: public promo top bar + claim offer flow
+ * - CONTACT_EMAIL / CONTACT_PHONE: shared site-wide content
  */
 const TEXT_KEYS: { key: string; label: string; hint?: string }[] = [
   { key: "gtm.containerId", label: "Google Tag Manager Container ID", hint: "e.g. GTM-XXXXXXX — leave blank to disable." },
   { key: "SITE_VERIFICATION_GOOGLE", label: "Google Search Console verification code" },
   { key: "SITE_VERIFICATION_BING", label: "Bing Webmaster verification code" },
-  { key: "FOOTER_COPYRIGHT_TEXT", label: "Footer copyright text" },
   { key: "CONTACT_EMAIL", label: "Public contact email" },
   { key: "CONTACT_PHONE", label: "Public contact phone" },
 ];
+
+function asCoupon(raw: unknown): SiteCoupon {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ...DEFAULT_SITE_COUPON };
+  const o = raw as Record<string, unknown>;
+  return {
+    enabled: o.enabled === true,
+    headline: typeof o.headline === "string" ? o.headline : DEFAULT_SITE_COUPON.headline,
+    message: typeof o.message === "string" ? o.message : DEFAULT_SITE_COUPON.message,
+    ctaLabel: typeof o.ctaLabel === "string" && o.ctaLabel ? o.ctaLabel : DEFAULT_SITE_COUPON.ctaLabel,
+    code: typeof o.code === "string" ? o.code : DEFAULT_SITE_COUPON.code,
+    discountLabel: typeof o.discountLabel === "string" ? o.discountLabel : DEFAULT_SITE_COUPON.discountLabel,
+    expiresAt: typeof o.expiresAt === "string" ? o.expiresAt : "",
+  };
+}
+
+function toDatetimeLocal(iso: string) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 export default function AdminSettingsPage() {
   const toast = useToast();
@@ -33,6 +57,7 @@ export default function AdminSettingsPage() {
   const [social, setSocial] = useState<AdminSocialLink[]>([]);
   const [newSocial, setNewSocial] = useState({ label: "", href: "", icon: "" });
   const [addingSocial, setAddingSocial] = useState(false);
+  const [couponDraft, setCouponDraft] = useState<SiteCoupon>({ ...DEFAULT_SITE_COUPON });
 
   useEffect(() => {
     let cancelled = false;
@@ -41,6 +66,7 @@ export default function AdminSettingsPage() {
         if (cancelled) return;
         setValues(settings);
         setSocial(links);
+        setCouponDraft(asCoupon(settings[SITE_COUPON_KEY]));
       })
       .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load settings.")))
       .finally(() => !cancelled && setLoading(false));
@@ -55,12 +81,31 @@ export default function AdminSettingsPage() {
     try {
       await adminSettings.upsert(key, value);
       setValues((prev) => ({ ...prev, [key]: value }));
+      bustCmsCache();
       toast.success("Saved.");
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
       setSavingKey(null);
     }
+  }
+
+  async function saveCoupon() {
+    if (!couponDraft.code.trim() || !couponDraft.headline.trim()) {
+      toast.error("Headline and coupon code are required.");
+      return;
+    }
+    const payload: SiteCoupon = {
+      ...couponDraft,
+      headline: couponDraft.headline.trim(),
+      message: couponDraft.message.trim(),
+      ctaLabel: couponDraft.ctaLabel.trim() || "Claim offer",
+      code: couponDraft.code.trim().toUpperCase(),
+      discountLabel: couponDraft.discountLabel.trim(),
+      expiresAt: couponDraft.expiresAt.trim(),
+    };
+    await saveKey(SITE_COUPON_KEY, payload);
+    setCouponDraft(payload);
   }
 
   async function handleAddSocial(e: React.FormEvent) {
@@ -108,14 +153,102 @@ export default function AdminSettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Site Settings & SEO" description="Global settings that apply across the whole site — analytics, verification tags, and social links." />
+      <PageHeader
+        title="Site Settings & SEO"
+        description="Global settings — analytics, verification, promo coupon bar, and social links."
+      />
 
       <div className="space-y-6">
+        <Card>
+          <h3 className="font-heading text-sm font-bold text-slate-900">Promo top bar (coupon)</h3>
+          <p className="mt-1 text-xs text-slate-500">
+            Shown above the main header sitewide. Claim opens login/signup if needed, then reveals the code.
+          </p>
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Checkbox
+                label="Enable promo top bar"
+                checked={couponDraft.enabled}
+                disabled={!canManage}
+                onChange={(e) => setCouponDraft((p) => ({ ...p, enabled: e.target.checked }))}
+              />
+            </div>
+            <Field label="Headline" hint="e.g. CERTIFICATION SAVINGS ARE LIVE">
+              <Input
+                value={couponDraft.headline}
+                disabled={!canManage}
+                onChange={(e) => setCouponDraft((p) => ({ ...p, headline: e.target.value }))}
+              />
+            </Field>
+            <Field label="Supporting message">
+              <Input
+                value={couponDraft.message}
+                disabled={!canManage}
+                onChange={(e) => setCouponDraft((p) => ({ ...p, message: e.target.value }))}
+                placeholder="Save up to 50% on All courses"
+              />
+            </Field>
+            <Field label="CTA button label">
+              <Input
+                value={couponDraft.ctaLabel}
+                disabled={!canManage}
+                onChange={(e) => setCouponDraft((p) => ({ ...p, ctaLabel: e.target.value }))}
+              />
+            </Field>
+            <Field label="Coupon code" hint="Shown after claim / login.">
+              <Input
+                value={couponDraft.code}
+                disabled={!canManage}
+                onChange={(e) => setCouponDraft((p) => ({ ...p, code: e.target.value }))}
+                className="uppercase"
+              />
+            </Field>
+            <Field label="Discount label" hint="Shown in the claim modal title.">
+              <Input
+                value={couponDraft.discountLabel}
+                disabled={!canManage}
+                onChange={(e) => setCouponDraft((p) => ({ ...p, discountLabel: e.target.value }))}
+                placeholder="Up to 50% OFF"
+              />
+            </Field>
+            <Field label="Expires at" hint="Leave blank for no expiry. Uses your local timezone.">
+              <Input
+                type="datetime-local"
+                value={toDatetimeLocal(couponDraft.expiresAt)}
+                disabled={!canManage}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setCouponDraft((p) => ({
+                    ...p,
+                    expiresAt: v ? new Date(v).toISOString() : "",
+                  }));
+                }}
+              />
+            </Field>
+          </div>
+          {canManage ? (
+            <div className="mt-4">
+              <Button loading={savingKey === SITE_COUPON_KEY} onClick={() => void saveCoupon()}>
+                Save coupon bar
+              </Button>
+            </div>
+          ) : null}
+        </Card>
+
         <Card>
           <h3 className="font-heading text-sm font-bold text-slate-900">General</h3>
           <div className="mt-4 space-y-4">
             {TEXT_KEYS.map((k) => (
-              <SettingTextField key={k.key} keyName={k.key} label={k.label} hint={k.hint} value={(values[k.key] as string) ?? ""} onSave={saveKey} saving={savingKey === k.key} canManage={canManage} />
+              <SettingTextField
+                key={k.key}
+                keyName={k.key}
+                label={k.label}
+                hint={k.hint}
+                value={(values[k.key] as string) ?? ""}
+                onSave={saveKey}
+                saving={savingKey === k.key}
+                canManage={canManage}
+              />
             ))}
             <Field label="Block search engines (staging mode)" hint="When on, robots.txt disallows all crawlers.">
               <Checkbox
@@ -180,18 +313,18 @@ function SettingTextField({
   label: string;
   hint?: string;
   value: string;
-  onSave: (key: string, value: string) => void;
+  onSave: (key: string, value: unknown) => Promise<void>;
   saving: boolean;
   canManage: boolean;
 }) {
   const [draft, setDraft] = useState(value);
-  const dirty = draft !== value;
+  useEffect(() => setDraft(value), [value]);
   return (
     <Field label={label} hint={hint}>
       <div className="flex gap-2">
         <Input value={draft} onChange={(e) => setDraft(e.target.value)} disabled={!canManage} />
-        {canManage && dirty ? (
-          <Button variant="secondary" loading={saving} onClick={() => onSave(keyName, draft)}>
+        {canManage ? (
+          <Button variant="secondary" loading={saving} onClick={() => onSave(keyName, draft)} disabled={draft === value}>
             Save
           </Button>
         ) : null}

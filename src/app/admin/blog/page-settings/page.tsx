@@ -104,7 +104,6 @@ export default function AdminBlogPageSettings() {
     );
   }
 
-  const newsletter = asObj(page.newsletterJson);
   const courses = asObj(page.coursesSectionJson);
   const explorer = asObj(page.explorerJson);
   const lead = asObj(page.leadJson);
@@ -114,7 +113,7 @@ export default function AdminBlogPageSettings() {
     <div>
       <PageHeader
         title="Blog Page Settings"
-        description="Listing intro, newsletter/courses/lead copy, form section, and SEO. Edit membership & course CTAs on each post."
+        description="Listing intro, courses/lead copy, form section, and SEO. Edit membership & course CTAs on each post."
         actions={
           <Link
             href="/admin/blog"
@@ -208,49 +207,6 @@ export default function AdminBlogPageSettings() {
                   disabled={!canManage}
                   onChange={(e) =>
                     setPage((p) => (p ? { ...p, explorerJson: { ...explorer, readCtaLabel: e.target.value } } : p))
-                  }
-                />
-              </Field>
-            </div>
-          </Card>
-
-          <Card>
-            <h3 className="font-heading text-sm font-bold text-slate-900">Newsletter card</h3>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Title">
-                <Input
-                  value={str(newsletter, "title")}
-                  disabled={!canManage}
-                  onChange={(e) =>
-                    setPage((p) => (p ? { ...p, newsletterJson: { ...newsletter, title: e.target.value } } : p))
-                  }
-                />
-              </Field>
-              <Field label="Button label">
-                <Input
-                  value={str(newsletter, "buttonLabel")}
-                  disabled={!canManage}
-                  onChange={(e) =>
-                    setPage((p) => (p ? { ...p, newsletterJson: { ...newsletter, buttonLabel: e.target.value } } : p))
-                  }
-                />
-              </Field>
-              <Field label="Description" className="sm:col-span-2">
-                <Textarea
-                  rows={2}
-                  value={str(newsletter, "description")}
-                  disabled={!canManage}
-                  onChange={(e) =>
-                    setPage((p) => (p ? { ...p, newsletterJson: { ...newsletter, description: e.target.value } } : p))
-                  }
-                />
-              </Field>
-              <Field label="Email placeholder" className="sm:col-span-2">
-                <Input
-                  value={str(newsletter, "placeholder")}
-                  disabled={!canManage}
-                  onChange={(e) =>
-                    setPage((p) => (p ? { ...p, newsletterJson: { ...newsletter, placeholder: e.target.value } } : p))
                   }
                 />
               </Field>

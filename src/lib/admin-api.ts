@@ -640,27 +640,6 @@ export const adminSettings = {
   deleteSocial: (id: string) => apiDelete<{ deleted: boolean }>(`/admin/settings/social-links/${id}`, token()),
 };
 
-// ---- Navigation ----
-
-export type AdminNavItem = {
-  id: string;
-  label: string;
-  href: string;
-  order: number;
-  parentId?: string | null;
-};
-export type AdminNavMenu = { id: string; key: string; label?: string | null; items: AdminNavItem[] };
-
-export const adminNavigation = {
-  listMenus: () => apiGet<AdminNavMenu[]>("/admin/navigation", token()),
-  createMenu: (key: string) => apiPost<AdminNavMenu>("/admin/navigation", { key }, token()),
-  addItem: (menuKey: string, data: Partial<AdminNavItem>) =>
-    apiPost<AdminNavItem>(`/admin/navigation/${menuKey}/items`, data, token()),
-  updateItem: (id: string, data: Partial<AdminNavItem>) =>
-    apiPatch<AdminNavItem>(`/admin/navigation/items/${id}`, data, token()),
-  deleteItem: (id: string) => apiDelete<{ deleted: boolean }>(`/admin/navigation/items/${id}`, token()),
-};
-
 // ---- Users / Admins / Audit Logs / Dashboard ----
 
 export type AdminUserRow = {

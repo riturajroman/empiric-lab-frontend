@@ -7,7 +7,6 @@ import type { PublicSeoMeta } from "@/lib/seo";
 import type {
   BlogAuthor,
   BlogLeadSectionData,
-  BlogNewsletter,
   BlogPageData,
   BlogPost,
   BlogTopic,
@@ -109,16 +108,6 @@ function mapFeatured(post: BackendPost, readCtaLabel: string): FeaturedBlog {
     readTime: post.readTime || "",
     views: formatViews(post.viewCount),
     ctaLabel: readCtaLabel,
-  };
-}
-
-function mapNewsletter(raw: unknown): BlogNewsletter {
-  const o = asObj(raw);
-  return {
-    title: str(o, "title"),
-    description: str(o, "description"),
-    placeholder: str(o, "placeholder"),
-    buttonLabel: str(o, "buttonLabel"),
   };
 }
 
@@ -230,7 +219,6 @@ export async function getBlogPageData(params: BlogPageParams = {}): Promise<Blog
       activeAuthorId: authorId || null,
       activeAuthorName: activeAuthor?.name ?? null,
       posts,
-      newsletter: mapNewsletter(pageMeta?.newsletterJson),
       page,
       totalPages,
       total,
