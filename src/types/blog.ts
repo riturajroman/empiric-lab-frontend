@@ -63,6 +63,13 @@ export type BlogLeadStat = {
   secondaryHref?: string;
 };
 
+/** Where the shared general enquiry form was submitted from. */
+export type GeneralEnquiryContext = {
+  origin: "blog" | "course-category";
+  categoryLabel?: string;
+  categorySlug?: string;
+};
+
 export type BlogLeadSectionData = {
   heading: string;
   description: string;
@@ -74,10 +81,8 @@ export type BlogLeadSectionData = {
     lastNameLabel: string;
     emailLabel: string;
     phoneLabel: string;
-    courseLabel: string;
     messageLabel: string;
     submitLabel: string;
-    courseOptions: { id: string; label: string }[];
   };
 };
 

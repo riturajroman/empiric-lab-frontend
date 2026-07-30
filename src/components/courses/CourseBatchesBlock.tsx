@@ -10,9 +10,11 @@ import { ORANGE_GRADIENT, SECTION_LABEL_NEUTRAL } from "./courseBodyStyles";
 type CourseBatchesBlockProps = {
   data: CourseBatchesData;
   courseTitle: string;
+  courseId?: string;
+  pdfs?: import("@/types/courses").CoursePdfFile[];
 };
 
-export default function CourseBatchesBlock({ data, courseTitle }: CourseBatchesBlockProps) {
+export default function CourseBatchesBlock({ data, courseTitle, courseId, pdfs = [] }: CourseBatchesBlockProps) {
   const [selectedId, setSelectedId] = useState(data.batches[0]?.id ?? "");
   const [quantities, setQuantities] = useState<Record<string, number>>(() =>
     Object.fromEntries(data.batches.map((batch) => [batch.id, 1])),
@@ -75,6 +77,8 @@ export default function CourseBatchesBlock({ data, courseTitle }: CourseBatchesB
                       <DownloadCurriculumButton
                         label={batch.downloadLabel}
                         courseTitle={courseTitle}
+                        courseId={courseId}
+                        pdfs={pdfs}
                         className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-primary-700 underline-offset-2 hover:underline"
                       />
                     </li>

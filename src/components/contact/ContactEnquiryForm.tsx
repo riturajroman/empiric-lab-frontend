@@ -2,9 +2,12 @@
 
 import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
+import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
+import { useToast } from "@/components/admin/Toast";
 import type { ContactEnquiryData } from "@/types/contact";
 
 const inputClass =
@@ -24,6 +27,7 @@ export default function ContactEnquiryForm({
 }: {
   data: ContactEnquiryData["form"];
 }) {
+  const toast = useToast();
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -33,6 +37,13 @@ export default function ContactEnquiryForm({
     message: "",
   });
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
+  const {
+    countries,
+    selectedCountry,
+    setSelectedCountry,
+    loading,
+    dialCode,
+  } = useCountryDialCodes("IN");
   const pathname = usePathname();
   const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -74,28 +85,39 @@ export default function ContactEnquiryForm({
         throw new Error("Please complete the security check above, then submit again.");
       }
       const reasonMeta = REASONS.find((r) => r.value === form.reason);
+      const phoneNational = form.phone.trim().replace(/^\+/, "");
       await submitLead({
         source: "CONTACT",
         name: `${form.firstName.trim()} ${form.lastName.trim()}`.trim(),
         email: form.email.trim(),
-        phone: form.phone.trim(),
+        phone: `${dialCode}${phoneNational}`,
         message: form.message.trim(),
         payload: {
           firstName: form.firstName.trim(),
           lastName: form.lastName.trim(),
           reason: form.reason,
           reasonLabel: reasonMeta?.label ?? form.reason,
+          countryCode: dialCode,
+          phoneNational,
           page: pathname,
         },
         turnstileToken,
       });
       setStatus("success");
       setStatusMessage("Thanks for reaching out! We've emailed you a confirmation and will reply soon.");
+      toast.success("Thanks for reaching out! We've emailed you a confirmation and will reply soon.");
       setForm({ firstName: "", lastName: "", email: "", phone: "", reason: "", message: "" });
       setFieldErrors({});
     } catch (err) {
       setStatus("error");
-      setStatusMessage(err instanceof ApiRequestError ? err.message : err instanceof Error ? err.message : "Something went wrong. Please try again.");
+      const msg =
+        err instanceof ApiRequestError
+          ? err.message
+          : err instanceof Error
+            ? err.message
+            : "Something went wrong. Please try again.";
+      setStatusMessage(msg);
+      toast.error(msg);
     } finally {
       turnstile.reset();
     }
@@ -138,15 +160,25 @@ export default function ContactEnquiryForm({
           />
         </Field>
         <Field label={data.phoneLabel} required error={fieldErrors.phone}>
-          <input
-            type="tel"
-            autoComplete="tel"
-            required
-            value={form.phone}
-            onChange={(e) => update("phone", e.target.value)}
-            placeholder={data.phonePlaceholder}
-            className={inputClass}
-          />
+          <div className="flex h-11.5 items-center gap-2 rounded-lg border border-[#D2D5DA] bg-white px-2.5 focus-within:border-primary-700 sm:px-3">
+            <CountryCodeSelect
+              countries={countries}
+              selectedCode={selectedCountry}
+              loading={loading}
+              onSelect={setSelectedCountry}
+            />
+            <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
+            <input
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              required
+              value={form.phone}
+              onChange={(e) => update("phone", e.target.value)}
+              placeholder={data.phonePlaceholder}
+              className="min-w-0 flex-1 bg-transparent text-sm text-[#121826] outline-none placeholder:text-[#9AA3B2]"
+            />
+          </div>
         </Field>
       </div>
 

@@ -80,7 +80,14 @@ export default async function CategoryPage({ params }: PageProps) {
         </section>
         <CategoryMentorshipCta data={pageData.mentorshipCta} />
         <div id="drop-query" className="scroll-mt-24 pt-16">
-          <BlogLeadSection data={lead} />
+          <BlogLeadSection
+            data={lead}
+            context={{
+              origin: "course-category",
+              categoryLabel: pageData.category.label,
+              categorySlug: pageData.category.slug,
+            }}
+          />
         </div>
       </main>
       <Footer />

@@ -47,6 +47,7 @@ export default function AdminMediaPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [folder, setFolder] = useState("all");
+  const [showTrash, setShowTrash] = useState(false);
   const [uploadFolder, setUploadFolder] = useState("temp");
   const [uploading, setUploading] = useState(false);
   const [selected, setSelected] = useState<AdminMediaAsset | null>(null);
@@ -63,7 +64,12 @@ export default function AdminMediaPage() {
     async function load() {
       setLoading(true);
       try {
-        const res = await adminMedia.list({ page, pageSize, folder: folder === "all" ? undefined : folder });
+        const res = await adminMedia.list({
+          page,
+          pageSize,
+          folder: showTrash || folder === "all" ? undefined : folder,
+          includeDeleted: showTrash,
+        });
         if (cancelled) return;
         setItems(res.items);
         setTotal(res.total);
@@ -78,15 +84,17 @@ export default function AdminMediaPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, folder]);
+  }, [page, folder, showTrash]);
 
   async function handleUpload(file: File) {
     setUploading(true);
     try {
       const asset = await adminMedia.upload(file, uploadFolder);
-      setItems((prev) => [asset, ...prev]);
-      setTotal((t) => t + 1);
-      toast.success("Image uploaded.");
+      if (!showTrash) {
+        setItems((prev) => [asset, ...prev]);
+        setTotal((t) => t + 1);
+      }
+      toast.success("File uploaded.");
     } catch (err) {
       toast.error(errorMessage(err, "Upload failed."));
     } finally {
@@ -122,29 +130,64 @@ export default function AdminMediaPage() {
   }
 
   function handleDelete(asset: AdminMediaAsset) {
+    // Close detail first so the confirm dialog is fully visible / usable.
+    setSelected(null);
     confirmDialog.ask(async () => {
-      const updated = await adminMedia.softDelete(asset.id);
-      setItems((prev) => prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)));
-      setSelected((prev) => (prev ? { ...prev, ...updated } : updated));
-      toast.success("Moved to trash. It stays available until permanently deleted.");
+      try {
+        await adminMedia.softDelete(asset.id);
+        setItems((prev) => prev.filter((a) => a.id !== asset.id));
+        setTotal((t) => Math.max(0, t - 1));
+        toast.success("Moved to trash. Open Trash to restore or permanently delete.");
+      } catch (err) {
+        toast.error(errorMessage(err, "Could not move to trash."));
+      }
     });
   }
 
   function handleRestore(asset: AdminMediaAsset) {
+    setSelected(null);
     confirmDialog.ask(async () => {
-      const updated = await adminMedia.restore(asset.id);
-      setItems((prev) => prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)));
-      setSelected((prev) => (prev ? { ...prev, ...updated } : updated));
-      toast.success("Restored.");
+      try {
+        await adminMedia.restore(asset.id);
+        setItems((prev) => prev.filter((a) => a.id !== asset.id));
+        setTotal((t) => Math.max(0, t - 1));
+        toast.success("Restored to the media library.");
+      } catch (err) {
+        toast.error(errorMessage(err, "Could not restore."));
+      }
+    });
+  }
+
+  function handlePermanentDelete(asset: AdminMediaAsset) {
+    setSelected(null);
+    confirmDialog.ask(async () => {
+      try {
+        await adminMedia.permanentDelete(asset.id);
+        setItems((prev) => prev.filter((a) => a.id !== asset.id));
+        setTotal((t) => Math.max(0, t - 1));
+        toast.success("Permanently deleted.");
+      } catch (err) {
+        toast.error(errorMessage(err, "Could not permanently delete."));
+      }
     });
   }
 
   return (
     <div>
-      <PageHeader title="Media Library" description="Every image uploaded across the CMS, stored in S3 and served via CloudFront." />
+      <PageHeader title="Media Library" description="Every image and file uploaded across the CMS, stored in S3 and served via CloudFront." />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Select value={folder} onChange={(e) => { setFolder(e.target.value); setPage(1); }} className="w-auto">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <Select
+          value={showTrash ? "all" : folder}
+          onChange={(e) => {
+            setShowTrash(false);
+            setFolder(e.target.value);
+            setPage(1);
+            setSelected(null);
+          }}
+          className="w-full sm:w-auto"
+          disabled={showTrash}
+        >
           {FOLDERS.map((f) => (
             <option key={f.key} value={f.key}>
               {f.label}
@@ -152,29 +195,46 @@ export default function AdminMediaPage() {
           ))}
         </Select>
 
-        <div className="ml-auto flex items-center gap-2">
-          <Select value={uploadFolder} onChange={(e) => setUploadFolder(e.target.value)} className="w-auto">
-            {FOLDERS.filter((f) => f.key !== "all").map((f) => (
-              <option key={f.key} value={f.key}>
-                Upload to: {f.label}
-              </option>
-            ))}
-          </Select>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) handleUpload(file);
-              e.target.value = "";
-            }}
-          />
-          <Button variant="secondary" onClick={() => fileInputRef.current?.click()} loading={uploading}>
-            <Upload className="size-4" /> Upload
-          </Button>
-        </div>
+        <Button
+          type="button"
+          variant={showTrash ? "primary" : "secondary"}
+          onClick={() => {
+            setShowTrash((v) => !v);
+            setPage(1);
+            setSelected(null);
+          }}
+        >
+          <Trash2 className="size-4" />
+          {showTrash ? "Exit trash" : "View trash"}
+        </Button>
+
+        {showTrash ? (
+          <p className="text-xs text-slate-500 sm:ml-1">Soft-deleted files. Restore or permanently delete.</p>
+        ) : (
+          <div className="flex items-center gap-2">
+            <Select value={uploadFolder} onChange={(e) => setUploadFolder(e.target.value)} className="w-auto">
+              {FOLDERS.filter((f) => f.key !== "all").map((f) => (
+                <option key={f.key} value={f.key}>
+                  Upload to: {f.label}
+                </option>
+              ))}
+            </Select>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,application/pdf"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) handleUpload(file);
+                e.target.value = "";
+              }}
+            />
+            <Button variant="secondary" onClick={() => fileInputRef.current?.click()} loading={uploading}>
+              <Upload className="size-4" /> Upload
+            </Button>
+          </div>
+        )}
       </div>
 
       {loading ? (
@@ -182,7 +242,7 @@ export default function AdminMediaPage() {
           <Spinner />
         </div>
       ) : items.length === 0 ? (
-        <EmptyState message="No media in this folder yet." />
+        <EmptyState message={showTrash ? "Trash is empty." : "No media in this folder yet."} />
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
           {items.map((asset) => (
@@ -191,7 +251,7 @@ export default function AdminMediaPage() {
               type="button"
               onClick={() => openDetail(asset)}
               className={`group relative aspect-square cursor-pointer overflow-hidden rounded-lg border bg-slate-50 transition hover:ring-2 hover:ring-primary-700 ${
-                asset.deletedAt ? "border-red-300 opacity-50" : "border-slate-200"
+                asset.deletedAt ? "border-red-300 opacity-70" : "border-slate-200"
               }`}
               title={asset.fileName}
             >
@@ -224,7 +284,7 @@ export default function AdminMediaPage() {
           <button type="button" aria-label="Close" className="absolute inset-0 cursor-pointer bg-slate-900/50" onClick={() => setSelected(null)} />
           <div role="dialog" aria-modal="true" className="relative z-10 flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-              <h3 className="font-heading text-base font-bold text-slate-900 truncate">{selected.fileName}</h3>
+              <h3 className="font-heading truncate text-base font-bold text-slate-900">{selected.fileName}</h3>
               <button type="button" onClick={() => setSelected(null)} aria-label="Close" className="cursor-pointer rounded-full p-1.5 text-slate-500 hover:bg-slate-100">
                 <X className="size-5" strokeWidth={2} />
               </button>
@@ -233,7 +293,9 @@ export default function AdminMediaPage() {
               <div className="relative mb-4 aspect-video overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
                 {selected.mimeType?.startsWith("image/") ? (
                   <Image src={selected.url} alt={selected.altText ?? selected.fileName} fill sizes="500px" className="object-contain" />
-                ) : null}
+                ) : (
+                  <span className="flex h-full items-center justify-center text-sm text-slate-400">Document / non-image file</span>
+                )}
               </div>
               <dl className="mb-4 grid grid-cols-2 gap-2 text-xs text-slate-500">
                 <div>
@@ -253,17 +315,21 @@ export default function AdminMediaPage() {
                   <dd>{new Date(selected.createdAt).toLocaleDateString()}</dd>
                 </div>
               </dl>
-              <Field label="Alt text" hint="Used for SEO and accessibility.">
-                <Input value={altDraft} onChange={(e) => setAltDraft(e.target.value)} placeholder="Describe this image" />
-              </Field>
-              <div className="mt-3">
-                <Button variant="secondary" loading={saving} onClick={handleSaveAlt}>
-                  Save alt text
-                </Button>
-              </div>
+              {!selected.deletedAt ? (
+                <>
+                  <Field label="Alt text" hint="Used for SEO and accessibility.">
+                    <Input value={altDraft} onChange={(e) => setAltDraft(e.target.value)} placeholder="Describe this image" />
+                  </Field>
+                  <div className="mt-3">
+                    <Button variant="secondary" loading={saving} onClick={handleSaveAlt}>
+                      Save alt text
+                    </Button>
+                  </div>
+                </>
+              ) : null}
 
               <div className="mt-5 border-t border-slate-200 pt-4">
-                <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                <h4 className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">
                   Usage{usage && usage.length > 0 ? ` · ${usage.length}` : ""}
                 </h4>
                 {usageLoading ? (
@@ -280,22 +346,11 @@ export default function AdminMediaPage() {
                           {u.entityType}
                           <span className="text-slate-300"> · </span>
                           field <code className="rounded bg-white px-1 py-0.5 text-[10px] text-slate-600">{u.field}</code>
-                          {u.entityId ? (
-                            <>
-                              <span className="text-slate-300"> · </span>
-                              <span className="font-mono text-slate-400" title={u.entityId}>
-                                {u.entityId.slice(0, 8)}
-                              </span>
-                            </>
-                          ) : null}
                         </p>
                         {(u.adminPath || u.publicPath) && (
                           <div className="mt-1.5 flex flex-wrap gap-2">
                             {u.adminPath ? (
-                              <Link
-                                href={u.adminPath}
-                                className="inline-flex items-center gap-1 font-semibold text-primary-700 hover:underline"
-                              >
+                              <Link href={u.adminPath} className="inline-flex items-center gap-1 font-semibold text-primary-700 hover:underline">
                                 Open in admin <ExternalLink className="size-3" strokeWidth={2.25} />
                               </Link>
                             ) : null}
@@ -319,16 +374,21 @@ export default function AdminMediaPage() {
                 )}
               </div>
             </div>
-            <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-3">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-3">
               {selected.deletedAt ? (
-                <Button variant="secondary" onClick={() => handleRestore(selected)}>
-                  <RotateCcw className="size-4" /> Restore
-                </Button>
+                <>
+                  <Button variant="secondary" onClick={() => handleRestore(selected)}>
+                    <RotateCcw className="size-4" /> Restore
+                  </Button>
+                  <Button variant="danger" onClick={() => handlePermanentDelete(selected)}>
+                    <Trash2 className="size-4" /> Delete forever
+                  </Button>
+                </>
               ) : (
                 <Button
                   variant="danger"
                   disabled={!!usage && usage.length > 0}
-                  title={usage && usage.length > 0 ? "This image is in use — remove references before deleting." : undefined}
+                  title={usage && usage.length > 0 ? "This file is in use — remove references before deleting." : undefined}
                   onClick={() => handleDelete(selected)}
                 >
                   <Trash2 className="size-4" /> Move to trash
@@ -341,8 +401,12 @@ export default function AdminMediaPage() {
 
       <ConfirmDialog
         open={confirmDialog.open}
-        title="Are you sure?"
-        description="This change is applied immediately."
+        title={showTrash ? "Confirm this action?" : "Move to trash?"}
+        description={
+          showTrash
+            ? "This change is applied immediately."
+            : "The file is soft-deleted and kept in Trash until you restore or permanently delete it."
+        }
         confirmLabel="Confirm"
         loading={confirmDialog.loading}
         onConfirm={confirmDialog.confirm}

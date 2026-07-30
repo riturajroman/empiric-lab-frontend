@@ -85,7 +85,7 @@ export async function getConsultingServicesTilesData(): Promise<ConsultingServic
 
 export async function getConsultingMethodologyData(): Promise<ConsultingDiagramSectionData> {
   return {
-    image: "/images/consulting/diagrams/methodology.png",
+    image: "/images/consulting/diagrams/methodology1.png",
     imageAlt:
       "SAP consulting methodology — Business AI advisory, CPI modernization, and SAFe agile consulting",
     isPlaceholder: true,

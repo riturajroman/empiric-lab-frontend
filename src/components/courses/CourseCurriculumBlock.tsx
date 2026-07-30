@@ -39,6 +39,8 @@ export default function CourseCurriculumBlock({ data }: { data: CourseCurriculum
         <DownloadCurriculumButton
           label={data.downloadLabel}
           courseTitle={data.courseTitle}
+          courseId={data.courseId}
+          pdfs={data.curriculumPdfs}
           className={`${DOWNLOAD_CURRICULUM_BTN} cursor-pointer`}
         />
       </div>

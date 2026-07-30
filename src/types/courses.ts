@@ -99,6 +99,12 @@ export type CourseHighlightItem = {
   text: string;
 };
 
+export type CoursePdfFile = {
+  id: string;
+  url: string;
+  label: string;
+};
+
 export type CourseGlanceRow = {
   id: string;
   label: string;
@@ -110,6 +116,8 @@ export type CourseHighlightsData = {
   heading: string;
   /** Full course title — prefilled into the curriculum download lead form. */
   courseTitle: string;
+  courseId?: string;
+  curriculumPdfs?: CoursePdfFile[];
   items: CourseHighlightItem[];
   glance: {
     title: string;
@@ -145,6 +153,8 @@ export type CourseCurriculumData = {
   downloadLabel: string;
   /** Full course title — prefilled into the curriculum download lead form. */
   courseTitle: string;
+  courseId?: string;
+  curriculumPdfs?: CoursePdfFile[];
   modules: CourseCurriculumModule[];
 };
 
@@ -320,6 +330,10 @@ export type CourseBodyData = {
   certificate: CourseCertificateSidebarData;
   inquiryForm: CourseInquiryFormData;
   batchSummary: CourseBatchSummaryData;
+  courseId?: string;
+  courseTitle?: string;
+  categorySlug?: string;
+  curriculumPdfs?: CoursePdfFile[];
 };
 
 export type CourseHeroData = {
@@ -336,4 +350,6 @@ export type CourseHeroData = {
   pricingCard: CoursePricingCardData;
   trustBar: CourseTrustBarData;
   guaranteeBar: CourseGuaranteeBarData;
+  courseId?: string;
+  brochurePdfs?: CoursePdfFile[];
 };

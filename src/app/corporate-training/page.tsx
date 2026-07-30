@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import BlogLeadSection from "@/components/blog/BlogLeadSection";
 import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
 import CorporateBuiltAroundSection from "@/components/corporate/CorporateBuiltAroundSection";
 import CorporateHeroSection from "@/components/corporate/CorporateHeroSection";
+import CorporateProcessSection from "@/components/corporate/CorporateProcessSection";
+import CorporateProgramsSection from "@/components/corporate/CorporateProgramsSection";
 import CorporateStatsBar from "@/components/corporate/CorporateStatsBar";
 import CorporateTrustBar from "@/components/corporate/CorporateTrustBar";
 import CorporateWhyChooseUsSection from "@/components/corporate/CorporateWhyChooseUsSection";
-import { getBlogLeadData } from "@/data/blog";
+import CorporateTrainingLeadSection from "@/components/corporate/CorporateTrainingLeadSection";
 import { getCorporatePageData } from "@/data/corporate";
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CorporateTrainingPage() {
-  const [data, lead] = await Promise.all([getCorporatePageData(), getBlogLeadData()]);
+  const data = await getCorporatePageData();
 
   return (
     <>
@@ -28,10 +29,10 @@ export default async function CorporateTrainingPage() {
         <CorporateStatsBar stats={data.stats} />
         <CorporateWhyChooseUsSection data={data.whyChooseUs} />
         <CorporateTrustBar items={data.trustBar} />
+        <CorporateProgramsSection data={data.programs} />
+        <CorporateProcessSection data={data.process} />
         <CorporateBuiltAroundSection data={data.builtAround} />
-        <div id="drop-query" className="scroll-mt-24">
-          <BlogLeadSection data={lead} />
-        </div>
+        <CorporateTrainingLeadSection />
       </main>
       <Footer />
       <ContactBar />

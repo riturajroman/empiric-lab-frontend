@@ -67,6 +67,8 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
         <DownloadBrochureButton
           label={data.secondaryCta.label}
           resourceTitle={formatCourseTitleParts(before, highlight, after)}
+          courseId={data.courseId}
+          pdfs={data.brochurePdfs}
           className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#001533] bg-white px-5 py-3.5 text-sm font-bold whitespace-nowrap text-[#001533] transition hover:bg-white/80 sm:text-[15px]"
         />
       </div>

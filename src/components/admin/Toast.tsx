@@ -33,26 +33,27 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="fixed bottom-4 right-4 z-[200] flex w-full max-w-sm flex-col gap-2">
+      <div className="pointer-events-none fixed top-4 right-4 z-300 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2 sm:w-full">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-lg ${
+            role="status"
+            className={`pointer-events-auto flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm shadow-lg backdrop-blur-sm animate-[fadeIn_0.2s_ease-out] ${
               t.kind === "success"
-                ? "border-green-200 bg-green-50 text-green-800"
-                : "border-red-200 bg-red-50 text-red-800"
+                ? "border-emerald-200/80 bg-emerald-50/95 text-emerald-900"
+                : "border-red-200/80 bg-red-50/95 text-red-900"
             }`}
           >
             {t.kind === "success" ? (
-              <CheckCircle2 className="mt-0.5 size-4.5 shrink-0" strokeWidth={2} />
+              <CheckCircle2 className="mt-0.5 size-4.5 shrink-0 text-emerald-600" strokeWidth={2} />
             ) : (
-              <AlertCircle className="mt-0.5 size-4.5 shrink-0" strokeWidth={2} />
+              <AlertCircle className="mt-0.5 size-4.5 shrink-0 text-red-600" strokeWidth={2} />
             )}
-            <span className="flex-1">{t.message}</span>
+            <span className="flex-1 leading-snug">{t.message}</span>
             <button
               type="button"
               onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
-              className="cursor-pointer text-current/60 hover:text-current"
+              className="cursor-pointer rounded-md p-0.5 text-current/50 transition hover:bg-black/5 hover:text-current"
               aria-label="Dismiss"
             >
               <X className="size-4" strokeWidth={2} />

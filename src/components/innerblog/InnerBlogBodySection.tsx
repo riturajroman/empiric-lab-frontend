@@ -15,7 +15,12 @@ export default function InnerBlogBodySection({ data }: { data: InnerBlogPageData
               <InnerBlogAuthorBio author={data.author} />
             </div>
 
-            <InnerBlogSidebar courseCta={data.courseCta} inquiryForm={data.inquiryForm} />
+            <InnerBlogSidebar
+              courseCta={data.courseCta}
+              inquiryForm={data.inquiryForm}
+              blogTitle={data.article.title}
+              blogSlug={data.slug}
+            />
           </div>
         </div>
       </section>

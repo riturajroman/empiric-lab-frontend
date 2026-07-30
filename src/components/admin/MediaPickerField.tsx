@@ -111,10 +111,14 @@ export function MediaPickerModal({
       } else {
         setFolder(uploadFolder);
       }
-      toast.success("Image uploaded.");
+      toast.success("File uploaded.");
       if (withAlt) {
         setPending(asset);
         setAltDraft(asset.altText ?? "");
+      } else {
+        // Auto-select the newly uploaded file for the field that opened this modal.
+        onSelect(asset);
+        onClose();
       }
     } catch (err) {
       toast.error(errorMessage(err, "Upload failed."));
@@ -199,12 +203,14 @@ export function MediaPickerModal({
             }}
           />
           <Button variant="secondary" onClick={() => fileInputRef.current?.click()} loading={uploading}>
-            <Upload className="size-4" strokeWidth={2} /> Upload image
+            <Upload className="size-4" strokeWidth={2} /> Upload file
           </Button>
           <span className="text-xs text-slate-500">
             {folder === "all"
               ? "Showing all folders · uploads go to Temp / Misc"
               : `Filtering · uploads go to ${FOLDERS.find((f) => f.key === folder)?.label ?? folder}`}
+            {" · "}
+            Images, PDF, Word, Excel, CSV
           </span>
         </div>
 
@@ -217,8 +223,8 @@ export function MediaPickerModal({
             <EmptyState
               message={
                 folder === "all"
-                  ? "No media uploaded yet. Upload your first image above."
-                  : `No images in “${FOLDERS.find((f) => f.key === folder)?.label ?? folder}”. Switch to All folders or upload here.`
+                  ? "No media uploaded yet. Upload your first file above."
+                  : `No files in “${FOLDERS.find((f) => f.key === folder)?.label ?? folder}”. Switch to All folders or upload here.`
               }
             />
           ) : (

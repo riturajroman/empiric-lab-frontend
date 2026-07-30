@@ -74,7 +74,7 @@ export function useTurnstile() {
     try {
       widgetIdRef.current = window.turnstile.render(containerRef.current, {
         sitekey: siteKey,
-        size: "flexible",
+        size: "compact",
         theme: "light",
         appearance: "always",
         // Status updates only from Turnstile callbacks (external), never sync in effects.
@@ -159,20 +159,22 @@ export function useTurnstile() {
   }, []);
 
   const node: ReactNode = siteKey ? (
-    <div className="w-full max-w-sm space-y-1.5">
-      <p className="text-xs font-medium text-[#64748B]">Security check</p>
+    <div className="w-full overflow-hidden rounded-xl border border-[#E8EEF5] bg-[#F8FAFC] px-3 py-2.5">
+      <p className="mb-1.5 text-[11px] font-semibold tracking-wide text-[#94A3B8] uppercase">
+        Quick security check
+      </p>
       <Script
         src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         strategy="afterInteractive"
         onReady={renderWidget}
       />
-      <div ref={containerRef} className="min-h-16.25 w-full" />
+      <div ref={containerRef} className="flex min-h-10 w-full justify-start [&_iframe]:max-w-full" />
       {status === "solved" ? (
-        <p className="text-xs text-[#64748B]">Verified successfully.</p>
+        <p className="mt-1.5 text-xs font-medium text-emerald-700">Verified — you can continue.</p>
       ) : null}
       {status === "error" ? (
-        <p className="text-xs text-red-600">
-          Captcha failed to load. Refresh the page, or add this hostname in Cloudflare Turnstile → Hostname Management.
+        <p className="mt-1.5 text-xs text-red-600">
+          Security check failed to load. Refresh the page and try again.
         </p>
       ) : null}
     </div>

@@ -126,19 +126,21 @@ function mapLead(raw: unknown): BlogLeadSectionData {
   const o = asObj(raw);
   const form = asObj(o.form);
   const statsRaw = Array.isArray(o.stats) ? o.stats : [];
-  const courseOptionsRaw = Array.isArray(form.courseOptions) ? form.courseOptions : [];
+
   return {
     heading: str(o, "heading"),
     description: str(o, "description"),
-    stats: statsRaw.map((item, i) => {
-      const s = asObj(item);
-      return {
-        id: str(s, "id", `stat-${i}`),
-        icon: str(s, "icon"),
-        value: str(s, "value"),
-        label: str(s, "label"),
-      };
-    }),
+    stats: statsRaw
+      .map((item, i) => {
+        const s = asObj(item);
+        return {
+          id: str(s, "id", `stat-${i}`),
+          icon: str(s, "icon"),
+          value: str(s, "value"),
+          label: str(s, "label"),
+        };
+      })
+      .filter((s) => s.value || s.label),
     form: {
       title: str(form, "title"),
       subtitle: str(form, "subtitle"),
@@ -146,13 +148,8 @@ function mapLead(raw: unknown): BlogLeadSectionData {
       lastNameLabel: str(form, "lastNameLabel"),
       emailLabel: str(form, "emailLabel"),
       phoneLabel: str(form, "phoneLabel"),
-      courseLabel: str(form, "courseLabel"),
       messageLabel: str(form, "messageLabel"),
       submitLabel: str(form, "submitLabel"),
-      courseOptions: courseOptionsRaw.map((opt, i) => {
-        const c = asObj(opt);
-        return { id: str(c, "id", `course-${i}`), label: str(c, "label") };
-      }),
     },
   };
 }

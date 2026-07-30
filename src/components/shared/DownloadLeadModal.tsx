@@ -10,6 +10,7 @@ import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
+import { useToast } from "@/components/admin/Toast";
 
 export type DownloadLeadVariant = "ebook" | "brochure";
 
@@ -19,7 +20,13 @@ type DownloadLeadModalProps = {
   variant?: DownloadLeadVariant;
   /** Optional context title shown under the form heading */
   resourceTitle?: string;
-  /** After a successful lead submit, open this URL (ebook PDF). */
+  courseId?: string;
+  courseTitle?: string;
+  /** Reference book id — used to resolve + email ebook PDFs. */
+  bookId?: string;
+  /** Course brochure / ebook PDFs — emailed after submit. */
+  pdfs?: { id: string; url: string; label: string }[];
+  /** Fallback / immediate open URL for the first PDF. */
   downloadUrl?: string | null;
 };
 
@@ -49,8 +56,8 @@ const COPY: Record<
   brochure: {
     leftLine1: "Download the Ultimate",
     leftLine2: "Brochure Now!",
-    formTitle: "Request More Information",
-    submitLabel: "Enroll Now",
+    formTitle: "Get Your Brochure",
+    submitLabel: "Email Me the Brochure",
   },
 };
 
@@ -63,6 +70,10 @@ export default function DownloadLeadModal({
   onClose,
   variant = "ebook",
   resourceTitle,
+  courseId,
+  courseTitle,
+  bookId,
+  pdfs = [],
   downloadUrl,
 }: DownloadLeadModalProps) {
   const titleId = useId();
@@ -78,9 +89,11 @@ export default function DownloadLeadModal({
     dialCode,
   } = useCountryDialCodes();
   const pathname = usePathname();
+  const toast = useToast();
   const turnstile = useTurnstile();
-  const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -94,6 +107,7 @@ export default function DownloadLeadModal({
         setForm({ name: "", email: "", phone: "" });
         setStatus("idle");
         setErrorMessage("");
+        setSuccessMessage("");
         onClose();
       }
     };
@@ -115,6 +129,7 @@ export default function DownloadLeadModal({
     setForm({ name: "", email: "", phone: "" });
     setStatus("idle");
     setErrorMessage("");
+    setSuccessMessage("");
     onClose();
   }
 
@@ -123,23 +138,61 @@ export default function DownloadLeadModal({
     if (status === "submitting") return;
     setStatus("submitting");
     setErrorMessage("");
+    setSuccessMessage("");
     try {
       const turnstileToken = await turnstile.execute();
+      const primaryUrl = downloadUrl || pdfs[0]?.url || undefined;
+      const isEbook = variant === "ebook";
       await submitLead({
         source: "BROCHURE_DOWNLOAD",
         name: form.name || undefined,
         email: form.email || undefined,
         phone: form.phone ? `${dialCode}${form.phone}` : undefined,
-        payload: { variant, resourceTitle, page: pathname, downloadUrl: downloadUrl || undefined },
+        relatedEntityType: isEbook ? (bookId ? "ReferenceBook" : undefined) : courseId ? "Course" : undefined,
+        relatedEntityId: isEbook ? bookId : courseId,
+        payload: {
+          variant,
+          resourceTitle,
+          courseTitle: courseTitle || resourceTitle,
+          courseId,
+          bookId,
+          ebookTitle: isEbook ? resourceTitle : undefined,
+          page: pathname,
+          downloadUrl: primaryUrl,
+          pdfCount: pdfs.length,
+          countryCode: dialCode,
+        },
         turnstileToken,
       });
-      if (downloadUrl) {
-        window.open(downloadUrl, "_blank", "noopener,noreferrer");
+      if (isEbook) {
+        const msg =
+          pdfs.length > 0 || primaryUrl
+            ? "Thanks! We’ve emailed the ebook to your inbox."
+            : "Thanks! We’ll send the ebook shortly.";
+        setStatus("success");
+        setSuccessMessage(msg);
+        toast.success(msg);
+        if (primaryUrl) window.open(primaryUrl, "_blank", "noopener,noreferrer");
+        setForm({ name: "", email: "", phone: "" });
+        return;
       }
-      handleClose();
+      setStatus("success");
+      setSuccessMessage(
+        pdfs.length > 0
+          ? "Thanks! We’ve emailed the brochure to your inbox."
+          : "Thanks! We’ll send the brochure shortly.",
+      );
+      toast.success(
+        pdfs.length > 0
+          ? "Thanks! We’ve emailed the brochure to your inbox."
+          : "Thanks! We’ll send the brochure shortly.",
+      );
+      setForm({ name: "", email: "", phone: "" });
     } catch (err) {
       setStatus("error");
-      setErrorMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
+      setErrorMessage(msg);
+      toast.error(msg);
     } finally {
       turnstile.reset();
     }
@@ -309,6 +362,9 @@ export default function DownloadLeadModal({
                 </button>
                 {status === "error" ? (
                   <p className="mt-2 text-xs text-red-600">{errorMessage}</p>
+                ) : null}
+                {status === "success" && successMessage ? (
+                  <p className="mt-2 text-xs text-green-700">{successMessage}</p>
                 ) : null}
                 {turnstile.node}
               </div>

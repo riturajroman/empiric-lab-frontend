@@ -22,6 +22,7 @@ import {
 } from "@/lib/admin-api";
 import { Button, Card, Checkbox, Field, Input, PageHeader, Select, Spinner, Textarea } from "@/components/admin/ui";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
+import { PdfMediaListField, type CoursePdfItem } from "@/components/admin/PdfMediaListField";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { ToneColorPicker } from "@/components/admin/ToneColorPicker";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
@@ -482,6 +483,18 @@ export default function AdminResourceEditorPage() {
       setTab("content");
       return;
     }
+    if (isEbook) {
+      const pdfIds = Array.isArray(item.ebookMediaIds)
+        ? (item.ebookMediaIds as unknown[]).filter((id) => typeof id === "string" && id.trim())
+        : [];
+      if (pdfIds.length === 0 && typeof item.fileMediaId === "string" && item.fileMediaId) {
+        // legacy single file still counts until re-saved
+      } else if (pdfIds.length === 0) {
+        toast.error("Add at least one ebook PDF (max 10).");
+        setTab("content");
+        return;
+      }
+    }
     if (isInterviewQuestion && !item.categoryId) {
       toast.error("Category is required.");
       setIqTab("basics");
@@ -702,20 +715,37 @@ export default function AdminResourceEditorPage() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <MediaPickerField
-                    label="Book file (PDF)"
-                    accept="application/pdf"
-                    kind="document"
+                  <PdfMediaListField
+                    label="Ebook PDFs"
+                    hint="Required. Up to 10 PDFs — emailed to the user when they request this ebook."
+                    required
+                    folder="resources"
+                    disabled={!canManage}
                     value={
-                      item.fileMediaId
-                        ? { id: item.fileMediaId as string, url: (item.fileUrl as string) ?? "" }
-                        : null
+                      (Array.isArray(item.ebookPdfs) ? (item.ebookPdfs as CoursePdfItem[]) : null) ||
+                      (Array.isArray(item.ebookMediaIds)
+                        ? (item.ebookMediaIds as string[]).map((id, i) => ({
+                            id,
+                            url: i === 0 && typeof item.fileUrl === "string" ? item.fileUrl : "",
+                            label: `PDF ${i + 1}`,
+                          }))
+                        : item.fileMediaId
+                          ? [
+                              {
+                                id: item.fileMediaId as string,
+                                url: (item.fileUrl as string) || "",
+                                label: "Ebook PDF",
+                              },
+                            ]
+                          : [])
                     }
-                    onChange={(asset) =>
+                    onChange={(next) =>
                       setItem((p) => ({
                         ...p,
-                        fileMediaId: asset?.id ?? null,
-                        fileUrl: asset?.url ?? null,
+                        ebookMediaIds: next.map((x) => x.id),
+                        ebookPdfs: next,
+                        fileMediaId: next[0]?.id ?? null,
+                        fileUrl: next[0]?.url ?? null,
                       }))
                     }
                   />

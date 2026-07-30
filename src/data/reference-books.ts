@@ -39,6 +39,7 @@ type BackendBook = {
   coverImageUrl?: string | null;
   coverImageAlt?: string | null;
   fileUrl?: string | null;
+  ebookPdfs?: { id: string; url: string; label: string }[];
   iconUrl?: string | null;
   category?: BackendCategory | null;
 };
@@ -77,7 +78,8 @@ function mapBook(book: BackendBook): EbookCard {
     format: book.format || "",
     image: book.coverImageUrl || "",
     imageAlt: book.coverImageAlt || book.title,
-    fileUrl: book.fileUrl ?? null,
+    fileUrl: book.fileUrl ?? book.ebookPdfs?.[0]?.url ?? null,
+    ebookPdfs: Array.isArray(book.ebookPdfs) ? book.ebookPdfs : [],
     iconUrl: book.iconUrl ?? category?.iconUrl ?? null,
     icon: book.iconKey || category?.iconKey || "lucide:book-open",
     tone: book.tone || category?.tone || "blue",

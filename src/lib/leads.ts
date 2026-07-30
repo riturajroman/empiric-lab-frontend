@@ -9,7 +9,9 @@ export type LeadSource =
   | "WEBINAR_REGISTRATION"
   | "INTERVIEW_ADVISOR"
   | "MEETUP_REGISTRATION"
-  | "BROCHURE_DOWNLOAD";
+  | "BROCHURE_DOWNLOAD"
+  | "CORPORATE_TRAINING"
+  | "CONSULTING_WORKSHOP";
 
 export type SubmitLeadInput = {
   source: LeadSource;

@@ -8,6 +8,8 @@ import type {
   CorporateBuiltAroundData,
   CorporateHeroData,
   CorporatePageData,
+  CorporateProcessData,
+  CorporateProgramsData,
   CorporateStat,
   CorporateTrustItem,
   CorporateWhyChooseUsData,
@@ -43,8 +45,8 @@ export async function getCorporateHeroData(): Promise<CorporateHeroData> {
       icon: "/images/corporate/hero/icon-arrow.svg",
     },
     secondaryCta: {
-      label: "Download Brochure",
-      href: "#",
+      label: "Explore Training Programs",
+      href: "#programs",
       icon: "/images/corporate/hero/icon-download.svg",
     },
     audienceHeading: "BEST FIT FOR",
@@ -215,35 +217,126 @@ export async function getCorporateBuiltAroundData(): Promise<CorporateBuiltAroun
         id: "pricing",
         question: "Pricing models for corporate plans?",
         answer:
-          "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has beeLorem Ipsum is simply dummy text of the printing and typesetting industry.",
+          "We offer cohort-based pricing, annual learning retainers, and enterprise volume plans. After a short discovery call we share a transparent proposal aligned to headcount, delivery mode, and customization depth — with no hidden trainer or platform fees.",
         icon: "/images/corporate/faq/icon-pricing.svg",
       },
       {
         id: "customization",
         question: "Degree of content customization?",
         answer:
-          "Every program is co-designed with your L&D stakeholders so content maps to your tools, workflows, and competency frameworks.",
+          "Every program is co-designed with your L&D stakeholders so content maps to your tools, workflows, and competency frameworks — from light branding to fully bespoke case studies and assessments.",
         icon: "/images/corporate/faq/icon-custom.svg",
       },
       {
         id: "lead-times",
         question: "Mobilization and lead times?",
         answer:
-          "Typical corporate engagements mobilize within 2–4 weeks depending on cohort size, delivery mode, and customization depth.",
+          "Typical corporate engagements mobilize within 2–4 weeks depending on cohort size, delivery mode, and customization depth. Rush kick-offs are available for priority transformation programs.",
         icon: "/images/corporate/faq/icon-time.svg",
+      },
+      {
+        id: "modes",
+        question: "Classroom, live online, or hybrid?",
+        answer:
+          "All three. We deliver on-site workshops, instructor-led virtual cohorts, and hybrid rollouts with recorded reinforcement. Your L&D team chooses the blend that fits geography and calendar constraints.",
+        icon: "/images/corporate/trust/icon-hybrid.svg",
+      },
+    ],
+  };
+}
+
+export async function getCorporateProgramsData(): Promise<CorporateProgramsData> {
+  return {
+    eyebrow: "Capability areas",
+    heading: "Training programs built for modern enterprises",
+    description:
+      "From project leadership to SAP and scaled agile — we design role-based journeys that move the needle on delivery, quality, and team performance.",
+    programs: [
+      {
+        id: "project",
+        title: "Project & Program Management",
+        description: "PMP®, CAPM®, and delivery excellence for PMs, PMOs, and transformation offices.",
+        topics: ["PMP / CAPM prep", "PMO playbooks", "Risk & stakeholder mastery"],
+      },
+      {
+        id: "agile",
+        title: "Agile & SAFe Transformation",
+        description: "Scrum, Kanban, and SAFe 6.0 enablement for ARTs, product owners, and leaders.",
+        topics: ["Scrum / PSM", "SAFe for teams", "PI Planning labs"],
+      },
+      {
+        id: "sap",
+        title: "SAP & Digital Core Upskilling",
+        description: "Role-based SAP capability building for functional, integration, and AI-ready teams.",
+        topics: ["SAP functional tracks", "CPI / integration", "Business AI readiness"],
+      },
+      {
+        id: "leadership",
+        title: "Leadership & Soft Skills",
+        description: "Manager enablement, coaching, communication, and change leadership at scale.",
+        topics: ["People leadership", "Change adoption", "Executive presence"],
+      },
+      {
+        id: "quality",
+        title: "Quality & Business Analysis",
+        description: "CBAP®, testing, and analysis skills that tighten requirements-to-delivery loops.",
+        topics: ["Business analysis", "Quality engineering", "Requirements workshops"],
+      },
+      {
+        id: "custom",
+        title: "Bespoke Corporate Academies",
+        description: "Multi-cohort academies with assessments, certification pathways, and ROI dashboards.",
+        topics: ["Competency maps", "Assessments", "Manager scorecards"],
+      },
+    ],
+  };
+}
+
+export async function getCorporateProcessData(): Promise<CorporateProcessData> {
+  return {
+    eyebrow: "How we engage",
+    heading: "A clear path from discovery to measurable impact",
+    description:
+      "We keep corporate rollouts simple, transparent, and accountable — so L&D and business sponsors stay aligned at every stage.",
+    steps: [
+      {
+        id: "discover",
+        number: "01",
+        title: "Discover",
+        description: "Align on roles, outcomes, constraints, and success metrics with your stakeholders.",
+      },
+      {
+        id: "design",
+        number: "02",
+        title: "Design",
+        description: "Co-create curriculum, delivery mode, assessments, and a rollout calendar that fits.",
+      },
+      {
+        id: "deliver",
+        number: "03",
+        title: "Deliver",
+        description: "Practitioner-led sessions — classroom, live online, or hybrid — with engagement tracking.",
+      },
+      {
+        id: "measure",
+        number: "04",
+        title: "Measure",
+        description: "Share completion, feedback, and capability signals so you can prove learning ROI.",
       },
     ],
   };
 }
 
 export async function getCorporatePageData(): Promise<CorporatePageData> {
-  const [hero, stats, whyChooseUs, trustBar, builtAround] = await Promise.all([
+  const [hero, stats, whyChooseUs, trustBar, builtAround, programs, process] = await Promise.all([
     getCorporateHeroData(),
     getCorporateStats(),
     getCorporateWhyChooseUsData(),
     getCorporateTrustBar(),
     getCorporateBuiltAroundData(),
+    getCorporateProgramsData(),
+    getCorporateProcessData(),
   ]);
 
-  return { hero, stats, whyChooseUs, trustBar, builtAround };
+  return { hero, stats, whyChooseUs, trustBar, builtAround, programs, process };
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Inter, Montserrat } from "next/font/google";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { AppProviders } from "@/components/providers/AppProviders";
 import { getGtmContainerId, getSiteSettings } from "@/lib/site-settings";
 import "./globals.css";
 
@@ -103,7 +104,7 @@ export default async function RootLayout({
           </noscript>
         ) : null}
         <JsonLd data={organizationJsonLd} />
-        {children}
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

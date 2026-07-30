@@ -22,6 +22,7 @@ import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import type { CountryDialCode } from "@/lib/countryDialCodes";
 import { registerForMeetup } from "@/lib/leads";
+import { useToast } from "@/components/admin/Toast";
 import type { MeetupEvent } from "@/types/meetups";
 
 export type MeetupModalMode = "details" | "register";
@@ -59,6 +60,7 @@ export default function MeetupModal({
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const isClient = useIsClient();
+  const toast = useToast();
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -140,9 +142,12 @@ export default function MeetupModal({
       });
       setSubmitStatus("idle");
       setSubmitted(true);
+      toast.success("You're registered!");
     } catch (err) {
       setSubmitStatus("error");
-      setSubmitError(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
+      setSubmitError(msg);
+      toast.error(msg);
     } finally {
       turnstile.reset();
     }
@@ -507,6 +512,7 @@ function RegisterView({
           </Link>
           .
         </p>
+        {turnstileNode ? <div className="mt-3">{turnstileNode}</div> : null}
         <button
           type="submit"
           disabled={submitting}
@@ -517,7 +523,6 @@ function RegisterView({
         {errorMessage ? (
           <p className="mt-2 text-xs text-red-600">{errorMessage}</p>
         ) : null}
-        {turnstileNode}
       </div>
     </form>
   );

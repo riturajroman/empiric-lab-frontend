@@ -369,7 +369,8 @@ export default function AdminCategoryEditorPage() {
         <Card>
           <h3 className="font-heading text-sm font-bold text-slate-900">Form section — left content</h3>
           <p className="mt-1 text-xs text-slate-500">
-            Heading + icon stats beside the Drop A Query form. Form fields stay shared site-wide.
+            Heading + icon stats beside the General Enquiry form. Form field labels are shared from Blog → Form
+            section; only this left content is per-category.
           </p>
           <div className="mt-4 space-y-4">
             <Field label="Left heading">

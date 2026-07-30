@@ -35,7 +35,14 @@ export default function InterviewDetailContent({
             </div>
           </div>
 
-          <InterviewAdvisorSidebar coupon={data.coupon} />
+          <InterviewAdvisorSidebar
+            coupon={data.coupon}
+            context={{
+              origin: "interview",
+              resourceTitle: data.title,
+              resourceId: data.id,
+            }}
+          />
         </div>
       </div>
     </section>

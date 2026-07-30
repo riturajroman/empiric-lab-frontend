@@ -212,12 +212,7 @@ function mentorshipFromJson(value: unknown): CategoryMentorshipCtaData {
 }
 
 function leadStatsFromJson(value: unknown) {
-  const defaults = [
-    { id: "members", icon: "users", value: "3,00,000+", label: "Professionals Trained" },
-    { id: "satisfaction", icon: "shield", value: "100%", label: "Success Rate" },
-    { id: "countries", icon: "globe", value: "100+", label: "Countries" },
-  ];
-  if (!Array.isArray(value) || value.length === 0) return defaults;
+  if (!Array.isArray(value) || value.length === 0) return [];
   return value
     .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object")
     .map((v, i) => ({
@@ -225,7 +220,8 @@ function leadStatsFromJson(value: unknown) {
       icon: typeof v.icon === "string" && v.icon ? v.icon : "users",
       value: typeof v.value === "string" ? v.value : undefined,
       label: typeof v.label === "string" ? v.label : undefined,
-    }));
+    }))
+    .filter((s) => s.value || s.label);
 }
 
 function mapBackendCategory(row: BackendCategory): CategoryPageData {
@@ -265,7 +261,7 @@ function mapBackendCategory(row: BackendCategory): CategoryPageData {
     stats: statsFromJson(row.heroStatsJson),
     mentorshipCta: mentorshipFromJson(row.mentorshipCtaJson),
     lead: {
-      heading: str(row.leadHeading, "We have successfully served"),
+      heading: str(row.leadHeading, ""),
       stats: leadStatsFromJson(row.leadStatsJson),
     },
     seo: row.seo ?? null,

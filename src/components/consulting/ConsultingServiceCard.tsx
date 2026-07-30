@@ -1,8 +1,11 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
 import type { ConsultingServiceCard as ConsultingServiceCardData } from "@/types/consulting";
+import { useConsultingEnquiry } from "./ConsultingEnquiryProvider";
 
 export default function ConsultingServiceCard({ card }: { card: ConsultingServiceCardData }) {
+  const { openWorkshopModal } = useConsultingEnquiry();
   const isOrange = card.accent === "orange";
 
   return (
@@ -40,9 +43,10 @@ export default function ConsultingServiceCard({ card }: { card: ConsultingServic
         ))}
       </ul>
 
-      <Link
-        href={card.ctaHref}
-        className="mt-8 inline-flex items-center gap-1 text-base text-[#FF835A] transition hover:brightness-110"
+      <button
+        type="button"
+        onClick={() => openWorkshopModal(card.title)}
+        className="mt-8 inline-flex cursor-pointer items-center gap-1 text-left text-base text-[#FF835A] transition hover:brightness-110"
       >
         {card.ctaLabel}
         <span className="relative size-4 overflow-hidden">
@@ -53,7 +57,7 @@ export default function ConsultingServiceCard({ card }: { card: ConsultingServic
             className="object-contain"
           />
         </span>
-      </Link>
+      </button>
     </article>
   );
 }

@@ -30,7 +30,12 @@ export default async function CourseHighlightsSection({
           </div>
 
           <div className="relative min-w-0 lg:sticky lg:top-28">
-            <CourseGlanceCard data={data.glance} courseTitle={data.courseTitle} />
+            <CourseGlanceCard
+              data={data.glance}
+              courseTitle={data.courseTitle}
+              courseId={data.courseId}
+              pdfs={data.curriculumPdfs}
+            />
           </div>
         </div>
       </div>

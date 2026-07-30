@@ -8,12 +8,15 @@ import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
+import { useToast } from "@/components/admin/Toast";
 
 type DownloadCurriculumModalProps = {
   open: boolean;
   onClose: () => void;
   /** Course title for the page this button was clicked on — prefilled & locked. */
   courseTitle: string;
+  courseId?: string;
+  pdfs?: { id: string; url: string; label: string }[];
 };
 
 function useIsClient() {
@@ -36,6 +39,8 @@ export default function DownloadCurriculumModal({
   open,
   onClose,
   courseTitle,
+  courseId,
+  pdfs = [],
 }: DownloadCurriculumModalProps) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -52,10 +57,12 @@ export default function DownloadCurriculumModal({
     setSelectedCountry,
     loading,
     dialCode,
-  } = useCountryDialCodes();
+  } = useCountryDialCodes("IN");
+  const toast = useToast();
   const turnstile = useTurnstile();
-  const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -80,6 +87,7 @@ export default function DownloadCurriculumModal({
     setForm({ firstName: "", lastName: "", email: "", phone: "" });
     setStatus("idle");
     setErrorMessage("");
+    setSuccessMessage("");
     onClose();
   }
 
@@ -92,6 +100,7 @@ export default function DownloadCurriculumModal({
     if (status === "submitting") return;
     setStatus("submitting");
     setErrorMessage("");
+    setSuccessMessage("");
     try {
       const turnstileToken = await turnstile.execute();
       const name = [form.firstName, form.lastName].map((s) => s.trim()).filter(Boolean).join(" ");
@@ -100,20 +109,37 @@ export default function DownloadCurriculumModal({
         name: name || undefined,
         email: form.email || undefined,
         phone: form.phone ? `${dialCode}${form.phone}` : undefined,
+        relatedEntityType: courseId ? "Course" : undefined,
+        relatedEntityId: courseId,
         payload: {
           variant: "curriculum",
           course: courseTitle,
+          courseTitle,
+          courseId,
           firstName: form.firstName,
           lastName: form.lastName,
+          countryCode: dialCode,
+          pdfCount: pdfs.length,
         },
         turnstileToken,
       });
-      handleClose();
+      setStatus("success");
+      setSuccessMessage(
+        pdfs.length > 0
+          ? "Thanks! We’ve emailed the curriculum to your inbox."
+          : "Thanks! We’ll send the curriculum shortly.",
+      );
+      toast.success(
+        pdfs.length > 0
+          ? "Thanks! We’ve emailed the curriculum to your inbox."
+          : "Thanks! We’ll send the curriculum shortly.",
+      );
+      setForm({ firstName: "", lastName: "", email: "", phone: "" });
     } catch (err) {
       setStatus("error");
-      setErrorMessage(
-        err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.",
-      );
+      const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
+      setErrorMessage(msg);
+      toast.error(msg);
     } finally {
       turnstile.reset();
     }
@@ -261,6 +287,9 @@ export default function DownloadCurriculumModal({
           </button>
 
           {status === "error" ? <p className="mt-2 text-xs text-red-600">{errorMessage}</p> : null}
+          {status === "success" && successMessage ? (
+            <p className="mt-2 text-xs text-green-700">{successMessage}</p>
+          ) : null}
           {turnstile.node}
         </form>
       </div>

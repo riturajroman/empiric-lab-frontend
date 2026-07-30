@@ -1,15 +1,22 @@
 "use client";
 
-import type { CourseHighlightsData } from "@/types/courses";
+import type { CourseHighlightsData, CoursePdfFile } from "@/types/courses";
 import DownloadCurriculumButton from "@/components/shared/DownloadCurriculumButton";
 import { ORANGE_GRADIENT } from "./courseStyles";
 
 type CourseGlanceCardProps = {
   data: CourseHighlightsData["glance"];
   courseTitle: string;
+  courseId?: string;
+  pdfs?: CoursePdfFile[];
 };
 
-export default function CourseGlanceCard({ data, courseTitle }: CourseGlanceCardProps) {
+export default function CourseGlanceCard({
+  data,
+  courseTitle,
+  courseId,
+  pdfs = [],
+}: CourseGlanceCardProps) {
   return (
     <aside
       className="flex flex-col rounded-2xl p-6 shadow-[0_16px_40px_rgba(15,23,42,0.16)] sm:p-7"
@@ -38,6 +45,8 @@ export default function CourseGlanceCard({ data, courseTitle }: CourseGlanceCard
       <DownloadCurriculumButton
         label={data.ctaLabel}
         courseTitle={courseTitle}
+        courseId={courseId}
+        pdfs={pdfs}
         showIcon={false}
         className={`mt-6 inline-flex w-full cursor-pointer items-center justify-center rounded-xl px-6 py-3.5 text-lg font-bold ${ORANGE_GRADIENT}`}
       />

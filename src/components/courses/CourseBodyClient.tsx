@@ -145,7 +145,12 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
         <div className="mt-12 grid grid-cols-1 items-start gap-10 sm:mt-14 lg:mt-16 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.85fr)] lg:items-stretch lg:gap-10 xl:gap-12">
           <div ref={leftColRef} className="flex min-w-0 flex-col gap-12 sm:gap-14 lg:gap-16">
             <CourseCurriculumBlock data={data.curriculum} />
-            <CourseBatchesBlock data={data.batches} courseTitle={data.curriculum.courseTitle} />
+            <CourseBatchesBlock
+              data={data.batches}
+              courseTitle={data.curriculum.courseTitle}
+              courseId={data.courseId || data.curriculum.courseId}
+              pdfs={data.curriculumPdfs || data.curriculum.curriculumPdfs}
+            />
             <CourseAboutCertificationBlock data={data.aboutCertification} />
             <CourseObjectivesBlock data={data.objectives} />
             <CourseExamGuideBlock data={data.examGuide} />
@@ -184,7 +189,15 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
                 }
               >
                 <div ref={formWrapRef}>
-                  <CourseInquiryForm data={data.inquiryForm} />
+                  <CourseInquiryForm
+                    data={data.inquiryForm}
+                    context={{
+                      origin: "course",
+                      courseTitle: data.courseTitle || data.curriculum.courseTitle,
+                      courseId: data.courseId || data.curriculum.courseId,
+                      categorySlug: data.categorySlug,
+                    }}
+                  />
                 </div>
                 <div ref={batchWrapRef} className="mt-5">
                   <CourseBatchSummaryCard data={data.batchSummary} />

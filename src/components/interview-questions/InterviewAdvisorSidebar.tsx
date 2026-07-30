@@ -10,13 +10,24 @@ import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
+import { useToast } from "@/components/admin/Toast";
 import type { InterviewCoupon } from "@/types/interview-questions";
+
+export type AdvisorSidebarContext = {
+  origin: "interview" | "practice-exam";
+  resourceTitle?: string;
+  resourceId?: string;
+};
 
 export default function InterviewAdvisorSidebar({
   coupon,
+  context,
 }: {
   coupon: InterviewCoupon;
+  context?: AdvisorSidebarContext;
 }) {
+  const toast = useToast();
+  const origin = context?.origin ?? "interview";
   const [form, setForm] = useState({ fullName: "", email: "", phone: "" });
   const {
     countries,
@@ -41,20 +52,40 @@ export default function InterviewAdvisorSidebar({
     setStatusMessage("");
     try {
       const turnstileToken = await turnstile.execute();
+      const displaySource =
+        origin === "practice-exam"
+          ? context?.resourceTitle
+            ? `Practice exam · ${context.resourceTitle}`
+            : "Practice exam"
+          : context?.resourceTitle
+            ? `Interview · ${context.resourceTitle}`
+            : "Interview guide";
       await submitLead({
         source: "INTERVIEW_ADVISOR",
         name: form.fullName || undefined,
         email: form.email || undefined,
         phone: form.phone ? `${dialCode}${form.phone}` : undefined,
-        payload: { page: pathname },
+        relatedEntityType: origin === "practice-exam" ? "PracticeExam" : "InterviewGuide",
+        relatedEntityId: context?.resourceId,
+        payload: {
+          page: pathname,
+          origin,
+          displaySource,
+          resourceTitle: context?.resourceTitle,
+          resourceId: context?.resourceId,
+          countryCode: dialCode,
+        },
         turnstileToken,
       });
       setStatus("success");
       setStatusMessage("Thanks! Our advisor will reach out to you shortly.");
+      toast.success("Thanks! Our advisor will reach out to you shortly.");
       setForm({ fullName: "", email: "", phone: "" });
     } catch (err) {
       setStatus("error");
-      setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
+      setStatusMessage(msg);
+      toast.error(msg);
     } finally {
       turnstile.reset();
     }
@@ -73,9 +104,10 @@ export default function InterviewAdvisorSidebar({
               type="text"
               value={form.fullName}
               onChange={(e) => update("fullName", e.target.value)}
-              placeholder="Your full name"
-              className={inputClass}
+              required
               autoComplete="name"
+              placeholder="Full Name"
+              className={inputClass}
             />
           </FloatingField>
 
@@ -84,14 +116,15 @@ export default function InterviewAdvisorSidebar({
               type="email"
               value={form.email}
               onChange={(e) => update("email", e.target.value)}
-              placeholder="you@company.com"
-              className={inputClass}
+              required
               autoComplete="email"
+              placeholder="Email"
+              className={inputClass}
             />
           </FloatingField>
 
-          <div className="relative block">
-            <span className="absolute -top-2 left-3 z-20 inline-flex gap-0.5 bg-white px-1.5 text-xs font-semibold text-[#121826]">
+          <div className="relative">
+            <span className="absolute -top-2 left-3 z-10 inline-flex gap-0.5 bg-white px-1.5 text-xs font-semibold text-[#121826]">
               Phone Number
               <span className="text-red-500">*</span>
             </span>
@@ -108,6 +141,7 @@ export default function InterviewAdvisorSidebar({
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel-national"
+                required
                 value={form.phone}
                 onChange={(e) => update("phone", e.target.value)}
                 placeholder="Phone Number"
@@ -129,6 +163,8 @@ export default function InterviewAdvisorSidebar({
             .
           </p>
 
+          {turnstile.node}
+
           <button
             type="submit"
             disabled={status === "submitting"}
@@ -141,7 +177,6 @@ export default function InterviewAdvisorSidebar({
               {statusMessage}
             </p>
           ) : null}
-          {turnstile.node}
         </form>
       </div>
 

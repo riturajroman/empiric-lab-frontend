@@ -40,7 +40,7 @@ export function ConfirmDialog({
   if (!open || !isClient) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4" role="presentation">
+    <div className="fixed inset-0 z-220 flex items-center justify-center p-4" role="presentation">
       <button
         type="button"
         aria-label="Close dialog backdrop"

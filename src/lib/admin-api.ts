@@ -539,8 +539,14 @@ export type AdminLead = {
 } & Record<string, unknown>;
 
 export const adminLeads = {
-  list: (params?: { page?: number; pageSize?: number; source?: string; handled?: boolean }) =>
-    apiGetList<AdminLead>(`/admin/leads${qs(params)}`, token()),
+  list: (params?: {
+    page?: number;
+    pageSize?: number;
+    source?: string;
+    handled?: boolean;
+    /** ISO date — only leads created on/after this instant. */
+    createdAfter?: string;
+  }) => apiGetList<AdminLead>(`/admin/leads${qs(params)}`, token()),
   get: (id: string) => apiGet<AdminLead>(`/admin/leads/${id}`, token()),
   markHandled: (id: string) => apiPost<AdminLead>(`/admin/leads/${id}/handled`, undefined, token()),
   markUnhandled: (id: string) => apiPost<AdminLead>(`/admin/leads/${id}/unhandled`, undefined, token()),

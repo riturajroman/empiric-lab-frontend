@@ -107,4 +107,34 @@ export type CorporatePageData = {
   whyChooseUs: CorporateWhyChooseUsData;
   trustBar: CorporateTrustItem[];
   builtAround: CorporateBuiltAroundData;
+  programs: CorporateProgramsData;
+  process: CorporateProcessData;
+};
+
+export type CorporateProgram = {
+  id: string;
+  title: string;
+  description: string;
+  topics: string[];
+};
+
+export type CorporateProgramsData = {
+  eyebrow: string;
+  heading: string;
+  description: string;
+  programs: CorporateProgram[];
+};
+
+export type CorporateProcessStep = {
+  id: string;
+  number: string;
+  title: string;
+  description: string;
+};
+
+export type CorporateProcessData = {
+  eyebrow: string;
+  heading: string;
+  description: string;
+  steps: CorporateProcessStep[];
 };

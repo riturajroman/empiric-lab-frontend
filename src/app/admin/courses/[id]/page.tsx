@@ -12,6 +12,7 @@ import {
 import { Button, Card, Field, Input, PageHeader, Select, Spinner, Textarea } from "@/components/admin/ui";
 import { ContentActions } from "@/components/admin/ContentActions";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
+import { PdfMediaListField, type CoursePdfItem } from "@/components/admin/PdfMediaListField";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { SeoPanel } from "@/components/admin/SeoPanel";
 import {
@@ -102,6 +103,19 @@ function toNum(value: unknown): number | null {
   return null;
 }
 
+function asCoursePdfs(value: unknown): CoursePdfItem[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object")
+    .map((v, i) => ({
+      id: typeof v.id === "string" ? v.id : "",
+      url: typeof v.url === "string" ? v.url : "",
+      label: typeof v.label === "string" && v.label ? v.label : `PDF ${i + 1}`,
+    }))
+    .filter((p) => p.id)
+    .slice(0, 10);
+}
+
 const EMPTY: Partial<AdminCourse> = {
   title: "",
   slug: "",
@@ -152,6 +166,12 @@ export default function AdminCourseEditorPage() {
           originalPrice: toNum(data.originalPrice) ?? cms.offer.originalPrice,
           rating: toNum(data.rating),
           contentJson: cms,
+          brochurePdfs: asCoursePdfs(data.brochurePdfs),
+          curriculumPdfs: asCoursePdfs(data.curriculumPdfs),
+          brochureMediaIds: Array.isArray(data.brochureMediaIds) ? data.brochureMediaIds : asCoursePdfs(data.brochurePdfs).map((p) => p.id),
+          curriculumMediaIds: Array.isArray(data.curriculumMediaIds)
+            ? data.curriculumMediaIds
+            : asCoursePdfs(data.curriculumPdfs).map((p) => p.id),
         });
       })
       .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load course.")))
@@ -227,6 +247,13 @@ export default function AdminCourseEditorPage() {
       setTab("identity");
       return;
     }
+    const brochurePdfs = asCoursePdfs(item.brochurePdfs);
+    const curriculumPdfs = asCoursePdfs(item.curriculumPdfs);
+    if (brochurePdfs.length === 0 || curriculumPdfs.length === 0) {
+      toast.error("Add at least one brochure PDF and one curriculum PDF in Identity.");
+      setTab("identity");
+      return;
+    }
     setSaving(true);
     try {
       const cms = readCms(item);
@@ -270,6 +297,8 @@ export default function AdminCourseEditorPage() {
         rating: toNum(item.rating),
         status: item.status,
         contentJson,
+        brochureMediaIds: brochurePdfs.map((p) => p.id),
+        curriculumMediaIds: curriculumPdfs.map((p) => p.id),
       };
 
       if (isNew) {
@@ -289,6 +318,8 @@ export default function AdminCourseEditorPage() {
           originalPrice: toNum(updated.originalPrice) ?? nextCms.offer.originalPrice,
           rating: toNum(updated.rating),
           contentJson: nextCms,
+          brochurePdfs: asCoursePdfs(updated.brochurePdfs),
+          curriculumPdfs: asCoursePdfs(updated.curriculumPdfs),
         });
         bustCmsCache();
         toast.success("Saved.");
@@ -447,6 +478,46 @@ export default function AdminCourseEditorPage() {
                 disabled={!canManage}
               />
             </Field>
+          </div>
+
+          <div className="mt-8 border-t border-slate-200 pt-6">
+            <h4 className="font-heading text-sm font-bold text-slate-900">Downloadable PDFs</h4>
+            <p className="mt-1 text-xs text-slate-500">
+              Required for brochure and curriculum lead forms. When a learner submits details, these files are emailed
+              to them automatically. Max 10 PDFs each.
+            </p>
+            <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <PdfMediaListField
+                label="Course brochure PDFs"
+                hint="Used by “Download Course Brochure” on the course hero."
+                required
+                disabled={!canManage}
+                folder="courses"
+                value={asCoursePdfs(item.brochurePdfs)}
+                onChange={(next) =>
+                  setItem((p) => ({
+                    ...p,
+                    brochurePdfs: next,
+                    brochureMediaIds: next.map((f) => f.id),
+                  }))
+                }
+              />
+              <PdfMediaListField
+                label="Curriculum PDFs"
+                hint="Used by “Download Curriculum” on glance, curriculum, and batches."
+                required
+                disabled={!canManage}
+                folder="courses"
+                value={asCoursePdfs(item.curriculumPdfs)}
+                onChange={(next) =>
+                  setItem((p) => ({
+                    ...p,
+                    curriculumPdfs: next,
+                    curriculumMediaIds: next.map((f) => f.id),
+                  }))
+                }
+              />
+            </div>
           </div>
 
           <div className="mt-8 border-t border-slate-200 pt-6">

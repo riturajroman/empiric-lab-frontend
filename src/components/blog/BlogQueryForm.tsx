@@ -2,21 +2,28 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
-import type { BlogLeadSectionData } from "@/types/blog";
+import { useToast } from "@/components/admin/Toast";
+import type { BlogLeadSectionData, GeneralEnquiryContext } from "@/types/blog";
 
-export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["form"] }) {
+export default function BlogQueryForm({
+  data,
+  context,
+}: {
+  data: BlogLeadSectionData["form"];
+  context: GeneralEnquiryContext;
+}) {
+  const toast = useToast();
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
-    course: "",
     message: "",
   });
   const {
@@ -25,7 +32,7 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
     setSelectedCountry,
     loading,
     dialCode,
-  } = useCountryDialCodes();
+  } = useCountryDialCodes("IN");
   const pathname = usePathname();
   const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -42,27 +49,41 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
     setStatusMessage("");
     try {
       const turnstileToken = await turnstile.execute();
+      const phoneNational = form.phone.trim().replace(/^\+/, "");
+      const originLabel = context.origin === "blog" ? "Blog" : "Course category";
+      const displaySource =
+        context.origin === "course-category" && context.categoryLabel
+          ? `Course category · ${context.categoryLabel}`
+          : originLabel;
+
       await submitLead({
         source: "BLOG_QUERY",
         name: `${form.firstName} ${form.lastName}`.trim() || undefined,
         email: form.email || undefined,
-        phone: form.phone ? `${dialCode}${form.phone}` : undefined,
+        phone: phoneNational ? `${dialCode}${phoneNational}` : undefined,
         message: form.message || undefined,
         payload: {
-          firstName: form.firstName,
-          lastName: form.lastName,
+          firstName: form.firstName.trim(),
+          lastName: form.lastName.trim(),
           countryCode: dialCode,
-          course: form.course,
+          phoneNational,
+          origin: context.origin,
+          originLabel,
+          displaySource,
+          categoryLabel: context.categoryLabel || undefined,
+          categorySlug: context.categorySlug || undefined,
           page: pathname,
         },
         turnstileToken,
       });
       setStatus("success");
-      setStatusMessage("Thanks! We'll be in touch shortly.");
-      setForm({ firstName: "", lastName: "", email: "", phone: "", course: "", message: "" });
+      setStatusMessage("Thanks! Confirmation emailed — we'll be in touch shortly.");
+      toast.success("Thanks! Confirmation emailed — we'll be in touch shortly.");
+      setForm({ firstName: "", lastName: "", email: "", phone: "", message: "" });
     } catch (err) {
       setStatus("error");
       setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+      toast.error(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
     } finally {
       turnstile.reset();
     }
@@ -71,14 +92,18 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
   return (
     <div className="w-full rounded-3xl bg-white p-5 shadow-[0_20px_50px_rgba(0,0,0,0.28)] sm:p-6 lg:p-7">
       <h3 className="font-heading text-[22px] font-bold tracking-tight text-black sm:text-2xl">
-        {data.title}
+        {data.title || "General Enquiry"}
       </h3>
+      {data.subtitle ? (
+        <p className="mt-1.5 text-sm leading-relaxed text-[#6C727F]">{data.subtitle}</p>
+      ) : null}
 
       <form className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit}>
         <div className="grid grid-cols-2 gap-3.5">
           <FloatingField label={data.firstNameLabel} required>
             <input
               type="text"
+              required
               value={form.firstName}
               onChange={(e) => update("firstName", e.target.value)}
               placeholder="John"
@@ -88,6 +113,7 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
           <FloatingField label={data.lastNameLabel} required>
             <input
               type="text"
+              required
               value={form.lastName}
               onChange={(e) => update("lastName", e.target.value)}
               placeholder="Doe"
@@ -100,6 +126,7 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
           <div className="relative flex items-center">
             <input
               type="email"
+              required
               value={form.email}
               onChange={(e) => update("email", e.target.value)}
               placeholder="john.doe@company.com"
@@ -118,21 +145,18 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
             <span className="text-red-500">*</span>
           </span>
           <div className="flex h-11.5 items-center gap-2 rounded-lg border border-[#D2D5DA] bg-white px-2.5 shadow-[0_2px_2px_rgba(0,0,0,0.05)] focus-within:border-primary-700 sm:gap-2.5 sm:px-3">
-            <input type="hidden" name="countryCode" value={dialCode} />
-
             <CountryCodeSelect
               countries={countries}
               selectedCode={selectedCountry}
               loading={loading}
               onSelect={setSelectedCountry}
             />
-
             <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
-
             <input
               type="tel"
               inputMode="tel"
               autoComplete="tel-national"
+              required
               value={form.phone}
               onChange={(e) => update("phone", e.target.value)}
               placeholder="Phone Number"
@@ -142,36 +166,15 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
           </div>
         </div>
 
-        <FloatingField label={data.courseLabel} required>
-          <div className="relative">
-            <select
-              value={form.course}
-              onChange={(e) => update("course", e.target.value)}
-              className={`${inputClass} cursor-pointer appearance-none pr-10 ${
-                form.course ? "text-[#121826]" : "text-[#6C727F]"
-              }`}
-            >
-              <option value="">Select Option</option>
-              {data.courseOptions.map((option) => (
-                <option key={option.id} value={option.id} className="text-[#121826]">
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute top-1/2 right-3 size-4.5 -translate-y-1/2 text-[#6C727F]"
-              strokeWidth={2}
-            />
-          </div>
-        </FloatingField>
-
-        <FloatingField label={data.messageLabel} required>
-          <input
-            type="text"
+        <FloatingField label={data.messageLabel || "Message"} required>
+          <textarea
+            required
+            rows={3}
+            minLength={10}
             value={form.message}
             onChange={(e) => update("message", e.target.value)}
-            placeholder="Your message"
-            className={inputClass}
+            placeholder="Tell us how we can help…"
+            className="min-h-22 w-full resize-y rounded-lg border border-[#D2D5DA] bg-white px-3.5 py-3 text-sm text-[#121826] shadow-[0_2px_2px_rgba(0,0,0,0.05)] outline-none transition placeholder:text-[#6C727F] focus:border-primary-700"
           />
         </FloatingField>
 
@@ -180,7 +183,7 @@ export default function BlogQueryForm({ data }: { data: BlogLeadSectionData["for
           disabled={status === "submitting"}
           className="brand-gradient mt-1 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_6px_18px_rgba(253,51,31,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70 sm:h-12.5"
         >
-          {status === "submitting" ? "Submitting…" : data.submitLabel}
+          {status === "submitting" ? "Submitting…" : data.submitLabel || "Send Enquiry"}
         </button>
         {statusMessage ? (
           <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>

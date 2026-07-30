@@ -6,13 +6,27 @@ import InnerBlogCourseCta from "./InnerBlogCourseCta";
 type InnerBlogSidebarProps = {
   courseCta: InnerBlogCourseCtaData | null;
   inquiryForm: CourseInquiryFormData;
+  blogTitle: string;
+  blogSlug: string;
 };
 
-export default function InnerBlogSidebar({ courseCta, inquiryForm }: InnerBlogSidebarProps) {
+export default function InnerBlogSidebar({
+  courseCta,
+  inquiryForm,
+  blogTitle,
+  blogSlug,
+}: InnerBlogSidebarProps) {
   return (
     <aside className="flex w-full flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
       {courseCta ? <InnerBlogCourseCta data={courseCta} /> : null}
-      <CourseInquiryForm data={inquiryForm} />
+      <CourseInquiryForm
+        data={inquiryForm}
+        context={{
+          origin: "blog-post",
+          blogTitle,
+          blogSlug,
+        }}
+      />
     </aside>
   );
 }

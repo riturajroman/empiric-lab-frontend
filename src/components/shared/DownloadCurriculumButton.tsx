@@ -3,15 +3,20 @@
 import { useState } from "react";
 import { Download } from "lucide-react";
 import DownloadCurriculumModal from "@/components/shared/DownloadCurriculumModal";
+import type { CoursePdfFile } from "@/types/courses";
 
 export default function DownloadCurriculumButton({
   label,
   courseTitle,
+  courseId,
+  pdfs = [],
   className,
   showIcon = true,
 }: {
   label: string;
   courseTitle: string;
+  courseId?: string;
+  pdfs?: CoursePdfFile[];
   className?: string;
   showIcon?: boolean;
 }) {
@@ -27,6 +32,8 @@ export default function DownloadCurriculumButton({
         open={open}
         onClose={() => setOpen(false)}
         courseTitle={courseTitle}
+        courseId={courseId}
+        pdfs={pdfs}
       />
     </>
   );

@@ -5,16 +5,18 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { adminBlog, type AdminBlogPage } from "@/lib/admin-api";
 import { Button, Card, Field, Input, PageHeader, Spinner, Textarea } from "@/components/admin/ui";
+import { LeadStatsEditor } from "@/components/admin/CategoryStructuredFields";
 import { SeoPanel } from "@/components/admin/SeoPanel";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 
-type TabKey = "title" | "sections" | "seo";
+type TabKey = "title" | "sections" | "form" | "seo";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "title", label: "Title & Description" },
   { key: "sections", label: "Listing Sections" },
+  { key: "form", label: "Form section" },
   { key: "seo", label: "SEO" },
 ];
 
@@ -28,7 +30,7 @@ function str(obj: Record<string, unknown>, key: string): string {
 }
 
 /**
- * Main `/blog` listing settings — title/description, listing section JSON, SEO.
+ * Main `/blog` listing settings — title/description, listing section JSON, lead/form section, SEO.
  * Per-post membership / sidebar CTAs live on each blog post editor.
  */
 export default function AdminBlogPageSettings() {
@@ -53,6 +55,23 @@ export default function AdminBlogPageSettings() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function patchLead(patch: Record<string, unknown>) {
+    setPage((p) => {
+      if (!p) return p;
+      const lead = asObj(p.leadJson);
+      return { ...p, leadJson: { ...lead, ...patch } };
+    });
+  }
+
+  function patchLeadForm(patch: Record<string, unknown>) {
+    setPage((p) => {
+      if (!p) return p;
+      const lead = asObj(p.leadJson);
+      const form = asObj(lead.form);
+      return { ...p, leadJson: { ...lead, form: { ...form, ...patch } } };
+    });
+  }
 
   async function handleSave() {
     if (!page) return;
@@ -88,12 +107,14 @@ export default function AdminBlogPageSettings() {
   const newsletter = asObj(page.newsletterJson);
   const courses = asObj(page.coursesSectionJson);
   const explorer = asObj(page.explorerJson);
+  const lead = asObj(page.leadJson);
+  const leadForm = asObj(lead.form);
 
   return (
     <div>
       <PageHeader
         title="Blog Page Settings"
-        description="Listing intro, newsletter/courses/lead copy, and SEO. Edit membership & course CTAs on each post."
+        description="Listing intro, newsletter/courses/lead copy, form section, and SEO. Edit membership & course CTAs on each post."
         actions={
           <Link
             href="/admin/blog"
@@ -260,10 +281,103 @@ export default function AdminBlogPageSettings() {
             </div>
           </Card>
 
-          <p className="text-xs text-slate-500">
-            Lead section and inquiry form JSON are stored on this page (seeded). Edit via API or re-run{" "}
-            <code className="rounded bg-slate-100 px-1">npm run backfill:blog-ctas</code> to restore defaults.
-          </p>
+          {canManage ? (
+            <Button loading={saving} onClick={handleSave}>
+              Save changes
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {tab === "form" ? (
+        <div className="w-full space-y-6">
+          <Card>
+            <h3 className="font-heading text-sm font-bold text-slate-900">Form section — left content</h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Heading + icon stats beside the General Enquiry form on <code className="rounded bg-slate-100 px-1">/blog</code>.
+              Course categories keep their own left stats under each category&apos;s Form section.
+            </p>
+            <div className="mt-4 space-y-4">
+              <Field label="Left heading">
+                <Input
+                  value={str(lead, "heading")}
+                  onChange={(e) => patchLead({ heading: e.target.value })}
+                  disabled={!canManage}
+                  placeholder="We have successfully served"
+                />
+              </Field>
+              <LeadStatsEditor
+                value={Array.isArray(lead.stats) ? lead.stats : []}
+                onChange={(next) => patchLead({ stats: next })}
+                disabled={!canManage}
+              />
+            </div>
+          </Card>
+
+          <Card>
+            <h3 className="font-heading text-sm font-bold text-slate-900">Form fields (shared site-wide)</h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Labels shown on the enquiry form. Category pages reuse this form copy; only their left heading/stats differ.
+            </p>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Form title">
+                <Input
+                  value={str(leadForm, "title")}
+                  disabled={!canManage}
+                  onChange={(e) => patchLeadForm({ title: e.target.value })}
+                />
+              </Field>
+              <Field label="Submit button">
+                <Input
+                  value={str(leadForm, "submitLabel")}
+                  disabled={!canManage}
+                  onChange={(e) => patchLeadForm({ submitLabel: e.target.value })}
+                />
+              </Field>
+              <Field label="Form subtitle" className="sm:col-span-2">
+                <Input
+                  value={str(leadForm, "subtitle")}
+                  disabled={!canManage}
+                  onChange={(e) => patchLeadForm({ subtitle: e.target.value })}
+                />
+              </Field>
+              <Field label="First name label">
+                <Input
+                  value={str(leadForm, "firstNameLabel")}
+                  disabled={!canManage}
+                  onChange={(e) => patchLeadForm({ firstNameLabel: e.target.value })}
+                />
+              </Field>
+              <Field label="Last name label">
+                <Input
+                  value={str(leadForm, "lastNameLabel")}
+                  disabled={!canManage}
+                  onChange={(e) => patchLeadForm({ lastNameLabel: e.target.value })}
+                />
+              </Field>
+              <Field label="Email label">
+                <Input
+                  value={str(leadForm, "emailLabel")}
+                  disabled={!canManage}
+                  onChange={(e) => patchLeadForm({ emailLabel: e.target.value })}
+                />
+              </Field>
+              <Field label="Phone label">
+                <Input
+                  value={str(leadForm, "phoneLabel")}
+                  disabled={!canManage}
+                  onChange={(e) => patchLeadForm({ phoneLabel: e.target.value })}
+                />
+              </Field>
+              <Field label="Message label" className="sm:col-span-2">
+                <Input
+                  value={str(leadForm, "messageLabel")}
+                  disabled={!canManage}
+                  onChange={(e) => patchLeadForm({ messageLabel: e.target.value })}
+                />
+              </Field>
+            </div>
+          </Card>
 
           {canManage ? (
             <Button loading={saving} onClick={handleSave}>

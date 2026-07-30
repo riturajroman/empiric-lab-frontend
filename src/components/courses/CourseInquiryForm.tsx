@@ -8,6 +8,7 @@ import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
+import { useToast } from "@/components/admin/Toast";
 import type { CourseInquiryFormData } from "@/types/courses";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
 
@@ -16,7 +17,25 @@ const inputShell =
 const inputClass =
   "h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-slate-900 outline-none placeholder:text-[#6C727F] sm:px-4";
 
-export default function CourseInquiryForm({ data }: { data: CourseInquiryFormData }) {
+export type CourseInquiryContext = {
+  origin: "course" | "blog-post";
+  /** Course title when on a course page */
+  courseTitle?: string;
+  courseId?: string;
+  categorySlug?: string;
+  categoryLabel?: string;
+  /** Blog post title when on an inner blog page */
+  blogTitle?: string;
+  blogSlug?: string;
+};
+
+export default function CourseInquiryForm({
+  data,
+  context,
+}: {
+  data: CourseInquiryFormData;
+  context: CourseInquiryContext;
+}) {
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -32,6 +51,7 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
     dialCode,
   } = useCountryDialCodes("IN");
   const pathname = usePathname();
+  const toast = useToast();
   const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
@@ -47,21 +67,56 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
     setStatusMessage("");
     try {
       const turnstileToken = await turnstile.execute();
+      const phoneNational = form.phone.trim().replace(/^\+/, "");
+      const originLabel = context.origin === "course" ? "Course page" : "Blog post";
+      const displaySource =
+        context.origin === "course"
+          ? context.courseTitle
+            ? `Course · ${context.courseTitle}`
+            : "Course page"
+          : context.blogTitle
+            ? `Blog · ${context.blogTitle}`
+            : "Blog post";
+
       await submitLead({
         source: "COURSE_INQUIRY",
         name: `${form.firstName} ${form.lastName}`.trim() || undefined,
         email: form.email || undefined,
-        phone: form.phone ? `${dialCode}${form.phone}` : undefined,
+        phone: phoneNational ? `${dialCode}${phoneNational}` : undefined,
         message: form.message || undefined,
-        payload: { firstName: form.firstName, lastName: form.lastName, countryCode: dialCode, page: pathname },
+        relatedEntityType: context.origin === "course" && context.courseId ? "Course" : context.origin === "blog-post" ? "BlogPost" : undefined,
+        relatedEntityId:
+          context.origin === "course"
+            ? context.courseId
+            : context.origin === "blog-post"
+              ? context.blogSlug
+              : undefined,
+        payload: {
+          firstName: form.firstName.trim(),
+          lastName: form.lastName.trim(),
+          countryCode: dialCode,
+          phoneNational,
+          origin: context.origin,
+          originLabel,
+          displaySource,
+          courseTitle: context.courseTitle,
+          courseId: context.courseId,
+          categorySlug: context.categorySlug,
+          categoryLabel: context.categoryLabel,
+          blogTitle: context.blogTitle,
+          blogSlug: context.blogSlug,
+          page: pathname,
+        },
         turnstileToken,
       });
       setStatus("success");
-      setStatusMessage("Thanks! Our team will reach out to you shortly.");
+      setStatusMessage("Thanks! Confirmation emailed — our team will reach out shortly.");
+      toast.success("Thanks! Confirmation emailed — our team will reach out shortly.");
       setForm({ firstName: "", lastName: "", email: "", phone: "", message: "" });
     } catch (err) {
       setStatus("error");
       setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+      toast.error(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
     } finally {
       turnstile.reset();
     }
@@ -86,12 +141,14 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
               value={form.firstName}
               onChange={(v) => update("firstName", v)}
               autoComplete="given-name"
+              required
             />
             <InputField
               placeholder={data.lastNamePlaceholder}
               value={form.lastName}
               onChange={(v) => update("lastName", v)}
               autoComplete="family-name"
+              required
             />
           </div>
 
@@ -101,11 +158,11 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
             value={form.email}
             onChange={(v) => update("email", v)}
             autoComplete="email"
+            required
             rightIcon={<Mail className="size-4.5 text-[#6C727F]" strokeWidth={1.8} />}
           />
 
           <div className={`${inputShell} gap-2 px-2.5 sm:gap-2.5 sm:px-3`}>
-            <input type="hidden" name="countryCode" value={dialCode} />
             <CountryCodeSelect
               countries={countries}
               selectedCode={selectedCountry}
@@ -116,6 +173,7 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
             <input
               type="tel"
               inputMode="tel"
+              required
               value={form.phone}
               onChange={(e) => update("phone", e.target.value)}
               placeholder={data.phonePlaceholder}
@@ -127,6 +185,8 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
 
           <textarea
             rows={4}
+            required
+            minLength={10}
             value={form.message}
             onChange={(e) => update("message", e.target.value)}
             placeholder={data.messagePlaceholder}
@@ -136,7 +196,7 @@ export default function CourseInquiryForm({ data }: { data: CourseInquiryFormDat
           <button
             type="submit"
             disabled={status === "submitting"}
-            className={`inline-flex h-13.5 w-full items-center justify-center rounded-xl text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70 ${ORANGE_GRADIENT}`}
+            className={`inline-flex h-13.5 w-full cursor-pointer items-center justify-center rounded-xl text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70 ${ORANGE_GRADIENT}`}
           >
             {status === "submitting" ? "Submitting…" : data.submitLabel}
           </button>
@@ -159,6 +219,7 @@ function InputField({
   type = "text",
   autoComplete,
   rightIcon,
+  required,
 }: {
   placeholder: string;
   value: string;
@@ -166,11 +227,13 @@ function InputField({
   type?: string;
   autoComplete?: string;
   rightIcon?: ReactNode;
+  required?: boolean;
 }) {
   return (
     <div className={inputShell}>
       <input
         type={type}
+        required={required}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}

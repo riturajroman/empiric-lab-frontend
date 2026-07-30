@@ -226,6 +226,17 @@ type LeadStat = {
   label: string;
 };
 
+export const DEFAULT_CATEGORY_LEAD_STATS: LeadStat[] = [
+  { id: "members", icon: "lucide:users", value: "3,00,000+", label: "Professionals Trained" },
+  { id: "batches", icon: "lucide:calendar", value: "1,200+", label: "Live Batches Delivered" },
+  { id: "mentors", icon: "lucide:user", value: "150+", label: "Expert Mentors" },
+  { id: "satisfaction", icon: "lucide:shield-check", value: "100%", label: "Success Rate" },
+  { id: "countries", icon: "lucide:globe", value: "100+", label: "Countries" },
+  { id: "workshops", icon: "lucide:building-2", value: "300+", label: "Workshops / Month" },
+  { id: "enterprises", icon: "lucide:building-2", value: "500+", label: "Enterprise Clients" },
+  { id: "rating", icon: "lucide:star", value: "4.9★", label: "Learner Rating" },
+];
+
 export function LeadStatsEditor({
   value,
   onChange,
@@ -244,24 +255,32 @@ export function LeadStatsEditor({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm font-semibold text-slate-800">Left stats (with icons)</span>
         {!disabled ? (
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() =>
-              onChange([...items, { id: newId("lead"), icon: "lucide:users", value: "", label: "" }])
-            }
-          >
-            <Plus className="size-3.5" /> Add stat
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => onChange(DEFAULT_CATEGORY_LEAD_STATS.map((s) => ({ ...s })))}
+            >
+              Load starter stats
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() =>
+                onChange([...items, { id: newId("lead"), icon: "lucide:users", value: "", label: "" }])
+              }
+            >
+              <Plus className="size-3.5" /> Add stat
+            </Button>
+          </div>
         ) : null}
       </div>
       <p className="text-xs text-slate-500">
-        Use ids <code className="rounded bg-slate-100 px-1">members</code>,{" "}
-        <code className="rounded bg-slate-100 px-1">satisfaction</code>,{" "}
-        <code className="rounded bg-slate-100 px-1">countries</code> for the default layout cards.
+        First card is featured (large). Add as many stats as you need — they render in a 3-column grid on the public
+        page. Values come from CMS only (nothing is hard-coded on the site).
       </p>
       {items.map((item, index) => (
         <div key={item.id} className="rounded-xl border border-slate-200 p-4">

@@ -12,6 +12,8 @@ export type EbookCard = {
   image: string;
   imageAlt?: string;
   fileUrl?: string | null;
+  /** PDF pack emailed on download (up to 10). */
+  ebookPdfs?: { id: string; url: string; label: string }[];
   /** Uploaded icon image URL (optional override). */
   iconUrl?: string | null;
   /** Iconify / legacy icon key from backend. */

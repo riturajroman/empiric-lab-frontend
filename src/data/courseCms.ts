@@ -22,9 +22,13 @@ export {
 
 export type CourseCmsBundle = CourseCmsPayload & {
   seo?: PublicSeoMeta | null;
+  courseId?: string;
+  brochurePdfs?: { id: string; url: string; label: string }[];
+  curriculumPdfs?: { id: string; url: string; label: string }[];
 };
 
 type PublicCourseRow = {
+  id?: string;
   slug: string;
   title: string;
   shortDescription?: string | null;
@@ -36,6 +40,8 @@ type PublicCourseRow = {
   category?: { slug: string };
   seo?: PublicSeoMeta | null;
   certificateAsset?: { url?: string | null; alt?: string | null } | null;
+  brochurePdfs?: { id: string; url: string; label: string }[];
+  curriculumPdfs?: { id: string; url: string; label: string }[];
 };
 
 function overlayRowOnBundle(row: PublicCourseRow, base: CourseCmsPayload): CourseCmsBundle {
@@ -79,6 +85,9 @@ function overlayRowOnBundle(row: PublicCourseRow, base: CourseCmsPayload): Cours
     certificateShareMessage: base.certificateShareMessage,
     seoDescription: str(row.seo?.description, base.seoDescription),
     seo: row.seo ?? null,
+    courseId: typeof row.id === "string" ? row.id : undefined,
+    brochurePdfs: Array.isArray(row.brochurePdfs) ? row.brochurePdfs : [],
+    curriculumPdfs: Array.isArray(row.curriculumPdfs) ? row.curriculumPdfs : [],
   };
 }
 

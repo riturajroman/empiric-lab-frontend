@@ -51,7 +51,7 @@ export default async function BlogPage({ searchParams }: PageProps) {
           totalPages={data.explorer.totalPages}
         />
         <BlogCoursesSection title={data.courses.title} subtitle={data.courses.subtitle} />
-        <BlogLeadSection data={data.lead} />
+        <BlogLeadSection data={data.lead} context={{ origin: "blog" }} />
       </main>
       <Footer />
       <ContactBar />

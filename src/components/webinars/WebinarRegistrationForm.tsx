@@ -8,6 +8,7 @@ import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { registerForWebinar, submitLead } from "@/lib/leads";
+import { useToast } from "@/components/admin/Toast";
 
 export default function WebinarRegistrationForm({
   webinarId,
@@ -16,6 +17,7 @@ export default function WebinarRegistrationForm({
   webinarId?: string;
   webinarTitle?: string;
 } = {}) {
+  const toast = useToast();
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -62,10 +64,13 @@ export default function WebinarRegistrationForm({
       }
       setStatus("success");
       setStatusMessage("You're registered! Check your email for joining details.");
+      toast.success("You're registered! Check your email for joining details.");
       setForm({ fullName: "", email: "", phone: "", company: "", jobTitle: "", message: "" });
     } catch (err) {
       setStatus("error");
-      setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
+      setStatusMessage(msg);
+      toast.error(msg);
     } finally {
       turnstile.reset();
     }

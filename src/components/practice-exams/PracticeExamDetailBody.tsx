@@ -172,7 +172,14 @@ export default function PracticeExamDetailBody({
             ) : null}
           </div>
 
-          <InterviewAdvisorSidebar coupon={data.coupon} />
+          <InterviewAdvisorSidebar
+            coupon={data.coupon}
+            context={{
+              origin: "practice-exam",
+              resourceTitle: data.title,
+              resourceId: data.id,
+            }}
+          />
         </div>
       </div>
 

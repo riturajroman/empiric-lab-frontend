@@ -1,24 +1,83 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle2, Eye, RotateCcw, Trash2, X } from "lucide-react";
+import {
+  CheckCircle2,
+  Download,
+  Eye,
+  RotateCcw,
+  Trash2,
+  X,
+} from "lucide-react";
 import { adminLeads, type AdminLead } from "@/lib/admin-api";
 import { Button, EmptyState, LoadingRow, PageHeader, Pagination, Select, Table, Td, Th, Thead, Tr } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
 
-const SOURCES = [
-  "COURSE_INQUIRY",
-  "CONTACT",
-  "BLOG_QUERY",
-  "NEWSLETTER",
-  "WEBINAR_REGISTRATION",
-  "INTERVIEW_ADVISOR",
-  "MEETUP_REGISTRATION",
-  "BROCHURE_DOWNLOAD",
+const SOURCES: { value: string; label: string }[] = [
+  { value: "COURSE_INQUIRY", label: "Course inquiry" },
+  { value: "CONTACT", label: "Contact form" },
+  { value: "BLOG_QUERY", label: "General enquiry" },
+  { value: "NEWSLETTER", label: "Newsletter" },
+  { value: "WEBINAR_REGISTRATION", label: "Webinar registration" },
+  { value: "INTERVIEW_ADVISOR", label: "Interview advisor" },
+  { value: "MEETUP_REGISTRATION", label: "Meetup registration" },
+  { value: "BROCHURE_DOWNLOAD", label: "Brochure / curriculum / ebook" },
+  { value: "CORPORATE_TRAINING", label: "Corporate training" },
+  { value: "CONSULTING_WORKSHOP", label: "Consulting workshop" },
 ];
+
+type DatePreset = "all" | "day" | "week" | "month" | "3month" | "6month" | "year";
+
+const DATE_PRESETS: { value: DatePreset; label: string }[] = [
+  { value: "all", label: "All time" },
+  { value: "day", label: "Today / last 24h" },
+  { value: "week", label: "Last 7 days" },
+  { value: "month", label: "Last 30 days" },
+  { value: "3month", label: "Last 3 months" },
+  { value: "6month", label: "Last 6 months" },
+  { value: "year", label: "Last 12 months" },
+];
+
+const HIDDEN_PAYLOAD_KEYS = new Set([
+  "displaySource",
+  "origin",
+  "originLabel",
+  "turnstileToken",
+  "countryCode",
+  "phoneNational",
+  "downloadUrl",
+  "pdfCount",
+  "courseId",
+  "blogSlug",
+  "categorySlug",
+]);
+
+const PAYLOAD_LABELS: Record<string, string> = {
+  firstName: "First name",
+  lastName: "Last name",
+  company: "Company",
+  jobTitle: "Job title",
+  employees: "Team size",
+  trainingMode: "Training mode",
+  timeline: "Timeline",
+  hearAbout: "How they found us",
+  interest: "Interest",
+  interestLabel: "Interest",
+  reason: "Reason",
+  reasonLabel: "Reason for contact",
+  courseTitle: "Course",
+  course: "Course",
+  blogTitle: "Blog post",
+  categoryLabel: "Category",
+  resourceTitle: "Resource",
+  variant: "Download type",
+  page: "Submitted on page",
+  mode: "Mode",
+  requirement: "Requirement",
+};
 
 function useIsClient() {
   return useSyncExternalStore(
@@ -28,24 +87,141 @@ function useIsClient() {
   );
 }
 
-function formatSource(source: string) {
-  return String(source).replaceAll("_", " ");
+function asPayload(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function str(payload: Record<string, unknown> | null, key: string) {
+  const v = payload?.[key];
+  return typeof v === "string" && v.trim() ? v.trim() : "";
+}
+
+function createdAfterForPreset(preset: DatePreset): string | undefined {
+  if (preset === "all") return undefined;
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+  const map: Record<Exclude<DatePreset, "all">, number> = {
+    day: day,
+    week: 7 * day,
+    month: 30 * day,
+    "3month": 90 * day,
+    "6month": 180 * day,
+    year: 365 * day,
+  };
+  return new Date(now - map[preset]).toISOString();
+}
+
+function formatSource(source: string, payloadJson?: unknown) {
+  const payload = asPayload(payloadJson);
+
+  if (source === "BLOG_QUERY") {
+    const display = str(payload, "displaySource") || str(payload, "originLabel");
+    return display || "General enquiry";
+  }
+
+  if (source === "COURSE_INQUIRY") {
+    return str(payload, "displaySource") || "Course inquiry";
+  }
+
+  if (source === "INTERVIEW_ADVISOR") {
+    const display = str(payload, "displaySource");
+    if (display) return display;
+    return str(payload, "origin") === "practice-exam" ? "Practice exam enquiry" : "Interview advisor";
+  }
+
+  if (source === "WEBINAR_REGISTRATION") {
+    const title = str(payload, "webinarTitle") || str(payload, "title");
+    return title ? `Webinar · ${title}` : "Webinar registration";
+  }
+
+  if (source === "MEETUP_REGISTRATION") {
+    const title = str(payload, "meetupTitle") || str(payload, "title");
+    return title ? `Meetup · ${title}` : "Meetup registration";
+  }
+
+  if (source === "BROCHURE_DOWNLOAD") {
+    const variant = str(payload, "variant");
+    const course =
+      str(payload, "courseTitle") || str(payload, "course") || str(payload, "resourceTitle");
+    if (variant === "curriculum") return course ? `Curriculum · ${course}` : "Curriculum download";
+    if (variant === "brochure") return course ? `Brochure · ${course}` : "Brochure download";
+    if (variant === "ebook") {
+      const title = str(payload, "resourceTitle") || str(payload, "ebookTitle");
+      return title ? `Ebook · ${title}` : "Ebook download";
+    }
+  }
+
+  const known = SOURCES.find((s) => s.value === source);
+  return known?.label || String(source).replaceAll("_", " ");
 }
 
 function formatValue(value: unknown): string {
   if (value == null || value === "") return "—";
   if (typeof value === "boolean") return value ? "Yes" : "No";
-  if (typeof value === "object") return JSON.stringify(value, null, 2);
+  if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }
 
-function DetailRow({ label, value, mono = false }: { label: string; value: ReactNode; mono?: boolean }) {
+function humanPayloadLabel(key: string) {
+  return PAYLOAD_LABELS[key] || key.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()).replaceAll("_", " ");
+}
+
+function DetailRow({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-1 border-b border-slate-100 py-3 sm:grid-cols-[140px_1fr] sm:gap-4">
+    <div className="grid grid-cols-1 gap-1 border-b border-slate-100 py-3 sm:grid-cols-[150px_1fr] sm:gap-4">
       <dt className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{label}</dt>
-      <dd className={`text-sm text-slate-900 break-words whitespace-pre-wrap ${mono ? "font-mono text-xs" : ""}`}>{value}</dd>
+      <dd className="text-sm text-slate-900 wrap-break-word whitespace-pre-wrap">{value}</dd>
     </div>
   );
+}
+
+function leadExportRows(leads: AdminLead[]) {
+  return leads.map((lead) => {
+    const payload = asPayload(lead.payloadJson);
+    return {
+      Name: lead.name || "",
+      Email: lead.email || "",
+      Phone: lead.phone || "",
+      Source: formatSource(String(lead.source), lead.payloadJson),
+      Message: lead.message || "",
+      Status: lead.handledAt ? "Handled" : "Unhandled",
+      Received: new Date(lead.createdAt).toLocaleString(),
+      "Handled at": lead.handledAt ? new Date(lead.handledAt).toLocaleString() : "",
+      Company: str(payload, "company"),
+      "Job title": str(payload, "jobTitle"),
+      Course: str(payload, "courseTitle") || str(payload, "course") || str(payload, "resourceTitle"),
+      "Blog post": str(payload, "blogTitle"),
+      Category: str(payload, "categoryLabel"),
+      Reason: str(payload, "reasonLabel") || str(payload, "reason"),
+      Interest: str(payload, "interestLabel") || str(payload, "interest"),
+      Page: str(payload, "page"),
+      "Download type": str(payload, "variant"),
+    };
+  });
+}
+
+function downloadCsv(filename: string, rows: Record<string, string>[]) {
+  if (rows.length === 0) return;
+  const headers = Object.keys(rows[0]!);
+  const escape = (v: string) => {
+    const s = String(v ?? "");
+    if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  };
+  const body = [
+    headers.map(escape).join(","),
+    ...rows.map((row) => headers.map((h) => escape(row[h] ?? "")).join(",")),
+  ].join("\r\n");
+  // BOM so Excel opens UTF-8 correctly
+  const blob = new Blob(["\uFEFF" + body], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 function LeadDetailModal({
@@ -68,34 +244,41 @@ function LeadDetailModal({
   const isClient = useIsClient();
   if (!isClient) return null;
 
-  const payload =
-    lead?.payloadJson && typeof lead.payloadJson === "object" && !Array.isArray(lead.payloadJson)
-      ? (lead.payloadJson as Record<string, unknown>)
-      : null;
+  const payload = asPayload(lead?.payloadJson);
+  const extraEntries = payload
+    ? Object.entries(payload).filter(([key, value]) => {
+        if (HIDDEN_PAYLOAD_KEYS.has(key)) return false;
+        if (value == null || value === "") return false;
+        // Skip duplicates already shown in core fields
+        if (["courseTitle", "blogTitle", "displaySource", "reasonLabel"].includes(key)) return false;
+        return true;
+      })
+    : [];
 
   return createPortal(
-    <div className="fixed inset-0 z-[150] flex items-end justify-center p-0 sm:items-center sm:p-4" role="presentation">
+    <div className="fixed inset-0 z-150 flex items-end justify-center p-0 sm:items-center sm:p-4" role="presentation">
       <button type="button" aria-label="Close" className="absolute inset-0 cursor-pointer bg-slate-900/50" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="lead-detail-title"
-        className="relative z-10 flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-2xl"
+        className="relative z-10 flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:rounded-2xl"
       >
         <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4">
-          <div>
-            <h2 id="lead-detail-title" className="font-heading text-lg font-bold text-slate-900">
-              Lead details
+          <div className="min-w-0">
+            <p className="text-xs font-semibold tracking-wide text-primary-700 uppercase">Enquiry details</p>
+            <h2 id="lead-detail-title" className="mt-0.5 truncate font-heading text-lg font-bold text-slate-900">
+              {lead?.name || "Lead"}
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
-              {lead ? formatSource(String(lead.source)) : "Loading…"}
+              {lead ? formatSource(String(lead.source), lead.payloadJson) : "Loading…"}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
           >
             <X className="size-4" />
           </button>
@@ -105,46 +288,69 @@ function LeadDetailModal({
           {loading || !lead ? (
             <p className="py-10 text-center text-sm text-slate-500">Loading lead…</p>
           ) : (
-            <dl>
-              <DetailRow label="Name" value={formatValue(lead.name)} />
-              <DetailRow label="Email" value={lead.email ? <a href={`mailto:${lead.email}`} className="text-primary-700 hover:underline">{lead.email}</a> : "—"} />
-              <DetailRow label="Phone" value={lead.phone ? <a href={`tel:${lead.phone}`} className="text-primary-700 hover:underline">{lead.phone}</a> : "—"} />
-              <DetailRow label="Source" value={formatSource(String(lead.source))} />
-              <DetailRow label="Message" value={formatValue(lead.message)} />
-              <DetailRow
-                label="Status"
-                value={
-                  <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${lead.handledAt ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>
-                    {lead.handledAt ? `Handled · ${new Date(lead.handledAt).toLocaleString()}` : "Unhandled"}
-                  </span>
-                }
-              />
-              <DetailRow label="Received" value={new Date(lead.createdAt).toLocaleString()} />
-              <DetailRow label="Updated" value={lead.updatedAt ? new Date(String(lead.updatedAt)).toLocaleString() : "—"} />
-              <DetailRow label="Lead ID" value={lead.id} mono />
-              <DetailRow label="Related type" value={formatValue(lead.relatedEntityType)} />
-              <DetailRow label="Related ID" value={formatValue(lead.relatedEntityId)} mono />
+            <>
+              <section className="rounded-xl bg-slate-50 px-4 py-3">
+                <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Contact</p>
+                <p className="mt-1 font-semibold text-slate-900">{lead.name || "—"}</p>
+                <div className="mt-1 flex flex-col gap-0.5 text-sm text-slate-600">
+                  {lead.email ? (
+                    <a href={`mailto:${lead.email}`} className="text-primary-700 hover:underline">
+                      {lead.email}
+                    </a>
+                  ) : (
+                    <span>No email</span>
+                  )}
+                  {lead.phone ? (
+                    <a href={`tel:${lead.phone}`} className="hover:underline">
+                      {lead.phone}
+                    </a>
+                  ) : null}
+                </div>
+              </section>
 
-              {payload ? (
-                <>
-                  <div className="pt-4 pb-1">
-                    <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Form payload</p>
-                  </div>
-                  {Object.entries(payload).map(([key, value]) => (
-                    <DetailRow
-                      key={key}
-                      label={key}
-                      value={typeof value === "object" ? formatValue(value) : formatValue(value)}
-                      mono={typeof value === "object"}
-                    />
-                  ))}
-                </>
-              ) : null}
+              <dl className="mt-2">
+                <DetailRow label="Source" value={formatSource(String(lead.source), lead.payloadJson)} />
+                {str(payload, "courseTitle") || str(payload, "course") ? (
+                  <DetailRow label="Course" value={str(payload, "courseTitle") || str(payload, "course")} />
+                ) : null}
+                {str(payload, "blogTitle") ? <DetailRow label="Blog post" value={str(payload, "blogTitle")} /> : null}
+                {str(payload, "categoryLabel") ? <DetailRow label="Category" value={str(payload, "categoryLabel")} /> : null}
+                {str(payload, "company") ? <DetailRow label="Company" value={str(payload, "company")} /> : null}
+                {str(payload, "jobTitle") ? <DetailRow label="Job title" value={str(payload, "jobTitle")} /> : null}
+                {str(payload, "reasonLabel") || str(payload, "reason") ? (
+                  <DetailRow label="Reason" value={str(payload, "reasonLabel") || str(payload, "reason")} />
+                ) : null}
+                {str(payload, "interestLabel") || str(payload, "interest") ? (
+                  <DetailRow label="Interest" value={str(payload, "interestLabel") || str(payload, "interest")} />
+                ) : null}
+                <DetailRow label="Message" value={lead.message?.trim() || "—"} />
+                <DetailRow
+                  label="Status"
+                  value={
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        lead.handledAt ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"
+                      }`}
+                    >
+                      {lead.handledAt ? `Handled · ${new Date(lead.handledAt).toLocaleString()}` : "Unhandled"}
+                    </span>
+                  }
+                />
+                <DetailRow label="Received" value={new Date(lead.createdAt).toLocaleString()} />
+                {str(payload, "page") ? <DetailRow label="Page" value={str(payload, "page")} /> : null}
 
-              {lead.payloadJson != null && !payload ? (
-                <DetailRow label="Raw payload" value={formatValue(lead.payloadJson)} mono />
-              ) : null}
-            </dl>
+                {extraEntries.length > 0 ? (
+                  <>
+                    <div className="pt-4 pb-1">
+                      <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">More details</p>
+                    </div>
+                    {extraEntries.map(([key, value]) => (
+                      <DetailRow key={key} label={humanPayloadLabel(key)} value={formatValue(value)} />
+                    ))}
+                  </>
+                ) : null}
+              </dl>
+            </>
           )}
         </div>
 
@@ -184,13 +390,27 @@ export default function AdminLeadsPage() {
   const [loading, setLoading] = useState(true);
   const [source, setSource] = useState("");
   const [handled, setHandled] = useState<"all" | "true" | "false">("all");
+  const [datePreset, setDatePreset] = useState<DatePreset>("all");
   const [actingId, setActingId] = useState<string | null>(null);
+  const [bulkActing, setBulkActing] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   const [viewOpen, setViewOpen] = useState(false);
   const [viewLoading, setViewLoading] = useState(false);
   const [selected, setSelected] = useState<AdminLead | null>(null);
 
   const pageSize = 20;
+  const createdAfter = useMemo(() => createdAfterForPreset(datePreset), [datePreset]);
+
+  const listParams = useMemo(
+    () => ({
+      source: source || undefined,
+      handled: handled === "all" ? undefined : handled === "true",
+      createdAfter,
+    }),
+    [source, handled, createdAfter],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -200,12 +420,12 @@ export default function AdminLeadsPage() {
         const res = await adminLeads.list({
           page,
           pageSize,
-          source: source || undefined,
-          handled: handled === "all" ? undefined : handled === "true",
+          ...listParams,
         });
         if (cancelled) return;
         setItems(res.items);
         setTotal(res.total);
+        setSelectedIds(new Set());
       } catch (err) {
         if (!cancelled) toast.error(errorMessage(err, "Could not load leads."));
       } finally {
@@ -217,7 +437,70 @@ export default function AdminLeadsPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, source, handled]);
+  }, [page, listParams]);
+
+  const allPageSelected = items.length > 0 && items.every((l) => selectedIds.has(l.id));
+  const someSelected = selectedIds.size > 0;
+
+  function toggleSelectAll() {
+    if (allPageSelected) {
+      setSelectedIds(new Set());
+      return;
+    }
+    setSelectedIds(new Set(items.map((l) => l.id)));
+  }
+
+  function toggleOne(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  async function fetchFilteredLeads() {
+    const pageSizeExport = 5000;
+    const first = await adminLeads.list({ page: 1, pageSize: pageSizeExport, ...listParams });
+    if (first.total <= first.items.length) return first.items;
+    const pages = Math.ceil(first.total / pageSizeExport);
+    const rest: AdminLead[] = [...first.items];
+    for (let p = 2; p <= pages; p++) {
+      const res = await adminLeads.list({ page: p, pageSize: pageSizeExport, ...listParams });
+      rest.push(...res.items);
+    }
+    return rest;
+  }
+
+  async function exportLeads(scope: "filtered" | "selected") {
+    setExporting(true);
+    try {
+      let leads: AdminLead[] = [];
+      if (scope === "selected") {
+        if (selectedIds.size === 0) {
+          toast.error("Select at least one lead to export.");
+          return;
+        }
+        leads = items.filter((l) => selectedIds.has(l.id));
+        // If selection spans only current page, that's fine; also try to include any selected
+        // that might not be on this page (none in our UX).
+      } else {
+        leads = await fetchFilteredLeads();
+      }
+      if (leads.length === 0) {
+        toast.error("No leads to export for this filter.");
+        return;
+      }
+      const stamp = new Date().toISOString().slice(0, 10);
+      const label = scope === "selected" ? "selected" : datePreset === "all" ? "all" : datePreset;
+      downloadCsv(`empiriclab-leads-${label}-${stamp}.csv`, leadExportRows(leads));
+      toast.success(`Exported ${leads.length} lead${leads.length === 1 ? "" : "s"} (opens in Excel).`);
+    } catch (err) {
+      toast.error(errorMessage(err, "Export failed."));
+    } finally {
+      setExporting(false);
+    }
+  }
 
   async function openLead(lead: AdminLead) {
     setViewOpen(true);
@@ -254,6 +537,11 @@ export default function AdminLeadsPage() {
         await adminLeads.remove(lead.id);
         setItems((prev) => prev.filter((l) => l.id !== lead.id));
         setTotal((t) => Math.max(0, t - 1));
+        setSelectedIds((prev) => {
+          const next = new Set(prev);
+          next.delete(lead.id);
+          return next;
+        });
         setViewOpen(false);
         setSelected(null);
         toast.success("Lead deleted.");
@@ -265,23 +553,81 @@ export default function AdminLeadsPage() {
     });
   }
 
+  async function bulkMark(handledNext: boolean) {
+    const ids = [...selectedIds];
+    if (ids.length === 0) return;
+    setBulkActing(true);
+    try {
+      await Promise.all(
+        ids.map(async (id) => {
+          const lead = items.find((l) => l.id === id);
+          if (!lead) return;
+          if (handledNext && !lead.handledAt) await adminLeads.markHandled(id);
+          if (!handledNext && lead.handledAt) await adminLeads.markUnhandled(id);
+        }),
+      );
+      setItems((prev) =>
+        prev.map((l) => {
+          if (!selectedIds.has(l.id)) return l;
+          if (handledNext) return { ...l, handledAt: l.handledAt || new Date().toISOString() };
+          return { ...l, handledAt: null };
+        }),
+      );
+      toast.success(handledNext ? `Marked ${ids.length} as handled.` : `Reopened ${ids.length} lead(s).`);
+      setSelectedIds(new Set());
+    } catch (err) {
+      toast.error(errorMessage(err, "Bulk update failed."));
+    } finally {
+      setBulkActing(false);
+    }
+  }
+
+  function confirmBulkDelete() {
+    const ids = [...selectedIds];
+    if (ids.length === 0) return;
+    confirmDialog.ask(async () => {
+      setBulkActing(true);
+      try {
+        await Promise.all(ids.map((id) => adminLeads.remove(id)));
+        setItems((prev) => prev.filter((l) => !selectedIds.has(l.id)));
+        setTotal((t) => Math.max(0, t - ids.length));
+        setSelectedIds(new Set());
+        toast.success(`Deleted ${ids.length} lead${ids.length === 1 ? "" : "s"}.`);
+      } catch (err) {
+        toast.error(errorMessage(err, "Bulk delete failed."));
+      } finally {
+        setBulkActing(false);
+      }
+    });
+  }
+
   return (
     <div>
-      <PageHeader title="Leads" description="Every submission from contact and lead-capture forms across the site." />
+      <PageHeader
+        title="Leads"
+        description="Enquiries from every form on the site — filter, select, and export."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="secondary" loading={exporting} onClick={() => exportLeads("filtered")}>
+              <Download className="size-3.5" /> Export CSV
+            </Button>
+          </div>
+        }
+      />
 
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Select
           value={source}
           onChange={(e) => {
             setSource(e.target.value);
             setPage(1);
           }}
-          className="w-auto"
+          className="w-full"
         >
           <option value="">All sources</option>
           {SOURCES.map((s) => (
-            <option key={s} value={s}>
-              {formatSource(s)}
+            <option key={s.value} value={s.value}>
+              {s.label}
             </option>
           ))}
         </Select>
@@ -291,20 +637,75 @@ export default function AdminLeadsPage() {
             setHandled(e.target.value as "all" | "true" | "false");
             setPage(1);
           }}
-          className="w-auto"
+          className="w-full"
         >
           <option value="all">All statuses</option>
           <option value="false">Unhandled</option>
           <option value="true">Handled</option>
         </Select>
+        <Select
+          value={datePreset}
+          onChange={(e) => {
+            setDatePreset(e.target.value as DatePreset);
+            setPage(1);
+          }}
+          className="w-full"
+        >
+          {DATE_PRESETS.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </Select>
       </div>
+
+      {someSelected ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-primary-200 bg-primary-50/60 px-3 py-2.5">
+          <span className="text-sm font-semibold text-slate-800">
+            {selectedIds.size} selected
+          </span>
+          <button
+            type="button"
+            className="cursor-pointer text-xs font-semibold text-primary-700 hover:underline"
+            onClick={() => setSelectedIds(new Set())}
+          >
+            Deselect all
+          </button>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Button variant="secondary" loading={exporting} onClick={() => exportLeads("selected")}>
+              <Download className="size-3.5" /> Export selected
+            </Button>
+            {canManage ? (
+              <>
+                <Button variant="secondary" loading={bulkActing} onClick={() => bulkMark(true)}>
+                  <CheckCircle2 className="size-3.5" /> Mark handled
+                </Button>
+                <Button variant="ghost" loading={bulkActing} onClick={() => bulkMark(false)}>
+                  <RotateCcw className="size-3.5" /> Reopen
+                </Button>
+                <Button variant="danger" loading={bulkActing} onClick={confirmBulkDelete}>
+                  <Trash2 className="size-3.5" /> Delete
+                </Button>
+              </>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       <Table>
         <Thead>
           <tr>
+            <Th className="w-10">
+              <input
+                type="checkbox"
+                checked={allPageSelected}
+                onChange={toggleSelectAll}
+                aria-label="Select all on this page"
+                className="size-4 cursor-pointer rounded border-slate-300"
+              />
+            </Th>
             <Th>Name / Contact</Th>
             <Th>Source</Th>
-            <Th>Message</Th>
             <Th>Received</Th>
             <Th>Status</Th>
             <Th className="text-right">Actions</Th>
@@ -323,14 +724,32 @@ export default function AdminLeadsPage() {
             items.map((lead) => (
               <Tr key={lead.id}>
                 <Td>
-                  <p className="font-semibold text-slate-900">{lead.name || "—"}</p>
-                  <p className="text-xs text-slate-500">{lead.email || lead.phone || ""}</p>
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(lead.id)}
+                    onChange={() => toggleOne(lead.id)}
+                    aria-label={`Select ${lead.name || lead.email || "lead"}`}
+                    className="size-4 cursor-pointer rounded border-slate-300"
+                  />
                 </Td>
-                <Td className="text-xs font-medium text-slate-600">{formatSource(String(lead.source))}</Td>
-                <Td className="max-w-xs truncate text-slate-600">{lead.message || "—"}</Td>
-                <Td className="whitespace-nowrap text-xs text-slate-500">{new Date(lead.createdAt).toLocaleString()}</Td>
                 <Td>
-                  <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${lead.handledAt ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"}`}>
+                  <p className="font-semibold text-slate-900">{lead.name || "—"}</p>
+                  <p className="truncate text-xs text-slate-500">{lead.email || lead.phone || ""}</p>
+                </Td>
+                <Td>
+                  <p className="line-clamp-2 max-w-55 text-xs font-medium text-slate-600 sm:max-w-70">
+                    {formatSource(String(lead.source), lead.payloadJson)}
+                  </p>
+                </Td>
+                <Td className="whitespace-nowrap text-xs text-slate-500">
+                  {new Date(lead.createdAt).toLocaleString()}
+                </Td>
+                <Td>
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      lead.handledAt ? "bg-green-100 text-green-700" : "bg-amber-100 text-amber-700"
+                    }`}
+                  >
                     {lead.handledAt ? "Handled" : "Unhandled"}
                   </span>
                 </Td>
@@ -340,28 +759,17 @@ export default function AdminLeadsPage() {
                       <Eye className="size-3.5" /> View
                     </Button>
                     {canManage ? (
-                      <>
-                        <Button variant="ghost" loading={actingId === lead.id} onClick={() => toggleHandled(lead)}>
-                          {lead.handledAt ? (
-                            <>
-                              <RotateCcw className="size-3.5" /> Reopen
-                            </>
-                          ) : (
-                            <>
-                              <CheckCircle2 className="size-3.5" /> Handled
-                            </>
-                          )}
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          className="text-red-600 hover:bg-red-50 hover:text-red-700"
-                          loading={actingId === lead.id}
-                          onClick={() => confirmDelete(lead)}
-                          aria-label="Delete lead"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      </>
+                      <Button variant="ghost" loading={actingId === lead.id} onClick={() => toggleHandled(lead)}>
+                        {lead.handledAt ? (
+                          <>
+                            <RotateCcw className="size-3.5" /> Reopen
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 className="size-3.5" /> Handled
+                          </>
+                        )}
+                      </Button>
                     ) : null}
                   </div>
                 </Td>
@@ -394,9 +802,9 @@ export default function AdminLeadsPage() {
 
       <ConfirmDialog
         open={confirmDialog.open}
-        title="Delete this lead?"
-        description="This removes the lead from the admin list. This action is for Super Admins only and cannot be undone from the UI."
-        confirmLabel="Delete lead"
+        title="Delete lead(s)?"
+        description="This removes the lead from the admin list. Super Admins only — cannot be undone from the UI."
+        confirmLabel="Delete"
         destructive
         loading={confirmDialog.loading}
         onConfirm={confirmDialog.confirm}

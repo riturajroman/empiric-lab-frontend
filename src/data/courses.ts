@@ -281,6 +281,8 @@ export async function getCourseHeroData(
     primaryCta: hero?.primaryCta ?? { label: "View Upcoming Dates", href: "#upcoming-dates" },
     secondaryCta: hero?.secondaryCta ?? { label: "Download Course Brochure", href: "#brochure" },
     highlights: content.heroBullets,
+    courseId: bundle?.courseId,
+    brochurePdfs: bundle?.brochurePdfs ?? [],
     pricingCard: {
       image: hero?.pricingCard.image ?? "/images/course-detail/hero.jpg",
       imageAlt:
@@ -342,6 +344,8 @@ export async function getCourseHighlightsData(
     badge: content.highlightBadge,
     heading: content.highlightHeading || "Course Highlights",
     courseTitle: content.title,
+    courseId: bundle?.courseId,
+    curriculumPdfs: bundle?.curriculumPdfs ?? [],
     items: content.highlightItems,
     glance: {
       title: content.glanceTitle,
@@ -398,6 +402,8 @@ export async function getCourseBodyData(
       title: content.curriculumTitle,
       downloadLabel: content.curriculumDownloadLabel || "Download Curriculum",
       courseTitle: content.title,
+      courseId: bundle?.courseId,
+      curriculumPdfs: bundle?.curriculumPdfs ?? [],
       modules: content.modules,
     },
     aboutCertification: {
@@ -430,6 +436,10 @@ export async function getCourseBodyData(
     },
     inquiryForm: SHARED_INQUIRY,
     batchSummary: buildCourseBatchSummary(canonicalSlug, offer),
+    courseId: bundle?.courseId,
+    courseTitle: content.title,
+    categorySlug: category || undefined,
+    curriculumPdfs: bundle?.curriculumPdfs ?? [],
   };
 }
 

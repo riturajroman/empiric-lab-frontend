@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AdminAuthProvider } from "@/contexts/AdminAuthContext";
-import { ToastProvider } from "@/components/admin/Toast";
 import { AdminAuthGate } from "@/components/admin/AdminAuthGate";
 
 // Net-new surface (Section 9 of the plan) — not bound by "zero pixel change".
@@ -13,9 +12,7 @@ export const metadata: Metadata = {
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
     <AdminAuthProvider>
-      <ToastProvider>
-        <AdminAuthGate>{children}</AdminAuthGate>
-      </ToastProvider>
+      <AdminAuthGate>{children}</AdminAuthGate>
     </AdminAuthProvider>
   );
 }

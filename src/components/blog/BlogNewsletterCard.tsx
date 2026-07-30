@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
+import { useToast } from "@/components/admin/Toast";
 import type { BlogNewsletter } from "@/types/blog";
 
 export default function BlogNewsletterCard({ data }: { data: BlogNewsletter }) {
+  const toast = useToast();
   const [email, setEmail] = useState("");
   const pathname = usePathname();
   const turnstile = useTurnstile();
@@ -29,10 +31,13 @@ export default function BlogNewsletterCard({ data }: { data: BlogNewsletter }) {
       });
       setStatus("success");
       setStatusMessage("You're subscribed!");
+      toast.success("You're subscribed!");
       setEmail("");
     } catch (err) {
       setStatus("error");
-      setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+      const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
+      setStatusMessage(msg);
+      toast.error(msg);
     } finally {
       turnstile.reset();
     }

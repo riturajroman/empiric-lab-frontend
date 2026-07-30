@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import DownloadLeadModal from "@/components/shared/DownloadLeadModal";
 import EbookCard from "@/components/reference-books/EbookCard";
 import InterviewCategorySidebar from "@/components/interview-questions/InterviewCategorySidebar";
-import type { ReferenceBooksListingData } from "@/types/reference-books";
+import type { EbookCard as EbookCardType, ReferenceBooksListingData } from "@/types/reference-books";
 
 export default function ReferenceBooksExplorer({
   data,
@@ -12,16 +12,12 @@ export default function ReferenceBooksExplorer({
   data: ReferenceBooksListingData;
 }) {
   const [activeCategory, setActiveCategory] = useState("all");
-  const [downloadTitle, setDownloadTitle] = useState<string | null>(null);
-  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
+  const [activeBook, setActiveBook] = useState<EbookCardType | null>(null);
 
   const filtered = useMemo(() => {
     if (activeCategory === "all") return data.cards;
     return data.cards.filter((card) => card.categoryId === activeCategory);
   }, [activeCategory, data.cards]);
-
-  const activeLabel =
-    data.categories.find((c) => c.id === activeCategory)?.label ?? "All Categories";
 
   return (
     <section
@@ -50,41 +46,16 @@ export default function ReferenceBooksExplorer({
             />
           </div>
 
-          <div className="min-w-0">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-              <div>
-                <p className="text-sm font-semibold tracking-wide text-primary-700 uppercase">
-                  {data.explorer.gridLabel}
-                </p>
-                <h3 className="mt-1 font-heading text-xl font-bold tracking-tight text-[#0B1B33] sm:text-2xl">
-                  {activeLabel}
-                </h3>
-              </div>
-              <p className="text-sm text-[#64748B]">
-                {filtered.length} {filtered.length === 1 ? "ebook" : "ebooks"}
-              </p>
-            </div>
-
+          <div>
             {filtered.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#D7E4F4] bg-white px-6 py-14 text-center">
-                <p className="font-heading text-lg font-bold text-[#0B1B33]">
-                  No ebooks yet
-                </p>
-                <p className="mt-2 text-sm text-[#64748B]">
-                  Try another category, or check back soon.
-                </p>
+              <div className="rounded-2xl border border-dashed border-[#D7E4F4] bg-white px-6 py-16 text-center">
+                <p className="font-heading text-lg font-bold text-[#0B1B33]">No ebooks yet</p>
+                <p className="mt-2 text-sm text-[#64748B]">Try another category, or check back soon.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
                 {filtered.map((card) => (
-                  <EbookCard
-                    key={card.id}
-                    card={card}
-                    onDownload={() => {
-                      setDownloadTitle(card.title);
-                      setDownloadUrl(card.fileUrl ?? null);
-                    }}
-                  />
+                  <EbookCard key={card.id} card={card} onDownload={() => setActiveBook(card)} />
                 ))}
               </div>
             )}
@@ -93,14 +64,13 @@ export default function ReferenceBooksExplorer({
       </div>
 
       <DownloadLeadModal
-        open={Boolean(downloadTitle)}
-        onClose={() => {
-          setDownloadTitle(null);
-          setDownloadUrl(null);
-        }}
+        open={Boolean(activeBook)}
+        onClose={() => setActiveBook(null)}
         variant="ebook"
-        resourceTitle={downloadTitle ?? undefined}
-        downloadUrl={downloadUrl}
+        resourceTitle={activeBook?.title}
+        bookId={activeBook?.id}
+        pdfs={activeBook?.ebookPdfs ?? []}
+        downloadUrl={activeBook?.fileUrl ?? activeBook?.ebookPdfs?.[0]?.url ?? null}
       />
     </section>
   );
