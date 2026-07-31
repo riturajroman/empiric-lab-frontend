@@ -9,9 +9,11 @@ import {
   Star,
   TrendingUp,
 } from "lucide-react";
+import AuthModal from "@/components/auth/AuthModal";
 import InterviewAdvisorSidebar from "@/components/interview-questions/InterviewAdvisorSidebar";
 import PracticeTestRunner from "@/components/practice-exams/PracticeTestRunner";
 import CmsRichHtml from "@/components/ui/CmsRichHtml";
+import { useOptionalSiteAuth } from "@/contexts/SiteAuthContext";
 import type {
   PracticeExamDetail,
   PracticeTestSeries,
@@ -22,8 +24,20 @@ export default function PracticeExamDetailBody({
 }: {
   data: PracticeExamDetail;
 }) {
+  const siteAuth = useOptionalSiteAuth();
   const [activeSeries, setActiveSeries] = useState<PracticeTestSeries | null>(null);
+  const [pendingSeries, setPendingSeries] = useState<PracticeTestSeries | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<string | null>(data.faqs[0]?.id ?? null);
+
+  function handleStartTest(series: PracticeTestSeries) {
+    if (siteAuth?.user) {
+      setActiveSeries(series);
+      return;
+    }
+    setPendingSeries(series);
+    setAuthOpen(true);
+  }
 
   return (
     <section className="bg-[#F8F9FB] py-10 sm:py-12 lg:py-14">
@@ -101,7 +115,7 @@ export default function PracticeExamDetailBody({
 
                       <button
                         type="button"
-                        onClick={() => setActiveSeries(series)}
+                        onClick={() => handleStartTest(series)}
                         className="inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-secondary-700 px-6 text-sm font-bold text-white shadow-[0_8px_20px_rgba(234,78,26,0.28)] transition hover:brightness-105 sm:h-12 sm:px-7"
                       >
                         Start Test
@@ -173,7 +187,6 @@ export default function PracticeExamDetailBody({
           </div>
 
           <InterviewAdvisorSidebar
-            coupon={data.coupon}
             context={{
               origin: "practice-exam",
               resourceTitle: data.title,
@@ -190,6 +203,19 @@ export default function PracticeExamDetailBody({
           onClose={() => setActiveSeries(null)}
         />
       ) : null}
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => {
+          setAuthOpen(false);
+          setPendingSeries(null);
+        }}
+        onSuccess={(user) => {
+          siteAuth?.setUser(user);
+          if (pendingSeries) setActiveSeries(pendingSeries);
+          setPendingSeries(null);
+        }}
+      />
     </section>
   );
 }

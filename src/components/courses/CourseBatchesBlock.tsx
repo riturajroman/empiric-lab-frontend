@@ -1,27 +1,73 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { Clock, Minus, Monitor, Plus, Sun, User } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ChevronDown, Clock, Minus, Monitor, Plus, Sun, User } from "lucide-react";
 import type { CourseBatchesData } from "@/types/courses";
 import DownloadCurriculumButton from "@/components/shared/DownloadCurriculumButton";
+import AuthModal from "@/components/auth/AuthModal";
+import { useOptionalSiteAuth } from "@/contexts/SiteAuthContext";
+import { saveCheckoutCart } from "@/lib/checkout-cart";
 import { ORANGE_GRADIENT, SECTION_LABEL_NEUTRAL } from "./courseBodyStyles";
+
+const INITIAL_VISIBLE = 3;
 
 type CourseBatchesBlockProps = {
   data: CourseBatchesData;
   courseTitle: string;
   courseId?: string;
+  courseSlug?: string;
+  categorySlug?: string;
   pdfs?: import("@/types/courses").CoursePdfFile[];
 };
 
-export default function CourseBatchesBlock({ data, courseTitle, courseId, pdfs = [] }: CourseBatchesBlockProps) {
+export default function CourseBatchesBlock({
+  data,
+  courseTitle,
+  courseId,
+  courseSlug = "",
+  categorySlug = "",
+  pdfs = [],
+}: CourseBatchesBlockProps) {
+  const router = useRouter();
+  const siteAuth = useOptionalSiteAuth();
   const [selectedId, setSelectedId] = useState(data.batches[0]?.id ?? "");
+  const [expanded, setExpanded] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>(() =>
     Object.fromEntries(data.batches.map((batch) => [batch.id, 1])),
   );
 
+  const visibleBatches = useMemo(() => {
+    if (expanded || data.batches.length <= INITIAL_VISIBLE) return data.batches;
+    return data.batches.slice(0, INITIAL_VISIBLE);
+  }, [data.batches, expanded]);
+
+  const hasMore = data.batches.length > INITIAL_VISIBLE;
+
   function setQuantity(batchId: string, value: number) {
     setQuantities((prev) => ({ ...prev, [batchId]: Math.max(1, value) }));
+  }
+
+  function enroll(batchId: string) {
+    const batch = data.batches.find((b) => b.id === batchId);
+    if (!batch || !courseId) return;
+    saveCheckoutCart({
+      courseId,
+      courseSlug,
+      categorySlug,
+      batchId: batch.id,
+      quantity: quantities[batch.id] ?? 1,
+      unitPrice: batch.price,
+      originalPrice: batch.originalPrice,
+      title: courseTitle,
+      batchLabel: batch.dateRange,
+    });
+    if (!siteAuth?.user) {
+      setAuthOpen(true);
+      return;
+    }
+    router.push("/checkout");
   }
 
   return (
@@ -32,7 +78,7 @@ export default function CourseBatchesBlock({ data, courseTitle, courseId, pdfs =
       </h2>
 
       <div className="mt-6 flex flex-col gap-5">
-        {data.batches.map((batch) => {
+        {visibleBatches.map((batch) => {
           const isSelected = selectedId === batch.id;
           const quantity = quantities[batch.id] ?? 1;
 
@@ -124,19 +170,46 @@ export default function CourseBatchesBlock({ data, courseTitle, courseId, pdfs =
                 </div>
 
                 <div className="shrink-0">
-                  <Link
-                    href={batch.enrollHref}
-                    onClick={(e) => e.stopPropagation()}
-                    className={`relative z-10 inline-flex w-full items-center justify-center rounded-xl px-6 py-3 text-sm font-bold sm:w-auto sm:min-w-36 sm:px-7 sm:py-3.5 sm:text-base ${ORANGE_GRADIENT}`}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      enroll(batch.id);
+                    }}
+                    className={`relative z-10 inline-flex w-full cursor-pointer items-center justify-center rounded-xl px-6 py-3 text-sm font-bold sm:w-auto sm:min-w-36 sm:px-7 sm:py-3.5 sm:text-base ${ORANGE_GRADIENT}`}
                   >
                     {batch.enrollLabel}
-                  </Link>
+                  </button>
                 </div>
               </div>
             </article>
           );
         })}
       </div>
+
+      {hasMore ? (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="mt-5 inline-flex cursor-pointer items-center gap-1.5 text-sm font-bold text-primary-700 transition hover:underline"
+        >
+          {expanded ? "View less" : `View more (${data.batches.length - INITIAL_VISIBLE} more)`}
+          <ChevronDown
+            className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`}
+            strokeWidth={2.4}
+          />
+        </button>
+      ) : null}
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSuccess={(user) => {
+          siteAuth?.setUser(user);
+          setAuthOpen(false);
+          router.push("/checkout");
+        }}
+      />
     </section>
   );
 }

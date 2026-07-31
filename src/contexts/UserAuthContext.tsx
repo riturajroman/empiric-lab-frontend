@@ -14,6 +14,7 @@ import {
   type AuthUser,
   clearAccessToken,
   getAccessToken,
+  getMe,
   logout as logoutRequest,
   refreshSession,
   requestOtp,
@@ -28,6 +29,7 @@ type UserAuthState = {
   requestOtp: (input: { name: string; email: string }) => Promise<void>;
   verifyOtp: (input: { email: string; code: string; name?: string }) => Promise<AuthUser>;
   logout: () => Promise<void>;
+  refreshProfile: () => Promise<AuthUser | null>;
 };
 
 const UserAuthContext = createContext<UserAuthState | null>(null);
@@ -76,6 +78,18 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const refreshProfile = useCallback(async () => {
+    const token = getAccessToken();
+    if (!token) return null;
+    try {
+      const me = await getMe(token);
+      setUser(me);
+      return me;
+    } catch {
+      return null;
+    }
+  }, []);
+
   const value = useMemo<UserAuthState>(
     () => ({
       user,
@@ -84,8 +98,9 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
       requestOtp: handleRequestOtp,
       verifyOtp: handleVerifyOtp,
       logout: handleLogout,
+      refreshProfile,
     }),
-    [user, loading, handleRequestOtp, handleVerifyOtp, handleLogout],
+    [user, loading, handleRequestOtp, handleVerifyOtp, handleLogout, refreshProfile],
   );
 
   return <UserAuthContext.Provider value={value}>{children}</UserAuthContext.Provider>;

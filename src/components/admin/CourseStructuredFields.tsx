@@ -1148,6 +1148,7 @@ export function OfferBatchesEditor({
   defaultPrice?: number;
   defaultOriginalPrice?: number;
 }) {
+  const todayIso = new Date().toISOString().slice(0, 10);
   const items: CourseBatchOffer[] = asRecordArray(value).map((v, i) => ({
     id: typeof v.id === "string" && v.id ? v.id : `batch-${i + 1}`,
     timingBadge: v.timingBadge === "Weekend" ? "Weekend" : "Weekday",
@@ -1156,6 +1157,7 @@ export function OfferBatchesEditor({
     modeLabel: typeof v.modeLabel === "string" ? v.modeLabel : "",
     batchTypeLabel: typeof v.batchTypeLabel === "string" ? v.batchTypeLabel : "",
     trainerName: typeof v.trainerName === "string" ? v.trainerName : "",
+    startDate: typeof v.startDate === "string" ? v.startDate : "",
     price:
       typeof v.price === "number" && Number.isFinite(v.price)
         ? v.price
@@ -1198,6 +1200,7 @@ export function OfferBatchesEditor({
                   modeLabel: "Online Classroom",
                   batchTypeLabel: "Weekday Batch",
                   trainerName: "",
+                  startDate: todayIso,
                   price: items[items.length - 1]?.price ?? defaultPrice,
                   originalPrice: items[items.length - 1]?.originalPrice ?? defaultOriginalPrice,
                   emiLabel: "",
@@ -1212,8 +1215,8 @@ export function OfferBatchesEditor({
         ) : null}
       </div>
       <p className="text-xs text-slate-500">
-        Fields match the public batch card. Discount % is calculated from prices. Leave EMI blank to
-        auto-generate from price (÷6).
+        Start date picks the public sidebar (nearest future). Discount % is from prices. Leave EMI
+        blank to auto-generate (÷6).
       </p>
       {items.length === 0 ? <p className="text-xs text-slate-400">No batches yet.</p> : null}
       {items.map((item, index) => (
@@ -1250,7 +1253,20 @@ export function OfferBatchesEditor({
                 <option value="Weekend">Weekend</option>
               </Select>
             </Field>
-            <Field label="Date range">
+            <Field label="Start date" hint="Used for sidebar nearest-batch sorting.">
+              <Input
+                type="date"
+                value={item.startDate || ""}
+                min={item.startDate && item.startDate < todayIso ? undefined : todayIso}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, startDate: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Date range (display)">
               <Input
                 value={item.dateRange}
                 disabled={disabled}

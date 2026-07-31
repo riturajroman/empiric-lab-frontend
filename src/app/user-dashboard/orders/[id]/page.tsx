@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { use } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
 import { userOrders, type DashboardOrder } from "@/lib/user-dashboard-api";
-import { Card, Spinner, EmptyState } from "@/components/admin/ui";
-import { errorMessage } from "@/components/admin/Toast";
+import { getAccessToken } from "@/lib/auth-client";
+import { Card, Spinner, EmptyState, Button } from "@/components/admin/ui";
+import { errorMessage, useToast } from "@/components/admin/Toast";
 
 const STATUS_STYLES: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-700",
@@ -17,9 +18,34 @@ const STATUS_STYLES: Record<string, string> = {
 
 export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const toast = useToast();
   const [order, setOrder] = useState<DashboardOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [downloading, setDownloading] = useState(false);
+
+  async function downloadInvoice() {
+    setDownloading(true);
+    try {
+      const token = getAccessToken();
+      const res = await fetch(userOrders.invoiceUrl(id), {
+        credentials: "include",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error("Could not download invoice.");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `invoice-${id.slice(0, 8)}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not download invoice."));
+    } finally {
+      setDownloading(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -67,26 +93,93 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             </span>
           </div>
 
-          <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
+          <dl className="mt-6 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-slate-500">Item Type</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">{order.itemType === "COURSE" ? "Course" : "Webinar"}</dd>
+              <dt className="text-slate-500">Course / item</dt>
+              <dd className="mt-0.5 font-semibold text-slate-900">
+                {order.courseTitle || (order.itemType === "COURSE" ? "Course" : "Webinar")}
+              </dd>
             </div>
+            {order.categoryName ? (
+              <div>
+                <dt className="text-slate-500">Category</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{order.categoryName}</dd>
+              </div>
+            ) : null}
+            {order.batchLabel ? (
+              <div>
+                <dt className="text-slate-500">Batch dates</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{order.batchLabel}</dd>
+              </div>
+            ) : null}
+            {order.timeRange ? (
+              <div>
+                <dt className="text-slate-500">Timings</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{order.timeRange}</dd>
+              </div>
+            ) : null}
+            {order.modeLabel ? (
+              <div>
+                <dt className="text-slate-500">Mode</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{order.modeLabel}</dd>
+              </div>
+            ) : null}
+            {order.batchTypeLabel ? (
+              <div>
+                <dt className="text-slate-500">Batch type</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{order.batchTypeLabel}</dd>
+              </div>
+            ) : null}
+            {order.trainerName ? (
+              <div>
+                <dt className="text-slate-500">Trainer</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{order.trainerName}</dd>
+              </div>
+            ) : null}
             <div>
-              <dt className="text-slate-500">Amount</dt>
+              <dt className="text-slate-500">Amount paid</dt>
               <dd className="mt-0.5 font-semibold text-slate-900">
                 ₹ {Number(order.amount).toLocaleString("en-IN")} {order.currency}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Payment Provider</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">{order.gatewayProvider ?? "—"}</dd>
+              <dt className="text-slate-500">Quantity</dt>
+              <dd className="mt-0.5 font-semibold text-slate-900">{order.quantity ?? 1}</dd>
+            </div>
+            {order.couponCode ? (
+              <div>
+                <dt className="text-slate-500">Coupon</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {order.couponCode}
+                  {order.discountAmount
+                    ? ` (−₹${Number(order.discountAmount).toLocaleString("en-IN")})`
+                    : ""}
+                </dd>
+              </div>
+            ) : null}
+            <div>
+              <dt className="text-slate-500">Payment ref</dt>
+              <dd className="mt-0.5 font-semibold text-slate-900">{order.gatewayRefId ?? "—"}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Placed On</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">{new Date(order.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</dd>
+              <dt className="text-slate-500">Placed on</dt>
+              <dd className="mt-0.5 font-semibold text-slate-900">
+                {new Date(order.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+              </dd>
             </div>
+            {order.invoiceNumber ? (
+              <div>
+                <dt className="text-slate-500">Invoice</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{order.invoiceNumber}</dd>
+              </div>
+            ) : null}
           </dl>
+
+          {order.status === "PAID" || order.status === "REFUNDED" ? (
+            <Button className="mt-6" loading={downloading} onClick={() => void downloadInvoice()}>
+              <Download className="size-4" /> Download invoice PDF
+            </Button>
+          ) : null}
 
           {order.status === "REFUNDED" ? (
             <p className="mt-6 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">

@@ -564,21 +564,52 @@ export type AdminOrder = {
   amount: number;
   currency: string;
   createdAt: string;
+  quantity?: number;
+  unitPrice?: number | null;
+  discountAmount?: number | null;
+  couponCode?: string | null;
+  batchId?: string | null;
+  invoiceNumber?: string | null;
+  gatewayProvider?: string | null;
+  gatewayRefId?: string | null;
+  courseTitle?: string | null;
+  categoryName?: string | null;
+  batchLabel?: string | null;
+  timeRange?: string | null;
+  modeLabel?: string | null;
+  batchTypeLabel?: string | null;
+  trainerName?: string | null;
+  startDate?: string | null;
+  user?: {
+    id: string;
+    email: string;
+    name?: string | null;
+    phone?: string | null;
+    company?: string | null;
+  } | null;
 } & Record<string, unknown>;
 
 export const adminOrders = {
-  list: (params?: { page?: number; pageSize?: number; status?: string }) =>
+  list: (params?: { page?: number; pageSize?: number; status?: string; createdAfter?: string }) =>
     apiGetList<AdminOrder>(`/admin/orders${qs(params)}`, token()),
   get: (id: string) => apiGet<AdminOrder>(`/admin/orders/${id}`, token()),
-  refund: (id: string) => apiPost<AdminOrder>(`/admin/orders/${id}/refund`, undefined, token()),
+  remove: (id: string) => apiDelete<{ deleted: boolean; id: string }>(`/admin/orders/${id}`, token()),
+  invoiceUrl: (id: string) =>
+    `${process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1"}/admin/orders/${id}/invoice`,
 };
 
 export type AdminCertificate = {
   id: string;
   certificateNumber: string;
   userId: string;
-  enrollmentId: string;
+  enrollmentId?: string | null;
+  courseId?: string | null;
+  title?: string | null;
+  mediaId?: string | null;
+  downloadUrl?: string | null;
   issuedAt: string;
+  user?: { id: string; name?: string | null; email?: string | null } | null;
+  course?: { id: string; title?: string | null; slug?: string | null } | null;
 } & Record<string, unknown>;
 
 export const adminCertificates = {
@@ -586,6 +617,9 @@ export const adminCertificates = {
     apiGetList<AdminCertificate>(`/admin/certificates${qs(params)}`, token()),
   issue: (enrollmentId: string) =>
     apiPost<AdminCertificate>(`/admin/certificates/enrollments/${enrollmentId}/issue`, undefined, token()),
+  /** Assign an already-uploaded media library asset to a user. */
+  assign: (data: { userId: string; title: string; mediaId: string; courseId?: string | null }) =>
+    apiPost<AdminCertificate>("/admin/certificates/assign", data, token()),
 };
 
 // ---- SEO ----

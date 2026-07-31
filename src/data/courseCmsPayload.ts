@@ -142,6 +142,8 @@ function asOffer(value: unknown, fallback: CourseOffer): CourseOffer {
   const batches: CourseOffer["batches"] = rawBatches.map((raw, i) => {
     const v = isRecord(raw) ? raw : {};
     const fb = fallback.batches[i] ?? fallback.batches[0];
+    const startDateRaw = typeof v.startDate === "string" ? v.startDate.trim() : "";
+    const startDateFb = typeof fb?.startDate === "string" ? fb.startDate : "";
     return {
       id: str(v.id, fb?.id ?? `batch-${i}`),
       timingBadge: v.timingBadge === "Weekend" ? "Weekend" : "Weekday",
@@ -150,6 +152,7 @@ function asOffer(value: unknown, fallback: CourseOffer): CourseOffer {
       modeLabel: str(v.modeLabel, fb?.modeLabel ?? "Online Classroom"),
       batchTypeLabel: str(v.batchTypeLabel, fb?.batchTypeLabel ?? "Weekday Batch"),
       trainerName: str(v.trainerName, fb?.trainerName ?? ""),
+      ...(startDateRaw || startDateFb ? { startDate: startDateRaw || startDateFb } : {}),
       price: asNumber(v.price, fb?.price ?? price),
       originalPrice: asNumber(v.originalPrice, fb?.originalPrice ?? originalPrice),
       ...(typeof v.emiLabel === "string" && v.emiLabel.trim()
@@ -547,7 +550,7 @@ export function emptyCourseCmsPayload(slug = "", category: CoursePageContent["ca
     curriculumDownloadLabel: "Download Curriculum",
     modules: [],
     batchesBadge: "Batch Schedule",
-    batchesTitle: "Running Batches",
+    batchesTitle: "Batch Schedule",
     aboutBadge: "About Certification",
     aboutTitle: "",
     aboutItems: [],

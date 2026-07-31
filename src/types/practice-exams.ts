@@ -1,7 +1,7 @@
 import type { BreadcrumbItem } from "@/types/breadcrumb";
 import type { PublicSeoMeta } from "@/lib/seo";
 import type { CounsellingCtaData } from "@/components/shared/CounsellingCtaBanner";
-import type { InterviewCategoryTone, InterviewCoupon } from "@/types/interview-questions";
+import type { InterviewCategoryTone } from "@/types/interview-questions";
 
 export type PracticeExamBenefit = {
   id: string;
@@ -96,7 +96,6 @@ export type PracticeExamDetail = PracticeExamCard & {
   series: PracticeTestSeries[];
   format: PracticeExamFormat;
   faqs: PracticeExamFaq[];
-  coupon: InterviewCoupon;
   cta?: Partial<CounsellingCtaData> | null;
   seo?: PublicSeoMeta | null;
 };

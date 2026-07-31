@@ -25,7 +25,6 @@ import {
   HighlightItemsEditor,
   ObjectivesEditor,
   OfferBatchesEditor,
-  UpcomingBatchEditor,
   OverviewFeaturesEditor,
   PricingFeaturesEditor,
   StringListEditor,
@@ -1243,7 +1242,8 @@ export default function AdminCourseEditorPage() {
           <Card>
             <h3 className="font-heading text-sm font-bold text-slate-900">Batch Schedule</h3>
             <p className="mt-1 text-xs text-slate-500">
-              Same fields as the public left-column batch cards (`CourseBatchesBlock`).
+              Nearest future batch (by start date) appears in the public sidebar; the rest list on the
+              left. Set Start date for correct ordering.
             </p>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Section badge">
@@ -1269,35 +1269,6 @@ export default function AdminCourseEditorPage() {
                   onChange={(batches) => patchOffer({ batches })}
                 />
               </div>
-            </div>
-          </Card>
-
-          <Card>
-            <h3 className="font-heading text-sm font-bold text-slate-900">Upcoming batch</h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Sidebar card (`CourseBatchSummaryCard`). “View all Schedules” scrolls to this section.
-            </p>
-            <div className="mt-4">
-              <UpcomingBatchEditor
-                value={
-                  cms.offer.upcomingBatch ?? {
-                    title: "Upcoming batch",
-                    timingBadge: cms.offer.batches[0]?.timingBadge ?? "Weekday",
-                    dateRange: cms.offer.batches[0]?.dateRange ?? "",
-                    timeRange: cms.offer.batches[0]?.timeRange ?? "",
-                    modeLabel: cms.offer.batches[0]?.modeLabel ?? "Online Classroom",
-                    batchTypeLabel: cms.offer.batches[0]?.batchTypeLabel ?? "Weekday Batch",
-                    instructorName:
-                      cms.offer.batches[0]?.trainerName ?? cms.offer.weekdayTrainer ?? "",
-                    price: cms.offer.batches[0]?.price ?? cms.offer.price,
-                    originalPrice: cms.offer.batches[0]?.originalPrice ?? cms.offer.originalPrice,
-                    enrollLabel: "Enroll Now",
-                    viewDatesLabel: "View all Schedules",
-                  }
-                }
-                disabled={!canManage}
-                onChange={(upcomingBatch) => patchOffer({ upcomingBatch })}
-              />
             </div>
           </Card>
         </div>

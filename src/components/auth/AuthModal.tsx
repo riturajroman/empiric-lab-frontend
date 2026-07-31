@@ -15,12 +15,21 @@ type AuthModalProps = {
   onSuccess?: (user: AuthUser) => void;
 };
 
+const DEFAULT_RESEND_COOLDOWN = 30;
+
 function useIsClient() {
   return useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
+}
+
+function retryAfterFromError(err: unknown): number | null {
+  if (!(err instanceof ApiRequestError)) return null;
+  const detail = err.details?.find((d) => d.field === "retryAfterSeconds");
+  const n = detail ? Number(detail.issue) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : null;
 }
 
 /**
@@ -36,14 +45,16 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
   const [step, setStep] = useState<"request" | "verify">("request");
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
-  const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
+  const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
 
   const handleClose = useCallback(() => {
     setStep("request");
     setCode("");
     setStatus("idle");
     setStatusMessage("");
-    setResendState("idle");
+    setResending(false);
+    setResendCooldown(0);
     onClose();
   }, [onClose]);
 
@@ -65,6 +76,18 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
     };
   }, [open, handleClose]);
 
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const id = window.setInterval(() => {
+      setResendCooldown((s) => Math.max(0, s - 1));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [resendCooldown]);
+
+  function startCooldown(seconds?: number) {
+    setResendCooldown(seconds && seconds > 0 ? seconds : DEFAULT_RESEND_COOLDOWN);
+  }
+
   if (!open || !isClient) return null;
 
   async function handleRequestOtp(e: React.FormEvent<HTMLFormElement>) {
@@ -73,12 +96,18 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
     setStatus("submitting");
     setStatusMessage("");
     try {
-      await requestOtp({ name: form.name, email: form.email });
+      const result = await requestOtp({ name: form.name, email: form.email });
+      startCooldown(result.resendCooldownSeconds);
       setStep("verify");
       setStatus("idle");
     } catch (err) {
       setStatus("error");
       setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
+      const retry = retryAfterFromError(err);
+      if (retry) {
+        startCooldown(retry);
+        setStep("verify");
+      }
     }
   }
 
@@ -98,13 +127,20 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
   }
 
   async function handleResend() {
-    if (resendState === "sending") return;
-    setResendState("sending");
+    if (resending || resendCooldown > 0) return;
+    setResending(true);
+    setStatusMessage("");
     try {
-      await resendOtp({ email: form.email });
-      setResendState("sent");
-    } catch {
-      setResendState("idle");
+      const result = await resendOtp({ email: form.email });
+      startCooldown(result.resendCooldownSeconds);
+      setStatus("idle");
+    } catch (err) {
+      setStatus("error");
+      setStatusMessage(err instanceof ApiRequestError ? err.message : "Could not resend code.");
+      const retry = retryAfterFromError(err);
+      if (retry) startCooldown(retry);
+    } finally {
+      setResending(false);
     }
   }
 
@@ -137,7 +173,6 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
         </button>
 
         <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden lg:grid-cols-2">
-          {/* Desktop left panel */}
           <div className="relative hidden overflow-hidden lg:block">
             <Image
               src="/signin.jpg"
@@ -170,9 +205,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
             </div>
           </div>
 
-          {/* Form column — scrollable on short phones */}
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-            {/* Compact mobile hero */}
             <div className="relative h-28 shrink-0 overflow-hidden sm:h-32 lg:hidden">
               <Image
                 src="/signin.jpg"
@@ -297,7 +330,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                         setCode("");
                         setStatus("idle");
                         setStatusMessage("");
-                        setResendState("idle");
+                        setResendCooldown(0);
                       }}
                       className="cursor-pointer font-semibold text-[#0B1B33] hover:underline"
                     >
@@ -305,14 +338,14 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                     </button>
                     <button
                       type="button"
-                      onClick={handleResend}
-                      disabled={resendState === "sending"}
+                      onClick={() => void handleResend()}
+                      disabled={resending || resendCooldown > 0}
                       className="cursor-pointer font-semibold text-primary-700 hover:underline disabled:cursor-not-allowed disabled:opacity-70"
                     >
-                      {resendState === "sending"
+                      {resending
                         ? "Resending…"
-                        : resendState === "sent"
-                          ? "Code resent"
+                        : resendCooldown > 0
+                          ? `Resend in ${resendCooldown}s`
                           : "Resend code"}
                     </button>
                   </div>

@@ -61,7 +61,6 @@ type BackendGuide = {
     preview?: string;
     more?: string;
   } | null;
-  couponJson?: { discountLabel?: string; code?: string; expiresLabel?: string } | null;
   beginner?: BackendQaItem[];
   advanced?: BackendQaItem[];
 };
@@ -223,7 +222,6 @@ export async function getInterviewQuestionBySlug(
   const card = mapCard(guide);
   const intro = guide.introductionJson ?? {};
   const long = guide.longDescriptionJson ?? {};
-  const coupon = guide.couponJson ?? {};
   const cta = asObj(page?.ctaJson);
 
   const introHtml =
@@ -264,11 +262,6 @@ export async function getInterviewQuestionBySlug(
     },
     beginner: (guide.beginner ?? []).map((q) => ({ id: q.id, question: q.question, answer: q.answer })),
     advanced: (guide.advanced ?? []).map((q) => ({ id: q.id, question: q.question, answer: q.answer })),
-    coupon: {
-      discountLabel: coupon.discountLabel ?? "",
-      code: coupon.code ?? "",
-      expiresLabel: coupon.expiresLabel ?? "",
-    },
     cta: {
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),

@@ -8,6 +8,7 @@
  * primitives from `@/components/admin/ui` — "no new UI library" rule applies
  * here exactly as it does to the Admin Panel.
  */
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -57,7 +58,9 @@ export function UserDashboardShell({ children }: { children: React.ReactNode }) 
           <button type="button" aria-label="Close menu" className="absolute inset-0 bg-slate-900/50" onClick={() => setMobileOpen(false)} />
           <div className="relative z-10 flex w-64 flex-col bg-white">
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5">
-              <span className="font-heading text-sm font-bold text-slate-900">EmpiricLab</span>
+              <Link href="/" className="inline-flex items-center gap-2" onClick={() => setMobileOpen(false)}>
+                <Image src="/logo.png" alt="Empiric Lab" width={120} height={36} className="h-8 w-auto" priority />
+              </Link>
               <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close" className="cursor-pointer rounded-full p-1.5 hover:bg-slate-100">
                 <X className="size-5" />
               </button>
@@ -94,7 +97,22 @@ export function UserDashboardShell({ children }: { children: React.ReactNode }) 
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {!(user?.name?.trim() && user?.phone?.trim()) && pathname !== "/user-dashboard/profile" ? (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              <p>
+                Your profile is incomplete. Add your name and phone so forms and invoices stay seamless.
+              </p>
+              <Link
+                href="/user-dashboard/profile"
+                className="shrink-0 font-bold text-amber-900 underline-offset-2 hover:underline"
+              >
+                Update profile
+              </Link>
+            </div>
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );
@@ -103,9 +121,13 @@ export function UserDashboardShell({ children }: { children: React.ReactNode }) 
 function SidebarContent({ pathname, onNavigate }: { pathname: string | null; onNavigate?: () => void }) {
   return (
     <>
-      <div className="flex h-16 shrink-0 items-center border-b border-slate-200 px-5">
-        <span className="font-heading text-base font-bold text-slate-900">EmpiricLab</span>
-        <span className="ml-1.5 rounded-full bg-secondary-700/10 px-2 py-0.5 text-[11px] font-bold text-secondary-700">My Account</span>
+      <div className="flex h-16 shrink-0 items-center gap-2 border-b border-slate-200 px-5">
+        <Link href="/" className="inline-flex min-w-0 items-center">
+          <Image src="/logo.png" alt="Empiric Lab" width={130} height={40} className="h-9 w-auto" priority />
+        </Link>
+        <span className="shrink-0 rounded-full bg-secondary-700/10 px-2 py-0.5 text-[11px] font-bold text-secondary-700">
+          My Account
+        </span>
       </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
         {NAV.map((item) => {

@@ -7,7 +7,7 @@ import { Button, Card, Checkbox, Field, Input, PageHeader, Spinner } from "@/com
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
-import { DEFAULT_SITE_COUPON, SITE_COUPON_KEY, type SiteCoupon } from "@/lib/site-coupon";
+import { normalizeSiteCoupon, SITE_COUPON_KEY, type SiteCoupon } from "@/lib/site-coupon";
 
 /**
  * Known SiteSetting keys used elsewhere in the codebase (plan Section 8A/14):
@@ -26,17 +26,7 @@ const TEXT_KEYS: { key: string; label: string; hint?: string }[] = [
 ];
 
 function asCoupon(raw: unknown): SiteCoupon {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ...DEFAULT_SITE_COUPON };
-  const o = raw as Record<string, unknown>;
-  return {
-    enabled: o.enabled === true,
-    headline: typeof o.headline === "string" ? o.headline : DEFAULT_SITE_COUPON.headline,
-    message: typeof o.message === "string" ? o.message : DEFAULT_SITE_COUPON.message,
-    ctaLabel: typeof o.ctaLabel === "string" && o.ctaLabel ? o.ctaLabel : DEFAULT_SITE_COUPON.ctaLabel,
-    code: typeof o.code === "string" ? o.code : DEFAULT_SITE_COUPON.code,
-    discountLabel: typeof o.discountLabel === "string" ? o.discountLabel : DEFAULT_SITE_COUPON.discountLabel,
-    expiresAt: typeof o.expiresAt === "string" ? o.expiresAt : "",
-  };
+  return normalizeSiteCoupon(raw);
 }
 
 function toDatetimeLocal(iso: string) {
@@ -45,6 +35,10 @@ function toDatetimeLocal(iso: string) {
   if (Number.isNaN(d.getTime())) return "";
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function todayDatetimeLocalMin() {
+  return toDatetimeLocal(new Date().toISOString());
 }
 
 export default function AdminSettingsPage() {
@@ -57,7 +51,7 @@ export default function AdminSettingsPage() {
   const [social, setSocial] = useState<AdminSocialLink[]>([]);
   const [newSocial, setNewSocial] = useState({ label: "", href: "", icon: "" });
   const [addingSocial, setAddingSocial] = useState(false);
-  const [couponDraft, setCouponDraft] = useState<SiteCoupon>({ ...DEFAULT_SITE_COUPON });
+  const [couponDraft, setCouponDraft] = useState<SiteCoupon>(() => normalizeSiteCoupon(null));
 
   useEffect(() => {
     let cancelled = false;
@@ -95,6 +89,12 @@ export default function AdminSettingsPage() {
       toast.error("Headline and coupon code are required.");
       return;
     }
+    const percent = Math.min(100, Math.max(1, Number(couponDraft.discountPercent) || 0));
+    if (!percent) {
+      toast.error("Discount percent must be between 1 and 100.");
+      return;
+    }
+    const existing = normalizeSiteCoupon(values[SITE_COUPON_KEY]);
     const payload: SiteCoupon = {
       ...couponDraft,
       headline: couponDraft.headline.trim(),
@@ -102,6 +102,10 @@ export default function AdminSettingsPage() {
       ctaLabel: couponDraft.ctaLabel.trim() || "Claim offer",
       code: couponDraft.code.trim().toUpperCase(),
       discountLabel: couponDraft.discountLabel.trim(),
+      discountPercent: percent,
+      maxUses: Math.max(0, Math.trunc(Number(couponDraft.maxUses) || 0)),
+      usedCount: existing.usedCount,
+      startsAt: couponDraft.startsAt.trim(),
       expiresAt: couponDraft.expiresAt.trim(),
     };
     await saveKey(SITE_COUPON_KEY, payload);
@@ -203,7 +207,7 @@ export default function AdminSettingsPage() {
                 className="uppercase"
               />
             </Field>
-            <Field label="Discount label" hint="Shown in the claim modal title.">
+            <Field label="Discount label" hint="Marketing text in the claim modal.">
               <Input
                 value={couponDraft.discountLabel}
                 disabled={!canManage}
@@ -211,9 +215,51 @@ export default function AdminSettingsPage() {
                 placeholder="Up to 50% OFF"
               />
             </Field>
-            <Field label="Expires at" hint="Leave blank for no expiry. Uses your local timezone.">
+            <Field label="Discount percent" hint="Applied at checkout (1–100).">
+              <Input
+                type="number"
+                min={1}
+                max={100}
+                value={couponDraft.discountPercent || ""}
+                disabled={!canManage}
+                onChange={(e) =>
+                  setCouponDraft((p) => ({ ...p, discountPercent: Number(e.target.value) || 0 }))
+                }
+              />
+            </Field>
+            <Field label="Max uses" hint="0 = unlimited. Counts successful paid checkouts only.">
+              <Input
+                type="number"
+                min={0}
+                value={couponDraft.maxUses}
+                disabled={!canManage}
+                onChange={(e) =>
+                  setCouponDraft((p) => ({ ...p, maxUses: Math.max(0, Number(e.target.value) || 0) }))
+                }
+              />
+            </Field>
+            <Field label="Used count" hint="Updated automatically when orders are paid.">
+              <Input value={String(couponDraft.usedCount)} disabled />
+            </Field>
+            <Field label="Starts at" hint="Block past dates. Blank = active immediately.">
               <Input
                 type="datetime-local"
+                min={todayDatetimeLocalMin()}
+                value={toDatetimeLocal(couponDraft.startsAt)}
+                disabled={!canManage}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setCouponDraft((p) => ({
+                    ...p,
+                    startsAt: v ? new Date(v).toISOString() : "",
+                  }));
+                }}
+              />
+            </Field>
+            <Field label="Expires at" hint="Leave blank for no expiry.">
+              <Input
+                type="datetime-local"
+                min={todayDatetimeLocalMin()}
                 value={toDatetimeLocal(couponDraft.expiresAt)}
                 disabled={!canManage}
                 onChange={(e) => {

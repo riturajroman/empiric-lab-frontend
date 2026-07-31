@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { GraduationCap } from "lucide-react";
 import { userDashboard, publicCourses, type DashboardEnrollment, type DashboardCourse } from "@/lib/user-dashboard-api";
 import { useUserAuth } from "@/contexts/UserAuthContext";
@@ -12,6 +13,12 @@ function formatPrice(price?: string | number | null) {
   const n = Number(price ?? 0);
   if (!n) return "Free";
   return `₹ ${n.toLocaleString("en-IN")}`;
+}
+
+function courseHref(course: DashboardCourse) {
+  const categorySlug = course.category?.slug;
+  if (categorySlug && course.slug) return `/${categorySlug}/${course.slug}`;
+  return course.slug ? `/${course.slug}` : "#";
 }
 
 export default function MyCoursesPage() {
@@ -115,19 +122,43 @@ export default function MyCoursesPage() {
           </Card>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {availableCourses.map((course) => (
-              <Card key={course.id} className="flex flex-col">
-                <p className="text-xs font-semibold tracking-wide text-secondary-700 uppercase">{course.category?.name}</p>
-                <h3 className="mt-1 font-heading text-base font-bold text-slate-900">{course.title}</h3>
-                {course.shortDescription ? <p className="mt-1.5 line-clamp-2 text-sm text-slate-500">{course.shortDescription}</p> : null}
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="font-heading text-lg font-bold text-slate-900">{formatPrice(course.price)}</span>
-                  <Button onClick={() => handleBuy(course)} loading={buyingId === course.id} disabled={buyingId !== null}>
-                    {Number(course.price ?? 0) > 0 ? "Buy Now" : "Enroll Free"}
-                  </Button>
-                </div>
-              </Card>
-            ))}
+            {availableCourses.map((course) => {
+              const href = courseHref(course);
+              return (
+                <Card key={course.id} className="flex flex-col">
+                  <p className="text-xs font-semibold tracking-wide text-secondary-700 uppercase">
+                    {course.category?.name}
+                  </p>
+                  <h3 className="mt-1 font-heading text-base font-bold text-slate-900">
+                    <Link href={href} className="cursor-pointer transition hover:text-primary-700 hover:underline">
+                      {course.title}
+                    </Link>
+                  </h3>
+                  {course.shortDescription ? (
+                    <p className="mt-1.5 line-clamp-2 text-sm text-slate-500">{course.shortDescription}</p>
+                  ) : null}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-heading text-lg font-bold text-slate-900">{formatPrice(course.price)}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={href}
+                        className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                      >
+                        View Course
+                      </Link>
+                      <Button
+                        onClick={() => handleBuy(course)}
+                        loading={buyingId === course.id}
+                        disabled={buyingId !== null}
+                        className="cursor-pointer"
+                      >
+                        {Number(course.price ?? 0) > 0 ? "Buy Now" : "Enroll Free"}
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
         )}
       </div>

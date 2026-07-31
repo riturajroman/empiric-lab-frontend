@@ -12,6 +12,8 @@ export type CourseBatchOffer = {
   modeLabel: string;
   batchTypeLabel: string;
   trainerName: string;
+  /** ISO date (YYYY-MM-DD) — drives nearest-batch sidebar pick + sorting. */
+  startDate?: string;
   /** Per-batch sale price (₹). Independent of course listing price. */
   price: number;
   /** Per-batch struck-through original price (₹). */
@@ -419,23 +421,58 @@ export function getCourseListingDate(slug: string, year = 2026): string {
   return `${match[2]} ${MONTH_FULL[match[1]]} ${year}`;
 }
 
+/** Parse batch start into a timestamp for sorting (startDate preferred). */
+export function batchStartMs(batch: { startDate?: string; dateRange?: string }): number {
+  if (batch.startDate) {
+    const t = new Date(`${batch.startDate}T00:00:00`).getTime();
+    if (!Number.isNaN(t)) return t;
+  }
+  const range = batch.dateRange ?? "";
+  const match = range.match(
+    /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})/,
+  );
+  if (!match) return Number.POSITIVE_INFINITY;
+  const monthIdx = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].indexOf(
+    match[1],
+  );
+  const year = new Date().getFullYear();
+  const t = new Date(year, monthIdx, Number(match[2])).getTime();
+  return Number.isNaN(t) ? Number.POSITIVE_INFINITY : t;
+}
+
+/** Nearest future batch; if all past, nearest overall. */
+export function pickSidebarBatch(batches: CourseBatchOffer[]): CourseBatchOffer | null {
+  if (!batches.length) return null;
+  const now = Date.now();
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const todayMs = startOfToday.getTime();
+
+  const sorted = [...batches].sort((a, b) => batchStartMs(a) - batchStartMs(b));
+  const future = sorted.find((b) => batchStartMs(b) >= todayMs);
+  return future ?? sorted[sorted.length - 1] ?? null;
+}
+
 export function buildCourseBatchesSection(
   slug: string,
   offerOverride?: CourseOffer,
   section?: { badge?: string; title?: string },
 ) {
   const offer = offerOverride ?? getCourseOffer(slug);
+  const sidebar = pickSidebarBatch(offer.batches);
+  const sidebarId = sidebar?.id;
 
-  return {
-    badge: section?.badge || "Batch Schedule",
-    title: section?.title || "Running Batches",
-    batches: offer.batches.map((batch) => {
+  const mapped = offer.batches
+    .filter((batch) => batch.id !== sidebarId)
+    .sort((a, b) => batchStartMs(a) - batchStartMs(b))
+    .map((batch) => {
       const price = Number.isFinite(batch.price) ? batch.price : offer.price;
       const originalPrice = Number.isFinite(batch.originalPrice)
         ? batch.originalPrice
         : offer.originalPrice;
       return {
         ...batch,
+        startDate: batch.startDate || "",
         discountBadge: discountBadge(price, originalPrice),
         price,
         originalPrice,
@@ -443,9 +480,15 @@ export function buildCourseBatchesSection(
         downloadLabel: batch.downloadLabel?.trim() || "Download Curriculum",
         downloadHref: "#curriculum-download",
         enrollLabel: batch.enrollLabel?.trim() || "Enroll Now",
-        enrollHref: "#enroll",
+        enrollHref: "/checkout",
       };
-    }),
+    });
+
+  return {
+    badge: section?.badge || "Batch Schedule",
+    title: section?.title || "Batch Schedule",
+    batches: mapped,
+    sidebarBatchId: sidebarId || "",
   };
 }
 
@@ -458,41 +501,34 @@ function toSummaryTimeRange(timeRange: string): string {
 
 export function buildCourseBatchSummary(slug: string, offerOverride?: CourseOffer) {
   const offer = offerOverride ?? getCourseOffer(slug);
+  const sidebar = pickSidebarBatch(offer.batches);
   const first = offer.batches[0];
-  const upcoming = offer.upcomingBatch;
+  const source = sidebar ?? first;
   const price =
-    (typeof upcoming?.price === "number" && Number.isFinite(upcoming.price)
-      ? upcoming.price
-      : undefined) ??
-    (typeof first?.price === "number" && Number.isFinite(first.price) ? first.price : undefined) ??
+    (typeof source?.price === "number" && Number.isFinite(source.price) ? source.price : undefined) ??
     offer.price;
   const originalPrice =
-    (typeof upcoming?.originalPrice === "number" && Number.isFinite(upcoming.originalPrice)
-      ? upcoming.originalPrice
-      : undefined) ??
-    (typeof first?.originalPrice === "number" && Number.isFinite(first.originalPrice)
-      ? first.originalPrice
-      : undefined) ??
-    offer.originalPrice;
+    (typeof source?.originalPrice === "number" && Number.isFinite(source.originalPrice)
+      ? source.originalPrice
+      : undefined) ?? offer.originalPrice;
 
   return {
-    title: upcoming?.title?.trim() || "Upcoming batch",
-    timingBadge: upcoming?.timingBadge || first?.timingBadge || "Weekday",
+    id: source?.id || "",
+    title: "Upcoming batch",
+    timingBadge: source?.timingBadge || "Weekday",
     discountBadge: discountBadge(price, originalPrice),
-    dateRange: upcoming?.dateRange || first?.dateRange || "Upcoming",
-    timeRange: toSummaryTimeRange(
-      upcoming?.timeRange || first?.timeRange || "IST 10:00 AM – 06:00 PM",
-    ),
-    modeLabel: upcoming?.modeLabel || first?.modeLabel || "Online Classroom",
-    batchTypeLabel: upcoming?.batchTypeLabel || first?.batchTypeLabel || "Weekday Batch",
-    instructorName:
-      upcoming?.instructorName || first?.trainerName || offer.weekdayTrainer,
+    dateRange: source?.dateRange || "Upcoming",
+    timeRange: toSummaryTimeRange(source?.timeRange || "IST 10:00 AM – 06:00 PM"),
+    modeLabel: source?.modeLabel || "Online Classroom",
+    batchTypeLabel: source?.batchTypeLabel || "Weekday Batch",
+    instructorName: source?.trainerName || offer.weekdayTrainer,
     price,
     originalPrice,
-    emiLabel: upcoming?.emiLabel?.trim() || emiLabel(price),
-    enrollLabel: upcoming?.enrollLabel?.trim() || "Enroll Now",
-    enrollHref: "#enroll",
-    viewDatesLabel: upcoming?.viewDatesLabel?.trim() || "View all Schedules",
+    emiLabel: source?.emiLabel?.trim() || emiLabel(price),
+    enrollLabel: source?.enrollLabel?.trim() || "Enroll Now",
+    enrollHref: "/checkout",
+    viewDatesLabel: "View all Schedules",
     viewDatesHref: "#batches",
+    startDate: source?.startDate || "",
   };
 }

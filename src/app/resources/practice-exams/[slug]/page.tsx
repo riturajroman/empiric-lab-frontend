@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
+import PracticeExamAuthGate from "@/components/practice-exams/PracticeExamAuthGate";
 import PracticeExamDetailBody from "@/components/practice-exams/PracticeExamDetailBody";
 import PracticeExamDetailHero from "@/components/practice-exams/PracticeExamDetailHero";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
@@ -47,10 +48,12 @@ export default async function PracticeExamDetailPage({ params }: PageProps) {
     <>
       <Header />
       <main className="flex-1 bg-[#F8F9FB]">
-        <PracticeExamDetailHero data={data} />
-        <PracticeExamDetailBody data={data} />
-        <FeaturedCoursesStrip courses={courses} limit={3} />
-        <CounsellingCtaBanner data={data.cta ?? undefined} />
+        <PracticeExamAuthGate>
+          <PracticeExamDetailHero data={data} />
+          <PracticeExamDetailBody data={data} />
+          <FeaturedCoursesStrip courses={courses} limit={3} />
+          <CounsellingCtaBanner data={data.cta ?? undefined} />
+        </PracticeExamAuthGate>
       </main>
       <Footer />
       <ContactBar />

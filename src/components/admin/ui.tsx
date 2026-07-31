@@ -152,8 +152,8 @@ export function PageHeader({
 
 export function Table({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200">
-      <table className="w-full min-w-max border-collapse text-left text-sm">{children}</table>
+    <div className="min-w-0 max-w-full overflow-x-auto rounded-xl border border-slate-200">
+      <table className="w-full border-collapse text-left text-sm">{children}</table>
     </div>
   );
 }

@@ -55,7 +55,7 @@ export type DashboardEnrollment = {
   webinar?: DashboardWebinar | null;
 };
 
-export type OrderStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED";
+export type OrderStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "CANCELED";
 export type OrderItemType = "COURSE" | "WEBINAR";
 
 export type DashboardOrder = {
@@ -68,6 +68,20 @@ export type DashboardOrder = {
   status: OrderStatus;
   gatewayProvider?: string | null;
   gatewayRefId?: string | null;
+  quantity?: number;
+  unitPrice?: string | number | null;
+  batchId?: string | null;
+  couponCode?: string | null;
+  discountAmount?: string | number | null;
+  invoiceNumber?: string | null;
+  courseTitle?: string | null;
+  categoryName?: string | null;
+  batchLabel?: string | null;
+  timeRange?: string | null;
+  modeLabel?: string | null;
+  batchTypeLabel?: string | null;
+  trainerName?: string | null;
+  startDate?: string | null;
   createdAt: string;
   updatedAt: string;
   enrollments?: DashboardEnrollment[];
@@ -76,8 +90,9 @@ export type DashboardOrder = {
 export type DashboardCertificate = {
   id: string;
   userId: string;
-  courseId: string;
-  enrollmentId: string;
+  courseId?: string | null;
+  enrollmentId?: string | null;
+  title?: string | null;
   certificateNumber: string;
   mediaId?: string | null;
   downloadUrl?: string | null;
@@ -111,6 +126,7 @@ export type DashboardProfile = {
   name?: string | null;
   phone?: string | null;
   avatarMediaId?: string | null;
+  avatarUrl?: string | null;
   company?: string | null;
   jobTitle?: string | null;
   emailOptIn: boolean;
@@ -147,7 +163,14 @@ export const userOrders = {
   mine: () => apiGet<DashboardOrder[]>("/orders/mine", token()),
   get: (id: string) => apiGet<DashboardOrder>(`/orders/mine/${id}`, token()),
   /** Creates the Order row and kicks off payment (Razorpay order, or instant auto-confirm for free items). */
-  create: (data: { itemType: OrderItemType; itemId: string; currency?: string }) =>
+  create: (data: {
+    itemType: OrderItemType;
+    itemId: string;
+    currency?: string;
+    quantity?: number;
+    batchId?: string;
+    couponCode?: string;
+  }) =>
     apiPost<{
       order: DashboardOrder;
       payment: { orderId: string; provider: "razorpay" | "free"; clientPayload: Record<string, unknown>; order?: DashboardOrder };
@@ -155,6 +178,12 @@ export const userOrders = {
   /** Confirms a Razorpay Checkout success — signature is verified server-side. */
   confirm: (orderId: string, data: { razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string }) =>
     apiPost<DashboardOrder>(`/orders/${orderId}/confirm`, data, token()),
+  cancel: (orderId: string, data?: Record<string, unknown>) =>
+    apiPost<DashboardOrder>(`/orders/${orderId}/cancel`, data ?? {}, token()),
+  fail: (orderId: string, data?: Record<string, unknown>) =>
+    apiPost<DashboardOrder>(`/orders/${orderId}/fail`, data ?? {}, token()),
+  invoiceUrl: (id: string) =>
+    `${process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1"}/orders/mine/${id}/invoice`,
 };
 
 export const userCertificates = {

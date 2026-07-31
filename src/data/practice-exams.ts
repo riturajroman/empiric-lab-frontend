@@ -82,7 +82,6 @@ type BackendExam = {
     rows?: { section?: string; percentage?: string }[];
   } | null;
   faqsJson?: { id?: string; question?: string; answer?: string }[] | null;
-  couponJson?: { discountLabel?: string; code?: string; expiresLabel?: string } | null;
   series?: BackendSeries[];
   seo?: PublicSeoMeta | null;
 };
@@ -361,7 +360,6 @@ export async function getPracticeExamBySlug(slug: string): Promise<PracticeExamD
 
   const card = mapCard(exam);
   const overview = exam.overviewJson ?? {};
-  const coupon = exam.couponJson ?? {};
   const cta = asObj(page?.ctaJson);
   const faqs = Array.isArray(exam.faqsJson) ? exam.faqsJson : [];
 
@@ -392,11 +390,6 @@ export async function getPracticeExamBySlug(slug: string): Promise<PracticeExamD
         answer: typeof f.answer === "string" ? f.answer : "",
       }))
       .filter((f) => f.question),
-    coupon: {
-      discountLabel: coupon.discountLabel ?? "",
-      code: coupon.code ?? "",
-      expiresLabel: coupon.expiresLabel ?? "",
-    },
     cta: {
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),

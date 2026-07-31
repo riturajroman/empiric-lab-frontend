@@ -36,7 +36,6 @@ export default function InterviewDetailContent({
           </div>
 
           <InterviewAdvisorSidebar
-            coupon={data.coupon}
             context={{
               origin: "interview",
               resourceTitle: data.title,

@@ -29,7 +29,10 @@ export default function InterviewQaPanel({
   const [level, setLevel] = useState<Level>("beginner");
   const [openId, setOpenId] = useState<string | null>(beginner[0]?.id ?? null);
   const [authOpen, setAuthOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const siteAuth = useOptionalSiteAuth();
+
+  const isLoggedIn = Boolean(siteAuth?.user);
 
   // Empty CMS strings must not wipe defaults (`""` is not `undefined`).
   const beginnerLabel = beginnerHeading.trim() || "Beginner";
@@ -37,13 +40,28 @@ export default function InterviewQaPanel({
   const moreLabel = viewMoreLabel.trim() || "View questions";
 
   const items = level === "beginner" ? beginner : advanced;
-  const visible = useMemo(() => items.slice(0, PREVIEW_COUNT), [items]);
+  const visible = useMemo(
+    () => (expanded && isLoggedIn ? items : items.slice(0, PREVIEW_COUNT)),
+    [items, expanded, isLoggedIn],
+  );
+  const hasMore = items.length > PREVIEW_COUNT;
+  // Guests always see the CTA (opens login). Logged-in users see it until expanded.
+  const showViewMore = !isLoggedIn || (hasMore && !expanded);
   const levelHeading = level === "beginner" ? beginnerLabel : advancedLabel;
 
   function switchLevel(next: Level) {
     setLevel(next);
     const list = next === "beginner" ? beginner : advanced;
     setOpenId(list[0]?.id ?? null);
+    // Keep expanded state across tabs once unlocked.
+  }
+
+  function handleViewMore() {
+    if (isLoggedIn) {
+      setExpanded(true);
+      return;
+    }
+    setAuthOpen(true);
   }
 
   return (
@@ -58,10 +76,12 @@ export default function InterviewQaPanel({
           role="tablist"
           aria-label="Question difficulty"
         >
-          {([
-            { key: "beginner" as const, label: beginnerLabel },
-            { key: "advanced" as const, label: advancedLabel },
-          ]).map(({ key, label }) => {
+          {(
+            [
+              { key: "beginner" as const, label: beginnerLabel },
+              { key: "advanced" as const, label: advancedLabel },
+            ] as const
+          ).map(({ key, label }) => {
             const active = level === key;
             return (
               <button
@@ -141,22 +161,27 @@ export default function InterviewQaPanel({
           })}
         </ul>
 
-        <div className="mt-6 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setAuthOpen(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#0B1B33] underline underline-offset-4 transition hover:text-primary-700"
-          >
-            {moreLabel}
-            <ChevronsDown className="size-4" strokeWidth={2.25} />
-          </button>
-        </div>
+        {showViewMore ? (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={handleViewMore}
+              className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#0B1B33] underline underline-offset-4 transition hover:text-primary-700"
+            >
+              {moreLabel}
+              <ChevronsDown className="size-4" strokeWidth={2.25} />
+            </button>
+          </div>
+        ) : null}
       </div>
 
       <AuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
-        onSuccess={(user) => siteAuth?.setUser(user)}
+        onSuccess={(user) => {
+          siteAuth?.setUser(user);
+          setExpanded(true);
+        }}
       />
     </>
   );

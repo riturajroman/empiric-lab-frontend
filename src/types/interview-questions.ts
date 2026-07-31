@@ -41,12 +41,6 @@ export type InterviewQaItem = {
   answer: string;
 };
 
-export type InterviewCoupon = {
-  discountLabel: string;
-  code: string;
-  expiresLabel: string;
-};
-
 export type InterviewQuestionDetail = InterviewQuestionCard & {
   description: string;
   breadcrumbs: BreadcrumbItem[];
@@ -73,7 +67,6 @@ export type InterviewQuestionDetail = InterviewQuestionCard & {
   };
   beginner: InterviewQaItem[];
   advanced: InterviewQaItem[];
-  coupon: InterviewCoupon;
   cta?: Partial<CounsellingCtaData> | null;
 };
 

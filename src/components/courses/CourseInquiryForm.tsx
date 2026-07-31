@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Mail, Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
+import { useLeadPrefill } from "@/hooks/useLeadPrefill";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
@@ -55,6 +56,22 @@ export default function CourseInquiryForm({
   const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
+
+  const applyPrefill = useCallback((prefill: { name?: string; email?: string; phone?: string }) => {
+    setForm((prev) => {
+      const parts = (prefill.name || "").trim().split(/\s+/).filter(Boolean);
+      const firstName = prev.firstName || parts[0] || "";
+      const lastName = prev.lastName || parts.slice(1).join(" ") || "";
+      return {
+        ...prev,
+        firstName,
+        lastName,
+        email: prev.email || prefill.email || "",
+        phone: prev.phone || prefill.phone || "",
+      };
+    });
+  }, []);
+  useLeadPrefill(applyPrefill);
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -124,7 +141,7 @@ export default function CourseInquiryForm({
 
   return (
     <aside
-      className="rounded-[23px] shadow-[-1px_4px_4px_rgba(0,0,0,0.25)]"
+      className="rounded-[23px]"
       style={{
         backgroundImage: "linear-gradient(180deg, #FFFFFF 0%, #C2DCFF 54.33%)",
       }}

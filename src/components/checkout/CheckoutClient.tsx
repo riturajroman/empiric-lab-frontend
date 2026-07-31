@@ -1,0 +1,293 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Loader2, Minus, Plus, Tag } from "lucide-react";
+import AuthModal from "@/components/auth/AuthModal";
+import { useToast } from "@/components/admin/Toast";
+import { useSiteAuth } from "@/contexts/SiteAuthContext";
+import {
+  clearCheckoutCart,
+  loadCheckoutCart,
+  loadClaimedCouponCode,
+  saveCheckoutCart,
+  updateCheckoutCart,
+  type CheckoutCartItem,
+} from "@/lib/checkout-cart";
+import { purchaseItem, CheckoutCancelledError, CheckoutFailedError } from "@/lib/checkout";
+import { apiPost, ApiRequestError } from "@/lib/api";
+
+type CouponValidateResult = {
+  valid: boolean;
+  code: string;
+  discountPercent: number;
+  discountAmount: number;
+  finalAmount: number;
+  message: string;
+};
+
+export default function CheckoutClient() {
+  const router = useRouter();
+  const toast = useToast();
+  const { user, loading, setUser } = useSiteAuth();
+  const [cart, setCart] = useState<CheckoutCartItem | null>(null);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [couponResult, setCouponResult] = useState<CouponValidateResult | null>(null);
+  const [applying, setApplying] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const item = loadCheckoutCart();
+    setCart(item);
+    const claimed = loadClaimedCouponCode();
+    if (claimed) setCouponInput(claimed);
+    if (!item) return;
+    if (!loading && !user) setAuthOpen(true);
+  }, [loading, user]);
+
+  const subtotal = useMemo(() => {
+    if (!cart) return 0;
+    return cart.unitPrice * cart.quantity;
+  }, [cart]);
+
+  const discount = couponResult?.valid ? couponResult.discountAmount : 0;
+  const total = Math.max(0, subtotal - discount);
+  const busy = paying || redirecting;
+
+  async function applyCoupon() {
+    if (!cart || !couponInput.trim()) return;
+    setApplying(true);
+    setError("");
+    try {
+      const result = await apiPost<CouponValidateResult>("/coupons/validate", {
+        code: couponInput.trim(),
+        quantity: cart.quantity,
+        unitPrice: cart.unitPrice,
+        courseId: cart.courseId,
+      });
+      setCouponResult(result);
+      if (result.valid) {
+        updateCheckoutCart({ couponCode: result.code });
+        setCart((c) => (c ? { ...c, couponCode: result.code } : c));
+        toast.success(result.message || "Coupon applied.");
+      } else {
+        toast.error(result.message || "Invalid coupon.");
+      }
+    } catch (err) {
+      setCouponResult(null);
+      const msg = err instanceof ApiRequestError ? err.message : "Could not validate coupon.";
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setApplying(false);
+    }
+  }
+
+  function setQty(next: number) {
+    if (!cart || busy) return;
+    const quantity = Math.max(1, next);
+    const updated = { ...cart, quantity };
+    saveCheckoutCart(updated);
+    setCart(updated);
+    setCouponResult(null);
+  }
+
+  async function pay() {
+    if (!cart || !user) {
+      setAuthOpen(true);
+      return;
+    }
+    if (busy) return;
+    setPaying(true);
+    setError("");
+    try {
+      const order = await purchaseItem({
+        itemType: "COURSE",
+        itemId: cart.courseId,
+        quantity: cart.quantity,
+        batchId: cart.batchId,
+        couponCode: couponResult?.valid ? couponResult.code : cart.couponCode,
+        prefill: {
+          name: user.name || undefined,
+          email: user.email,
+          contact: user.phone || undefined,
+        },
+      });
+      clearCheckoutCart();
+      setRedirecting(true);
+      toast.success("Payment successful! Taking you to your order…");
+      router.push(`/user-dashboard/orders/${order.id}`);
+      // Keep redirecting=true so the button stays blocked until navigation completes.
+    } catch (err) {
+      if (err instanceof CheckoutCancelledError) {
+        const msg = "Payment was cancelled. You can try again when ready.";
+        setError(msg);
+        toast.error(msg);
+      } else if (err instanceof CheckoutFailedError) {
+        const msg = err.message || "Payment failed. Please try again.";
+        setError(msg);
+        toast.error(msg);
+      } else {
+        const msg = err instanceof ApiRequestError ? err.message : "Payment failed. Please try again.";
+        setError(msg);
+        toast.error(msg);
+      }
+      setPaying(false);
+      setRedirecting(false);
+    }
+  }
+
+  return (
+    <>
+      <div className="container py-10 sm:py-14">
+        <h1 className="font-heading text-2xl font-bold text-[#0B1B33] sm:text-3xl">Checkout</h1>
+        <p className="mt-1 text-sm text-slate-500">Review your batch, apply a coupon, and complete payment securely.</p>
+
+        {!cart ? (
+          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-8 text-center">
+            <p className="text-slate-600">Your cart is empty.</p>
+            <Link href="/" className="mt-4 inline-flex font-semibold text-primary-700 hover:underline">
+              Browse courses
+            </Link>
+          </div>
+        ) : (
+          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
+            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <p className="text-xs font-bold tracking-wide text-slate-400 uppercase">Course</p>
+              <h2 className="mt-1 font-heading text-xl font-bold text-[#0B1B33]">{cart.title}</h2>
+              {cart.batchLabel ? <p className="mt-2 text-sm text-slate-600">Batch: {cart.batchLabel}</p> : null}
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6">
+                <div>
+                  <p className="text-sm text-slate-500">Unit price</p>
+                  <p className="font-heading text-2xl font-bold text-[#0B1B33]">
+                    ₹{cart.unitPrice.toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <div className="inline-flex h-11 items-center overflow-hidden rounded-xl border border-slate-300 bg-white">
+                  <button
+                    type="button"
+                    aria-label="Decrease quantity"
+                    disabled={busy}
+                    onClick={() => setQty(cart.quantity - 1)}
+                    className="flex h-full cursor-pointer items-center border-r border-slate-300 px-3 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Minus className="size-4" />
+                  </button>
+                  <span className="min-w-12 text-center font-heading text-lg font-bold">{cart.quantity}</span>
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    disabled={busy}
+                    onClick={() => setQty(cart.quantity + 1)}
+                    className="flex h-full cursor-pointer items-center border-l border-slate-300 px-3 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Plus className="size-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-6 border-t border-slate-100 pt-6">
+                <label className="flex items-center gap-2 text-sm font-semibold text-[#0B1B33]">
+                  <Tag className="size-4 text-secondary-700" />
+                  Coupon code
+                </label>
+                <div className="mt-2 flex gap-2">
+                  <input
+                    value={couponInput}
+                    disabled={busy}
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    placeholder="Enter code"
+                    className="h-11 flex-1 rounded-xl border border-slate-300 px-3 text-sm uppercase outline-none focus:border-primary-700 disabled:opacity-60"
+                  />
+                  <button
+                    type="button"
+                    disabled={applying || busy}
+                    onClick={() => void applyCoupon()}
+                    className="h-11 cursor-pointer rounded-xl bg-primary-700 px-4 text-sm font-bold text-white hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {applying ? "…" : "Apply"}
+                  </button>
+                </div>
+                {couponResult ? (
+                  <p className={`mt-2 text-sm ${couponResult.valid ? "text-green-700" : "text-red-600"}`}>
+                    {couponResult.message}
+                  </p>
+                ) : null}
+              </div>
+            </section>
+
+            <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h3 className="font-heading text-lg font-bold text-[#0B1B33]">Order summary</h3>
+              <dl className="mt-4 space-y-2 text-sm">
+                <div className="flex justify-between text-slate-600">
+                  <dt>Subtotal</dt>
+                  <dd>₹{subtotal.toLocaleString("en-IN")}</dd>
+                </div>
+                {discount > 0 ? (
+                  <div className="flex justify-between text-green-700">
+                    <dt>Discount</dt>
+                    <dd>-₹{discount.toLocaleString("en-IN")}</dd>
+                  </div>
+                ) : null}
+                <div className="flex justify-between border-t border-slate-100 pt-3 font-heading text-lg font-bold text-[#0B1B33]">
+                  <dt>Total</dt>
+                  <dd>₹{total.toLocaleString("en-IN")}</dd>
+                </div>
+              </dl>
+
+              {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
+
+              <button
+                type="button"
+                disabled={busy || !cart}
+                onClick={() => void pay()}
+                className="mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-secondary-700 text-base font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {redirecting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Redirecting…
+                  </>
+                ) : paying ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Processing…
+                  </>
+                ) : user ? (
+                  "Pay with Razorpay"
+                ) : (
+                  "Login to pay"
+                )}
+              </button>
+              <p className="mt-3 text-center text-xs text-slate-400">Secure checkout powered by Razorpay</p>
+            </aside>
+          </div>
+        )}
+      </div>
+
+      {redirecting ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040B16]/45 backdrop-blur-[2px]">
+          <div className="mx-4 flex max-w-sm flex-col items-center rounded-2xl bg-white px-8 py-7 text-center shadow-xl">
+            <Loader2 className="size-8 animate-spin text-primary-700" />
+            <p className="mt-4 font-heading text-lg font-bold text-[#0B1B33]">Payment successful</p>
+            <p className="mt-1 text-sm text-slate-500">Opening your order dashboard…</p>
+          </div>
+        </div>
+      ) : null}
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onSuccess={(u) => {
+          setUser(u);
+          setAuthOpen(false);
+        }}
+      />
+    </>
+  );
+}

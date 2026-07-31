@@ -51,9 +51,12 @@ export default function MyCertificatesPage() {
                     <Award className="size-5" strokeWidth={2} />
                   </span>
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">{cert.course?.title ?? "Course"}</p>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {cert.title || cert.course?.title || "Certificate"}
+                    </p>
                     <p className="text-xs text-slate-500">
-                      {cert.certificateNumber} · Issued {new Date(cert.issuedAt).toLocaleDateString("en-IN", { dateStyle: "medium" })}
+                      {cert.certificateNumber} · Issued{" "}
+                      {new Date(cert.issuedAt).toLocaleDateString("en-IN", { dateStyle: "medium" })}
                     </p>
                   </div>
                 </div>

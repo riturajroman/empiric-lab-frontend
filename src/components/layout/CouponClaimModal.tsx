@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom";
 import { Check, Copy, Tag, X } from "lucide-react";
 import { formatCouponExpiry, type SiteCoupon } from "@/lib/site-coupon";
+import { saveClaimedCouponCode } from "@/lib/checkout-cart";
 
 function useIsClient() {
   return useSyncExternalStore(
@@ -45,17 +46,19 @@ export default function CouponClaimModal({
 
   useEffect(() => {
     if (!open) setCopied(false);
-  }, [open]);
+    else saveClaimedCouponCode(coupon.code);
+  }, [open, coupon.code]);
 
   if (!open || !isClient) return null;
 
   async function copyCode() {
     try {
+      saveClaimedCouponCode(coupon.code);
       await navigator.clipboard.writeText(coupon.code);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* ignore */
+      saveClaimedCouponCode(coupon.code);
     }
   }
 

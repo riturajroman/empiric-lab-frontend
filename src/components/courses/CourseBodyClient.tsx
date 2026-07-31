@@ -80,11 +80,27 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
       }
 
       /*
-        50/50 handoff across the left column scroll range:
-        - First half → inquiry form stays in the sticky slot
-        - Second half → form slides up; batch summary settles in
-        Independent of where #batches sits in the left column.
+        Prefer handing off when #batches leaves the sticky zone so the form
+        exits after the schedule section, then the sidebar batch card settles.
+        Fall back to mid-column progress when #batches is missing.
       */
+      const batchesEl = document.getElementById("batches");
+      if (batchesEl) {
+        const batchesBottom = batchesEl.getBoundingClientRect().bottom;
+        const handoffStart = stickyTop + formH * 0.35;
+        const handoffEnd = stickyTop + formH;
+        if (batchesBottom >= handoffEnd) {
+          setExitOffset(0);
+        } else if (batchesBottom <= handoffStart) {
+          setExitOffset(formH);
+        } else {
+          const handoff =
+            (handoffEnd - batchesBottom) / Math.max(1, handoffEnd - handoffStart);
+          setExitOffset(formH * Math.min(1, Math.max(0, handoff)));
+        }
+        return;
+      }
+
       const leftRect = leftCol.getBoundingClientRect();
       const stickyTravel = Math.max(
         1,
@@ -95,13 +111,8 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
         Math.max(0, stickyTop - leftRect.top),
       );
       const progress = scrolledPast / stickyTravel;
-
-      if (progress <= 0.5) {
-        setExitOffset(0);
-      } else {
-        const handoff = (progress - 0.5) / 0.5;
-        setExitOffset(formH * Math.min(1, Math.max(0, handoff)));
-      }
+      if (progress <= 0.45) setExitOffset(0);
+      else setExitOffset(formH * Math.min(1, Math.max(0, (progress - 0.45) / 0.55)));
     }
 
     measure();
@@ -147,8 +158,10 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
             <CourseCurriculumBlock data={data.curriculum} />
             <CourseBatchesBlock
               data={data.batches}
-              courseTitle={data.curriculum.courseTitle}
+              courseTitle={data.courseTitle || data.curriculum.courseTitle}
               courseId={data.courseId || data.curriculum.courseId}
+              courseSlug={data.courseSlug}
+              categorySlug={data.categorySlug}
               pdfs={data.curriculumPdfs || data.curriculum.curriculumPdfs}
             />
             <CourseAboutCertificationBlock data={data.aboutCertification} />
@@ -200,7 +213,13 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
                   />
                 </div>
                 <div ref={batchWrapRef} className="mt-5">
-                  <CourseBatchSummaryCard data={data.batchSummary} />
+                  <CourseBatchSummaryCard
+                    data={data.batchSummary}
+                    courseId={data.courseId || data.curriculum.courseId}
+                    courseSlug={data.courseSlug}
+                    categorySlug={data.categorySlug}
+                    courseTitle={data.courseTitle || data.curriculum.courseTitle}
+                  />
                 </div>
               </div>
             </div>

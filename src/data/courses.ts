@@ -185,7 +185,7 @@ function fallbackContent(courseLabel: string): CoursePageContent {
       },
     ],
     batchesBadge: "Batch Schedule",
-    batchesTitle: "Running Batches",
+    batchesTitle: "Batch Schedule",
     aboutBadge: "About Certification",
     aboutTitle: "About the Course",
     aboutItems: [
@@ -437,6 +437,7 @@ export async function getCourseBodyData(
     inquiryForm: SHARED_INQUIRY,
     batchSummary: buildCourseBatchSummary(canonicalSlug, offer),
     courseId: bundle?.courseId,
+    courseSlug: canonicalSlug,
     courseTitle: content.title,
     categorySlug: category || undefined,
     curriculumPdfs: bundle?.curriculumPdfs ?? [],

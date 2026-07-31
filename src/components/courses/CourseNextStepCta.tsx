@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { CourseNextStepCtaData } from "@/types/courses";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
 
 export default function CourseNextStepCta({ data }: { data: CourseNextStepCtaData }) {
@@ -35,18 +35,18 @@ export default function CourseNextStepCta({ data }: { data: CourseNextStepCtaDat
                 aria-hidden
               />
               <div className="flex w-full max-w-58 flex-col gap-3 sm:max-w-none sm:flex-row lg:w-58 lg:max-w-58 lg:flex-col">
-                <Link
+                <HashScrollLink
                   href={data.primaryCta.href}
                   className={`inline-flex h-12.5 items-center justify-center rounded-[10px] px-5 text-center text-[15px] font-bold sm:text-base ${ORANGE_GRADIENT}`}
                 >
                   {data.primaryCta.label}
-                </Link>
-                <Link
+                </HashScrollLink>
+                <HashScrollLink
                   href={data.secondaryCta.href}
                   className="inline-flex h-12.5 items-center justify-center rounded-[10px] border border-secondary-700 bg-white px-5 text-center text-[15px] font-bold text-secondary-700 transition hover:bg-secondary-700/5 sm:text-base"
                 >
                   {data.secondaryCta.label}
-                </Link>
+                </HashScrollLink>
               </div>
             </div>
           </div>

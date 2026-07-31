@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Mail, Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
+import { useLeadPrefill } from "@/hooks/useLeadPrefill";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
@@ -37,6 +38,20 @@ export default function BlogQueryForm({
   const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
+
+  const applyPrefill = useCallback((prefill: { name?: string; email?: string; phone?: string }) => {
+    setForm((prev) => {
+      const parts = (prefill.name || "").trim().split(/\s+/).filter(Boolean);
+      return {
+        ...prev,
+        firstName: prev.firstName || parts[0] || "",
+        lastName: prev.lastName || parts.slice(1).join(" ") || "",
+        email: prev.email || prefill.email || "",
+        phone: prev.phone || prefill.phone || "",
+      };
+    });
+  }, []);
+  useLeadPrefill(applyPrefill);
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));

@@ -236,14 +236,13 @@ function toDateTimeInputValue(iso?: string | null) {
 }
 
 type EbookTab = "content" | "seo";
-type InterviewTab = "basics" | "copy" | "coupon" | "qa" | "seo";
+type InterviewTab = "basics" | "copy" | "qa" | "seo";
 type WebinarTab = "basics" | "copy" | "seo";
-type PracticeExamTab = "basics" | "copy" | "coupon" | "series" | "seo";
+type PracticeExamTab = "basics" | "copy" | "series" | "seo";
 
 const INTERVIEW_TABS: { key: InterviewTab; label: string }[] = [
   { key: "basics", label: "Basics" },
   { key: "copy", label: "Detail copy" },
-  { key: "coupon", label: "Coupon" },
   { key: "qa", label: "Q&A" },
   { key: "seo", label: "SEO" },
 ];
@@ -251,7 +250,6 @@ const INTERVIEW_TABS: { key: InterviewTab; label: string }[] = [
 const PRACTICE_EXAM_TABS: { key: PracticeExamTab; label: string }[] = [
   { key: "basics", label: "Basics" },
   { key: "copy", label: "Detail copy" },
-  { key: "coupon", label: "Coupon" },
   { key: "series", label: "Series" },
   { key: "seo", label: "SEO" },
 ];
@@ -771,7 +769,7 @@ export default function AdminResourceEditorPage() {
       <div>
         <PageHeader
           title={isNew ? "New Interview Question Guide" : (item.title as string) || "Interview Question Guide"}
-          description={isNew ? "Basics, detail copy, coupon, Q&A, and SEO — one tab at a time." : `/${item.slug}`}
+          description={isNew ? "Basics, detail copy, Q&A, and SEO — one tab at a time." : `/${item.slug}`}
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <Link
@@ -881,17 +879,6 @@ export default function AdminResourceEditorPage() {
         {iqTab === "copy" ? (
           <div className="space-y-6">
             <InterviewContentCard item={item} canManage={canManage} onChange={setItem} />
-            {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {saveLabel}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-
-        {iqTab === "coupon" ? (
-          <div className="space-y-6">
-            <InterviewCouponCard item={item} canManage={canManage} onChange={setItem} />
             {canManage ? (
               <Button loading={saving} onClick={handleSave}>
                 {saveLabel}
@@ -1044,7 +1031,7 @@ export default function AdminResourceEditorPage() {
       <div>
         <PageHeader
           title={isNew ? "New Practice Exam" : (item.title as string) || "Practice Exam"}
-          description={isNew ? "Basics, detail copy, coupon, series, and SEO — one tab at a time." : `/${item.slug}`}
+          description={isNew ? "Basics, detail copy, series, and SEO — one tab at a time." : `/${item.slug}`}
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <Link
@@ -1154,17 +1141,6 @@ export default function AdminResourceEditorPage() {
         {peTab === "copy" ? (
           <div className="space-y-6">
             <PracticeExamContentCard item={item} canManage={canManage} onChange={setItem} />
-            {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {saveLabel}
-              </Button>
-            ) : null}
-          </div>
-        ) : null}
-
-        {peTab === "coupon" ? (
-          <div className="space-y-6">
-            <InterviewCouponCard item={item} canManage={canManage} onChange={setItem} />
             {canManage ? (
               <Button loading={saving} onClick={handleSave}>
                 {saveLabel}
@@ -1372,43 +1348,6 @@ function InterviewContentCard({
             </Field>
           </div>
         </div>
-      </div>
-    </Card>
-  );
-}
-
-/** Right-sidebar coupon ticket on the public guide detail page. */
-function InterviewCouponCard({
-  item,
-  canManage,
-  onChange,
-}: {
-  item: Partial<AdminResourceItem>;
-  canManage: boolean;
-  onChange: React.Dispatch<React.SetStateAction<Partial<AdminResourceItem>>>;
-}) {
-  const coupon = asObj(item.couponJson);
-
-  function patchCoupon(patch: Record<string, unknown>) {
-    onChange((p) => ({ ...p, couponJson: { ...asObj(p.couponJson), ...patch } }));
-  }
-
-  return (
-    <Card>
-      <h3 className="mb-1 font-heading text-base font-bold text-slate-900">Right sidebar coupon</h3>
-      <p className="mb-4 text-sm text-slate-500">
-        Green ticket card under the advisor form on the guide detail page. Leave all fields blank to hide it.
-      </p>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <Field label="Discount label" hint="e.g. 10% OFF">
-          <Input value={strOf(coupon, "discountLabel")} disabled={!canManage} onChange={(e) => patchCoupon({ discountLabel: e.target.value })} />
-        </Field>
-        <Field label="Coupon code" hint="e.g. SKILL10">
-          <Input value={strOf(coupon, "code")} disabled={!canManage} onChange={(e) => patchCoupon({ code: e.target.value })} />
-        </Field>
-        <Field label="Expiry label" hint="e.g. Coupon Expires 27/07">
-          <Input value={strOf(coupon, "expiresLabel")} disabled={!canManage} onChange={(e) => patchCoupon({ expiresLabel: e.target.value })} />
-        </Field>
       </div>
     </Card>
   );

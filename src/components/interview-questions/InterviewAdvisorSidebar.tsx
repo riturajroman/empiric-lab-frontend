@@ -5,13 +5,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
-import CouponTicket from "@/components/interview-questions/CouponTicket";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
-import type { InterviewCoupon } from "@/types/interview-questions";
 
 export type AdvisorSidebarContext = {
   origin: "interview" | "practice-exam";
@@ -20,10 +18,8 @@ export type AdvisorSidebarContext = {
 };
 
 export default function InterviewAdvisorSidebar({
-  coupon,
   context,
 }: {
-  coupon: InterviewCoupon;
   context?: AdvisorSidebarContext;
 }) {
   const toast = useToast();
@@ -179,8 +175,6 @@ export default function InterviewAdvisorSidebar({
           ) : null}
         </form>
       </div>
-
-      <CouponTicket coupon={coupon} />
     </aside>
   );
 }

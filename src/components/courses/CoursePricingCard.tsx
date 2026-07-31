@@ -1,8 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight, Check, Headphones } from "lucide-react";
 import type { CoursePricingCardData } from "@/types/courses";
 import CmsIcon from "@/components/ui/CmsIcon";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import { INFO_TONE_STYLES, ORANGE_GRADIENT } from "./courseStyles";
 
 type CoursePricingCardProps = {
@@ -75,13 +75,13 @@ export default function CoursePricingCard({ data }: CoursePricingCardProps) {
           })}
         </ul>
 
-        <Link
+        <HashScrollLink
           href={data.ctaHref}
           className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold sm:text-[15px] ${ORANGE_GRADIENT}`}
         >
           {data.ctaLabel}
           <ArrowRight className="size-4" strokeWidth={2.4} />
-        </Link>
+        </HashScrollLink>
 
         <div className="flex flex-col gap-2.5 text-[12px] text-black sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 sm:text-[13px]">
           <span className="inline-flex items-center gap-1.5">

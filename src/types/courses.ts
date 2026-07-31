@@ -193,6 +193,7 @@ export type CourseBatch = {
   modeLabel: string;
   batchTypeLabel: string;
   trainerName: string;
+  startDate?: string;
   price: number;
   originalPrice: number;
   emiLabel: string;
@@ -206,6 +207,8 @@ export type CourseBatchesData = {
   badge: string;
   title: string;
   batches: CourseBatch[];
+  /** Id of batch shown in the sticky sidebar (excluded from left list). */
+  sidebarBatchId?: string;
 };
 
 export type CourseExamStat = {
@@ -299,6 +302,7 @@ export type CourseNextStepCtaData = {
 };
 
 export type CourseBatchSummaryData = {
+  id?: string;
   /** Sidebar card heading, e.g. “Upcoming batch”. */
   title: string;
   timingBadge: string;
@@ -308,6 +312,7 @@ export type CourseBatchSummaryData = {
   modeLabel: string;
   batchTypeLabel: string;
   instructorName: string;
+  startDate?: string;
   price: number;
   originalPrice: number;
   emiLabel: string;
@@ -331,6 +336,7 @@ export type CourseBodyData = {
   inquiryForm: CourseInquiryFormData;
   batchSummary: CourseBatchSummaryData;
   courseId?: string;
+  courseSlug?: string;
   courseTitle?: string;
   categorySlug?: string;
   curriculumPdfs?: CoursePdfFile[];
