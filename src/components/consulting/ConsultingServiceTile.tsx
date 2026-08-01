@@ -3,7 +3,7 @@ import type { ConsultingServiceTile as ConsultingServiceTileData } from "@/types
 
 export default function ConsultingServiceTile({ tile }: { tile: ConsultingServiceTileData }) {
   return (
-    <article className="flex h-full flex-col gap-4 rounded-lg border border-[#C2C6D4] bg-transparent px-8 pt-8 pb-16">
+    <article className="flex h-full flex-col gap-4 rounded-lg border border-[#C2C6D4] bg-transparent p-4">
       <span className="brand-gradient inline-flex size-12 shrink-0 items-center justify-center rounded-full">
         <span className="relative size-5 overflow-hidden">
           <Image src={tile.icon} alt="" fill className="object-contain" />

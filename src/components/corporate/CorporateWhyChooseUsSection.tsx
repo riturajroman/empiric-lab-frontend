@@ -9,7 +9,7 @@ export default function CorporateWhyChooseUsSection({
   data: CorporateWhyChooseUsData;
 }) {
   return (
-    <section className="relative overflow-hidden py-12 sm:py-14 lg:py-16">
+    <section className="relative overflow-hidden py-9 sm:py-11 lg:py-12">
       <div className="absolute inset-0">
         <Image
           src={data.backgroundImage}

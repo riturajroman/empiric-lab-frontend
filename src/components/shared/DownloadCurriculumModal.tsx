@@ -160,34 +160,37 @@ export default function DownloadCurriculumModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative z-10 flex w-full max-w-110 flex-col overflow-hidden rounded-t-3xl bg-white shadow-[0_28px_80px_rgba(4,11,22,0.35)] sm:rounded-3xl"
+        className="relative z-10 flex max-h-[min(92vh,720px)] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-[0_28px_80px_rgba(4,11,22,0.35)] sm:rounded-3xl"
       >
         <button
           ref={closeRef}
           type="button"
           onClick={handleClose}
           aria-label="Close"
-          className="absolute top-4 right-4 z-10 inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#0B1B33] text-white transition hover:bg-[#15233A]"
+          className="absolute top-3.5 right-3.5 z-10 inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#0B1B33] text-white transition hover:bg-[#15233A]"
         >
           <X className="size-4.5" strokeWidth={2.5} />
         </button>
 
-        <form className="flex flex-col px-6 pt-7 pb-6 sm:px-8 sm:pt-8 sm:pb-7" onSubmit={handleSubmit}>
+        <form
+          className="flex min-h-0 flex-col overflow-y-auto px-5 pt-6 pb-5 sm:px-7 sm:pt-7 sm:pb-6"
+          onSubmit={handleSubmit}
+        >
           <span className="inline-flex w-fit items-center rounded-full bg-[#FFF1E7] px-3 py-1 text-[11px] font-bold tracking-wide text-[#FF6B00] uppercase">
             Free course guide
           </span>
 
           <h2
             id={titleId}
-            className="mt-4 font-heading text-[26px] leading-tight font-bold tracking-tight text-[#001533] sm:text-[28px]"
+            className="mt-3 font-heading text-[22px] leading-tight font-bold tracking-tight text-[#001533] sm:text-[24px]"
           >
             Download the curriculum
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#64748B]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[#64748B]">
             Review the modules, practical topics, and learning journey before you enroll.
           </p>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5">
             <div>
               <label htmlFor="curriculum-first-name" className={labelClass}>
                 First Name
@@ -217,71 +220,68 @@ export default function DownloadCurriculumModal({
                 className={fieldClass}
               />
             </div>
-          </div>
-
-          <div className="mt-4">
-            <label htmlFor="curriculum-email" className={labelClass}>
-              Email
-            </label>
-            <input
-              id="curriculum-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={form.email}
-              onChange={(e) => update("email", e.target.value)}
-              placeholder="you@company.com"
-              className={fieldClass}
-            />
-          </div>
-
-          <div className="mt-4">
-            <label htmlFor="curriculum-phone" className={labelClass}>
-              Phone Number
-            </label>
-            <div className="mt-1.5 flex h-11 items-center gap-2 rounded-xl border border-[#D8DEE8] bg-white px-2.5 focus-within:border-[#1D349A]">
-              <CountryCodeSelect
-                countries={countries}
-                selectedCode={selectedCountry}
-                loading={loading}
-                onSelect={setSelectedCountry}
-              />
-              <span className="h-5 w-px shrink-0 bg-[#E2E8F0]" aria-hidden />
+            <div>
+              <label htmlFor="curriculum-email" className={labelClass}>
+                Email
+              </label>
               <input
-                id="curriculum-phone"
-                type="tel"
-                inputMode="tel"
+                id="curriculum-email"
+                type="email"
                 required
-                autoComplete="tel-national"
-                value={form.phone}
-                onChange={(e) => update("phone", e.target.value)}
-                placeholder="+91 98765 43210"
-                className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
+                autoComplete="email"
+                value={form.email}
+                onChange={(e) => update("email", e.target.value)}
+                placeholder="you@company.com"
+                className={fieldClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="curriculum-phone" className={labelClass}>
+                Phone Number
+              </label>
+              <div className="mt-1.5 flex h-11 items-center gap-2 rounded-xl border border-[#D8DEE8] bg-white px-2.5 focus-within:border-[#1D349A]">
+                <CountryCodeSelect
+                  countries={countries}
+                  selectedCode={selectedCountry}
+                  loading={loading}
+                  onSelect={setSelectedCountry}
+                />
+                <span className="h-5 w-px shrink-0 bg-[#E2E8F0]" aria-hidden />
+                <input
+                  id="curriculum-phone"
+                  type="tel"
+                  inputMode="tel"
+                  required
+                  autoComplete="tel-national"
+                  value={form.phone}
+                  onChange={(e) => update("phone", e.target.value)}
+                  placeholder="98765 43210"
+                  className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
+                />
+              </div>
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="curriculum-course" className={labelClass}>
+                Course
+              </label>
+              <input
+                id="curriculum-course"
+                type="text"
+                readOnly
+                value={courseTitle}
+                className={`${fieldClass} cursor-default bg-[#F8FAFC] text-[#334155]`}
               />
             </div>
           </div>
 
-          <div className="mt-4">
-            <label htmlFor="curriculum-course" className={labelClass}>
-              Course
-            </label>
-            <input
-              id="curriculum-course"
-              type="text"
-              readOnly
-              value={courseTitle}
-              className={`${fieldClass} cursor-default bg-[#F8FAFC] text-[#334155]`}
-            />
-          </div>
-
-          <p className="mt-5 text-xs leading-relaxed text-[#64748B]">
+          <p className="mt-3.5 text-xs leading-relaxed text-[#64748B]">
             Your details stay private. We only use them to send the requested course guide.
           </p>
 
           <button
             type="submit"
             disabled={status === "submitting"}
-            className="mt-4 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-xl bg-linear-to-r from-[#0B1B33] to-[#1D349A] text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(11,27,51,0.28)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+            className="mt-3 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-linear-to-r from-[#0B1B33] to-[#1D349A] text-[15px] font-bold text-white shadow-[0_10px_24px_rgba(11,27,51,0.28)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70 sm:h-12"
           >
             {status === "submitting" ? "Submitting…" : "Get the curriculum"}
           </button>

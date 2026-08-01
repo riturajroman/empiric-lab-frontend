@@ -198,6 +198,11 @@ export default function MeetupModal({
             >
               {meetup.title}
             </h2>
+            {mode === "register" ? (
+              <p className="mt-1.5 text-xs leading-snug text-[#64748B] sm:text-sm">
+                {meetup.dateLabel} · {meetup.timeLabel} · {meetup.locationLabel}
+              </p>
+            ) : null}
           </div>
 
           <button
@@ -233,7 +238,6 @@ export default function MeetupModal({
               />
             ) : (
               <RegisterView
-                meetup={meetup}
                 form={form}
                 dialCode={dialCode}
                 countries={countries}
@@ -380,7 +384,6 @@ function DetailsView({
 }
 
 function RegisterView({
-  meetup,
   form,
   dialCode,
   countries,
@@ -393,7 +396,6 @@ function RegisterView({
   errorMessage,
   turnstileNode,
 }: {
-  meetup: MeetupEvent;
   form: {
     fullName: string;
     email: string;
@@ -423,21 +425,7 @@ function RegisterView({
         onSubmit();
       }}
     >
-      <div className="px-5 pt-5 pb-2 sm:px-7 sm:pt-6">
-        <div className="rounded-2xl border border-[#E8EEF5] bg-[#F4F8FD] px-4 py-3.5">
-          <p className="text-xs font-bold tracking-wide text-primary-700 uppercase">
-            You’re registering for
-          </p>
-          <p className="mt-1 text-sm font-semibold text-[#0B1B33]">
-            {meetup.title}
-          </p>
-          <p className="mt-1 text-xs text-[#64748B]">
-            {meetup.dateLabel} · {meetup.timeLabel} · {meetup.locationLabel}
-          </p>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3.5 px-5 py-5 sm:gap-4 sm:px-7 sm:pb-6">
+      <div className="grid grid-cols-1 gap-3 px-5 py-4 sm:grid-cols-2 sm:gap-3.5 sm:px-7 sm:py-5">
         <input
           type="text"
           required
@@ -457,7 +445,7 @@ function RegisterView({
           className={inputClass}
         />
 
-        <div className="flex h-12 items-center gap-2 rounded-xl border border-[#0B1B33]/70 bg-white px-2.5 focus-within:border-primary-700 sm:px-3">
+        <div className="flex h-12 items-center gap-2 rounded-xl border border-[#0B1B33]/70 bg-white px-2.5 focus-within:border-primary-700 sm:col-span-2 sm:px-3">
           <input type="hidden" name="countryCode" value={dialCode} />
           <CountryCodeSelect
             countries={countries}

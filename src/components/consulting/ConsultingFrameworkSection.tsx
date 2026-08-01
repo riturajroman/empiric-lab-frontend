@@ -3,7 +3,7 @@ import ConsultingFrameworkCard from "./ConsultingFrameworkCard";
 
 export default function ConsultingFrameworkSection({ data }: { data: ConsultingFrameworkData }) {
   return (
-    <section className="bg-white py-12 sm:py-14 lg:py-16">
+    <section className="bg-white">
       <div className="container">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-heading text-[28px] leading-tight font-bold text-[#00438E] sm:text-4xl lg:text-[40px]">

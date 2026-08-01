@@ -13,7 +13,7 @@ export default function ContactEnquirySection({
     <section id="enquiry" className="scroll-mt-28 bg-[#F3F5F8] py-14 sm:py-16 lg:py-20">
       <div className="container">
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.55fr_1fr] lg:gap-7 xl:gap-8">
-          <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-8 lg:p-10">
+          <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-8 lg:p-10">
             <p className="text-xs font-bold tracking-[1.4px] text-secondary-700 uppercase sm:text-[13px]">
               {form.eyebrow}
             </p>
@@ -27,7 +27,7 @@ export default function ContactEnquirySection({
             <ContactEnquiryForm data={form} />
           </div>
 
-          <div className="rounded-[24px] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-8">
+          <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-8">
             <p className="text-xs font-bold tracking-[1.4px] text-secondary-700 uppercase sm:text-[13px]">
               {direct.eyebrow}
             </p>
