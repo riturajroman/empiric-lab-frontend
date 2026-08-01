@@ -20,7 +20,7 @@ const ARROW =
 export default function PersonCard({ person, variant = "team", onOpen }: PersonCardProps) {
   const isTeam = variant === "team";
   const base = isTeam ? "/images/team" : "/images/experts";
-  const highlights = person.highlights.slice(0, 4);
+  const highlights = (person.highlights ?? []).slice(0, 4);
 
   return (
     <button
@@ -84,26 +84,15 @@ export default function PersonCard({ person, variant = "team", onOpen }: PersonC
               <span className="mx-auto mt-1.5 block h-[1.5px] w-[50%] bg-secondary-700" />
 
               {person.workedWithLabel ? (
-                <p className="mt-1.5 text-[10px] leading-snug font-medium text-[#575757] sm:text-[11px]">
+                <p className="mt-1.5 text-[10px] leading-snug font-medium tracking-wide text-[#575757] uppercase sm:text-[10px]">
                   {person.workedWithLabel}
                 </p>
               ) : null}
 
               {highlights.length > 0 ? (
-                <ul className="mt-1.5 space-y-0.5 text-left">
-                  {highlights.map((item, index) => (
-                    <li
-                      key={`${index}-${item}`}
-                      className="flex gap-1.5 text-[10px] leading-snug text-[#444444] sm:text-[11px]"
-                    >
-                      <span
-                        className="mt-[0.35em] size-1 shrink-0 rounded-full bg-secondary-700"
-                        aria-hidden
-                      />
-                      <span className="line-clamp-2 min-w-0">{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="mt-1 text-[11px] leading-[1.45] text-balance text-primary-500 sm:text-[12px]">
+                  {highlights.join(" · ")}
+                </p>
               ) : null}
 
               <div className={`${ARROW} ${isTeam ? "brand-gradient" : "bg-primary-700"}`}>
