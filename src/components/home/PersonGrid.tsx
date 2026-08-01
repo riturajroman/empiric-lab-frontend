@@ -18,8 +18,8 @@ export default function PersonGrid({ people, variant }: PersonGridProps) {
       <div
         className={
           variant === "team"
-            ? "mt-14 grid grid-cols-1 gap-x-6 gap-y-16 sm:mt-16 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4 lg:gap-x-4"
-            : "mt-14 grid grid-cols-1 gap-x-6 gap-y-16 sm:mt-16 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4 lg:gap-x-4 xl:gap-x-8"
+            ? "mt-14 grid grid-cols-1 gap-x-8 gap-y-16 sm:mt-16 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3 lg:gap-x-8 xl:gap-x-10"
+            : "mt-14 grid grid-cols-1 gap-x-8 gap-y-16 sm:mt-16 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3 lg:gap-x-8 xl:gap-x-12"
         }
       >
         {people.map((person) => (

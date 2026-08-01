@@ -113,12 +113,6 @@ export type Course = {
 };
 
 /** Shared person record — same source for PersonCard + PersonDetailModal */
-export type PersonCompany = {
-  id: string;
-  name: string;
-  logo: string;
-};
-
 export type TeamMember = {
   id: string;
   name: string;
@@ -129,8 +123,10 @@ export type TeamMember = {
   linkedInUrl: string;
   about: string;
   expertise: string[];
+  /** Optional label above card bullets */
   workedWithLabel: string;
-  companies: PersonCompany[];
+  /** Up to 4 short bullets on the person card */
+  highlights: string[];
 };
 
 export type Expert = TeamMember;

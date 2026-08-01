@@ -12,7 +12,6 @@ import type {
   HeroData,
   NavDropdown,
   NavLink,
-  PersonCompany,
   StatItem,
   TestimonialsData,
   TeamMember,
@@ -55,7 +54,7 @@ type BackendPerson = {
   about: string | null;
   expertiseJson: unknown;
   workedWithLabel: string | null;
-  companiesJson: unknown;
+  highlightsJson: unknown;
   photoUrl: string | null;
 };
 
@@ -105,22 +104,13 @@ export function getPublicHome() {
   return getBackendJson<PublicHome>("/home");
 }
 
-function personCompanies(value: unknown): PersonCompany[] {
-  if (!Array.isArray(value) || value.length === 0) return [];
+function personHighlights(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
   return value
-    .filter(
-      (v): v is Record<string, unknown> =>
-        Boolean(v) &&
-        typeof v === "object" &&
-        typeof (v as Record<string, unknown>).name === "string" &&
-        typeof (v as Record<string, unknown>).logo === "string" &&
-        Boolean((v as Record<string, unknown>).logo),
-    )
-    .map((v, i) => ({
-      id: typeof v.id === "string" && v.id ? v.id : `company-${i}`,
-      name: v.name as string,
-      logo: v.logo as string,
-    }));
+    .filter((v): v is string => typeof v === "string")
+    .map((v) => v.trim())
+    .filter(Boolean)
+    .slice(0, 4);
 }
 
 function mapPerson(backend: BackendPerson, index: number, kind: "team" | "expert"): TeamMember {
@@ -135,7 +125,7 @@ function mapPerson(backend: BackendPerson, index: number, kind: "team" | "expert
     about: backend.about ?? "",
     expertise: strArray(backend.expertiseJson, []),
     workedWithLabel: backend.workedWithLabel ?? "",
-    companies: personCompanies(backend.companiesJson),
+    highlights: personHighlights(backend.highlightsJson),
   };
 }
 

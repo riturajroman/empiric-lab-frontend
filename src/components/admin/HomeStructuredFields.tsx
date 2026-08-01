@@ -345,80 +345,46 @@ export function AvatarListEditor({
   );
 }
 
-type CompanyItem = { id: string; name: string; logo: string };
+const CARD_HIGHLIGHT_SLOTS = 4;
 
-export function CompaniesEditor({
+/** Exactly four optional bullet lines for team / expert person cards. */
+export function CardHighlightsEditor({
   value,
   onChange,
   disabled,
 }: {
   value: unknown;
-  onChange: (next: CompanyItem[]) => void;
+  onChange: (next: string[]) => void;
   disabled?: boolean;
 }) {
-  const items: CompanyItem[] = Array.isArray(value)
-    ? value
-        .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object")
-        .map((v, i) => ({
-          id: typeof v.id === "string" && v.id ? v.id : `company-${i}`,
-          name: typeof v.name === "string" ? v.name : "",
-          logo: typeof v.logo === "string" ? v.logo : "",
-        }))
+  const existing = Array.isArray(value)
+    ? value.filter((v): v is string => typeof v === "string")
     : [];
+  const slots = Array.from({ length: CARD_HIGHLIGHT_SLOTS }, (_, i) => existing[i] ?? "");
 
   return (
-    <div className="sm:col-span-2 space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">Companies worked with</span>
-        {!disabled ? (
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => onChange([...items, { id: newId("company"), name: "", logo: "" }])}
-          >
-            <Plus className="size-3.5" /> Add company
-          </Button>
-        ) : null}
+    <div className="sm:col-span-2 space-y-2">
+      <div>
+        <span className="text-sm font-semibold text-slate-800">Card bullet points</span>
+        <p className="mt-0.5 text-xs text-slate-500">Up to 4 short lines shown on the homepage card.</p>
       </div>
-      {items.map((item, index) => (
-        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
-          <div className="mb-3 flex justify-end">
-            {!disabled ? (
-              <button
-                type="button"
-                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
-                onClick={() => onChange(items.filter((_, i) => i !== index))}
-              >
-                Remove
-              </button>
-            ) : null}
-          </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Company name">
-              <Input
-                value={item.name}
-                disabled={disabled}
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, name: e.target.value };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <div className="sm:col-span-2">
-              <MediaPickerField
-                label="Company logo"
-                value={item.logo ? { id: item.logo, url: item.logo } : null}
-                onChange={(asset) => {
-                  const next = [...items];
-                  next[index] = { ...item, logo: asset?.url ?? "" };
-                  onChange(next);
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      ))}
+      <div className="space-y-2">
+        {slots.map((item, index) => (
+          <Field key={index} label={`Bullet ${index + 1}`}>
+            <Input
+              value={item}
+              disabled={disabled}
+              placeholder={`Highlight ${index + 1}`}
+              maxLength={80}
+              onChange={(e) => {
+                const next = [...slots];
+                next[index] = e.target.value;
+                onChange(next);
+              }}
+            />
+          </Field>
+        ))}
+      </div>
     </div>
   );
 }

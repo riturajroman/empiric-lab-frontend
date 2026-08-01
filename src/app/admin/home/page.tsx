@@ -13,7 +13,7 @@ import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 import {
   AvatarListEditor,
-  CompaniesEditor,
+  CardHighlightsEditor,
   FeatureListEditor,
   HeroStatsEditor,
   ParagraphListEditor,
@@ -384,7 +384,7 @@ type CollectionItem = {
   about?: string | null;
   expertiseJson?: unknown;
   workedWithLabel?: string | null;
-  companiesJson?: unknown;
+  highlightsJson?: unknown;
   quote?: string | null;
   role?: string | null;
   linkedinHref?: string | null;
@@ -623,7 +623,13 @@ function payloadForKind(kind: CollectionKind, draft: CollectionItem): Partial<Co
         about: draft.about ?? "",
         expertiseJson: draft.expertiseJson ?? [],
         workedWithLabel: draft.workedWithLabel ?? "",
-        companiesJson: draft.companiesJson ?? [],
+        highlightsJson: Array.isArray(draft.highlightsJson)
+          ? draft.highlightsJson
+              .filter((v): v is string => typeof v === "string")
+              .map((v) => v.trim())
+              .filter(Boolean)
+              .slice(0, 4)
+          : [],
       };
     case "testimonial":
       return {
@@ -720,9 +726,19 @@ function CollectionItemFields({
           <Field label="LinkedIn URL">
             <Input value={draft.linkedInUrl ?? ""} onChange={(e) => onChange({ linkedInUrl: e.target.value })} disabled={!canManage} />
           </Field>
-          <Field label="Worked-with label" className="sm:col-span-2">
-            <Input value={draft.workedWithLabel ?? ""} onChange={(e) => onChange({ workedWithLabel: e.target.value })} disabled={!canManage} />
+          <Field label="Card section label" className="sm:col-span-2">
+            <Input
+              value={draft.workedWithLabel ?? ""}
+              onChange={(e) => onChange({ workedWithLabel: e.target.value })}
+              disabled={!canManage}
+              placeholder='e.g. "Highlights" or "Certifications"'
+            />
           </Field>
+          <CardHighlightsEditor
+            value={draft.highlightsJson}
+            onChange={(v) => onChange({ highlightsJson: v })}
+            disabled={!canManage}
+          />
           <div className="sm:col-span-2">
             <span className="mb-1.5 block text-sm font-semibold text-slate-800">About</span>
             {canManage ? (
@@ -738,7 +754,6 @@ function CollectionItemFields({
             disabled={!canManage}
             placeholder="e.g. Agile Coaching"
           />
-          <CompaniesEditor value={draft.companiesJson} onChange={(v) => onChange({ companiesJson: v })} disabled={!canManage} />
         </>
       ) : null}
 
