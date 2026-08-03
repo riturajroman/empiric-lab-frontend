@@ -20,12 +20,20 @@ import {
 } from "@/data/courseListingCard";
 import { parseCourseCmsPayload } from "@/data/courseCmsPayload";
 
+/**
+ * Legacy static fallbacks used only when the categories API is unreachable.
+ * New categories live in the CMS — do NOT add them here for pages to work.
+ */
 export const COURSE_CATEGORY_SLUGS = ["safe", "pmi", "kanban", "agile", "scrum"] as const;
 
-export type CourseCategorySlug = (typeof COURSE_CATEGORY_SLUGS)[number];
+/** Any published CMS category slug (not a closed union). */
+export type CourseCategorySlug = string;
 
+const CATEGORY_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Plausible kebab slug for `/{category}` routes — existence is validated by the API. */
 export function isCourseCategorySlug(value: string): value is CourseCategorySlug {
-  return (COURSE_CATEGORY_SLUGS as readonly string[]).includes(value);
+  return CATEGORY_SLUG_RE.test(value) && value.length > 0 && value.length <= 64;
 }
 
 type BackendSeo = {
@@ -268,31 +276,38 @@ function mapBackendCategory(row: BackendCategory): CategoryPageData {
   };
 }
 
-/** Categories that must come from CMS only (no static overview / catalog fallback). */
-const BACKEND_ONLY_CATEGORIES = new Set(["agile", "scrum"]);
+/**
+ * Optional offline fallback copy for older categories.
+ * Missing slug ⇒ null (CMS-only categories need the API — no TS/deploy change required).
+ */
+const STATIC_CATEGORY_META: Record<string, { label: string; description: string }> = {
+  safe: {
+    label: "SAFe®",
+    description: "Scale Agile across the enterprise with AI-empowered SAFe® certification courses.",
+  },
+  pmi: {
+    label: "PMI",
+    description: "Lead projects and Agile transformations with PMI PMP®, DAF®, and DAL® certifications.",
+  },
+  kanban: {
+    label: "Kanban",
+    description:
+      "Improve flow and delivery predictability with Kanban System Design and Scrum Better with Kanban.",
+  },
+  agile: {
+    label: "Agile",
+    description: "Build professional coaching skills with ICAgile ICP-ACC certification training.",
+  },
+  scrum: {
+    label: "Scrum",
+    description:
+      "Professional Scrum Master™ certifications including PSM-AI Essentials — apply AI responsibly inside Scrum.",
+  },
+};
 
-function staticCategoryPage(slug: CourseCategorySlug): CategoryPageData | null {
-  if (BACKEND_ONLY_CATEGORIES.has(slug)) return null;
-
-  const meta = {
-    safe: {
-      label: "SAFe®",
-      description: "Scale Agile across the enterprise with AI-empowered SAFe® certification courses.",
-    },
-    pmi: {
-      label: "PMI",
-      description: "Lead projects and Agile transformations with PMI PMP®, DAF®, and DAL® certifications.",
-    },
-    kanban: {
-      label: "Kanban",
-      description:
-        "Improve flow and delivery predictability with Kanban System Design and Scrum Better with Kanban.",
-    },
-    agile: {
-      label: "Agile",
-      description: "Build professional coaching skills with ICAgile ICP-ACC certification training.",
-    },
-  }[slug];
+function staticCategoryPage(slug: string): CategoryPageData | null {
+  const meta = STATIC_CATEGORY_META[slug];
+  if (!meta) return null;
 
   return mapBackendCategory({
     id: slug,
@@ -344,7 +359,8 @@ function glanceDurationFromContentJson(contentJson: unknown): string | null {
 function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
   const cms = parseCourseCmsPayload(course.contentJson, course.slug);
   const listing = parseCourseListingCard(cms.listingCard);
-  const offer = BACKEND_ONLY_CATEGORIES.has(categorySlug) ? null : getCourseOffer(course.slug);
+  // Static offer is a last-resort fallback; CMS / course row prices win first.
+  const offer = getCourseOffer(course.slug);
   const batchDate = formatBatchDate(course.batches?.[0]?.startDate);
   const glanceDuration = glanceDurationFromContentJson(course.contentJson);
 
@@ -418,12 +434,12 @@ export async function getCategoryCourses(category: string): Promise<Course[]> {
     return rows.map((c) => mapBackendCourse(c, c.categorySlug || category));
   }
 
-  // Agile is CMS-only — never invent courses from static catalog.
-  if (BACKEND_ONLY_CATEGORIES.has(category)) return [];
-
-  // Dev / outage fallback for other categories — same catalog shape so cards stay pixel-identical.
+  // Offline fallback: only courses that exist in the static identity catalog.
   if (!isCourseCategorySlug(category)) return [];
-  return COURSE_CATALOG.filter((c) => c.category === category).map((c) => {
+  const staticCourses = COURSE_CATALOG.filter((c) => c.category === category);
+  if (staticCourses.length === 0) return [];
+
+  return staticCourses.map((c) => {
     const offer = getCourseOffer(c.slug);
     return {
       id: c.slug,
@@ -501,10 +517,12 @@ export async function getAllCourseParams(): Promise<{ category: string; course: 
 }
 
 export async function getCategoryPageData(categorySlug: string): Promise<CategoryPageData | null> {
+  if (!isCourseCategorySlug(categorySlug)) return null;
+
   const row = await getBackendJson<BackendCategory>(`/categories/${categorySlug}`);
   if (row) return mapBackendCategory(row);
 
-  if (!isCourseCategorySlug(categorySlug)) return null;
+  // Only older static categories have an offline fallback.
   return staticCategoryPage(categorySlug);
 }
 

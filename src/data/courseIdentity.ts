@@ -6,7 +6,7 @@
 export type CourseIdentity = {
   /** Canonical URL slug under /{category}/{slug} */
   slug: string;
-  category: "safe" | "pmi" | "kanban" | "agile" | "scrum";
+  category: string;
   /** Full marketing / SEO title */
   title: string;
   /** Meta description */

@@ -461,7 +461,9 @@ function asPage(value: unknown, fallback: CoursePageContent): CoursePageContent 
       fallback.nextStepImageAlt || "Course advisor ready to help you enroll",
     ),
     isSafe: typeof value.isSafe === "boolean" ? value.isSafe : fallback.isSafe,
-    category: (value.category as CoursePageContent["category"]) ?? fallback.category,
+    category: typeof value.category === "string" && value.category.trim()
+      ? value.category.trim()
+      : fallback.category,
   };
 }
 

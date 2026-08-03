@@ -108,26 +108,16 @@ async function loadCourseCmsBundle(
   const row = await getBackendJson<PublicCourseRow>(`/courses/${category}/${canonical}`);
 
   if (row?.contentJson) {
-    const categorySlug = (row.category?.slug || category) as
-      | "safe"
-      | "pmi"
-      | "kanban"
-      | "agile"
-      | "scrum";
+    const categorySlug = row.category?.slug || category;
     const parsed = parseCourseCmsPayload(row.contentJson, canonical, {
-      // Prefer empty shell when no static exists (backend-only courses like agile).
+      // Prefer empty shell when no static exists (CMS-only courses).
       fallback: staticBundle ?? emptyCourseCmsPayload(canonical, categorySlug),
     });
     return overlayRowOnBundle(row, parsed);
   }
 
   if (row) {
-    const categorySlug = (row.category?.slug || category) as
-      | "safe"
-      | "pmi"
-      | "kanban"
-      | "agile"
-      | "scrum";
+    const categorySlug = row.category?.slug || category;
     const base = staticBundle ?? emptyCourseCmsPayload(canonical, categorySlug);
     return overlayRowOnBundle(row, base);
   }

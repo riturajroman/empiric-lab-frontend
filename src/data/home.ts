@@ -328,14 +328,18 @@ export async function getStats(): Promise<StatItem[]> {
 }
 
 export async function getCourseCategories(): Promise<CourseCategory[]> {
-  return [
-    { id: "all", label: "All Courses" },
-    { id: "safe", label: "SAFe®" },
-    { id: "pmi", label: "PMI" },
-    { id: "kanban", label: "Kanban" },
-    { id: "agile", label: "Agile" },
-    { id: "scrum", label: "Scrum" },
-  ];
+  const { getCourseCategorySlugs, getCategoryPageData } = await import("@/data/category");
+  const slugs = await getCourseCategorySlugs();
+  const fromApi = await Promise.all(
+    slugs.map(async (slug) => {
+      const page = await getCategoryPageData(slug);
+      return {
+        id: slug,
+        label: page?.category.label || slug,
+      } satisfies CourseCategory;
+    }),
+  );
+  return [{ id: "all", label: "All Courses" }, ...fromApi];
 }
 
 export async function getCourses(): Promise<Course[]> {
