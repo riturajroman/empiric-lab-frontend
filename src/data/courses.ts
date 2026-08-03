@@ -30,7 +30,7 @@ const SHARED_INQUIRY = {
   lastNameLabel: "Last name",
   lastNamePlaceholder: "Last name",
   emailLabel: "E-mail",
-  emailPlaceholder: "you@company.com",
+  emailPlaceholder: "you@gmail.com",
   phoneLabel: "Phone",
   phonePlaceholder: "98765 43210",
   countryCode: "+91",
@@ -264,7 +264,35 @@ export async function getCourseHeroData(
         label: content.title || courseLabel,
       },
     ],
-    badge: content.badge,
+    partnerStrip: (() => {
+      const strip = hero?.partnerStrip;
+      const logos =
+        strip?.logos?.filter((l) => l.src?.trim()).slice(0, 2) ??
+        (hero?.guaranteeBar.partnerLogoImage
+          ? [
+              {
+                id: "partner-logo-1",
+                src: hero.guaranteeBar.partnerLogoImage,
+                alt:
+                  hero.guaranteeBar.partnerLogoAlt ||
+                  content.partnerTitle ||
+                  "Partner logo",
+              },
+            ]
+          : []);
+      return {
+        logos,
+        accentText:
+          strip?.accentText?.trim() ||
+          content.badge ||
+          "Official certification course",
+        title:
+          strip?.title?.trim() ||
+          content.partnerTitle ||
+          hero?.guaranteeBar.partnerTitle ||
+          "Official Partner",
+      };
+    })(),
     titleBefore: content.titleBefore,
     titleHighlight: content.titleHighlight,
     titleAfter: content.titleAfter,
@@ -298,34 +326,26 @@ export async function getCourseHeroData(
       noPrereqLabel: hero?.pricingCard.noPrereqLabel ?? "No prerequisites required",
       advisorLabel: hero?.pricingCard.advisorLabel ?? "Advisor support available",
     },
-    trustBar: hero?.trustBar ?? {
-      stats: [
-        { id: "rating", icon: "star", tone: "purple", value: "4.9/5", label: "Learner Rating", showStars: true },
-        { id: "learners", icon: "users", tone: "purple", value: "10,000+", label: "Learners Worldwide" },
-        { id: "mode", icon: "live", tone: "green", value: "Live", label: "Instructor-Led" },
-      ],
-      trustedLabel: "The most trusted certification by leading organizations",
-      logos: [
-        { id: "intel", name: "Intel" },
-        { id: "dell", name: "Dell" },
-        { id: "cisco", name: "Cisco" },
-        { id: "siemens", name: "Siemens" },
-      ],
-    },
-    guaranteeBar: {
-      guaranteeTitle: hero?.guaranteeBar.guaranteeTitle ?? "7-Day Learning Guarantee",
-      guaranteeDescription:
-        hero?.guaranteeBar.guaranteeDescription ??
-        "Not satisfied? Get a full refund within 7 days of your purchase.",
-      partnerTitle: hero?.guaranteeBar.partnerTitle || content.partnerTitle,
-      partnerDescription: hero?.guaranteeBar.partnerDescription || content.partnerDescription,
-      partnerLogoAlt:
-        hero?.guaranteeBar.partnerLogoAlt || content.partnerTitle || "Partner",
-      badgeTitle: hero?.guaranteeBar.badgeTitle ?? "SAFe",
-      badgeEyebrow: hero?.guaranteeBar.badgeEyebrow ?? "Provided by",
-      badgeSubtitle: hero?.guaranteeBar.badgeSubtitle ?? "Scaled Agile",
-      partnerLogo: hero?.guaranteeBar.partnerLogoImage,
-    },
+    metrics: (hero?.trustBar.stats ?? [
+      { id: "rating", icon: "star", tone: "purple" as const, value: "4.9/5", label: "learner rating" },
+      { id: "learners", icon: "users", tone: "purple" as const, value: "10,000+", label: "learners worldwide" },
+    ])
+      .filter((stat) => {
+        const id = stat.id.toLowerCase();
+        const label = stat.label.toLowerCase();
+        const value = stat.value.toLowerCase();
+        // Format/learning mode already shown in the info grid — don't repeat here.
+        if (id === "mode" || id === "live") return false;
+        if (value === "live" && /instructor/.test(label)) return false;
+        if (/instructor-led/.test(label)) return false;
+        return Boolean(stat.value?.trim() || stat.label?.trim());
+      })
+      .slice(0, 2)
+      .map((stat) => ({
+        id: stat.id,
+        value: stat.value,
+        label: stat.label,
+      })),
   };
 }
 

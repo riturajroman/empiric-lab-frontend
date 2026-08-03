@@ -120,7 +120,11 @@ function mapInquiryForm(raw: unknown): CourseInquiryFormData {
     lastNameLabel: strField(o, "lastNameLabel"),
     lastNamePlaceholder: strField(o, "lastNamePlaceholder"),
     emailLabel: strField(o, "emailLabel"),
-    emailPlaceholder: strField(o, "emailPlaceholder"),
+    emailPlaceholder: (() => {
+      const value = strField(o, "emailPlaceholder");
+      if (!value || value.includes("company")) return "you@gmail.com";
+      return value;
+    })(),
     phoneLabel: strField(o, "phoneLabel"),
     phonePlaceholder: strField(o, "phonePlaceholder"),
     countryCode: strField(o, "countryCode"),

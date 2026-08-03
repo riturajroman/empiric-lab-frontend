@@ -313,7 +313,7 @@ export default function DownloadLeadModal({
                   required
                   value={form.email}
                   onChange={(e) => update("email", e.target.value)}
-                  placeholder="Email"
+                  placeholder="you@gmail.com"
                   autoComplete="email"
                   className={inputClass}
                 />

@@ -1,6 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Award, CalendarDays } from "lucide-react";
-import type { CourseHeroData } from "@/types/courses";
+import { ArrowRight, CalendarDays } from "lucide-react";
+import type { CourseHeroData, CoursePartnerStrip } from "@/types/courses";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DownloadBrochureButton from "@/components/shared/DownloadBrochureButton";
 import CourseHeroHighlights from "./CourseHeroHighlights";
@@ -12,6 +13,62 @@ type CourseHeroContentProps = {
   data: CourseHeroData;
 };
 
+function PartnerStrip({ strip }: { strip: CoursePartnerStrip }) {
+  const logos = strip.logos.filter((l) => l.src?.trim()).slice(0, 2);
+  const hasCopy = Boolean(strip.accentText?.trim() || strip.title?.trim());
+  if (logos.length === 0 && !hasCopy) return null;
+
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+      {logos.length > 0 ? (
+        <div className="flex shrink-0 items-center gap-3">
+          {logos.map((logo) => (
+            <div
+              key={logo.id}
+              className="relative flex h-11 w-auto max-w-28 items-center justify-center sm:h-12 sm:max-w-32"
+            >
+              <Image
+                src={logo.src}
+                alt={logo.alt || "Partner logo"}
+                width={128}
+                height={48}
+                className="h-11 w-auto max-h-12 max-w-full object-contain sm:h-12"
+              />
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {hasCopy ? (
+        <div className="min-w-0">
+          {strip.accentText?.trim() ? (
+            <p className="text-xs font-semibold text-[#FF6B00]">{strip.accentText}</p>
+          ) : null}
+          {strip.title?.trim() ? (
+            <p className="text-base font-bold text-[#001533]">{strip.title}</p>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function HeroMetrics({ metrics }: { metrics: CourseHeroData["metrics"] }) {
+  const items = metrics.filter((m) => m.value?.trim() || m.label?.trim());
+  if (items.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 sm:gap-x-8">
+      {items.map((metric) => (
+        <p key={metric.id} className="text-[13px] leading-snug text-black/55 sm:text-sm">
+          <span className="font-bold text-[#001533]">{metric.value}</span>
+          {metric.label?.trim() ? ` ${metric.label}` : null}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 export default function CourseHeroContent({ data }: CourseHeroContentProps) {
   const before = data.titleBefore ?? "";
   const highlight = data.titleHighlight ?? "";
@@ -21,12 +78,7 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
     <div className="flex min-w-0 flex-col gap-5 lg:pr-2 lg:gap-6">
       <Breadcrumbs items={data.breadcrumbs} />
 
-      <span className="inline-flex w-fit items-center gap-2 rounded-full bg-[#FFF1E7] px-3 py-1.5 text-[11px] font-bold tracking-wider text-[#FF6B00] uppercase sm:text-xs">
-        <span className="inline-flex size-5 items-center justify-center rounded-full bg-[#FF6B00]">
-          <Award className="size-3 text-white" strokeWidth={2.4} />
-        </span>
-        {data.badge}
-      </span>
+      <PartnerStrip strip={data.partnerStrip} />
 
       <div>
         <h1 className="font-heading text-[24px] leading-[1.2] font-bold tracking-tight text-balance text-[#001533] sm:text-[30px] sm:leading-[1.18] lg:text-[34px] lg:leading-[1.15] xl:text-[36px]">
@@ -48,7 +100,7 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
         <div className="mt-3 h-0.75 w-9 rounded-full bg-[#FF6B00]" aria-hidden />
       </div>
 
-      <p className="max-w-136 text-[14px] leading-relaxed text-black sm:text-[15px] sm:leading-[1.65]">
+      <p className="text-[14px] leading-relaxed text-black sm:text-[15px] sm:leading-[1.65]">
         {data.description}
       </p>
 
@@ -74,7 +126,8 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
       </div>
 
       <CourseHeroHighlights items={data.highlights} />
+
+      <HeroMetrics metrics={data.metrics} />
     </div>
   );
 }
-

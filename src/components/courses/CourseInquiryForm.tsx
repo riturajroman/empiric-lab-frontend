@@ -14,9 +14,9 @@ import type { CourseInquiryFormData } from "@/types/courses";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
 
 const inputShell =
-  "relative flex h-11.5 items-center rounded-lg border border-[#D2D5DA] bg-white shadow-[0_2px_2px_rgba(0,0,0,0.05)] focus-within:border-primary-700";
+  "relative flex h-10.5 items-center rounded-lg border border-[#D2D5DA] bg-white shadow-[0_2px_2px_rgba(0,0,0,0.05)] focus-within:border-primary-700";
 const inputClass =
-  "h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-slate-900 outline-none placeholder:text-[#6C727F] sm:px-4";
+  "h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-slate-900 outline-none placeholder:text-[#6C727F] sm:px-3";
 
 export type CourseInquiryContext = {
   origin: "course" | "blog-post";
@@ -141,27 +141,27 @@ export default function CourseInquiryForm({
 
   return (
     <aside
-      className="rounded-[23px]"
+      className="rounded-2xl"
       style={{
         backgroundImage: "linear-gradient(180deg, #FFFFFF 0%, #C2DCFF 54.33%)",
       }}
     >
-      <div className="px-5 pt-7 pb-5 sm:px-6">
-        <h3 className="text-center font-heading text-xl font-bold text-black">
+      <div className="px-4 pt-5 pb-4 sm:px-5">
+        <h3 className="font-heading text-base font-bold text-black">
           {data.title}
         </h3>
 
-        <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
-          <div className="grid grid-cols-2 gap-3.5">
+        <form className="mt-4 flex flex-col gap-3" onSubmit={handleSubmit}>
+          <div className="grid grid-cols-2 gap-2.5">
             <InputField
-              placeholder={data.firstNamePlaceholder}
+              placeholder={data.firstNamePlaceholder || data.firstNameLabel || "First name"}
               value={form.firstName}
               onChange={(v) => update("firstName", v)}
               autoComplete="given-name"
               required
             />
             <InputField
-              placeholder={data.lastNamePlaceholder}
+              placeholder={data.lastNamePlaceholder || data.lastNameLabel || "Last name"}
               value={form.lastName}
               onChange={(v) => update("lastName", v)}
               autoComplete="family-name"
@@ -171,15 +171,19 @@ export default function CourseInquiryForm({
 
           <InputField
             type="email"
-            placeholder={data.emailPlaceholder}
+            placeholder={
+              data.emailPlaceholder?.includes("company")
+                ? "you@gmail.com"
+                : data.emailPlaceholder || "you@gmail.com"
+            }
             value={form.email}
             onChange={(v) => update("email", v)}
             autoComplete="email"
             required
-            rightIcon={<Mail className="size-4.5 text-[#6C727F]" strokeWidth={1.8} />}
+            rightIcon={<Mail className="size-4 text-[#6C727F]" strokeWidth={1.8} />}
           />
 
-          <div className={`${inputShell} gap-2 px-2.5 sm:gap-2.5 sm:px-3`}>
+          <div className={`${inputShell} gap-2 px-2 sm:px-2.5`}>
             <CountryCodeSelect
               countries={countries}
               selectedCode={selectedCountry}
@@ -193,27 +197,29 @@ export default function CourseInquiryForm({
               required
               value={form.phone}
               onChange={(e) => update("phone", e.target.value)}
-              placeholder={data.phonePlaceholder}
+              placeholder={data.phonePlaceholder || data.phoneLabel || "Phone number"}
               autoComplete="tel-national"
               className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-[#6C727F]"
             />
-            <Phone className="size-4.5 shrink-0 text-[#6C727F]" strokeWidth={1.8} />
+            <Phone className="size-4 shrink-0 text-[#6C727F]" strokeWidth={1.8} />
           </div>
 
           <textarea
-            rows={4}
+            rows={3}
             required
             minLength={10}
             value={form.message}
             onChange={(e) => update("message", e.target.value)}
-            placeholder={data.messagePlaceholder}
-            className="min-h-28 w-full resize-none rounded-lg border border-[#D2D5DA] bg-white px-4 py-3 text-sm text-slate-900 shadow-[0_2px_2px_rgba(0,0,0,0.05)] outline-none placeholder:text-[#6C727F] focus:border-primary-700"
+            placeholder={
+              data.messagePlaceholder || data.messageLabel || "Tell us about your learning goals"
+            }
+            className="min-h-22 w-full resize-none rounded-lg border border-[#D2D5DA] bg-white px-3 py-2.5 text-sm text-slate-900 shadow-[0_2px_2px_rgba(0,0,0,0.05)] outline-none placeholder:text-[#6C727F] focus:border-primary-700"
           />
 
           <button
             type="submit"
             disabled={status === "submitting"}
-            className={`inline-flex h-13.5 w-full cursor-pointer items-center justify-center rounded-xl text-lg font-bold disabled:cursor-not-allowed disabled:opacity-70 ${ORANGE_GRADIENT}`}
+            className={`inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl text-[15px] font-bold disabled:cursor-not-allowed disabled:opacity-70 sm:h-12 ${ORANGE_GRADIENT}`}
           >
             {status === "submitting" ? "Submitting…" : data.submitLabel}
           </button>

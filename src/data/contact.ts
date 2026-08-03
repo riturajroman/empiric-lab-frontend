@@ -32,7 +32,7 @@ export async function getContactPageData(): Promise<ContactPageData> {
         lastNameLabel: "Last Name",
         lastNamePlaceholder: "Your last name",
         emailLabel: "Work Email",
-        emailPlaceholder: "you@company.com",
+        emailPlaceholder: "you@gmail.com",
         phoneLabel: "Phone Number",
         phonePlaceholder: "98765 43210",
         reasonLabel: "Reason for contact",

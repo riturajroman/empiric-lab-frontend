@@ -153,7 +153,7 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
           <CourseCertificateCard data={data.certificate} />
         </div>
 
-        <div className="mt-12 grid grid-cols-1 items-start gap-10 sm:mt-14 lg:mt-16 lg:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.85fr)] lg:items-stretch lg:gap-10 xl:gap-12">
+        <div className="mt-12 grid grid-cols-1 items-start gap-10 sm:mt-14 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(240px,300px)] lg:items-stretch lg:gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(250px,320px)] xl:gap-10">
           <div ref={leftColRef} className="flex min-w-0 flex-col gap-12 sm:gap-14 lg:gap-16">
             <CourseCurriculumBlock data={data.curriculum} />
             <CourseBatchesBlock

@@ -57,6 +57,36 @@ export const COURSE_IDENTITIES: CourseIdentity[] = [
     legacySlugs: ["ai-empowered-popm"],
   },
   {
+    slug: "safe-lean-portfolio-management-lpm-certification-training",
+    category: "safe",
+    title: "SAFe® Lean Portfolio Management (LPM) Certification Training",
+    seoDescription:
+      "SAFe® Lean Portfolio Management (LPM) Certification Training — align strategy with execution, apply Lean budgeting, and govern portfolio investments.",
+    trainingDuration: "2 Days Training",
+    certificateImage: "/images/course-detail/course-inner/ai-empowered-safe-agilist.jpg",
+    certificateImageAlt: "SAFe® Lean Portfolio Management (LPM) certificate preview",
+  },
+  {
+    slug: "ai-empowered-safe-release-train-engineer-rte-certification-training",
+    category: "safe",
+    title: "AI-Empowered SAFe® Release Train Engineer (RTE) Certification Training",
+    seoDescription:
+      "AI-Empowered SAFe® Release Train Engineer (RTE) Certification Training — facilitate PI Planning, coach ARTs, and use AI to improve program execution.",
+    trainingDuration: "3 Days Training",
+    certificateImage: "/images/course-detail/course-inner/ai-empowered-safe-agilist.jpg",
+    certificateImageAlt: "AI-Empowered SAFe® RTE certificate preview",
+  },
+  {
+    slug: "ai-empowered-safe-practice-consultant-spc-certification-training",
+    category: "safe",
+    title: "AI-Empowered SAFe® Implementing SAFe® (SPC) Certification Training",
+    seoDescription:
+      "AI-Empowered SAFe® Implementing SAFe® (SPC) Certification Training — lead enterprise SAFe® transformations and become a SAFe® Practice Consultant.",
+    trainingDuration: "4 Days Training",
+    certificateImage: "/images/course-detail/course-inner/ai-empowered-safe-agilist.jpg",
+    certificateImageAlt: "AI-Empowered SAFe® Practice Consultant (SPC) certificate preview",
+  },
+  {
     slug: "pmp-certification-training",
     category: "pmi",
     title: "Project Management Professional (PMP®) Certification Training",

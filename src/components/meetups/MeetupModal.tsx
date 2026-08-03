@@ -440,7 +440,7 @@ function RegisterView({
           required
           value={form.email}
           onChange={(e) => onUpdate("email", e.target.value)}
-          placeholder="Email*"
+          placeholder="you@gmail.com"
           autoComplete="email"
           className={inputClass}
         />

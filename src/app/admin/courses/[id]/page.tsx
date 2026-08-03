@@ -22,15 +22,15 @@ import {
   ExamGuideEditor,
   FaqsEditor,
   GlanceRowsEditor,
+  HeroMetricsEditor,
   HighlightItemsEditor,
   ObjectivesEditor,
   OfferBatchesEditor,
   OverviewFeaturesEditor,
+  PartnerStripLogosEditor,
   PricingFeaturesEditor,
   StringListEditor,
   TestFieldsEditor,
-  TrustLogosEditor,
-  TrustStatsEditor,
 } from "@/components/admin/CourseStructuredFields";
 import {
   emptyCourseCmsPayload,
@@ -689,13 +689,68 @@ export default function AdminCourseEditorPage() {
             <Card>
             <h3 className="font-heading text-sm font-bold text-slate-900">Hero — left content</h3>
             <p className="mt-1 text-xs text-slate-500">
-              Matches <code className="rounded bg-slate-100 px-1">CourseHeroContent</code>: badge, title, description,
-              info grid, CTAs, bullets.
+              Matches <code className="rounded bg-slate-100 px-1">CourseHeroContent</code>: partner strip, title,
+              description, info grid, CTAs, bullets, and metrics (metrics tab).
             </p>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Badge" className="sm:col-span-2">
-                <Input value={cms.page.badge} disabled={!canManage} onChange={(e) => patchPage({ badge: e.target.value })} />
-              </Field>
+              <div className="sm:col-span-2 space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Partner strip (under breadcrumbs)
+                </p>
+                <PartnerStripLogosEditor
+                  value={cms.hero.partnerStrip?.logos ?? []}
+                  disabled={!canManage}
+                  onChange={(logos) =>
+                    patchHero({
+                      partnerStrip: {
+                        ...(cms.hero.partnerStrip ?? { accentText: "", title: "", logos: [] }),
+                        logos: logos.slice(0, 2),
+                      },
+                    })
+                  }
+                />
+                <Field
+                  label="Accent line"
+                  hint="Orange text — e.g. Official SAFe® certification course"
+                >
+                  <Input
+                    value={cms.hero.partnerStrip?.accentText ?? cms.page.badge ?? ""}
+                    disabled={!canManage}
+                    onChange={(e) => {
+                      const accentText = e.target.value;
+                      patchPage({ badge: accentText });
+                      patchHero({
+                        partnerStrip: {
+                          ...(cms.hero.partnerStrip ?? { accentText: "", title: "", logos: [] }),
+                          accentText,
+                        },
+                      });
+                    }}
+                  />
+                </Field>
+                <Field label="Partner title" hint="Bold black line — e.g. Official Bronze Partner">
+                  <Input
+                    value={
+                      cms.hero.partnerStrip?.title ||
+                      cms.page.partnerTitle ||
+                      cms.hero.guaranteeBar.partnerTitle ||
+                      ""
+                    }
+                    disabled={!canManage}
+                    onChange={(e) => {
+                      const title = e.target.value;
+                      patchPage({ partnerTitle: title });
+                      patchHero({
+                        partnerStrip: {
+                          ...(cms.hero.partnerStrip ?? { accentText: "", title: "", logos: [] }),
+                          title,
+                        },
+                        guaranteeBar: { ...cms.hero.guaranteeBar, partnerTitle: title },
+                      });
+                    }}
+                  />
+                </Field>
+              </div>
               <Field label="Title before highlight" hint="Plain text before the colored part. Spaces are added automatically.">
                 <Input value={cms.page.titleBefore} disabled={!canManage} onChange={(e) => patchPage({ titleBefore: e.target.value })} />
               </Field>
@@ -903,145 +958,18 @@ export default function AdminCourseEditorPage() {
           </Card>
           ) : null}
 
-          {heroSection === "trust" ? (
+          {heroSection === "metrics" ? (
             <Card>
-            <h3 className="font-heading text-sm font-bold text-slate-900">Hero — trust bar</h3>
+            <h3 className="font-heading text-sm font-bold text-slate-900">Hero — metrics</h3>
             <p className="mt-1 text-xs text-slate-500">
-              <code className="rounded bg-slate-100 px-1">CourseTrustBar</code>
+              Plain text under the left column (replaces the old trust / guarantee bars).
             </p>
-            <div className="mt-4 space-y-4">
-              <TrustStatsEditor
+            <div className="mt-4">
+              <HeroMetricsEditor
                 value={cms.hero.trustBar.stats}
                 disabled={!canManage}
                 onChange={(stats) => patchHero({ trustBar: { ...cms.hero.trustBar, stats } })}
               />
-              <Field label="Trusted label">
-                <Input
-                  value={cms.hero.trustBar.trustedLabel}
-                  disabled={!canManage}
-                  onChange={(e) =>
-                    patchHero({ trustBar: { ...cms.hero.trustBar, trustedLabel: e.target.value } })
-                  }
-                />
-              </Field>
-              <TrustLogosEditor
-                value={cms.hero.trustBar.logos}
-                disabled={!canManage}
-                onChange={(logos) => patchHero({ trustBar: { ...cms.hero.trustBar, logos } })}
-              />
-            </div>
-          </Card>
-          ) : null}
-
-          {heroSection === "guarantee" ? (
-            <Card>
-            <h3 className="font-heading text-sm font-bold text-slate-900">Hero — guarantee bar</h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Left = refund guarantee · Middle = partner copy · Right = partner badge (SAFe / Scaled Agile text or image)
-            </p>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Guarantee title" className="sm:col-span-2">
-                <Input
-                  value={cms.hero.guaranteeBar.guaranteeTitle}
-                  disabled={!canManage}
-                  onChange={(e) =>
-                    patchHero({
-                      guaranteeBar: { ...cms.hero.guaranteeBar, guaranteeTitle: e.target.value },
-                    })
-                  }
-                />
-              </Field>
-              <Field label="Guarantee description" className="sm:col-span-2">
-                <Textarea
-                  value={cms.hero.guaranteeBar.guaranteeDescription}
-                  disabled={!canManage}
-                  onChange={(e) =>
-                    patchHero({
-                      guaranteeBar: { ...cms.hero.guaranteeBar, guaranteeDescription: e.target.value },
-                    })
-                  }
-                />
-              </Field>
-              <Field label="Partner title (middle)">
-                <Input
-                  value={cms.hero.guaranteeBar.partnerTitle || cms.page.partnerTitle}
-                  disabled={!canManage}
-                  onChange={(e) => {
-                    const partnerTitle = e.target.value;
-                    patchPage({ partnerTitle });
-                    patchHero({ guaranteeBar: { ...cms.hero.guaranteeBar, partnerTitle } });
-                  }}
-                />
-              </Field>
-              <Field label="Partner description (middle)">
-                <Input
-                  value={cms.hero.guaranteeBar.partnerDescription || cms.page.partnerDescription}
-                  disabled={!canManage}
-                  onChange={(e) => {
-                    const partnerDescription = e.target.value;
-                    patchPage({ partnerDescription });
-                    patchHero({ guaranteeBar: { ...cms.hero.guaranteeBar, partnerDescription } });
-                  }}
-                />
-              </Field>
-              <Field label="Badge title (right)">
-                <Input
-                  value={cms.hero.guaranteeBar.badgeTitle}
-                  disabled={!canManage}
-                  placeholder="SAFe"
-                  onChange={(e) =>
-                    patchHero({
-                      guaranteeBar: { ...cms.hero.guaranteeBar, badgeTitle: e.target.value },
-                    })
-                  }
-                />
-              </Field>
-              <Field label="Badge eyebrow (right)">
-                <Input
-                  value={cms.hero.guaranteeBar.badgeEyebrow}
-                  disabled={!canManage}
-                  placeholder="Provided by"
-                  onChange={(e) =>
-                    patchHero({
-                      guaranteeBar: { ...cms.hero.guaranteeBar, badgeEyebrow: e.target.value },
-                    })
-                  }
-                />
-              </Field>
-              <Field label="Badge subtitle (right)" className="sm:col-span-2">
-                <Input
-                  value={cms.hero.guaranteeBar.badgeSubtitle}
-                  disabled={!canManage}
-                  placeholder="Scaled Agile"
-                  onChange={(e) =>
-                    patchHero({
-                      guaranteeBar: { ...cms.hero.guaranteeBar, badgeSubtitle: e.target.value },
-                    })
-                  }
-                />
-              </Field>
-              <div className="sm:col-span-2">
-                <MediaPickerField
-                  label="Partner badge image (optional — replaces text badge)"
-                  folder="courses"
-                  value={
-                    cms.hero.guaranteeBar.partnerLogoImage
-                      ? {
-                          id: cms.hero.guaranteeBar.partnerLogoImage,
-                          url: cms.hero.guaranteeBar.partnerLogoImage,
-                        }
-                      : null
-                  }
-                  onChange={(asset) =>
-                    patchHero({
-                      guaranteeBar: {
-                        ...cms.hero.guaranteeBar,
-                        partnerLogoImage: asset?.url || undefined,
-                      },
-                    })
-                  }
-                />
-              </div>
             </div>
           </Card>
           ) : null}

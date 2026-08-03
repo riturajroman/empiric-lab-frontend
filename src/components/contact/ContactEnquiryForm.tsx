@@ -133,7 +133,7 @@ export default function ContactEnquiryForm({
             required
             value={form.firstName}
             onChange={(e) => update("firstName", e.target.value)}
-            placeholder={data.firstNamePlaceholder}
+            placeholder={data.firstNamePlaceholder || data.firstNameLabel || "First name"}
             className={inputClass}
           />
         </Field>
@@ -144,7 +144,7 @@ export default function ContactEnquiryForm({
             required
             value={form.lastName}
             onChange={(e) => update("lastName", e.target.value)}
-            placeholder={data.lastNamePlaceholder}
+            placeholder={data.lastNamePlaceholder || data.lastNameLabel || "Last name"}
             className={inputClass}
           />
         </Field>
@@ -155,7 +155,7 @@ export default function ContactEnquiryForm({
             required
             value={form.email}
             onChange={(e) => update("email", e.target.value)}
-            placeholder={data.emailPlaceholder}
+            placeholder="you@gmail.com"
             className={inputClass}
           />
         </Field>
@@ -175,7 +175,7 @@ export default function ContactEnquiryForm({
               required
               value={form.phone}
               onChange={(e) => update("phone", e.target.value)}
-              placeholder={data.phonePlaceholder}
+              placeholder={data.phonePlaceholder || data.phoneLabel || "Phone number"}
               className="min-w-0 flex-1 bg-transparent text-sm text-[#121826] outline-none placeholder:text-[#9AA3B2]"
             />
           </div>
@@ -189,7 +189,7 @@ export default function ContactEnquiryForm({
           onChange={(e) => update("reason", e.target.value)}
           className={`${inputClass} cursor-pointer`}
         >
-          <option value="">Select a reason…</option>
+          <option value="">{data.reasonLabel ?? "Reason for contact"}…</option>
           {REASONS.map((r) => (
             <option key={r.value} value={r.value}>
               {r.label}
@@ -205,7 +205,7 @@ export default function ContactEnquiryForm({
           minLength={10}
           value={form.message}
           onChange={(e) => update("message", e.target.value)}
-          placeholder={data.messagePlaceholder}
+          placeholder={data.messagePlaceholder || data.messageLabel || "How can we help?"}
           className="min-h-32 w-full resize-y rounded-lg border border-[#D2D5DA] bg-white px-3.5 py-3 text-sm text-[#121826] outline-none transition placeholder:text-[#9AA3B2] focus:border-primary-700"
         />
       </Field>
@@ -232,7 +232,6 @@ export default function ContactEnquiryForm({
 
 function Field({
   label,
-  required,
   error,
   children,
 }: {
@@ -242,11 +241,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block">
-      <span className="mb-2 block text-sm font-semibold text-[#0B1B33]">
-        {label}
-        {required ? <span className="text-secondary-700"> *</span> : null}
-      </span>
+    <label className="block" aria-label={label}>
       {children}
       {error ? <span className="mt-1 block text-xs text-red-600">{error}</span> : null}
     </label>

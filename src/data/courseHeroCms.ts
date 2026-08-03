@@ -4,6 +4,7 @@
  */
 import type {
   CourseInfoItem,
+  CoursePartnerStrip,
   CourseTrustBarData,
 } from "@/types/courses";
 
@@ -18,6 +19,7 @@ export type CourseHeroPricingChrome = {
   advisorLabel: string;
 };
 
+/** @deprecated Kept in contentJson for backward compatibility; no longer rendered. */
 export type CourseHeroGuaranteeCms = {
   guaranteeTitle: string;
   guaranteeDescription: string;
@@ -37,7 +39,11 @@ export type CourseHeroCms = {
   primaryCta: { label: string; href: string };
   secondaryCta: { label: string; href: string };
   pricingCard: CourseHeroPricingChrome;
+  /** Partner logos (max 2) + copy under breadcrumbs. */
+  partnerStrip: CoursePartnerStrip;
+  /** Metrics use `trustBar.stats` (value + label). Logos/trustedLabel are unused on the public page. */
   trustBar: CourseTrustBarData;
+  /** @deprecated Unused on the public page; retained so old contentJson still parses. */
   guaranteeBar: CourseHeroGuaranteeCms;
 };
 
@@ -46,7 +52,7 @@ export const COURSE_HERO_ADMIN_SECTIONS = [
   {
     id: "left",
     label: "Left content",
-    hint: "Badge, title parts, description, info grid, CTAs, bullets",
+    hint: "Partner logos/copy, title, description, info grid, CTAs, bullets",
   },
   {
     id: "pricing",
@@ -54,14 +60,9 @@ export const COURSE_HERO_ADMIN_SECTIONS = [
     hint: "Right card image, price, features — not the inquiry form",
   },
   {
-    id: "trust",
-    label: "Trust bar",
-    hint: "Stats, trusted label, logos",
-  },
-  {
-    id: "guarantee",
-    label: "Guarantee bar",
-    hint: "Refund copy, partner copy, right badge",
+    id: "metrics",
+    label: "Hero metrics",
+    hint: "Simple text stats under the left column (rating, learners, …)",
   },
 ] as const;
 
@@ -88,6 +89,7 @@ export function defaultCourseHeroCms(
   credential = "Certification",
   partnerTitle = "Official Partner",
   partnerDescription = "Delivered by experienced industry instructors.",
+  partnerAccent = "Official certification course",
 ): CourseHeroCms {
   return {
     infoItems: [
@@ -108,6 +110,11 @@ export function defaultCourseHeroCms(
       noPrereqLabel: "No prerequisites required",
       advisorLabel: "Advisor support available",
     },
+    partnerStrip: {
+      logos: [],
+      accentText: partnerAccent,
+      title: partnerTitle,
+    },
     trustBar: {
       stats: [
         {
@@ -115,7 +122,7 @@ export function defaultCourseHeroCms(
           icon: "lucide:star",
           tone: "purple",
           value: "4.9/5",
-          label: "Learner Rating",
+          label: "learner rating",
           showStars: true,
         },
         {
@@ -123,14 +130,7 @@ export function defaultCourseHeroCms(
           icon: "lucide:users",
           tone: "purple",
           value: "10,000+",
-          label: "Learners Worldwide",
-        },
-        {
-          id: "mode",
-          icon: "live",
-          tone: "green",
-          value: "Live",
-          label: "Instructor-Led",
+          label: "learners worldwide",
         },
       ],
       trustedLabel: "The most trusted certification by leading organizations",

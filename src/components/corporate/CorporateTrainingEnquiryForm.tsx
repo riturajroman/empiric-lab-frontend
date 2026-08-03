@@ -223,7 +223,7 @@ export default function CorporateTrainingEnquiryForm() {
             value={form.email}
             onChange={(e) => update("email", e.target.value)}
             className={inputClass}
-            placeholder="you@company.com"
+            placeholder="you@gmail.com"
           />
         </Field>
         <Field label="Phone Number" required error={fieldErrors.phone}>
@@ -268,7 +268,7 @@ export default function CorporateTrainingEnquiryForm() {
         </Field>
         <Field label="Number of Employees" error={fieldErrors.employees}>
           <select value={form.employees} onChange={(e) => update("employees", e.target.value)} className={selectClass}>
-            <option value="">Select range</option>
+            <option value="">Number of employees</option>
             {EMPLOYEE_RANGES.map((r) => (
               <option key={r.value} value={r.value}>
                 {r.label}
@@ -282,7 +282,7 @@ export default function CorporateTrainingEnquiryForm() {
             onChange={(e) => update("trainingMode", e.target.value)}
             className={selectClass}
           >
-            <option value="">Select mode</option>
+            <option value="">Preferred training mode</option>
             {TRAINING_MODES.map((m) => (
               <option key={m.value} value={m.value}>
                 {m.label}
@@ -292,7 +292,7 @@ export default function CorporateTrainingEnquiryForm() {
         </Field>
         <Field label="Preferred Timeline" error={fieldErrors.timeline}>
           <select value={form.timeline} onChange={(e) => update("timeline", e.target.value)} className={selectClass}>
-            <option value="">Select timeline</option>
+            <option value="">Preferred timeline</option>
             {TIMELINES.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
@@ -302,7 +302,7 @@ export default function CorporateTrainingEnquiryForm() {
         </Field>
         <Field label="How did you hear about us?" error={fieldErrors.hearAbout}>
           <select value={form.hearAbout} onChange={(e) => update("hearAbout", e.target.value)} className={selectClass}>
-            <option value="">Select option</option>
+            <option value="">How did you hear about us?</option>
             {HEAR_ABOUT.map((h) => (
               <option key={h.value} value={h.value}>
                 {h.label}
@@ -350,7 +350,6 @@ export default function CorporateTrainingEnquiryForm() {
 
 function Field({
   label,
-  required,
   error,
   children,
 }: {
@@ -360,11 +359,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block min-w-0">
-      <span className="mb-1.5 block text-[13px] font-semibold text-[#334155]">
-        {label}
-        {required ? <span className="text-red-500"> *</span> : null}
-      </span>
+    <label className="block min-w-0" aria-label={label}>
       {children}
       {error ? <span className="mt-1 block text-xs text-red-600">{error}</span> : null}
     </label>

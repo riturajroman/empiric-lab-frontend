@@ -98,6 +98,7 @@ export default function WebinarRegistrationForm({
             value={form.email}
             onChange={(v) => update("email", v)}
             autoComplete="email"
+            placeholder="you@gmail.com"
           />
 
           <div>
@@ -189,6 +190,7 @@ function UnderlineField({
   value,
   onChange,
   autoComplete,
+  placeholder,
 }: {
   label: string;
   required?: boolean;
@@ -196,6 +198,7 @@ function UnderlineField({
   value: string;
   onChange: (value: string) => void;
   autoComplete?: string;
+  placeholder?: string;
 }) {
   return (
     <label className="block">
@@ -208,7 +211,7 @@ function UnderlineField({
         required={required}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={`${label}${required ? "*" : ""}`}
+        placeholder={placeholder || `${label}${required ? "*" : ""}`}
         autoComplete={autoComplete}
         className="w-full border-b border-[#D8DEE8] bg-transparent py-2 text-sm text-[#0F172A] outline-none transition placeholder:text-[#94A3B8] focus:border-primary-700"
       />

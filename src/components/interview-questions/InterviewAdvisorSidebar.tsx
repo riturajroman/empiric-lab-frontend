@@ -11,8 +11,8 @@ import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
 
-export type AdvisorSidebarContext = {
-  origin: "interview" | "practice-exam";
+export type InterviewAdvisorContext = {
+  origin: "interview" | "practice-exam" | string;
   resourceTitle?: string;
   resourceId?: string;
 };
@@ -20,10 +20,10 @@ export type AdvisorSidebarContext = {
 export default function InterviewAdvisorSidebar({
   context,
 }: {
-  context?: AdvisorSidebarContext;
-}) {
+  context?: InterviewAdvisorContext;
+} = {}) {
   const toast = useToast();
-  const origin = context?.origin ?? "interview";
+  const pathname = usePathname();
   const [form, setForm] = useState({ fullName: "", email: "", phone: "" });
   const {
     countries,
@@ -31,8 +31,7 @@ export default function InterviewAdvisorSidebar({
     setSelectedCountry,
     loading,
     dialCode,
-  } = useCountryDialCodes();
-  const pathname = usePathname();
+  } = useCountryDialCodes("IN");
   const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
@@ -48,34 +47,24 @@ export default function InterviewAdvisorSidebar({
     setStatusMessage("");
     try {
       const turnstileToken = await turnstile.execute();
-      const displaySource =
-        origin === "practice-exam"
-          ? context?.resourceTitle
-            ? `Practice exam · ${context.resourceTitle}`
-            : "Practice exam"
-          : context?.resourceTitle
-            ? `Interview · ${context.resourceTitle}`
-            : "Interview guide";
       await submitLead({
         source: "INTERVIEW_ADVISOR",
         name: form.fullName || undefined,
         email: form.email || undefined,
         phone: form.phone ? `${dialCode}${form.phone}` : undefined,
-        relatedEntityType: origin === "practice-exam" ? "PracticeExam" : "InterviewGuide",
         relatedEntityId: context?.resourceId,
         payload: {
-          page: pathname,
-          origin,
-          displaySource,
+          countryCode: dialCode,
+          origin: context?.origin || "interview",
           resourceTitle: context?.resourceTitle,
           resourceId: context?.resourceId,
-          countryCode: dialCode,
+          page: pathname,
         },
         turnstileToken,
       });
       setStatus("success");
-      setStatusMessage("Thanks! Our advisor will reach out to you shortly.");
-      toast.success("Thanks! Our advisor will reach out to you shortly.");
+      setStatusMessage("Thanks! Our advisor will reach out shortly.");
+      toast.success("Thanks! Our advisor will reach out shortly.");
       setForm({ fullName: "", email: "", phone: "" });
     } catch (err) {
       setStatus("error");
@@ -95,56 +84,49 @@ export default function InterviewAdvisorSidebar({
         </h3>
 
         <form className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit}>
-          <FloatingField label="Full Name" required>
-            <input
-              type="text"
-              value={form.fullName}
-              onChange={(e) => update("fullName", e.target.value)}
-              required
-              autoComplete="name"
-              placeholder="Full Name"
-              className={inputClass}
-            />
-          </FloatingField>
+          <input
+            type="text"
+            value={form.fullName}
+            onChange={(e) => update("fullName", e.target.value)}
+            required
+            autoComplete="name"
+            aria-label="Full name"
+            placeholder="Full name"
+            className={inputClass}
+          />
 
-          <FloatingField label="Email" required>
-            <input
-              type="email"
-              value={form.email}
-              onChange={(e) => update("email", e.target.value)}
-              required
-              autoComplete="email"
-              placeholder="Email"
-              className={inputClass}
-            />
-          </FloatingField>
+          <input
+            type="email"
+            value={form.email}
+            onChange={(e) => update("email", e.target.value)}
+            required
+            autoComplete="email"
+            aria-label="Email"
+            placeholder="you@gmail.com"
+            className={inputClass}
+          />
 
-          <div className="relative">
-            <span className="absolute -top-2 left-3 z-10 inline-flex gap-0.5 bg-white px-1.5 text-xs font-semibold text-[#121826]">
-              Phone Number
-              <span className="text-red-500">*</span>
-            </span>
-            <div className="flex h-11.5 items-center gap-2 rounded-lg border border-[#D2D5DA] bg-white px-2.5 shadow-[0_2px_2px_rgba(0,0,0,0.05)] focus-within:border-primary-700 sm:px-3">
-              <input type="hidden" name="countryCode" value={dialCode} />
-              <CountryCodeSelect
-                countries={countries}
-                selectedCode={selectedCountry}
-                loading={loading}
-                onSelect={setSelectedCountry}
-              />
-              <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
-              <input
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel-national"
-                required
-                value={form.phone}
-                onChange={(e) => update("phone", e.target.value)}
-                placeholder="Phone Number"
-                className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#121826] outline-none placeholder:text-[#6C727F]"
-              />
-              <Phone className="size-4.5 shrink-0 text-[#6C727F]" strokeWidth={1.8} />
-            </div>
+          <div className="flex h-11.5 items-center gap-2 rounded-lg border border-[#D2D5DA] bg-white px-2.5 shadow-[0_2px_2px_rgba(0,0,0,0.05)] focus-within:border-primary-700 sm:px-3">
+            <input type="hidden" name="countryCode" value={dialCode} />
+            <CountryCodeSelect
+              countries={countries}
+              selectedCode={selectedCountry}
+              loading={loading}
+              onSelect={setSelectedCountry}
+            />
+            <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
+            <input
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              required
+              aria-label="Phone number"
+              value={form.phone}
+              onChange={(e) => update("phone", e.target.value)}
+              placeholder="Phone number"
+              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#121826] outline-none placeholder:text-[#6C727F]"
+            />
+            <Phone className="size-4.5 shrink-0 text-[#6C727F]" strokeWidth={1.8} />
           </div>
 
           <p className="text-[11px] leading-relaxed text-[#64748B]">
@@ -176,26 +158,6 @@ export default function InterviewAdvisorSidebar({
         </form>
       </div>
     </aside>
-  );
-}
-
-function FloatingField({
-  label,
-  required,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="relative block">
-      <span className="absolute -top-2 left-3 z-10 inline-flex gap-0.5 bg-white px-1.5 text-xs font-semibold text-[#121826]">
-        {label}
-        {required ? <span className="text-red-500">*</span> : null}
-      </span>
-      {children}
-    </label>
   );
 }
 

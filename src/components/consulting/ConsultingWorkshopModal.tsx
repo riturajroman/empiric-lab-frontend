@@ -254,13 +254,32 @@ function ConsultingWorkshopModalContent({
           <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6">
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <Field label="First Name" required error={fieldErrors.firstName}>
-                <input required value={form.firstName} onChange={(e) => update("firstName", e.target.value)} className={inputClass} />
+                <input
+                  required
+                  value={form.firstName}
+                  onChange={(e) => update("firstName", e.target.value)}
+                  className={inputClass}
+                  placeholder="First name"
+                />
               </Field>
               <Field label="Last Name" required error={fieldErrors.lastName}>
-                <input required value={form.lastName} onChange={(e) => update("lastName", e.target.value)} className={inputClass} />
+                <input
+                  required
+                  value={form.lastName}
+                  onChange={(e) => update("lastName", e.target.value)}
+                  className={inputClass}
+                  placeholder="Last name"
+                />
               </Field>
               <Field label="Email" required error={fieldErrors.email}>
-                <input type="email" required value={form.email} onChange={(e) => update("email", e.target.value)} className={inputClass} />
+                <input
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => update("email", e.target.value)}
+                  className={inputClass}
+                  placeholder="you@gmail.com"
+                />
               </Field>
               <Field label="Phone" required error={fieldErrors.phone}>
                 <div className={phoneShell}>
@@ -284,14 +303,25 @@ function ConsultingWorkshopModalContent({
                 </div>
               </Field>
               <Field label="Company Name" required error={fieldErrors.company}>
-                <input required value={form.company} onChange={(e) => update("company", e.target.value)} className={inputClass} />
+                <input
+                  required
+                  value={form.company}
+                  onChange={(e) => update("company", e.target.value)}
+                  className={inputClass}
+                  placeholder="Company name"
+                />
               </Field>
               <Field label="Job Title" error={fieldErrors.jobTitle}>
-                <input value={form.jobTitle} onChange={(e) => update("jobTitle", e.target.value)} className={inputClass} />
+                <input
+                  value={form.jobTitle}
+                  onChange={(e) => update("jobTitle", e.target.value)}
+                  className={inputClass}
+                  placeholder="Job title"
+                />
               </Field>
               <Field label="Workshop interest" error={fieldErrors.interest}>
                 <select value={form.interest} onChange={(e) => update("interest", e.target.value)} className={selectClass}>
-                  <option value="">Select interest</option>
+                  <option value="">Workshop interest</option>
                   {INTERESTS.map((i) => (
                     <option key={i.value} value={i.value}>
                       {i.label}
@@ -301,7 +331,7 @@ function ConsultingWorkshopModalContent({
               </Field>
               <Field label="Preferred timeline" error={fieldErrors.timeline}>
                 <select value={form.timeline} onChange={(e) => update("timeline", e.target.value)} className={selectClass}>
-                  <option value="">Select timeline</option>
+                  <option value="">Preferred timeline</option>
                   {TIMELINES.map((t) => (
                     <option key={t.value} value={t.value}>
                       {t.label}
@@ -347,7 +377,6 @@ function ConsultingWorkshopModalContent({
 
 function Field({
   label,
-  required,
   error,
   children,
 }: {
@@ -357,11 +386,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block">
-      <span className="mb-1 block text-xs font-semibold text-slate-800">
-        {label}
-        {required ? <span className="text-red-500"> *</span> : null}
-      </span>
+    <label className="block" aria-label={label}>
       {children}
       {error ? <span className="mt-1 block text-[11px] text-red-600">{error}</span> : null}
     </label>

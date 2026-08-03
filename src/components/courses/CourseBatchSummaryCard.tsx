@@ -64,7 +64,7 @@ export default function CourseBatchSummaryCard({
         }}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-heading text-base font-bold tracking-tight text-[#001533] sm:text-lg">
+          <h3 className="font-heading text-base font-bold tracking-tight text-[#001533]">
             {data.title}
           </h3>
           <div className="flex flex-wrap items-center gap-1.5">

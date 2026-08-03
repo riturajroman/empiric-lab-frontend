@@ -34,7 +34,7 @@ export default function Breadcrumbs({
   const isLight = variant === "light";
   const base = isLight ? "text-white/80" : "text-black";
   const hover = isLight ? "hover:text-white" : "hover:text-secondary-700";
-  const last = isLight ? "font-medium text-white" : "font-medium text-secondary-700";
+  const last = isLight ? "font-medium text-white" : "font-medium text-black";
   const chevron = isLight ? "text-white/50" : "text-black/45";
 
   return (

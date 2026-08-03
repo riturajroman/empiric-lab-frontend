@@ -28,8 +28,7 @@ function useIsClient() {
 }
 
 const fieldClass =
-  "mt-1.5 h-11 w-full rounded-xl border border-[#D8DEE8] bg-white px-3.5 text-sm text-[#0F172A] outline-none transition placeholder:text-[#94A3B8] focus:border-[#1D349A]";
-const labelClass = "block text-sm font-bold text-[#0B1B33]";
+  "h-11 w-full rounded-xl border border-[#D8DEE8] bg-white px-3.5 text-sm text-[#0F172A] outline-none transition placeholder:text-[#94A3B8] focus:border-[#1D349A]";
 
 /**
  * Lead modal for “Download Curriculum” (glance card + curriculum section).
@@ -192,54 +191,45 @@ export default function DownloadCurriculumModal({
 
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5">
             <div>
-              <label htmlFor="curriculum-first-name" className={labelClass}>
-                First Name
-              </label>
               <input
                 id="curriculum-first-name"
                 type="text"
                 required
                 autoComplete="given-name"
+                aria-label="First name"
                 value={form.firstName}
                 onChange={(e) => update("firstName", e.target.value)}
-                placeholder="Your first name"
+                placeholder="First name"
                 className={fieldClass}
               />
             </div>
             <div>
-              <label htmlFor="curriculum-last-name" className={labelClass}>
-                Last Name <span className="font-medium text-[#94A3B8]">(optional)</span>
-              </label>
               <input
                 id="curriculum-last-name"
                 type="text"
                 autoComplete="family-name"
+                aria-label="Last name (optional)"
                 value={form.lastName}
                 onChange={(e) => update("lastName", e.target.value)}
-                placeholder="Optional"
+                placeholder="Last name (optional)"
                 className={fieldClass}
               />
             </div>
             <div>
-              <label htmlFor="curriculum-email" className={labelClass}>
-                Email
-              </label>
               <input
                 id="curriculum-email"
                 type="email"
                 required
                 autoComplete="email"
+                aria-label="Email"
                 value={form.email}
                 onChange={(e) => update("email", e.target.value)}
-                placeholder="you@company.com"
+                placeholder="you@gmail.com"
                 className={fieldClass}
               />
             </div>
             <div>
-              <label htmlFor="curriculum-phone" className={labelClass}>
-                Phone Number
-              </label>
-              <div className="mt-1.5 flex h-11 items-center gap-2 rounded-xl border border-[#D8DEE8] bg-white px-2.5 focus-within:border-[#1D349A]">
+              <div className="flex h-11 items-center gap-2 rounded-xl border border-[#D8DEE8] bg-white px-2.5 focus-within:border-[#1D349A]">
                 <CountryCodeSelect
                   countries={countries}
                   selectedCode={selectedCountry}
@@ -253,21 +243,20 @@ export default function DownloadCurriculumModal({
                   inputMode="tel"
                   required
                   autoComplete="tel-national"
+                  aria-label="Phone number"
                   value={form.phone}
                   onChange={(e) => update("phone", e.target.value)}
-                  placeholder="98765 43210"
+                  placeholder="Phone number"
                   className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
                 />
               </div>
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="curriculum-course" className={labelClass}>
-                Course
-              </label>
               <input
                 id="curriculum-course"
                 type="text"
                 readOnly
+                aria-label="Course"
                 value={courseTitle}
                 className={`${fieldClass} cursor-default bg-[#F8FAFC] text-[#334155]`}
               />

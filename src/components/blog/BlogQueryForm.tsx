@@ -115,83 +115,74 @@ export default function BlogQueryForm({
 
       <form className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit}>
         <div className="grid grid-cols-2 gap-3.5">
-          <FloatingField label={data.firstNameLabel} required>
-            <input
-              type="text"
-              required
-              value={form.firstName}
-              onChange={(e) => update("firstName", e.target.value)}
-              placeholder="John"
-              className={inputClass}
-            />
-          </FloatingField>
-          <FloatingField label={data.lastNameLabel} required>
-            <input
-              type="text"
-              required
-              value={form.lastName}
-              onChange={(e) => update("lastName", e.target.value)}
-              placeholder="Doe"
-              className={inputClass}
-            />
-          </FloatingField>
-        </div>
-
-        <FloatingField label={data.emailLabel} required>
-          <div className="relative flex items-center">
-            <input
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => update("email", e.target.value)}
-              placeholder="john.doe@company.com"
-              className={`${inputClass} pr-10`}
-            />
-            <Mail
-              className="pointer-events-none absolute top-1/2 right-3 size-4.5 -translate-y-1/2 text-[#6C727F]"
-              strokeWidth={1.8}
-            />
-          </div>
-        </FloatingField>
-
-        <div className="relative block">
-          <span className="absolute -top-2 left-3 z-20 inline-flex gap-0.5 bg-white px-1.5 text-xs font-semibold text-[#121826]">
-            {data.phoneLabel}
-            <span className="text-red-500">*</span>
-          </span>
-          <div className="flex h-11.5 items-center gap-2 rounded-lg border border-[#D2D5DA] bg-white px-2.5 shadow-[0_2px_2px_rgba(0,0,0,0.05)] focus-within:border-primary-700 sm:gap-2.5 sm:px-3">
-            <CountryCodeSelect
-              countries={countries}
-              selectedCode={selectedCountry}
-              loading={loading}
-              onSelect={setSelectedCountry}
-            />
-            <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
-            <input
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel-national"
-              required
-              value={form.phone}
-              onChange={(e) => update("phone", e.target.value)}
-              placeholder="Phone Number"
-              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#121826] outline-none placeholder:text-[#6C727F]"
-            />
-            <Phone className="mr-1 size-4.5 shrink-0 text-[#6C727F]" strokeWidth={1.8} />
-          </div>
-        </div>
-
-        <FloatingField label={data.messageLabel || "Message"} required>
-          <textarea
+          <input
+            type="text"
             required
-            rows={3}
-            minLength={10}
-            value={form.message}
-            onChange={(e) => update("message", e.target.value)}
-            placeholder="Tell us how we can help…"
-            className="min-h-22 w-full resize-y rounded-lg border border-[#D2D5DA] bg-white px-3.5 py-3 text-sm text-[#121826] shadow-[0_2px_2px_rgba(0,0,0,0.05)] outline-none transition placeholder:text-[#6C727F] focus:border-primary-700"
+            aria-label={data.firstNameLabel || "First name"}
+            value={form.firstName}
+            onChange={(e) => update("firstName", e.target.value)}
+            placeholder={data.firstNameLabel || "First name"}
+            className={inputClass}
           />
-        </FloatingField>
+          <input
+            type="text"
+            required
+            aria-label={data.lastNameLabel || "Last name"}
+            value={form.lastName}
+            onChange={(e) => update("lastName", e.target.value)}
+            placeholder={data.lastNameLabel || "Last name"}
+            className={inputClass}
+          />
+        </div>
+
+        <div className="relative flex items-center">
+          <input
+            type="email"
+            required
+            aria-label={data.emailLabel || "Email"}
+            value={form.email}
+            onChange={(e) => update("email", e.target.value)}
+            placeholder="you@gmail.com"
+            className={`${inputClass} pr-10`}
+          />
+          <Mail
+            className="pointer-events-none absolute top-1/2 right-3 size-4.5 -translate-y-1/2 text-[#6C727F]"
+            strokeWidth={1.8}
+          />
+        </div>
+
+        <div className="flex h-11.5 items-center gap-2 rounded-lg border border-[#D2D5DA] bg-white px-2.5 shadow-[0_2px_2px_rgba(0,0,0,0.05)] focus-within:border-primary-700 sm:gap-2.5 sm:px-3">
+          <CountryCodeSelect
+            countries={countries}
+            selectedCode={selectedCountry}
+            loading={loading}
+            onSelect={setSelectedCountry}
+          />
+          <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
+          <input
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel-national"
+            required
+            aria-label={data.phoneLabel || "Phone number"}
+            value={form.phone}
+            onChange={(e) => update("phone", e.target.value)}
+            placeholder={data.phoneLabel || "Phone number"}
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#121826] outline-none placeholder:text-[#6C727F]"
+          />
+          <Phone className="mr-1 size-4.5 shrink-0 text-[#6C727F]" strokeWidth={1.8} />
+        </div>
+
+        <textarea
+          required
+          rows={3}
+          minLength={10}
+          aria-label={data.messageLabel || "Message"}
+          value={form.message}
+          onChange={(e) => update("message", e.target.value)}
+          placeholder={data.messageLabel || "Tell us how we can help…"}
+          className="min-h-22 w-full resize-y rounded-lg border border-[#D2D5DA] bg-white px-3.5 py-3 text-sm text-[#121826] shadow-[0_2px_2px_rgba(0,0,0,0.05)] outline-none transition placeholder:text-[#6C727F] focus:border-primary-700"
+        />
 
         <button
           type="submit"
@@ -208,26 +199,6 @@ export default function BlogQueryForm({
         {turnstile.node}
       </form>
     </div>
-  );
-}
-
-function FloatingField({
-  label,
-  required,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="relative block">
-      <span className="absolute -top-2 left-3 z-10 inline-flex gap-0.5 bg-white px-1.5 text-xs font-semibold text-[#121826]">
-        {label}
-        {required ? <span className="text-red-500">*</span> : null}
-      </span>
-      {children}
-    </label>
   );
 }
 

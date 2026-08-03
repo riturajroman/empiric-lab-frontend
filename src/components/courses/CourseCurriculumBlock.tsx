@@ -23,7 +23,7 @@ import {
 } from "./courseBodyStyles";
 
 export default function CourseCurriculumBlock({ data }: { data: CourseCurriculumData }) {
-  const [openId, setOpenId] = useState(data.modules[1]?.id ?? data.modules[0]?.id ?? "");
+  const [openId, setOpenId] = useState(data.modules[0]?.id ?? "");
   const { visibleItems, expanded, needsToggle, remaining, toggle } =
     useExpandableItems(data.modules, 7);
 

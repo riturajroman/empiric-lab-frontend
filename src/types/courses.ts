@@ -342,9 +342,30 @@ export type CourseBodyData = {
   curriculumPdfs?: CoursePdfFile[];
 };
 
+export type CoursePartnerLogo = {
+  id: string;
+  src: string;
+  alt: string;
+};
+
+/** Partner logos (max 2) + accent/title copy under breadcrumbs. */
+export type CoursePartnerStrip = {
+  logos: CoursePartnerLogo[];
+  /** Orange line, e.g. “Official SAFe® certification course”. */
+  accentText: string;
+  /** Bold line, e.g. “Official Bronze Partner”. */
+  title: string;
+};
+
+export type CourseHeroMetric = {
+  id: string;
+  value: string;
+  label: string;
+};
+
 export type CourseHeroData = {
   breadcrumbs: CourseBreadcrumb[];
-  badge: string;
+  partnerStrip: CoursePartnerStrip;
   titleBefore: string;
   titleHighlight: string;
   titleAfter: string;
@@ -354,8 +375,8 @@ export type CourseHeroData = {
   secondaryCta: { label: string; href: string };
   highlights: string[];
   pricingCard: CoursePricingCardData;
-  trustBar: CourseTrustBarData;
-  guaranteeBar: CourseGuaranteeBarData;
+  /** Simple text metrics at the bottom of the left column (rating, learners, …). */
+  metrics: CourseHeroMetric[];
   courseId?: string;
   brochurePdfs?: CoursePdfFile[];
 };

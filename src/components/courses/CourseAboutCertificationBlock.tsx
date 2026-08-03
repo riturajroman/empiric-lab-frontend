@@ -25,7 +25,7 @@ export default function CourseAboutCertificationBlock({
 }: {
   data: CourseAboutCertificationData;
 }) {
-  const [openId, setOpenId] = useState(data.items[1]?.id ?? data.items[0]?.id ?? "");
+  const [openId, setOpenId] = useState(data.items[0]?.id ?? "");
   const { visibleItems, expanded, needsToggle, remaining, toggle } =
     useExpandableItems(data.items, 7);
 

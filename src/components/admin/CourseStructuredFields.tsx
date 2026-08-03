@@ -17,6 +17,7 @@ import type {
   CourseInfoItem,
   CourseInfoTone,
   CourseObjectiveItem,
+  CoursePartnerLogo,
   CoursePricingFeature,
   CourseTestDomain,
   CourseTrustLogo,
@@ -1879,4 +1880,175 @@ export function TrustLogosEditor({
     </div>
   );
 }
+
+/** Max two partner logos for the course hero strip (under breadcrumbs). */
+export function PartnerStripLogosEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: CoursePartnerLogo[];
+  onChange: (next: CoursePartnerLogo[]) => void;
+  disabled?: boolean;
+}) {
+  const items = value.slice(0, 2);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-slate-800">Partner logos</span>
+        {!disabled && items.length < 2 ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() =>
+              onChange([
+                ...items,
+                { id: newId("partner-logo"), src: "", alt: `Partner logo ${items.length + 1}` },
+              ])
+            }
+          >
+            <Plus className="size-3.5" /> Add logo
+          </Button>
+        ) : null}
+      </div>
+      <p className="text-xs text-slate-500">Up to 2 logos. Upload from the Media Library (Courses folder).</p>
+      {items.length === 0 ? (
+        <p className="text-xs text-slate-400">No logos yet — optional; accent/title copy can show alone.</p>
+      ) : null}
+      {items.map((item, index) => (
+        <div key={`${item.id}-${index}`} className="space-y-3 rounded-xl border border-slate-200 p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Logo {index + 1}
+            </span>
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <MediaPickerField
+            label="Logo image"
+            folder="courses"
+            value={item.src ? { id: item.src, url: item.src } : null}
+            onChange={(asset) => {
+              const next = [...items];
+              next[index] = {
+                ...item,
+                src: asset?.url ?? "",
+                alt: item.alt || asset?.altText || `Partner logo ${index + 1}`,
+              };
+              onChange(next);
+            }}
+          />
+          <Field label="Alt text">
+            <Input
+              value={item.alt}
+              disabled={disabled}
+              placeholder="SAFe partner logo"
+              onChange={(e) => {
+                const next = [...items];
+                next[index] = { ...item, alt: e.target.value };
+                onChange(next);
+              }}
+            />
+          </Field>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Simple value + label metrics for the hero left column (icons unused on the public page). */
+export function HeroMetricsEditor({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: CourseTrustStat[];
+  onChange: (next: CourseTrustStat[]) => void;
+  disabled?: boolean;
+}) {
+  const items = value
+    .filter((item) => {
+      const id = item.id.toLowerCase();
+      const label = item.label.toLowerCase();
+      const valueText = item.value.toLowerCase();
+      if (id === "mode" || id === "live") return false;
+      if (valueText === "live" && /instructor/.test(label)) return false;
+      if (/instructor-led/.test(label)) return false;
+      return true;
+    })
+    .slice(0, 2);
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-semibold text-slate-800">Hero metrics</span>
+        {!disabled && items.length < 2 ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() =>
+              onChange([
+                ...items,
+                { id: newId("stat"), icon: "lucide:star", tone: "purple", value: "", label: "" },
+              ])
+            }
+          >
+            <Plus className="size-3.5" /> Add metric
+          </Button>
+        ) : null}
+      </div>
+      <p className="text-xs text-slate-500">
+        Max 2 — rating and learners worldwide (format / instructor-led already appear in the info grid).
+      </p>
+      {items.map((item, index) => (
+        <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+          <div className="mb-3 flex justify-end">
+            {!disabled ? (
+              <button
+                type="button"
+                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                onClick={() => onChange(items.filter((_, i) => i !== index))}
+              >
+                Remove
+              </button>
+            ) : null}
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Field label="Value" hint="Bold part — e.g. 4.9/5">
+              <Input
+                value={item.value}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, value: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+            <Field label="Label" hint="e.g. learner rating">
+              <Input
+                value={item.label}
+                disabled={disabled}
+                onChange={(e) => {
+                  const next = [...items];
+                  next[index] = { ...item, label: e.target.value };
+                  onChange(next);
+                }}
+              />
+            </Field>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 

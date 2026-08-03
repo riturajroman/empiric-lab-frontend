@@ -29,6 +29,8 @@ import type {
   CourseExamStat,
   CourseInfoItem,
   CourseInfoTone,
+  CoursePartnerLogo,
+  CoursePartnerStrip,
   CourseTrustLogo,
   CourseTrustStat,
 } from "@/types/courses";
@@ -330,6 +332,48 @@ function asTrustLogos(value: unknown, fallback: CourseTrustLogo[]): CourseTrustL
   });
 }
 
+function asPartnerStrip(
+  value: unknown,
+  fallback: CoursePartnerStrip,
+  legacy?: { logoImage?: string; logoAlt?: string; accentText?: string; title?: string },
+): CoursePartnerStrip {
+  const raw = isRecord(value) ? value : {};
+  const logosRaw = Array.isArray(raw.logos) ? raw.logos : null;
+  let logos: CoursePartnerLogo[] = [];
+
+  if (logosRaw && logosRaw.length > 0) {
+    logos = logosRaw
+      .map((item, i) => {
+        const v = isRecord(item) ? item : {};
+        const src = typeof v.src === "string" ? v.src.trim() : "";
+        if (!src) return null;
+        return {
+          id: str(v.id, `partner-logo-${i}`),
+          src,
+          alt: str(v.alt, fallback.logos[i]?.alt || `Partner logo ${i + 1}`),
+        };
+      })
+      .filter((x): x is CoursePartnerLogo => Boolean(x))
+      .slice(0, 2);
+  } else if (legacy?.logoImage?.trim()) {
+    logos = [
+      {
+        id: "partner-logo-1",
+        src: legacy.logoImage.trim(),
+        alt: legacy.logoAlt?.trim() || "Partner logo",
+      },
+    ];
+  } else {
+    logos = fallback.logos.slice(0, 2);
+  }
+
+  return {
+    logos,
+    accentText: str(raw.accentText, legacy?.accentText || fallback.accentText),
+    title: str(raw.title, legacy?.title || fallback.title),
+  };
+}
+
 function asHero(value: unknown, fallback: CourseHeroCms): CourseHeroCms {
   if (!isRecord(value)) return fallback;
   const pricing = isRecord(value.pricingCard) ? value.pricingCard : {};
@@ -337,6 +381,25 @@ function asHero(value: unknown, fallback: CourseHeroCms): CourseHeroCms {
   const secondary = isRecord(value.secondaryCta) ? value.secondaryCta : {};
   const trust = isRecord(value.trustBar) ? value.trustBar : {};
   const guarantee = isRecord(value.guaranteeBar) ? value.guaranteeBar : {};
+
+  const guaranteeBar = {
+    guaranteeTitle: str(guarantee.guaranteeTitle, fallback.guaranteeBar.guaranteeTitle),
+    guaranteeDescription: str(
+      guarantee.guaranteeDescription,
+      fallback.guaranteeBar.guaranteeDescription,
+    ),
+    partnerTitle: str(guarantee.partnerTitle, fallback.guaranteeBar.partnerTitle),
+    partnerDescription: str(guarantee.partnerDescription, fallback.guaranteeBar.partnerDescription),
+    badgeTitle: str(guarantee.badgeTitle, fallback.guaranteeBar.badgeTitle),
+    badgeEyebrow: str(guarantee.badgeEyebrow, fallback.guaranteeBar.badgeEyebrow),
+    badgeSubtitle: str(guarantee.badgeSubtitle, fallback.guaranteeBar.badgeSubtitle),
+    partnerLogoAlt: str(guarantee.partnerLogoAlt, fallback.guaranteeBar.partnerLogoAlt),
+    ...(typeof guarantee.partnerLogoImage === "string" && guarantee.partnerLogoImage
+      ? { partnerLogoImage: guarantee.partnerLogoImage }
+      : fallback.guaranteeBar.partnerLogoImage
+        ? { partnerLogoImage: fallback.guaranteeBar.partnerLogoImage }
+        : {}),
+  };
 
   return {
     infoItems: asInfoItems(value.infoItems, fallback.infoItems),
@@ -358,29 +421,18 @@ function asHero(value: unknown, fallback: CourseHeroCms): CourseHeroCms {
       noPrereqLabel: str(pricing.noPrereqLabel, fallback.pricingCard.noPrereqLabel),
       advisorLabel: str(pricing.advisorLabel, fallback.pricingCard.advisorLabel),
     },
+    partnerStrip: asPartnerStrip(value.partnerStrip, fallback.partnerStrip, {
+      logoImage: guaranteeBar.partnerLogoImage,
+      logoAlt: guaranteeBar.partnerLogoAlt,
+      accentText: fallback.partnerStrip.accentText,
+      title: guaranteeBar.partnerTitle || fallback.partnerStrip.title,
+    }),
     trustBar: {
       stats: asTrustStats(trust.stats, fallback.trustBar.stats),
       trustedLabel: str(trust.trustedLabel, fallback.trustBar.trustedLabel),
       logos: asTrustLogos(trust.logos, fallback.trustBar.logos),
     },
-    guaranteeBar: {
-      guaranteeTitle: str(guarantee.guaranteeTitle, fallback.guaranteeBar.guaranteeTitle),
-      guaranteeDescription: str(
-        guarantee.guaranteeDescription,
-        fallback.guaranteeBar.guaranteeDescription,
-      ),
-      partnerTitle: str(guarantee.partnerTitle, fallback.guaranteeBar.partnerTitle),
-      partnerDescription: str(guarantee.partnerDescription, fallback.guaranteeBar.partnerDescription),
-      badgeTitle: str(guarantee.badgeTitle, fallback.guaranteeBar.badgeTitle),
-      badgeEyebrow: str(guarantee.badgeEyebrow, fallback.guaranteeBar.badgeEyebrow),
-      badgeSubtitle: str(guarantee.badgeSubtitle, fallback.guaranteeBar.badgeSubtitle),
-      partnerLogoAlt: str(guarantee.partnerLogoAlt, fallback.guaranteeBar.partnerLogoAlt),
-      ...(typeof guarantee.partnerLogoImage === "string" && guarantee.partnerLogoImage
-        ? { partnerLogoImage: guarantee.partnerLogoImage }
-        : fallback.guaranteeBar.partnerLogoImage
-          ? { partnerLogoImage: fallback.guaranteeBar.partnerLogoImage }
-          : {}),
-    },
+    guaranteeBar,
   };
 }
 
@@ -473,6 +525,7 @@ function heroForPage(page: CoursePageContent): CourseHeroCms {
     page.credential,
     page.partnerTitle,
     page.partnerDescription,
+    page.badge || "Official certification course",
   );
 }
 

@@ -83,7 +83,7 @@ export default function CoursePricingCard({ data }: CoursePricingCardProps) {
           <ArrowRight className="size-4" strokeWidth={2.4} />
         </HashScrollLink>
 
-        <div className="flex flex-col gap-2.5 text-[12px] text-black sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5 sm:gap-y-2 sm:text-[13px]">
+        <div className="flex flex-col gap-2.5 text-[10px] text-black sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2 sm:gap-y-2 justify-between">
           <span className="inline-flex items-center gap-1.5">
             <Check className="size-3.5 text-[#FF6B00]" strokeWidth={2.6} />
             {data.noPrereqLabel}
