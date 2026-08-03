@@ -342,19 +342,17 @@ function asPartnerStrip(
   let logos: CoursePartnerLogo[] = [];
 
   if (logosRaw && logosRaw.length > 0) {
-    logos = logosRaw
-      .map((item, i) => {
-        const v = isRecord(item) ? item : {};
-        const src = typeof v.src === "string" ? v.src.trim() : "";
-        if (!src) return null;
-        return {
-          id: str(v.id, `partner-logo-${i}`),
-          src,
-          alt: str(v.alt, fallback.logos[i]?.alt || `Partner logo ${i + 1}`),
-        };
-      })
-      .filter((x): x is CoursePartnerLogo => Boolean(x))
-      .slice(0, 2);
+    // Keep empty `src` slots so admin "Logo 1 / Logo 2" pickers survive `readCms` re-parse.
+    // Public hero still filters to logos with a real src.
+    logos = logosRaw.slice(0, 2).map((item, i) => {
+      const v = isRecord(item) ? item : {};
+      const src = typeof v.src === "string" ? v.src.trim() : "";
+      return {
+        id: str(v.id, `partner-logo-${i + 1}`),
+        src,
+        alt: str(v.alt, fallback.logos[i]?.alt || `Partner logo ${i + 1}`),
+      };
+    });
   } else if (legacy?.logoImage?.trim()) {
     logos = [
       {

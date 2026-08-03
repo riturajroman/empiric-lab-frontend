@@ -6,6 +6,7 @@ import { StringListEditor } from "@/components/admin/HomeStructuredFields";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import type { CourseBatchOffer, CourseOffer } from "@/data/courseOffers";
+import { DEFAULT_HERO_METRICS } from "@/data/courseHeroCms";
 import type {
   CourseAboutCertificationItem,
   CourseCurriculumModule,
@@ -1891,42 +1892,55 @@ export function PartnerStripLogosEditor({
   onChange: (next: CoursePartnerLogo[]) => void;
   disabled?: boolean;
 }) {
-  const items = value.slice(0, 2);
+  const slots: CoursePartnerLogo[] = [0, 1].map((index) => {
+    const existing = value[index];
+    if (existing) return existing;
+    return {
+      id: `partner-logo-${index + 1}`,
+      src: "",
+      alt: `Partner logo ${index + 1}`,
+    };
+  });
+
+  function commit(nextSlots: CoursePartnerLogo[]) {
+    onChange(
+      nextSlots.map((logo, index) => ({
+        ...logo,
+        id: logo.id || `partner-logo-${index + 1}`,
+        src: logo.src?.trim() ?? "",
+        alt: logo.alt || `Partner logo ${index + 1}`,
+      })),
+    );
+  }
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-semibold text-slate-800">Partner logos</span>
-        {!disabled && items.length < 2 ? (
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() =>
-              onChange([
-                ...items,
-                { id: newId("partner-logo"), src: "", alt: `Partner logo ${items.length + 1}` },
-              ])
-            }
-          >
-            <Plus className="size-3.5" /> Add logo
-          </Button>
-        ) : null}
       </div>
-      <p className="text-xs text-slate-500">Up to 2 logos. Upload from the Media Library (Courses folder).</p>
-      {items.length === 0 ? (
-        <p className="text-xs text-slate-400">No logos yet — optional; accent/title copy can show alone.</p>
-      ) : null}
-      {items.map((item, index) => (
-        <div key={`${item.id}-${index}`} className="space-y-3 rounded-xl border border-slate-200 p-4">
+      <p className="text-xs text-slate-500">
+        Up to 2 logos. Use Select image to open the Media Library (Courses folder). Leave empty if you only want
+        accent/title copy.
+      </p>
+      {slots.map((item, index) => (
+        <div key={`partner-logo-slot-${index}`} className="space-y-3 rounded-xl border border-slate-200 p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Logo {index + 1}
             </span>
-            {!disabled ? (
+            {!disabled && item.src ? (
               <button
                 type="button"
                 className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
-                onClick={() => onChange(items.filter((_, i) => i !== index))}
+                onClick={() => {
+                  const next = [...slots];
+                  next[index] = {
+                    id: `partner-logo-${index + 1}`,
+                    src: "",
+                    alt: `Partner logo ${index + 1}`,
+                  };
+                  commit(next);
+                }}
               >
                 Remove
               </button>
@@ -1935,15 +1949,16 @@ export function PartnerStripLogosEditor({
           <MediaPickerField
             label="Logo image"
             folder="courses"
+            disabled={disabled}
             value={item.src ? { id: item.src, url: item.src } : null}
             onChange={(asset) => {
-              const next = [...items];
+              const next = [...slots];
               next[index] = {
                 ...item,
                 src: asset?.url ?? "",
                 alt: item.alt || asset?.altText || `Partner logo ${index + 1}`,
               };
-              onChange(next);
+              commit(next);
             }}
           />
           <Field label="Alt text">
@@ -1952,9 +1967,9 @@ export function PartnerStripLogosEditor({
               disabled={disabled}
               placeholder="SAFe partner logo"
               onChange={(e) => {
-                const next = [...items];
+                const next = [...slots];
                 next[index] = { ...item, alt: e.target.value };
-                onChange(next);
+                commit(next);
               }}
             />
           </Field>
@@ -1974,7 +1989,7 @@ export function HeroMetricsEditor({
   onChange: (next: CourseTrustStat[]) => void;
   disabled?: boolean;
 }) {
-  const items = value
+  const filtered = value
     .filter((item) => {
       const id = item.id.toLowerCase();
       const label = item.label.toLowerCase();
@@ -1985,6 +2000,9 @@ export function HeroMetricsEditor({
       return true;
     })
     .slice(0, 2);
+
+  const items = filtered.length > 0 ? filtered : DEFAULT_HERO_METRICS.map((stat) => ({ ...stat }));
+  const showingDefaults = filtered.length === 0;
 
   return (
     <div className="space-y-3">
@@ -2006,8 +2024,14 @@ export function HeroMetricsEditor({
         ) : null}
       </div>
       <p className="text-xs text-slate-500">
-        Max 2 — rating and learners worldwide (format / instructor-led already appear in the info grid).
+        Max 2 — shown under the left column (e.g. 4.9/5 learner rating · 10,000+ learners worldwide). Format /
+        instructor-led stay in the info grid.
       </p>
+      {showingDefaults ? (
+        <p className="text-xs text-amber-700">
+          Defaults shown below — edit any field (or Save) to store them on this course.
+        </p>
+      ) : null}
       {items.map((item, index) => (
         <div key={item.id} className="rounded-xl border border-slate-200 p-4">
           <div className="mb-3 flex justify-end">

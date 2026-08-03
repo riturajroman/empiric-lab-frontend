@@ -44,6 +44,9 @@ import {
 import {
   COURSE_HERO_ADMIN_SECTIONS,
   courseTitleGap,
+  durationCredentialFromInfoItems,
+  ensureHeroMetricsStats,
+  syncDurationCredentialIntoInfoItems,
   type CourseHeroAdminSectionId,
   type CourseHeroCms,
 } from "@/data/courseHeroCms";
@@ -270,7 +273,24 @@ export default function AdminCourseEditorPage() {
           price: toNum(item.price) ?? cms.offer.price,
           originalPrice: toNum(item.originalPrice) ?? cms.offer.originalPrice,
         },
-        hero: cms.hero,
+        hero: {
+          ...cms.hero,
+          infoItems: syncDurationCredentialIntoInfoItems(
+            cms.hero.infoItems,
+            cms.page.duration,
+            cms.page.credential,
+          ),
+          trustBar: {
+            ...cms.hero.trustBar,
+            stats: ensureHeroMetricsStats(cms.hero.trustBar.stats),
+          },
+          partnerStrip: {
+            ...(cms.hero.partnerStrip ?? { accentText: "", title: "", logos: [] }),
+            logos: (cms.hero.partnerStrip?.logos ?? [])
+              .filter((logo) => logo.src?.trim())
+              .slice(0, 2),
+          },
+        },
         // Explicit — must persist Identity listing-card icons/labels (stars, bonus, etc.).
         listingCard: cms.listingCard,
         certificateImage: cms.certificateImage,
@@ -690,7 +710,7 @@ export default function AdminCourseEditorPage() {
             <h3 className="font-heading text-sm font-bold text-slate-900">Hero — left content</h3>
             <p className="mt-1 text-xs text-slate-500">
               Matches <code className="rounded bg-slate-100 px-1">CourseHeroContent</code>: partner strip, title,
-              description, info grid, CTAs, bullets, and metrics (metrics tab).
+              description, info grid, CTAs, bullets, and hero metrics.
             </p>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2 space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
@@ -775,33 +795,51 @@ export default function AdminCourseEditorPage() {
               <Field label="Description" className="sm:col-span-2">
                 <Textarea value={cms.page.description} disabled={!canManage} onChange={(e) => patchPage({ description: e.target.value })} />
               </Field>
-              <Field label="Duration (syncs into info grid)">
+              <Field
+                label="Duration (syncs into info grid)"
+                hint="Updates the Duration row in the info grid (creates it if missing)."
+              >
                 <Input
                   value={cms.page.duration}
                   disabled={!canManage}
                   onChange={(e) => {
                     const duration = e.target.value;
-                    patchPage({ duration });
-                    patchHero({
-                      infoItems: cms.hero.infoItems.map((it) =>
-                        it.id === "duration" ? { ...it, value: duration } : it,
-                      ),
-                    });
+                    setCms((cms) => ({
+                      ...cms,
+                      page: { ...cms.page, duration },
+                      hero: {
+                        ...cms.hero,
+                        infoItems: syncDurationCredentialIntoInfoItems(
+                          cms.hero.infoItems,
+                          duration,
+                          cms.page.credential,
+                        ),
+                      },
+                    }));
                   }}
                 />
               </Field>
-              <Field label="Credential (syncs into info grid)">
+              <Field
+                label="Credential (syncs into info grid)"
+                hint="Updates the Credential row in the info grid (creates it if missing)."
+              >
                 <Input
                   value={cms.page.credential}
                   disabled={!canManage}
                   onChange={(e) => {
                     const credential = e.target.value;
-                    patchPage({ credential });
-                    patchHero({
-                      infoItems: cms.hero.infoItems.map((it) =>
-                        it.id === "credential" ? { ...it, value: credential } : it,
-                      ),
-                    });
+                    setCms((cms) => ({
+                      ...cms,
+                      page: { ...cms.page, credential },
+                      hero: {
+                        ...cms.hero,
+                        infoItems: syncDurationCredentialIntoInfoItems(
+                          cms.hero.infoItems,
+                          cms.page.duration,
+                          credential,
+                        ),
+                      },
+                    }));
                   }}
                 />
               </Field>
@@ -809,7 +847,14 @@ export default function AdminCourseEditorPage() {
                 <CourseInfoItemsEditor
                   value={cms.hero.infoItems}
                   disabled={!canManage}
-                  onChange={(infoItems) => patchHero({ infoItems })}
+                  onChange={(infoItems) => {
+                    const synced = durationCredentialFromInfoItems(infoItems);
+                    setCms((cms) => ({
+                      ...cms,
+                      page: { ...cms.page, ...synced },
+                      hero: { ...cms.hero, infoItems },
+                    }));
+                  }}
                 />
               </div>
               <Field label="Primary CTA label">
@@ -840,6 +885,16 @@ export default function AdminCourseEditorPage() {
                   disabled={!canManage}
                   placeholder="Bullet text…"
                   onChange={(heroBullets) => patchPage({ heroBullets })}
+                />
+              </div>
+              <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                  Hero metrics (under left column)
+                </p>
+                <HeroMetricsEditor
+                  value={cms.hero.trustBar.stats}
+                  disabled={!canManage}
+                  onChange={(stats) => patchHero({ trustBar: { ...cms.hero.trustBar, stats } })}
                 />
               </div>
             </div>
@@ -954,22 +1009,6 @@ export default function AdminCourseEditorPage() {
                   onChange={(pricingFeatures) => patchPage({ pricingFeatures })}
                 />
               </div>
-            </div>
-          </Card>
-          ) : null}
-
-          {heroSection === "metrics" ? (
-            <Card>
-            <h3 className="font-heading text-sm font-bold text-slate-900">Hero — metrics</h3>
-            <p className="mt-1 text-xs text-slate-500">
-              Plain text under the left column (replaces the old trust / guarantee bars).
-            </p>
-            <div className="mt-4">
-              <HeroMetricsEditor
-                value={cms.hero.trustBar.stats}
-                disabled={!canManage}
-                onChange={(stats) => patchHero({ trustBar: { ...cms.hero.trustBar, stats } })}
-              />
             </div>
           </Card>
           ) : null}

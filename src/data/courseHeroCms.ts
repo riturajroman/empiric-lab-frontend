@@ -52,19 +52,94 @@ export const COURSE_HERO_ADMIN_SECTIONS = [
   {
     id: "left",
     label: "Left content",
-    hint: "Partner logos/copy, title, description, info grid, CTAs, bullets",
+    hint: "Partner logos/copy, title, description, info grid, CTAs, bullets, and hero metrics",
   },
   {
     id: "pricing",
     label: "Pricing card",
     hint: "Right card image, price, features — not the inquiry form",
   },
-  {
-    id: "metrics",
-    label: "Hero metrics",
-    hint: "Simple text stats under the left column (rating, learners, …)",
-  },
 ] as const;
+
+/** Default rating / learners lines shown under the hero left column. */
+export const DEFAULT_HERO_METRICS = [
+  {
+    id: "rating",
+    icon: "lucide:star",
+    tone: "purple" as const,
+    value: "4.9/5",
+    label: "learner rating",
+    showStars: true,
+  },
+  {
+    id: "learners",
+    icon: "lucide:users",
+    tone: "purple" as const,
+    value: "10,000+",
+    label: "learners worldwide",
+  },
+];
+
+/** Upsert Duration / Credential rows in the info grid when the top-level fields change. */
+export function syncDurationCredentialIntoInfoItems(
+  infoItems: CourseInfoItem[],
+  duration: string,
+  credential: string,
+): CourseInfoItem[] {
+  const catalog = defaultCourseHeroCms(duration, credential).infoItems;
+  let next = infoItems.map((item) => ({ ...item }));
+
+  for (const kind of ["duration", "credential"] as const) {
+    const template = catalog.find((item) => item.id === kind)!;
+    const value = kind === "duration" ? duration : credential;
+    const idx = next.findIndex(
+      (item) =>
+        item.id === kind || item.label.trim().toLowerCase() === template.label.toLowerCase(),
+    );
+    if (idx >= 0) {
+      next[idx] = { ...next[idx], id: kind, value };
+    } else {
+      next.push({ ...template, value });
+    }
+  }
+
+  return next;
+}
+
+/** Pull duration/credential values back from info-grid edits into page fields. */
+export function durationCredentialFromInfoItems(infoItems: CourseInfoItem[]): {
+  duration?: string;
+  credential?: string;
+} {
+  const durationItem = infoItems.find(
+    (item) => item.id === "duration" || item.label.trim().toLowerCase() === "duration",
+  );
+  const credentialItem = infoItems.find(
+    (item) => item.id === "credential" || item.label.trim().toLowerCase() === "credential",
+  );
+  return {
+    ...(durationItem ? { duration: durationItem.value } : {}),
+    ...(credentialItem ? { credential: credentialItem.value } : {}),
+  };
+}
+
+function isHeroMetricStat(item: { id: string; label: string; value: string }): boolean {
+  const id = item.id.toLowerCase();
+  const label = item.label.toLowerCase();
+  const value = item.value.toLowerCase();
+  if (id === "mode" || id === "live") return false;
+  if (value === "live" && /instructor/.test(label)) return false;
+  if (/instructor-led/.test(label)) return false;
+  return true;
+}
+
+/** Keep rating/learners metrics; fall back to defaults when none are usable. */
+export function ensureHeroMetricsStats(
+  stats: CourseTrustBarData["stats"],
+): CourseTrustBarData["stats"] {
+  const usable = stats.filter(isHeroMetricStat).slice(0, 2);
+  return usable.length > 0 ? usable : DEFAULT_HERO_METRICS.map((stat) => ({ ...stat }));
+}
 
 export type CourseHeroAdminSectionId = (typeof COURSE_HERO_ADMIN_SECTIONS)[number]["id"];
 
@@ -116,23 +191,7 @@ export function defaultCourseHeroCms(
       title: partnerTitle,
     },
     trustBar: {
-      stats: [
-        {
-          id: "rating",
-          icon: "lucide:star",
-          tone: "purple",
-          value: "4.9/5",
-          label: "learner rating",
-          showStars: true,
-        },
-        {
-          id: "learners",
-          icon: "lucide:users",
-          tone: "purple",
-          value: "10,000+",
-          label: "learners worldwide",
-        },
-      ],
+      stats: DEFAULT_HERO_METRICS.map((stat) => ({ ...stat })),
       trustedLabel: "The most trusted certification by leading organizations",
       logos: [
         { id: "intel", name: "Intel", src: "/images/course-detail/trust/intel.png" },
