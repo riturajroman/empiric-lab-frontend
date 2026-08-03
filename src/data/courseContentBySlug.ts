@@ -18,7 +18,7 @@ import type {
 
 export type CoursePageContent = {
   slug: string;
-  category: "safe" | "pmi" | "kanban" | "agile";
+  category: "safe" | "pmi" | "kanban" | "agile" | "scrum";
   isSafe: boolean;
   title: string;
   shortTitle: string;

@@ -20,7 +20,7 @@ import {
 } from "@/data/courseListingCard";
 import { parseCourseCmsPayload } from "@/data/courseCmsPayload";
 
-export const COURSE_CATEGORY_SLUGS = ["safe", "pmi", "kanban", "agile"] as const;
+export const COURSE_CATEGORY_SLUGS = ["safe", "pmi", "kanban", "agile", "scrum"] as const;
 
 export type CourseCategorySlug = (typeof COURSE_CATEGORY_SLUGS)[number];
 
@@ -269,7 +269,7 @@ function mapBackendCategory(row: BackendCategory): CategoryPageData {
 }
 
 /** Categories that must come from CMS only (no static overview / catalog fallback). */
-const BACKEND_ONLY_CATEGORIES = new Set(["agile"]);
+const BACKEND_ONLY_CATEGORIES = new Set(["agile", "scrum"]);
 
 function staticCategoryPage(slug: CourseCategorySlug): CategoryPageData | null {
   if (BACKEND_ONLY_CATEGORIES.has(slug)) return null;

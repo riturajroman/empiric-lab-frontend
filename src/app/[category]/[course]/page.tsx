@@ -8,7 +8,7 @@ import CourseExploreSection from "@/components/courses/CourseExploreSection";
 import CourseHeroSection from "@/components/courses/CourseHeroSection";
 import CourseHighlightsSection from "@/components/courses/CourseHighlightsSection";
 import CourseNextStepSection from "@/components/courses/CourseNextStepSection";
-import { getAllCourseParams, isCourseCategorySlug } from "@/data/category";
+import { getAllCourseParams, getCategoryPageData } from "@/data/category";
 import { getCourseCmsBundle } from "@/data/courseCms";
 import { resolveCourseSlug } from "@/data/courseIdentity";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -64,7 +64,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CourseInnerPage({ params }: PageProps) {
   const { category, course: courseSlug } = await params;
-  if (!isCourseCategorySlug(category)) notFound();
+
+  // Do not hard-block on a static category allowlist — new CMS categories (e.g. scrum)
+  // must work in production as soon as the API has them. Validate via API instead.
+  const categoryPage = await getCategoryPageData(category);
+  if (!categoryPage) notFound();
 
   const canonicalSlug = resolveCourseSlug(courseSlug);
   if (courseSlug !== canonicalSlug) {

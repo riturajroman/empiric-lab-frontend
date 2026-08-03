@@ -334,6 +334,7 @@ export async function getCourseCategories(): Promise<CourseCategory[]> {
     { id: "pmi", label: "PMI" },
     { id: "kanban", label: "Kanban" },
     { id: "agile", label: "Agile" },
+    { id: "scrum", label: "Scrum" },
   ];
 }
 

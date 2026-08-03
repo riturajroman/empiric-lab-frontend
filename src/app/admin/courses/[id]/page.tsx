@@ -84,7 +84,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "seo", label: "SEO" },
 ];
 
-const PAGE_CATEGORIES: CoursePageContent["category"][] = ["safe", "pmi", "kanban", "agile"];
+const PAGE_CATEGORIES: CoursePageContent["category"][] = ["safe", "pmi", "kanban", "agile", "scrum"];
 
 function categoryFromSlug(slug?: string | null): CoursePageContent["category"] {
   if (slug && PAGE_CATEGORIES.includes(slug as CoursePageContent["category"])) {
