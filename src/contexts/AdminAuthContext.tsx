@@ -8,7 +8,7 @@ import {
   getAccessToken,
   getMe,
   logout as logoutRequest,
-  refreshSession,
+  refreshSessionOnce,
   requestAdminOtp,
   resendAdminOtp,
   updateMe,
@@ -30,6 +30,13 @@ type AdminAuthState = {
 
 const AdminAuthContext = createContext<AdminAuthState | null>(null);
 
+function isAdminRole(user: AuthUser | null | undefined) {
+  return user?.role === "SUPER_ADMIN" || user?.role === "VIEW_ADMIN";
+}
+
+/** Access JWT TTL is ~15m — refresh a bit earlier while the admin tab stays open. */
+const KEEPALIVE_MS = 10 * 60 * 1000;
+
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -39,13 +46,17 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     async function hydrate() {
       try {
         const existing = getAccessToken();
-        const data = existing ? null : await refreshSession().catch(() => null);
-        if (cancelled) return;
-        if (data) {
-          setUser(data.user);
-        } else if (existing) {
-          const refreshed = await refreshSession().catch(() => null);
-          if (!cancelled && refreshed) setUser(refreshed.user);
+        if (existing) {
+          // Prefer a still-valid access token — don't revoke the refresh session unless needed.
+          const me = await getMe(existing).catch(() => null);
+          if (!cancelled && me && isAdminRole(me)) {
+            setUser(me);
+            return;
+          }
+        }
+        const refreshed = await refreshSessionOnce().catch(() => null);
+        if (!cancelled && refreshed?.user && isAdminRole(refreshed.user as AuthUser)) {
+          setUser(refreshed.user as AuthUser);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -56,6 +67,31 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       cancelled = true;
     };
   }, []);
+
+  // Keep the session alive during long CMS edits (e.g. 20+ FAQ TipTap fields).
+  useEffect(() => {
+    if (!user) return;
+
+    async function keepalive() {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      try {
+        const data = await refreshSessionOnce();
+        setUser(data.user as AuthUser);
+      } catch {
+        // Leave user in place — API 401 retry / next action will surface auth failure.
+      }
+    }
+
+    const id = window.setInterval(keepalive, KEEPALIVE_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void keepalive();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [user]);
 
   const handleRequestOtp = useCallback((input: { email: string }) => requestAdminOtp(input), []);
   const handleResendOtp = useCallback((input: { email: string }) => resendAdminOtp(input), []);
@@ -91,7 +127,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       loading,
-      isAdmin: user?.role === "SUPER_ADMIN" || user?.role === "VIEW_ADMIN",
+      isAdmin: isAdminRole(user),
       requestOtp: handleRequestOtp,
       resendOtp: handleResendOtp,
       verifyOtp: handleVerifyOtp,

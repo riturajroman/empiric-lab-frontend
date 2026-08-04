@@ -1,6 +1,10 @@
 import { apiPost, apiGet, apiPatch, apiDelete } from "@/lib/api";
-
-const ACCESS_TOKEN_KEY = "el_access_token";
+import {
+  clearAccessToken,
+  getAccessToken,
+  refreshSessionOnce,
+  setAccessToken,
+} from "@/lib/auth-session";
 
 export type AuthUser = {
   id: string;
@@ -21,6 +25,8 @@ export type OtpRequestResult = {
   expiresInMinutes: number;
   resendCooldownSeconds: number;
 };
+
+export { clearAccessToken, getAccessToken, setAccessToken, refreshSessionOnce };
 
 /** POST /api/v1/auth/otp/request */
 export function requestOtp(input: { name?: string; email: string }) {
@@ -58,9 +64,7 @@ export async function verifyAdminOtp(input: { email: string; code: string; name?
 
 /** POST /api/v1/auth/refresh — uses the httpOnly cookie, returns a fresh access token. */
 export async function refreshSession() {
-  const data = await apiPost<{ accessToken: string; user: AuthUser }>("/auth/refresh");
-  setAccessToken(data.accessToken);
-  return data;
+  return refreshSessionOnce() as Promise<{ accessToken: string; user: AuthUser }>;
 }
 
 /** POST /api/v1/auth/logout */
@@ -84,17 +88,4 @@ export function updateMe(
 /** DELETE /api/v1/auth/me — Super Admin only when another Super Admin exists. */
 export function deleteMe() {
   return apiDelete<{ deleted: boolean; id: string; soft?: boolean }>("/auth/me", getAccessToken() ?? undefined);
-}
-
-export function setAccessToken(token: string) {
-  if (typeof window !== "undefined") window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
-}
-
-export function getAccessToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(ACCESS_TOKEN_KEY);
-}
-
-export function clearAccessToken() {
-  if (typeof window !== "undefined") window.localStorage.removeItem(ACCESS_TOKEN_KEY);
 }

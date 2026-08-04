@@ -1,12 +1,13 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, Field, Input, Select, Textarea } from "@/components/admin/ui";
 import { StringListEditor } from "@/components/admin/HomeStructuredFields";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { toEditorHtml } from "@/components/ui/CmsRichHtml";
+import { looksLikeHtml, toEditorHtml } from "@/components/ui/CmsRichHtml";
 import type { CourseBatchOffer, CourseOffer } from "@/data/courseOffers";
 import { DEFAULT_HERO_METRICS } from "@/data/courseHeroCms";
 import type {
@@ -29,6 +30,86 @@ import type {
 
 function newId(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+/** TipTap only mounts when editing — keeps 20+ FAQ rows from freezing the admin tab. */
+function LazyRichAnswerField({
+  label,
+  hint,
+  value,
+  onChange,
+  disabled,
+  placeholder,
+}: {
+  label: string;
+  hint?: string;
+  value: string;
+  onChange: (html: string) => void;
+  disabled?: boolean;
+  placeholder: string;
+}) {
+  const [editing, setEditing] = useState(false);
+  const html = toEditorHtml(value);
+  const preview = value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+  if (disabled) {
+    return (
+      <Field label={label} hint={hint}>
+        <div
+          className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+          dangerouslySetInnerHTML={{ __html: html || "<p>—</p>" }}
+        />
+      </Field>
+    );
+  }
+
+  if (!editing) {
+    return (
+      <Field label={label} hint={hint}>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="flex w-full cursor-pointer items-start gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/80 px-3.5 py-3 text-left transition hover:border-slate-400 hover:bg-white"
+        >
+          <Pencil className="mt-0.5 size-4 shrink-0 text-slate-400" strokeWidth={2} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-slate-800">
+              {preview ? "Edit answer" : "Write answer"}
+            </span>
+            <span className="mt-0.5 block line-clamp-2 text-sm text-slate-500">
+              {preview || "Opens the full TipTap editor (lists, links, images, Tag…)"}
+            </span>
+          </span>
+        </button>
+        {html && looksLikeHtml(html) ? (
+          <div
+            className="mt-2 max-h-28 overflow-hidden rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 opacity-90"
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        ) : null}
+      </Field>
+    );
+  }
+
+  return (
+    <Field label={label} hint={hint}>
+      <div className="mb-2 flex justify-end">
+        <button
+          type="button"
+          onClick={() => setEditing(false)}
+          className="cursor-pointer text-xs font-semibold text-slate-600 hover:underline"
+        >
+          Collapse editor
+        </button>
+      </div>
+      <RichTextEditor
+        value={html}
+        onChange={onChange}
+        placeholder={placeholder}
+        mediaFolder="courses"
+      />
+    </Field>
+  );
 }
 
 function asRecordArray(value: unknown): Record<string, unknown>[] {
@@ -470,28 +551,18 @@ export function CurriculumModulesEditor({
                 }}
               />
             </Field>
-            <Field
+            <LazyRichAnswerField
               label="Answer / content"
-              hint="Same TipTap editor as blog Article body — headings, lists, links, images, tables, and brand Tag."
-            >
-              {disabled ? (
-                <div
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
-                  dangerouslySetInnerHTML={{ __html: toEditorHtml(item.content) || "<p>—</p>" }}
-                />
-              ) : (
-                <RichTextEditor
-                  value={toEditorHtml(item.content)}
-                  onChange={(html) => {
-                    const next = [...items];
-                    next[index] = { ...item, content: html };
-                    onChange(next);
-                  }}
-                  placeholder="Write the module content…"
-                  mediaFolder="courses"
-                />
-              )}
-            </Field>
+              hint="Same TipTap editor as blog Article body — click to open (keeps the page fast with many modules)."
+              value={item.content}
+              disabled={disabled}
+              placeholder="Write the module content…"
+              onChange={(html) => {
+                const next = [...items];
+                next[index] = { ...item, content: html };
+                onChange(next);
+              }}
+            />
           </div>
         </div>
       ))}
@@ -556,28 +627,18 @@ export function AboutItemsEditor({
                 }}
               />
             </Field>
-            <Field
+            <LazyRichAnswerField
               label="Answer / content"
-              hint="Same TipTap editor as blog Article body — headings, lists, links, images, tables, and brand Tag."
-            >
-              {disabled ? (
-                <div
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
-                  dangerouslySetInnerHTML={{ __html: toEditorHtml(item.content) || "<p>—</p>" }}
-                />
-              ) : (
-                <RichTextEditor
-                  value={toEditorHtml(item.content)}
-                  onChange={(html) => {
-                    const next = [...items];
-                    next[index] = { ...item, content: html };
-                    onChange(next);
-                  }}
-                  placeholder="Write the about content…"
-                  mediaFolder="courses"
-                />
-              )}
-            </Field>
+              hint="Same TipTap editor as blog Article body — click to open (keeps the page fast with many items)."
+              value={item.content}
+              disabled={disabled}
+              placeholder="Write the about content…"
+              onChange={(html) => {
+                const next = [...items];
+                next[index] = { ...item, content: html };
+                onChange(next);
+              }}
+            />
           </div>
         </div>
       ))}
@@ -643,28 +704,18 @@ export function FaqsEditor({
                 }}
               />
             </Field>
-            <Field
+            <LazyRichAnswerField
               label="Answer"
-              hint="Same TipTap editor as blog Article body — headings, lists, links, images, tables, and brand Tag."
-            >
-              {disabled ? (
-                <div
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
-                  dangerouslySetInnerHTML={{ __html: toEditorHtml(item.answer) || "<p>—</p>" }}
-                />
-              ) : (
-                <RichTextEditor
-                  value={toEditorHtml(item.answer)}
-                  onChange={(html) => {
-                    const next = [...items];
-                    next[index] = { ...item, answer: html };
-                    onChange(next);
-                  }}
-                  placeholder="Write the answer…"
-                  mediaFolder="courses"
-                />
-              )}
-            </Field>
+              hint="Same TipTap editor as blog Article body — click to open (safe with 20+ FAQs)."
+              value={item.answer}
+              disabled={disabled}
+              placeholder="Write the answer…"
+              onChange={(html) => {
+                const next = [...items];
+                next[index] = { ...item, answer: html };
+                onChange(next);
+              }}
+            />
           </div>
         </div>
       ))}

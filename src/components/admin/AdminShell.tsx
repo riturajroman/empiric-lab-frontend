@@ -26,6 +26,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
+import { touchAdminSession } from "@/lib/auth-session";
 
 type NavItem = { href: string; label: string; icon: typeof Home; superAdminOnly?: boolean };
 
@@ -68,6 +69,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const visibleNav = NAV.filter((item) => !item.superAdminOnly || user?.role === "SUPER_ADMIN");
+
+  // Any typing/click in admin quietly refreshes the session so long CMS work never expires.
+  useEffect(() => {
+    const onActivity = () => touchAdminSession();
+    window.addEventListener("pointerdown", onActivity, { passive: true });
+    window.addEventListener("keydown", onActivity, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", onActivity);
+      window.removeEventListener("keydown", onActivity);
+    };
+  }, []);
 
   return (
     <div className="flex min-h-dvh bg-slate-50">

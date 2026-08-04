@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { adminCategories, type AdminCategory, type ContentStatus } from "@/lib/admin-api";
 import { Button, Card, Field, Input, PageHeader, Select, Spinner, Textarea } from "@/components/admin/ui";
+import { AdminDraftStatus } from "@/components/admin/AdminDraftStatus";
 import { SeoPanel } from "@/components/admin/SeoPanel";
 import { ContentActions } from "@/components/admin/ContentActions";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
@@ -18,6 +19,9 @@ import {
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
+import { takeAdminDraftValue } from "@/lib/admin-editor-draft";
+import { ensureAdminSession } from "@/lib/auth-session";
+import { useAdminEditorDraft } from "@/hooks/useAdminEditorDraft";
 
 type TabKey = "identity" | "hero" | "courses" | "mentorship" | "form" | "seo";
 
@@ -64,13 +68,56 @@ export default function AdminCategoryEditorPage() {
   const [item, setItem] = useState<Partial<AdminCategory>>(EMPTY);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [hydrated, setHydrated] = useState(isNew);
+  const draftRestoreToastedRef = useRef(false);
+  const draftKey = `category:${isNew ? "new" : String(params.id)}`;
+  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<
+    Partial<AdminCategory>
+  >({
+    draftKey,
+    value: item,
+    hydrated,
+    version: typeof item.version === "number" ? item.version : null,
+  });
 
   useEffect(() => {
-    if (isNew) return;
+    if (isNew) {
+      const restored = takeAdminDraftValue<Partial<AdminCategory>>(draftKey);
+      if (restored) {
+        setItem({ ...EMPTY, ...restored.value });
+        noteRestored(EMPTY, restored.updatedAt);
+        if (!draftRestoreToastedRef.current) {
+          draftRestoreToastedRef.current = true;
+          toast.success("Restored your unsaved category draft.");
+        }
+      } else {
+        setBaseline(EMPTY);
+      }
+      setHydrated(true);
+      return;
+    }
     let cancelled = false;
     adminCategories
       .get(params.id)
-      .then((data) => !cancelled && setItem(data))
+      .then((data) => {
+        if (cancelled) return;
+        const restored = takeAdminDraftValue<Partial<AdminCategory>>(
+          draftKey,
+          typeof data.version === "number" ? data.version : null,
+        );
+        if (restored) {
+          setItem(restored.value);
+          noteRestored(data, restored.updatedAt);
+          if (!draftRestoreToastedRef.current) {
+            draftRestoreToastedRef.current = true;
+            toast.success("Restored your unsaved category draft — click Save when ready.");
+          }
+        } else {
+          setItem(data);
+          setBaseline(data);
+        }
+        setHydrated(true);
+      })
       .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load category.")))
       .finally(() => !cancelled && setLoading(false));
     return () => {
@@ -87,6 +134,7 @@ export default function AdminCategoryEditorPage() {
     }
     setSaving(true);
     try {
+      await ensureAdminSession();
       const payload = {
         name: item.name,
         slug: item.slug || undefined,
@@ -111,6 +159,7 @@ export default function AdminCategoryEditorPage() {
 
       if (isNew) {
         const created = await adminCategories.create(payload);
+        markSaved(item);
         bustCmsCache();
         toast.success("Category created.");
         router.replace(`/admin/categories/${created.id}`);
@@ -120,15 +169,26 @@ export default function AdminCategoryEditorPage() {
           version: item.version as number,
         });
         setItem(updated);
+        markSaved(updated);
         bustCmsCache();
         toast.success("Saved.");
       }
     } catch (err) {
+      persistNow();
       toast.error(errorMessage(err));
     } finally {
       setSaving(false);
     }
   }
+
+  const saveButton = canManage ? (
+    <div className="flex flex-col items-end gap-1">
+      <AdminDraftStatus dirty={dirty} draftSavedAt={draftSavedAt} />
+      <Button loading={saving} onClick={handleSave}>
+        {isNew ? "Create category" : "Save changes"}
+      </Button>
+    </div>
+  ) : null;
 
   if (loading) {
     return (
@@ -162,11 +222,7 @@ export default function AdminCategoryEditorPage() {
                 }
               />
             ) : null}
-            {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {isNew ? "Create category" : "Save changes"}
-              </Button>
-            ) : null}
+            {saveButton}
           </div>
         }
       />
@@ -398,13 +454,7 @@ export default function AdminCategoryEditorPage() {
         />
       ) : null}
 
-      {canManage && tab !== "seo" ? (
-        <div className="mt-6">
-          <Button loading={saving} onClick={handleSave}>
-            {isNew ? "Create category" : "Save changes"}
-          </Button>
-        </div>
-      ) : null}
+      {canManage && tab !== "seo" ? <div className="mt-6">{saveButton}</div> : null}
     </div>
   );
 }

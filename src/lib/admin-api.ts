@@ -486,18 +486,34 @@ export const adminMedia = {
   },
   usage: (id: string) => apiGet<AdminMediaUsage[]>(`/admin/media/${id}/usage`, token()),
   upload: async (file: File, folder: string, altText?: string) => {
-    const form = new FormData();
-    form.append("file", file);
-    form.append("folder", folder);
-    if (altText) form.append("alt", altText);
-    const t = token();
-    const res = await fetch(`${resolveApiBase()}/admin/media/upload`, {
-      method: "POST",
-      body: form,
-      cache: "no-store",
-      credentials: "include",
-      headers: t ? { Authorization: `Bearer ${t}` } : undefined,
-    });
+    function buildForm() {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("folder", folder);
+      if (altText) form.append("alt", altText);
+      return form;
+    }
+
+    async function post(accessToken: string | undefined) {
+      return fetch(`${resolveApiBase()}/admin/media/upload`, {
+        method: "POST",
+        body: buildForm(),
+        cache: "no-store",
+        credentials: "include",
+        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : undefined,
+      });
+    }
+
+    let res = await post(token());
+    if (res.status === 401) {
+      try {
+        const { refreshSessionOnce, getAccessToken } = await import("@/lib/auth-session");
+        await refreshSessionOnce();
+        res = await post(getAccessToken() ?? undefined);
+      } catch {
+        // fall through
+      }
+    }
     const json = await res.json();
     if (!res.ok || json.success === false) throw new Error(json?.error?.message ?? "Upload failed");
     return normalizeMediaAsset(json.data as AdminMediaAsset & Record<string, unknown>);

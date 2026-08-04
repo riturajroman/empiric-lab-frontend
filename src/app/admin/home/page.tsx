@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, Trash2, RotateCcw } from "lucide-react";
 import { adminHome, type AdminHomeHero, type AdminHomeWhoWeAre, type ContentStatus } from "@/lib/admin-api";
 import { Button, Card, Field, Input, PageHeader, Pagination, Select, Spinner, Textarea } from "@/components/admin/ui";
+import { AdminDraftStatus } from "@/components/admin/AdminDraftStatus";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
@@ -20,6 +21,9 @@ import {
   StatusSelect,
   StringListEditor,
 } from "@/components/admin/HomeStructuredFields";
+import { takeAdminDraftValue } from "@/lib/admin-editor-draft";
+import { ensureAdminSession } from "@/lib/auth-session";
+import { useAdminEditorDraft } from "@/hooks/useAdminEditorDraft";
 
 type TabKey =
   | "hero"
@@ -94,12 +98,39 @@ function HeroEditor() {
   const [hero, setHero] = useState<AdminHomeHero | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const draftRestoreToastedRef = useRef(false);
+  const draftKey = "home:hero";
+  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<AdminHomeHero | null>({
+    draftKey,
+    value: hero,
+    hydrated,
+    version: typeof hero?.version === "number" ? hero.version : null,
+  });
 
   useEffect(() => {
     let cancelled = false;
     adminHome
       .getHero()
-      .then((data) => !cancelled && setHero(data))
+      .then((data) => {
+        if (cancelled) return;
+        const restored = takeAdminDraftValue<AdminHomeHero>(
+          draftKey,
+          typeof data.version === "number" ? data.version : null,
+        );
+        if (restored) {
+          setHero(restored.value);
+          noteRestored(data, restored.updatedAt);
+          if (!draftRestoreToastedRef.current) {
+            draftRestoreToastedRef.current = true;
+            toast.success("Restored your unsaved Home hero draft.");
+          }
+        } else {
+          setHero(data);
+          setBaseline(data);
+        }
+        setHydrated(true);
+      })
       .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load hero section.")))
       .finally(() => !cancelled && setLoading(false));
     return () => {
@@ -112,6 +143,7 @@ function HeroEditor() {
     if (!hero) return;
     setSaving(true);
     try {
+      await ensureAdminSession();
       const updated = await adminHome.updateHero(hero.id, {
         eyebrow: hero.eyebrow,
         heading: hero.heading,
@@ -125,9 +157,11 @@ function HeroEditor() {
         version: hero.version,
       });
       setHero(updated);
+      markSaved(updated);
       bustCmsCache();
       toast.success("Hero saved.");
     } catch (err) {
+      persistNow();
       toast.error(errorMessage(err));
     } finally {
       setSaving(false);
@@ -176,9 +210,12 @@ function HeroEditor() {
         </div>
       </Card>
       {canManage ? (
-        <Button loading={saving} onClick={handleSave}>
-          Save hero
-        </Button>
+        <div className="flex flex-col items-start gap-1">
+          <AdminDraftStatus dirty={dirty} draftSavedAt={draftSavedAt} />
+          <Button loading={saving} onClick={handleSave}>
+            Save hero
+          </Button>
+        </div>
       ) : null}
     </div>
   );
@@ -230,12 +267,39 @@ function WhoWeAreEditor() {
   const [data, setData] = useState<AdminHomeWhoWeAre | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const draftRestoreToastedRef = useRef(false);
+  const draftKey = "home:who-we-are";
+  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<AdminHomeWhoWeAre | null>({
+    draftKey,
+    value: data,
+    hydrated,
+    version: typeof data?.version === "number" ? data.version : null,
+  });
 
   useEffect(() => {
     let cancelled = false;
     adminHome
       .getWhoWeAre()
-      .then((res) => !cancelled && setData(res))
+      .then((res) => {
+        if (cancelled) return;
+        const restored = takeAdminDraftValue<AdminHomeWhoWeAre>(
+          draftKey,
+          typeof res.version === "number" ? res.version : null,
+        );
+        if (restored) {
+          setData(restored.value);
+          noteRestored(res, restored.updatedAt);
+          if (!draftRestoreToastedRef.current) {
+            draftRestoreToastedRef.current = true;
+            toast.success("Restored your unsaved Who We Are draft.");
+          }
+        } else {
+          setData(res);
+          setBaseline(res);
+        }
+        setHydrated(true);
+      })
       .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load section.")))
       .finally(() => !cancelled && setLoading(false));
     return () => {
@@ -248,6 +312,7 @@ function WhoWeAreEditor() {
     if (!data) return;
     setSaving(true);
     try {
+      await ensureAdminSession();
       const updated = await adminHome.updateWhoWeAre(data.id, {
         eyebrow: data.eyebrow,
         heading: data.heading,
@@ -262,9 +327,11 @@ function WhoWeAreEditor() {
         version: data.version,
       });
       setData(updated);
+      markSaved(updated);
       bustCmsCache();
       toast.success("Who We Are saved.");
     } catch (err) {
+      persistNow();
       toast.error(errorMessage(err));
     } finally {
       setSaving(false);
@@ -348,9 +415,12 @@ function WhoWeAreEditor() {
         </div>
       </Card>
       {canManage ? (
-        <Button loading={saving} onClick={handleSave}>
-          Save Who We Are
-        </Button>
+        <div className="flex flex-col items-start gap-1">
+          <AdminDraftStatus dirty={dirty} draftSavedAt={draftSavedAt} />
+          <Button loading={saving} onClick={handleSave}>
+            Save Who We Are
+          </Button>
+        </div>
       ) : null}
     </div>
   );
@@ -413,10 +483,20 @@ function CollectionEditor({
   const [showTrash, setShowTrash] = useState(false);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
+  const [hydrated, setHydrated] = useState(false);
+  const draftKey = `home:collection:${collection}:p${page}:trash${showTrash ? 1 : 0}`;
+  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<
+    Record<string, CollectionItem>
+  >({
+    draftKey,
+    value: drafts,
+    hydrated,
+  });
 
   const load = useCallback(
     async (trashed: boolean, pageNum: number) => {
       setLoading(true);
+      setHydrated(false);
       try {
         const res = await adminHome.listCollection<CollectionItem>(collection, {
           trashed,
@@ -427,7 +507,16 @@ function CollectionEditor({
         setTotal(res.total);
         const next: Record<string, CollectionItem> = {};
         for (const item of res.items) next[item.id] = item;
-        setDrafts(next);
+        const key = `home:collection:${collection}:p${pageNum}:trash${trashed ? 1 : 0}`;
+        const restored = takeAdminDraftValue<Record<string, CollectionItem>>(key);
+        if (restored && Object.keys(restored.value).length > 0) {
+          setDrafts({ ...next, ...restored.value });
+          noteRestored(next, restored.updatedAt);
+        } else {
+          setDrafts(next);
+          setBaseline(next);
+        }
+        setHydrated(true);
         // If current page is empty after a delete, step back.
         const maxPage = Math.max(1, Math.ceil(res.total / pageSize));
         if (pageNum > maxPage) {
@@ -482,13 +571,19 @@ function CollectionEditor({
     if (!draft) return;
     setSavingId(id);
     try {
+      await ensureAdminSession();
       const payload = payloadForKind(kind, draft);
       const updated = await adminHome.updateCollectionItem<CollectionItem>(collection, id, payload);
       setItems((prev) => prev.map((i) => (i.id === id ? updated : i)));
-      setDrafts((prev) => ({ ...prev, [id]: updated }));
+      setDrafts((prev) => {
+        const next = { ...prev, [id]: updated };
+        markSaved(next);
+        return next;
+      });
       bustCmsCache();
       toast.success("Saved.");
     } catch (err) {
+      persistNow();
       toast.error(errorMessage(err));
     } finally {
       setSavingId(null);
@@ -547,6 +642,7 @@ function CollectionEditor({
           Show trash
         </label>
         <div className="flex items-center gap-3">
+          <AdminDraftStatus dirty={dirty} draftSavedAt={draftSavedAt} />
           <span className="text-xs text-slate-500">
             {total} item{total === 1 ? "" : "s"} · {pageSize} per page
           </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   adminCourses,
@@ -11,6 +11,7 @@ import {
 } from "@/lib/admin-api";
 import { Button, Card, Field, Input, PageHeader, Select, Spinner, Textarea } from "@/components/admin/ui";
 import { ContentActions } from "@/components/admin/ContentActions";
+import { AdminDraftStatus } from "@/components/admin/AdminDraftStatus";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { PdfMediaListField, type CoursePdfItem } from "@/components/admin/PdfMediaListField";
 import { IconPickerField } from "@/components/admin/IconPickerField";
@@ -55,6 +56,10 @@ import type { CourseOffer } from "@/data/courseOffers";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
+import { takeAdminDraftValue, writeAdminDraft } from "@/lib/admin-editor-draft";
+import { readCourseDraft, clearCourseDraft } from "@/lib/admin-course-draft";
+import { ensureAdminSession } from "@/lib/auth-session";
+import { useAdminEditorDraft } from "@/hooks/useAdminEditorDraft";
 
 type TabKey =
   | "identity"
@@ -140,6 +145,17 @@ export default function AdminCourseEditorPage() {
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [hydrated, setHydrated] = useState(isNew);
+  const draftRestoreToastedRef = useRef(false);
+  const draftKey = `course:${isNew ? "new" : String(params.id)}`;
+  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<
+    Partial<AdminCourse>
+  >({
+    draftKey,
+    value: item,
+    hydrated,
+    version: typeof item.version === "number" ? item.version : null,
+  });
 
   useEffect(() => {
     adminCategories
@@ -149,7 +165,28 @@ export default function AdminCourseEditorPage() {
   }, []);
 
   useEffect(() => {
-    if (isNew) return;
+    if (isNew) {
+      const modern = takeAdminDraftValue<Partial<AdminCourse>>(draftKey);
+      const legacy = !modern ? readCourseDraft("new") : null;
+      const restored = modern ?? (legacy?.item ? { value: legacy.item, updatedAt: legacy.updatedAt } : null);
+      if (restored) {
+        const next = { ...EMPTY, ...restored.value };
+        setItem(next);
+        noteRestored(EMPTY, restored.updatedAt);
+        if (!draftRestoreToastedRef.current) {
+          draftRestoreToastedRef.current = true;
+          toast.success("Restored your unsaved new-course draft.");
+        }
+        if (legacy) {
+          writeAdminDraft(draftKey, next, null);
+          clearCourseDraft("new");
+        }
+      } else {
+        setBaseline(EMPTY);
+      }
+      setHydrated(true);
+      return;
+    }
     let cancelled = false;
     adminCourses
       .get(params.id)
@@ -158,7 +195,7 @@ export default function AdminCourseEditorPage() {
         // Merge DB contentJson onto the static catalog so every section field is filled
         // for the 9 known courses (empty CMS fields never wipe static copy).
         const cms = parseCourseCmsPayload(data.contentJson, data.slug || "");
-        setItem({
+        const serverItem: Partial<AdminCourse> = {
           ...data,
           price: toNum(data.price) ?? cms.offer.price,
           originalPrice: toNum(data.originalPrice) ?? cms.offer.originalPrice,
@@ -170,7 +207,34 @@ export default function AdminCourseEditorPage() {
           curriculumMediaIds: Array.isArray(data.curriculumMediaIds)
             ? data.curriculumMediaIds
             : asCoursePdfs(data.curriculumPdfs).map((p) => p.id),
-        });
+        };
+        const modern = takeAdminDraftValue<Partial<AdminCourse>>(
+          draftKey,
+          typeof serverItem.version === "number" ? serverItem.version : null,
+        );
+        const legacy = !modern ? readCourseDraft(String(params.id)) : null;
+        const restored =
+          modern ?? (legacy?.item ? { value: legacy.item, updatedAt: legacy.updatedAt } : null);
+        if (restored) {
+          setItem(restored.value);
+          noteRestored(serverItem, restored.updatedAt);
+          if (!draftRestoreToastedRef.current) {
+            draftRestoreToastedRef.current = true;
+            toast.success("Restored your unsaved draft — click Save when ready.");
+          }
+          if (legacy) {
+            writeAdminDraft(
+              draftKey,
+              restored.value,
+              typeof serverItem.version === "number" ? serverItem.version : null,
+            );
+            clearCourseDraft(String(params.id));
+          }
+        } else {
+          setItem(serverItem);
+          setBaseline(serverItem);
+        }
+        setHydrated(true);
       })
       .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load course.")))
       .finally(() => !cancelled && setLoading(false));
@@ -254,6 +318,7 @@ export default function AdminCourseEditorPage() {
     }
     setSaving(true);
     try {
+      await ensureAdminSession();
       const cms = readCms(item);
       const selectedCategory = categories.find((c) => c.id === item.categoryId);
       const pageCategory = categoryFromSlug(selectedCategory?.slug);
@@ -318,6 +383,8 @@ export default function AdminCourseEditorPage() {
 
       if (isNew) {
         const created = await adminCourses.create(payload);
+        markSaved(item);
+        clearCourseDraft("new");
         bustCmsCache();
         toast.success("Course created.");
         router.replace(`/admin/courses/${created.id}`);
@@ -327,7 +394,7 @@ export default function AdminCourseEditorPage() {
           version: item.version as number,
         });
         const nextCms = parseCourseCmsPayload(updated.contentJson, updated.slug || "");
-        setItem({
+        const nextItem: Partial<AdminCourse> = {
           ...updated,
           price: toNum(updated.price) ?? nextCms.offer.price,
           originalPrice: toNum(updated.originalPrice) ?? nextCms.offer.originalPrice,
@@ -335,11 +402,15 @@ export default function AdminCourseEditorPage() {
           contentJson: nextCms,
           brochurePdfs: asCoursePdfs(updated.brochurePdfs),
           curriculumPdfs: asCoursePdfs(updated.curriculumPdfs),
-        });
+        };
+        setItem(nextItem);
+        markSaved(nextItem);
+        clearCourseDraft(String(item.id));
         bustCmsCache();
         toast.success("Saved.");
       }
     } catch (err) {
+      persistNow();
       toast.error(errorMessage(err));
     } finally {
       setSaving(false);
@@ -384,9 +455,12 @@ export default function AdminCourseEditorPage() {
               />
             ) : null}
             {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {isNew ? "Create course" : "Save changes"}
-              </Button>
+              <div className="flex flex-col items-end gap-1">
+                <AdminDraftStatus dirty={dirty} draftSavedAt={draftSavedAt} />
+                <Button loading={saving} onClick={handleSave}>
+                  {isNew ? "Create course" : "Save changes"}
+                </Button>
+              </div>
             ) : null}
           </div>
         }

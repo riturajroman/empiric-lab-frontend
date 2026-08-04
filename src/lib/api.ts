@@ -31,7 +31,16 @@ export class ApiRequestError extends Error {
   }
 }
 
-async function rawRequest<T>(path: string, init?: RequestInit): Promise<ApiSuccess<T>> {
+function isAuthRefreshPath(path: string) {
+  return (
+    path.startsWith("/auth/refresh") ||
+    path.startsWith("/auth/logout") ||
+    path.startsWith("/auth/otp/") ||
+    path.startsWith("/auth/admin/otp/")
+  );
+}
+
+async function rawRequest<T>(path: string, init?: RequestInit, retried = false): Promise<ApiSuccess<T>> {
   let res: Response;
   try {
     res = await fetch(`${API_BASE_URL}${path}`, {
@@ -50,6 +59,21 @@ async function rawRequest<T>(path: string, init?: RequestInit): Promise<ApiSucce
   }
 
   const json = (await res.json().catch(() => null)) as ApiSuccess<T> | ApiFailure | null;
+
+  // Access tokens expire (~15m). Silently rotate once and retry so long admin edits don't lose work.
+  if (res.status === 401 && !retried && !isAuthRefreshPath(path)) {
+    try {
+      const { refreshSessionOnce, getAccessToken } = await import("@/lib/auth-session");
+      await refreshSessionOnce();
+      const nextToken = getAccessToken();
+      const headers = new Headers(init?.headers as HeadersInit | undefined);
+      if (nextToken) headers.set("Authorization", `Bearer ${nextToken}`);
+      else headers.delete("Authorization");
+      return rawRequest<T>(path, { ...init, headers }, true);
+    } catch {
+      // fall through — surface the original 401
+    }
+  }
 
   if (!res.ok || !json || json.success === false) {
     const error = json && "error" in json ? json.error : { code: "UNKNOWN", message: "Something went wrong. Please try again." };

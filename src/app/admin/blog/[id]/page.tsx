@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { adminBlog, type AdminBlogPost, type AdminBlogAuthor, type AdminBlogTopic, type ContentStatus } from "@/lib/admin-api";
 import { Button, Card, Field, Input, PageHeader, Select, Spinner } from "@/components/admin/ui";
+import { AdminDraftStatus } from "@/components/admin/AdminDraftStatus";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { SeoPanel } from "@/components/admin/SeoPanel";
@@ -14,6 +15,11 @@ import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { CourseCtaEditor, HeroCtaEditor, MembershipCtaEditor, parseCourseCta, parseHeroCta, parseMembershipCta } from "@/components/admin/BlogCtaEditors";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 import { contentJsonToHtml } from "@/lib/blog-content";
+import { takeAdminDraftValue } from "@/lib/admin-editor-draft";
+import { ensureAdminSession } from "@/lib/auth-session";
+import { useAdminEditorDraft } from "@/hooks/useAdminEditorDraft";
+
+type BlogDraftState = { item: Partial<AdminBlogPost>; content: string };
 
 const EMPTY: Partial<AdminBlogPost> = { title: "", slug: "", authorId: "", status: "DRAFT", excerpt: "", readTime: "" };
 
@@ -40,6 +46,16 @@ export default function AdminBlogEditorPage() {
   const [topics, setTopics] = useState<AdminBlogTopic[]>([]);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [hydrated, setHydrated] = useState(isNew);
+  const draftRestoreToastedRef = useRef(false);
+  const draftKey = `blog:${isNew ? "new" : String(params.id)}`;
+  const draftValue = useMemo<BlogDraftState>(() => ({ item, content }), [item, content]);
+  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<BlogDraftState>({
+    draftKey,
+    value: draftValue,
+    hydrated,
+    version: typeof item.version === "number" ? item.version : null,
+  });
 
   useEffect(() => {
     Promise.all([adminBlog.listAuthors(), adminBlog.listTopics()])
@@ -51,14 +67,49 @@ export default function AdminBlogEditorPage() {
   }, []);
 
   useEffect(() => {
-    if (isNew) return;
+    if (isNew) {
+      const restored = takeAdminDraftValue<BlogDraftState>(draftKey);
+      if (restored) {
+        setItem({ ...EMPTY, ...restored.value.item });
+        setContent(restored.value.content ?? "");
+        noteRestored({ item: EMPTY, content: "" }, restored.updatedAt);
+        if (!draftRestoreToastedRef.current) {
+          draftRestoreToastedRef.current = true;
+          toast.success("Restored your unsaved blog draft.");
+        }
+      } else {
+        setBaseline({ item: EMPTY, content: "" });
+      }
+      setHydrated(true);
+      return;
+    }
     let cancelled = false;
     adminBlog
       .get(params.id)
       .then((data) => {
         if (cancelled) return;
-        setItem(data);
-        setContent(contentJsonToHtml(data.contentJson));
+        const serverState: BlogDraftState = {
+          item: data,
+          content: contentJsonToHtml(data.contentJson),
+        };
+        const restored = takeAdminDraftValue<BlogDraftState>(
+          draftKey,
+          typeof data.version === "number" ? data.version : null,
+        );
+        if (restored) {
+          setItem(restored.value.item);
+          setContent(restored.value.content ?? "");
+          noteRestored(serverState, restored.updatedAt);
+          if (!draftRestoreToastedRef.current) {
+            draftRestoreToastedRef.current = true;
+            toast.success("Restored your unsaved blog draft — click Save when ready.");
+          }
+        } else {
+          setItem(serverState.item);
+          setContent(serverState.content);
+          setBaseline(serverState);
+        }
+        setHydrated(true);
       })
       .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load post.")))
       .finally(() => !cancelled && setLoading(false));
@@ -75,6 +126,7 @@ export default function AdminBlogEditorPage() {
     }
     setSaving(true);
     try {
+      await ensureAdminSession();
       // Only scalar editable fields — never nested author/topic/seo or computed URLs.
       const payload = {
         title: item.title,
@@ -93,25 +145,38 @@ export default function AdminBlogEditorPage() {
       };
       if (isNew) {
         const created = await adminBlog.create(payload);
+        markSaved(draftValue);
         bustCmsCache();
         toast.success("Post created.");
         router.replace(`/admin/blog/${created.id}`);
       } else {
         const updated = await adminBlog.update(item.id as string, { ...payload, version: item.version as number });
-        setItem((prev) => ({
-          ...prev,
+        const nextItem = {
+          ...item,
           ...updated,
-          featuredImageUrl: (updated as { featuredImageUrl?: string }).featuredImageUrl ?? prev.featuredImageUrl,
-        }));
+          featuredImageUrl: (updated as { featuredImageUrl?: string }).featuredImageUrl ?? item.featuredImageUrl,
+        };
+        setItem(nextItem);
+        markSaved({ item: nextItem, content });
         bustCmsCache();
         toast.success("Saved.");
       }
     } catch (err) {
+      persistNow();
       toast.error(errorMessage(err));
     } finally {
       setSaving(false);
     }
   }
+
+  const saveButton = canManage ? (
+    <div className="flex flex-col items-start gap-1">
+      <AdminDraftStatus dirty={dirty} draftSavedAt={draftSavedAt} />
+      <Button loading={saving} onClick={handleSave}>
+        {isNew ? "Create post" : "Save changes"}
+      </Button>
+    </div>
+  ) : null;
 
   if (loading) {
     return (
@@ -267,11 +332,7 @@ export default function AdminBlogEditorPage() {
             <RichTextEditor value={content} onChange={setContent} mediaFolder="blogs" />
           </Card>
 
-          {canManage ? (
-            <Button loading={saving} onClick={handleSave}>
-              {isNew ? "Create post" : "Save changes"}
-            </Button>
-          ) : null}
+          {saveButton}
         </div>
       ) : null}
 
@@ -310,11 +371,7 @@ export default function AdminBlogEditorPage() {
               />
             </div>
           </Card>
-          {canManage ? (
-            <Button loading={saving} onClick={handleSave}>
-              Save changes
-            </Button>
-          ) : null}
+          {saveButton}
         </div>
       ) : null}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
@@ -21,6 +21,7 @@ import {
   type AdminPracticeQuestion,
 } from "@/lib/admin-api";
 import { Button, Card, Checkbox, Field, Input, PageHeader, Select, Spinner, Textarea } from "@/components/admin/ui";
+import { AdminDraftStatus } from "@/components/admin/AdminDraftStatus";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { PdfMediaListField, type CoursePdfItem } from "@/components/admin/PdfMediaListField";
 import { IconPickerField } from "@/components/admin/IconPickerField";
@@ -32,6 +33,9 @@ import { looksLikeHtml, paragraphsToHtml } from "@/components/ui/CmsRichHtml";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
+import { takeAdminDraftValue } from "@/lib/admin-editor-draft";
+import { ensureAdminSession } from "@/lib/auth-session";
+import { useAdminEditorDraft } from "@/hooks/useAdminEditorDraft";
 
 type FieldConfig =
   | { key: string; label: string; kind: "text" | "number" | "datetime"; hint?: string; placeholder?: string; span?: 1 | 2 }
@@ -288,21 +292,33 @@ export default function AdminResourceEditorPage() {
   const client = adminResources(type);
   const titleKey = TITLE_KEY[type];
   const isEbook = type === "reference-books";
-
-  const [tab, setTab] = useState<EbookTab>("content");
-  const [iqTab, setIqTab] = useState<InterviewTab>("basics");
-  const [webinarTab, setWebinarTab] = useState<WebinarTab>("basics");
-  const [peTab, setPeTab] = useState<PracticeExamTab>("basics");
-  const [item, setItem] = useState<Partial<AdminResourceItem>>({
+  const emptyItem: Partial<AdminResourceItem> = {
     [titleKey]: "",
     slug: "",
     status: "DRAFT",
     iconKey: "lucide:book-open",
     tone: "blue",
     isFree: true,
-  });
+  };
+
+  const [tab, setTab] = useState<EbookTab>("content");
+  const [iqTab, setIqTab] = useState<InterviewTab>("basics");
+  const [webinarTab, setWebinarTab] = useState<WebinarTab>("basics");
+  const [peTab, setPeTab] = useState<PracticeExamTab>("basics");
+  const [item, setItem] = useState<Partial<AdminResourceItem>>(emptyItem);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [hydrated, setHydrated] = useState(isNew);
+  const draftRestoreToastedRef = useRef(false);
+  const draftKey = `resource:${type}:${isNew ? "new" : String(params.id)}`;
+  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<
+    Partial<AdminResourceItem>
+  >({
+    draftKey,
+    value: item,
+    hydrated,
+    version: typeof item.version === "number" ? item.version : null,
+  });
   const [categories, setCategories] = useState<AdminReferenceBookCategory[]>([]);
   const [iqCategories, setIqCategories] = useState<AdminInterviewQuestionCategory[]>([]);
   const [peCategories, setPeCategories] = useState<AdminPracticeExamCategory[]>([]);
@@ -453,13 +469,43 @@ export default function AdminResourceEditorPage() {
   }, [type]);
 
   useEffect(() => {
-    if (isNew) return;
+    if (isNew) {
+      const restored = takeAdminDraftValue<Partial<AdminResourceItem>>(draftKey);
+      if (restored) {
+        setItem({ ...emptyItem, ...restored.value });
+        noteRestored(emptyItem, restored.updatedAt);
+        if (!draftRestoreToastedRef.current) {
+          draftRestoreToastedRef.current = true;
+          toast.success("Restored your unsaved resource draft.");
+        }
+      } else {
+        setBaseline(emptyItem);
+      }
+      setHydrated(true);
+      return;
+    }
     let cancelled = false;
     client
       .get(params.id)
       .then((data) => {
         if (cancelled) return;
-        setItem(data);
+        const serverItem = data;
+        const restored = takeAdminDraftValue<Partial<AdminResourceItem>>(
+          draftKey,
+          typeof serverItem.version === "number" ? serverItem.version : null,
+        );
+        if (restored) {
+          setItem(restored.value);
+          noteRestored(serverItem, restored.updatedAt);
+          if (!draftRestoreToastedRef.current) {
+            draftRestoreToastedRef.current = true;
+            toast.success("Restored your unsaved resource draft — click Save when ready.");
+          }
+        } else {
+          setItem(serverItem);
+          setBaseline(serverItem);
+        }
+        setHydrated(true);
       })
       .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load item.")))
       .finally(() => !cancelled && setLoading(false));
@@ -505,9 +551,11 @@ export default function AdminResourceEditorPage() {
     }
     setSaving(true);
     try {
+      await ensureAdminSession();
       const payload = type === "meetups" ? serializeMeetupPayload(item) : { ...item };
       if (isNew) {
         const created = await client.create({ ...payload, slug: item.slug || undefined });
+        markSaved(item);
         bustCmsCache();
         toast.success(`${LABELS[type]} created.`);
         router.replace(`/admin/resources/${type}/${created.id}`);
@@ -516,15 +564,30 @@ export default function AdminResourceEditorPage() {
           ...payload,
           version: item.version as number,
         });
-        setItem(type === "meetups" ? hydrateMeetupItem(updated) : updated);
+        const next = type === "meetups" ? hydrateMeetupItem(updated) : updated;
+        setItem(next);
+        markSaved(next);
         bustCmsCache();
         toast.success("Saved.");
       }
     } catch (err) {
+      persistNow();
       toast.error(errorMessage(err));
     } finally {
       setSaving(false);
     }
+  }
+
+  function renderSaveButton(label?: string) {
+    if (!canManage) return null;
+    return (
+      <div className="flex flex-col items-end gap-1">
+        <AdminDraftStatus dirty={dirty} draftSavedAt={draftSavedAt} />
+        <Button loading={saving} onClick={handleSave}>
+          {label ?? (isNew ? `Create ${LABELS[type]}` : "Save changes")}
+        </Button>
+      </div>
+    );
   }
 
   if (loading) {
@@ -750,11 +813,7 @@ export default function AdminResourceEditorPage() {
                 </div>
               </div>
             </Card>
-            {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {isNew ? "Create ebook" : "Save changes"}
-              </Button>
-            ) : null}
+            {renderSaveButton(isNew ? "Create ebook" : "Save changes")}
           </div>
         ) : (
           <SeoPanel entityType="ReferenceBook" entityId={isNew ? null : (item.id as string) ?? null} />
@@ -868,22 +927,14 @@ export default function AdminResourceEditorPage() {
                 {renderFieldConfigs(FIELDS["interview-questions"])}
               </div>
             </Card>
-            {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {saveLabel}
-              </Button>
-            ) : null}
+            {renderSaveButton(saveLabel)}
           </div>
         ) : null}
 
         {iqTab === "copy" ? (
           <div className="space-y-6">
             <InterviewContentCard item={item} canManage={canManage} onChange={setItem} />
-            {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {saveLabel}
-              </Button>
-            ) : null}
+            {renderSaveButton(saveLabel)}
           </div>
         ) : null}
 
@@ -999,22 +1050,14 @@ export default function AdminResourceEditorPage() {
                 )}
               </div>
             </Card>
-            {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {saveLabel}
-              </Button>
-            ) : null}
+            {renderSaveButton(saveLabel)}
           </div>
         ) : null}
 
         {activeWebinarTab === "copy" && !item.isRecorded ? (
           <div className="space-y-6">
             <WebinarContentCard item={item} canManage={canManage} onChange={setItem} />
-            {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {saveLabel}
-              </Button>
-            ) : null}
+            {renderSaveButton(saveLabel)}
           </div>
         ) : null}
 
@@ -1130,22 +1173,14 @@ export default function AdminResourceEditorPage() {
                 {renderFieldConfigs(FIELDS["practice-exams"])}
               </div>
             </Card>
-            {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {saveLabel}
-              </Button>
-            ) : null}
+            {renderSaveButton(saveLabel)}
           </div>
         ) : null}
 
         {peTab === "copy" ? (
           <div className="space-y-6">
             <PracticeExamContentCard item={item} canManage={canManage} onChange={setItem} />
-            {canManage ? (
-              <Button loading={saving} onClick={handleSave}>
-                {saveLabel}
-              </Button>
-            ) : null}
+            {renderSaveButton(saveLabel)}
           </div>
         ) : null}
 
@@ -1215,11 +1250,7 @@ export default function AdminResourceEditorPage() {
             </div>
           </Card>
 
-          {canManage ? (
-            <Button loading={saving} onClick={handleSave}>
-              {isNew ? "Create" : "Save changes"}
-            </Button>
-          ) : null}
+          {renderSaveButton(isNew ? "Create" : "Save changes")}
         </div>
 
         <div className="space-y-6">
