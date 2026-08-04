@@ -45,13 +45,11 @@ type PublicCourseRow = {
 };
 
 function overlayRowOnBundle(row: PublicCourseRow, base: CourseCmsPayload): CourseCmsBundle {
-  const faqsFromDb =
-    Array.isArray(row.faqs) && row.faqs.length > 0
-      ? row.faqs
-          .slice()
-          .sort((a, b) => a.order - b.order)
-          .map((f) => ({ id: f.id, question: f.question, answer: f.answer }))
-      : base.page.faqs;
+  // `contentJson.page.faqs` (edited via the admin FAQs tab) is the source of truth.
+  // `row.faqs` is a legacy relational table (`CourseFaq`) only ever populated once at
+  // seed time — nothing in the current admin UI writes to it, so preferring it here
+  // silently shadowed every FAQ edit made after seeding. Don't use it.
+  const faqsFromDb = base.page.faqs;
 
   const priceFromRow =
     row.price != null && row.price !== "" ? Number(row.price) : base.offer.price;
