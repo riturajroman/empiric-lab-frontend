@@ -28,6 +28,7 @@ import { MediaPickerModal } from "@/components/admin/MediaPickerField";
 import { BrandTag } from "@/components/admin/tiptap/BrandTag";
 import { Button, Field, Input } from "@/components/admin/ui";
 import {
+  normalizeCmsHtml,
   plainTextToListHtml,
   shouldConvertPasteToList,
 } from "@/components/ui/CmsRichHtml";
@@ -103,6 +104,18 @@ export function RichTextEditor({
     },
     onSelectionUpdate: () => setTick((n) => n + 1),
     onTransaction: () => setTick((n) => n + 1),
+    // Safety net: if paste-time list detection ever misses (clipboard quirks,
+    // browsers that split multi-line paste into separate paste events, etc.),
+    // re-check on blur and promote obvious "role list" paragraphs into a real <ul>.
+    onBlur: ({ editor: ed }) => {
+      const current = ed.getHTML();
+      const normalized = normalizeCmsHtml(current);
+      if (normalized !== current && (normalized.includes("<ul") || normalized.includes("<ol"))) {
+        ed.commands.setContent(normalized, { emitUpdate: false });
+        lastEmittedHtml.current = normalized;
+        onChange(normalized);
+      }
+    },
   });
 
   useEffect(() => {
