@@ -46,11 +46,11 @@ export default function CourseCurriculumBlock({ data }: { data: CourseCurriculum
         />
       </div>
 
-      <ul className={ACCORDION_LIST}>
+      <div className={ACCORDION_LIST}>
         {visibleItems.map((module) => {
           const isOpen = openId === module.id;
           return (
-            <li key={module.id} className={ACCORDION_ITEM}>
+            <div key={module.id} className={ACCORDION_ITEM}>
               <button
                 type="button"
                 aria-expanded={isOpen}
@@ -75,10 +75,10 @@ export default function CourseCurriculumBlock({ data }: { data: CourseCurriculum
                   <CmsRichHtml html={module.content} className={ACCORDION_CONTENT} />
                 </div>
               </div>
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </div>
 
       {needsToggle && (
         <AccordionViewMoreButton

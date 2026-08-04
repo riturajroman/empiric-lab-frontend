@@ -111,8 +111,8 @@ export function RichTextEditor({
                 : "Paragraph";
 
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-300 bg-white">
-      <div className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-2 py-1.5">
+    <div className="rounded-lg border border-slate-300 bg-white">
+      <div className="flex flex-wrap items-center gap-1 overflow-hidden rounded-t-lg border-b border-slate-200 bg-slate-50 px-2 py-1.5">
         <ToolbarButton active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()} label="Bold">
           <Bold className="size-4" strokeWidth={2} />
         </ToolbarButton>

@@ -29,7 +29,7 @@ import { ToneColorPicker } from "@/components/admin/ToneColorPicker";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { SeoPanel } from "@/components/admin/SeoPanel";
 import { ContentActions } from "@/components/admin/ContentActions";
-import { looksLikeHtml, paragraphsToHtml } from "@/components/ui/CmsRichHtml";
+import CmsRichHtml, { looksLikeHtml, paragraphsToHtml } from "@/components/ui/CmsRichHtml";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
@@ -1308,7 +1308,7 @@ function InterviewContentCard({
                   mediaFolder="resources"
                 />
               ) : (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" dangerouslySetInnerHTML={{ __html: introHtml || "<p>—</p>" }} />
+                <CmsRichHtml html={introHtml || "<p>—</p>"} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" />
               )}
             </Field>
           </div>
@@ -1332,7 +1332,7 @@ function InterviewContentCard({
                   mediaFolder="resources"
                 />
               ) : (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" dangerouslySetInnerHTML={{ __html: strOf(long, "preview") || "<p>—</p>" }} />
+                <CmsRichHtml html={strOf(long, "preview") || "<p>—</p>"} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" />
               )}
             </Field>
             <Field label="More text" className="sm:col-span-2" hint="Revealed behind a &quot;Read more&quot; toggle.">
@@ -1344,7 +1344,7 @@ function InterviewContentCard({
                   mediaFolder="resources"
                 />
               ) : (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" dangerouslySetInnerHTML={{ __html: strOf(long, "more") || "<p>—</p>" }} />
+                <CmsRichHtml html={strOf(long, "more") || "<p>—</p>"} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" />
               )}
             </Field>
           </div>
@@ -1477,10 +1477,7 @@ function PracticeExamContentCard({
             mediaFolder="resources"
           />
         ) : (
-          <div
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
-            dangerouslySetInnerHTML={{ __html: formatHtml || "<p>—</p>" }}
-          />
+          <CmsRichHtml html={formatHtml || "<p>—</p>"} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" />
         )}
       </Card>
 
@@ -2012,10 +2009,7 @@ function InterviewQaCard({
                     mediaFolder="resources"
                   />
                 ) : (
-                  <div
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
-                    dangerouslySetInnerHTML={{ __html: qa.answer || "<p>—</p>" }}
-                  />
+                  <CmsRichHtml html={qa.answer || "<p>—</p>"} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" />
                 )}
               </Field>
               <Field label="Level">

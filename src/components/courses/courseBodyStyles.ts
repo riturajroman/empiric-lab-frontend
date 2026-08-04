@@ -56,10 +56,11 @@ export const SECTION_LABEL_BLUE = `${SECTION_BADGE} border-primary-700 text-prim
 
 export const SECTION_LABEL_NEUTRAL = `${SECTION_BADGE} border-black/40 text-slate-800`;
 
+/** Use divs (not ul/li) so TipTap lists inside answers aren't nested list descendants. */
 export const ACCORDION_LIST = "mt-6 flex flex-col";
 
 /** Flat accordion rows — no card chrome (batch schedule keeps its own cards). */
-export const ACCORDION_ITEM = "overflow-hidden border-b border-black/10 last:border-b-0";
+export const ACCORDION_ITEM = "border-b border-black/10 last:border-b-0";
 
 export const ACCORDION_TRIGGER =
   "flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors duration-200 hover:text-secondary-700 sm:py-5";
@@ -76,4 +77,4 @@ export const ACCORDION_PANEL =
 export const ACCORDION_PANEL_INNER = "min-h-0 overflow-hidden";
 
 export const ACCORDION_CONTENT =
-  "pb-5 pr-10 text-base leading-7 text-slate-700 sm:text-[17px] sm:leading-8 [&_p:first-child]:mt-0 [&_h2:first-child]:mt-0 [&_h3:first-child]:mt-0";
+  "pb-5 pr-10 text-base leading-7 text-slate-700 sm:text-[17px] sm:leading-8 [&_p:first-child]:mt-0 [&_h2:first-child]:mt-0 [&_h3:first-child]:mt-0 [&_ul]:my-3 [&_ol]:my-3";

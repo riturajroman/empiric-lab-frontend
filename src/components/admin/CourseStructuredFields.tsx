@@ -7,7 +7,7 @@ import { StringListEditor } from "@/components/admin/HomeStructuredFields";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import { looksLikeHtml, toEditorHtml } from "@/components/ui/CmsRichHtml";
+import CmsRichHtml, { looksLikeHtml, toEditorHtml } from "@/components/ui/CmsRichHtml";
 import type { CourseBatchOffer, CourseOffer } from "@/data/courseOffers";
 import { DEFAULT_HERO_METRICS } from "@/data/courseHeroCms";
 import type {
@@ -72,9 +72,9 @@ function LazyRichAnswerField({
       </div>
 
       {disabled ? (
-        <div
+        <CmsRichHtml
+          html={html || "<p>—</p>"}
           className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
-          dangerouslySetInnerHTML={{ __html: html || "<p>—</p>" }}
         />
       ) : editing ? (
         <RichTextEditor
@@ -105,9 +105,9 @@ function LazyRichAnswerField({
             </span>
           </button>
           {html && looksLikeHtml(html) ? (
-            <div
+            <CmsRichHtml
+              html={html}
               className="mt-2 max-h-28 overflow-hidden rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 opacity-90"
-              dangerouslySetInnerHTML={{ __html: html }}
             />
           ) : null}
         </>

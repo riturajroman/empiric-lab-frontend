@@ -152,13 +152,13 @@ function OutlineSection({ data }: { data: WebinarEvent }) {
       <h2 className="text-center font-heading text-2xl font-bold tracking-tight text-[#0B1B33] sm:text-[28px]">
         Program Outline
       </h2>
-      <ul className="mt-7 flex flex-col gap-3">
+      <div className="mt-7 flex flex-col gap-3">
         {data.programOutline.map((item) => {
           const open = openOutline === item.id;
           return (
-            <li
+            <div
               key={item.id}
-              className="overflow-hidden rounded-xl border border-[#E8EEF5] bg-white shadow-[0_4px_16px_rgba(15,23,42,0.04)]"
+              className="rounded-xl border border-[#E8EEF5] bg-white shadow-[0_4px_16px_rgba(15,23,42,0.04)]"
             >
               <button
                 type="button"
@@ -187,10 +187,10 @@ function OutlineSection({ data }: { data: WebinarEvent }) {
                   </div>
                 </div>
               </div>
-            </li>
+            </div>
           );
         })}
-      </ul>
+      </div>
     </div>
   );
 }

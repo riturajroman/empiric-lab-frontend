@@ -6,6 +6,7 @@ import { Button, Field, Input, Select } from "@/components/admin/ui";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import CmsRichHtml from "@/components/ui/CmsRichHtml";
 
 function newId(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
@@ -108,7 +109,10 @@ export function ParagraphListEditor({
             ) : null}
           </div>
           {disabled ? (
-            <div className="prose prose-sm max-w-none rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3" dangerouslySetInnerHTML={{ __html: html }} />
+            <CmsRichHtml
+              html={html}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+            />
           ) : (
             <RichTextEditor value={html} onChange={(next) => {
               const copy = [...items];

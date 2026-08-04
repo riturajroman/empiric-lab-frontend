@@ -8,6 +8,7 @@ import { AdminDraftStatus } from "@/components/admin/AdminDraftStatus";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import CmsRichHtml from "@/components/ui/CmsRichHtml";
 import { SeoPanel } from "@/components/admin/SeoPanel";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
@@ -840,7 +841,10 @@ function CollectionItemFields({
             {canManage ? (
               <RichTextEditor value={draft.about ?? ""} onChange={(html) => onChange({ about: html })} />
             ) : (
-              <div className="prose prose-sm max-w-none rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3" dangerouslySetInnerHTML={{ __html: draft.about || "" }} />
+              <CmsRichHtml
+                html={draft.about || "<p>—</p>"}
+                className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+              />
             )}
           </div>
           <StringListEditor

@@ -143,13 +143,13 @@ export default function PracticeExamDetailBody({
               <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0B1B33] sm:text-3xl">
                 FAQ about this test
               </h2>
-              <ul className="mt-5 flex flex-col gap-3">
+              <div className="mt-5 flex flex-col gap-3">
                 {data.faqs.map((faq) => {
                   const open = openFaq === faq.id;
                   return (
-                    <li
+                    <div
                       key={faq.id}
-                      className="overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.04)]"
+                      className="rounded-2xl border border-[#E8EEF5] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.04)]"
                     >
                       <button
                         type="button"
@@ -173,15 +173,18 @@ export default function PracticeExamDetailBody({
                         }`}
                       >
                         <div className="min-h-0 overflow-hidden">
-                          <p className="border-t border-[#EEF2F7] px-4 pt-3 pb-4 text-sm leading-7 text-[#475569] sm:px-5 sm:text-[15px]">
-                            {faq.answer}
-                          </p>
+                          <div className="border-t border-[#EEF2F7] px-4 pt-3 pb-4 sm:px-5">
+                            <CmsRichHtml
+                              html={faq.answer}
+                              className="text-sm leading-7 text-[#475569] sm:text-[15px]"
+                            />
+                          </div>
                         </div>
                       </div>
-                    </li>
+                    </div>
                   );
                 })}
-              </ul>
+              </div>
             </div>
             ) : null}
           </div>

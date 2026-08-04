@@ -106,13 +106,13 @@ export default function InterviewQaPanel({
           {levelHeading}
         </p>
 
-        <ul className="mt-3 flex flex-col gap-3">
+        <div className="mt-3 flex flex-col gap-3">
           {visible.map((item, index) => {
             const open = openId === item.id;
             return (
-              <li key={item.id}>
+              <div key={item.id}>
                 <div
-                  className={`overflow-hidden rounded-xl border bg-white transition-[border-color,box-shadow] duration-300 ease-out ${
+                  className={`rounded-xl border bg-white transition-[border-color,box-shadow] duration-300 ease-out ${
                     open
                       ? "border-primary-700/35 shadow-[0_8px_24px_rgba(29,89,171,0.08)]"
                       : "border-[#E8EEF5] shadow-[0_2px_10px_rgba(15,23,42,0.03)]"
@@ -156,10 +156,10 @@ export default function InterviewQaPanel({
                     </div>
                   </div>
                 </div>
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
 
         {showViewMore ? (
           <div className="mt-6 flex justify-center">
