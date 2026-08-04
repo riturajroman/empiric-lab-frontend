@@ -18,7 +18,7 @@ export default async function CourseHeroSection({
   return (
     <section className="bg-[#FAFBFC]">
       <div className="container py-8 sm:py-10 lg:py-12">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,62fr)_minmax(0,38fr)] lg:gap-8">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,63fr)_minmax(0,37fr)] lg:gap-8">
           <CourseHeroContent data={data} />
           <CoursePricingCard data={data.pricingCard} />
         </div>

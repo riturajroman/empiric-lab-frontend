@@ -8,7 +8,7 @@ type CourseInfoGridProps = {
 
 export default function CourseInfoGrid({ items }: CourseInfoGridProps) {
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 items-center gap-2.5 sm:gap-3 lg:grid-cols-4">
       {items.map((item) => {
         const tone = INFO_TONE_STYLES[item.tone] ?? INFO_TONE_STYLES.purple;
 
@@ -23,8 +23,8 @@ export default function CourseInfoGrid({ items }: CourseInfoGridProps) {
               <CmsIcon icon={item.icon} className={`size-4 sm:size-4.5 ${tone.icon}`} strokeWidth={2} />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] leading-tight text-black sm:text-[12px]">{item.label}</p>
-              <p className="mt-0.5 text-[13px] font-bold leading-snug text-[#001533] sm:text-[14px]">
+              <p className="text-[10px] leading-tight text-black sm:text-[12px]">{item.label}</p>
+              <p className="mt-0.5 text-[11px] font-bold leading-snug text-[#001533] sm:text-[13px]">
                 {item.value}
               </p>
             </div>

@@ -12,7 +12,7 @@ type CoursePricingCardProps = {
 export default function CoursePricingCard({ data }: CoursePricingCardProps) {
   return (
     <aside className="w-full overflow-hidden rounded-2xl bg-white shadow-[0_12px_40px_rgba(15,23,42,0.1)] ring-1 ring-black/5">
-      <div className="relative aspect-16/8 w-full overflow-hidden">
+      <div className="relative aspect-16/11 w-full overflow-hidden">
         <Image
           src={data.image}
           alt={data.imageAlt}
