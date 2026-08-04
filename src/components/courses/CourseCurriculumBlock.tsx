@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import type { CourseCurriculumData } from "@/types/courses";
 import DownloadCurriculumButton from "@/components/shared/DownloadCurriculumButton";
+import CmsRichHtml from "@/components/ui/CmsRichHtml";
 import {
   AccordionViewMoreButton,
   useExpandableItems,
@@ -71,7 +72,7 @@ export default function CourseCurriculumBlock({ data }: { data: CourseCurriculum
                 }`}
               >
                 <div className={ACCORDION_PANEL_INNER}>
-                  <div className={ACCORDION_CONTENT}>{module.content}</div>
+                  <CmsRichHtml html={module.content} className={ACCORDION_CONTENT} />
                 </div>
               </div>
             </li>

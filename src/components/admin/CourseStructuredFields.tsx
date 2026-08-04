@@ -5,6 +5,8 @@ import { Button, Field, Input, Select, Textarea } from "@/components/admin/ui";
 import { StringListEditor } from "@/components/admin/HomeStructuredFields";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
+import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import { toEditorHtml } from "@/components/ui/CmsRichHtml";
 import type { CourseBatchOffer, CourseOffer } from "@/data/courseOffers";
 import { DEFAULT_HERO_METRICS } from "@/data/courseHeroCms";
 import type {
@@ -468,17 +470,27 @@ export function CurriculumModulesEditor({
                 }}
               />
             </Field>
-            <Field label="Content">
-              <Textarea
-                value={item.content}
-                disabled={disabled}
-                rows={4}
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, content: e.target.value };
-                  onChange(next);
-                }}
-              />
+            <Field
+              label="Answer / content"
+              hint="Same TipTap editor as blog Article body — headings, lists, links, images, tables, and brand Tag."
+            >
+              {disabled ? (
+                <div
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+                  dangerouslySetInnerHTML={{ __html: toEditorHtml(item.content) || "<p>—</p>" }}
+                />
+              ) : (
+                <RichTextEditor
+                  value={toEditorHtml(item.content)}
+                  onChange={(html) => {
+                    const next = [...items];
+                    next[index] = { ...item, content: html };
+                    onChange(next);
+                  }}
+                  placeholder="Write the module content…"
+                  mediaFolder="courses"
+                />
+              )}
             </Field>
           </div>
         </div>
@@ -544,17 +556,27 @@ export function AboutItemsEditor({
                 }}
               />
             </Field>
-            <Field label="Content">
-              <Textarea
-                value={item.content}
-                disabled={disabled}
-                rows={3}
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, content: e.target.value };
-                  onChange(next);
-                }}
-              />
+            <Field
+              label="Answer / content"
+              hint="Same TipTap editor as blog Article body — headings, lists, links, images, tables, and brand Tag."
+            >
+              {disabled ? (
+                <div
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+                  dangerouslySetInnerHTML={{ __html: toEditorHtml(item.content) || "<p>—</p>" }}
+                />
+              ) : (
+                <RichTextEditor
+                  value={toEditorHtml(item.content)}
+                  onChange={(html) => {
+                    const next = [...items];
+                    next[index] = { ...item, content: html };
+                    onChange(next);
+                  }}
+                  placeholder="Write the about content…"
+                  mediaFolder="courses"
+                />
+              )}
             </Field>
           </div>
         </div>
@@ -621,17 +643,27 @@ export function FaqsEditor({
                 }}
               />
             </Field>
-            <Field label="Answer">
-              <Textarea
-                value={item.answer}
-                disabled={disabled}
-                rows={3}
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, answer: e.target.value };
-                  onChange(next);
-                }}
-              />
+            <Field
+              label="Answer"
+              hint="Same TipTap editor as blog Article body — headings, lists, links, images, tables, and brand Tag."
+            >
+              {disabled ? (
+                <div
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+                  dangerouslySetInnerHTML={{ __html: toEditorHtml(item.answer) || "<p>—</p>" }}
+                />
+              ) : (
+                <RichTextEditor
+                  value={toEditorHtml(item.answer)}
+                  onChange={(html) => {
+                    const next = [...items];
+                    next[index] = { ...item, answer: html };
+                    onChange(next);
+                  }}
+                  placeholder="Write the answer…"
+                  mediaFolder="courses"
+                />
+              )}
             </Field>
           </div>
         </div>

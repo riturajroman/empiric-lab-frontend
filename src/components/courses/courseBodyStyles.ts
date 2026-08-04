@@ -76,4 +76,4 @@ export const ACCORDION_PANEL =
 export const ACCORDION_PANEL_INNER = "min-h-0 overflow-hidden";
 
 export const ACCORDION_CONTENT =
-  "pb-5 pr-10 text-base leading-7 text-slate-700 sm:text-[17px] sm:leading-8";
+  "pb-5 pr-10 text-base leading-7 text-slate-700 sm:text-[17px] sm:leading-8 [&_p:first-child]:mt-0 [&_h2:first-child]:mt-0 [&_h3:first-child]:mt-0";

@@ -25,20 +25,27 @@ export function looksLikeHtml(value: string): boolean {
   return /<\/?[a-z][\s\S]*>/i.test(value);
 }
 
-/** Convert legacy plain paragraphs into a single HTML string for TipTap. */
-export function paragraphsToHtml(paragraphs: string[]): string {
-  return paragraphs
-    .filter((p) => typeof p === "string" && p.trim())
-    .map((p) => (looksLikeHtml(p) ? p : `<p>${escapeHtml(p)}</p>`))
-    .join("");
-}
-
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+/** Wrap legacy plain text for TipTap; leave existing HTML untouched. */
+export function toEditorHtml(value: string): string {
+  if (!value?.trim()) return "";
+  if (looksLikeHtml(value)) return value;
+  return `<p>${escapeHtml(value)}</p>`;
+}
+
+/** Convert legacy plain paragraphs into a single HTML string for TipTap. */
+export function paragraphsToHtml(paragraphs: string[]): string {
+  return paragraphs
+    .filter((p) => typeof p === "string" && p.trim())
+    .map((p) => toEditorHtml(p))
+    .join("");
 }
 
 export default function CmsRichHtml({
