@@ -35,11 +35,91 @@ function escapeHtml(text: string): string {
     .replace(/"/g, "&quot;");
 }
 
-/** Wrap legacy plain text for TipTap; leave existing HTML untouched. */
-export function toEditorHtml(value: string): string {
+/** Flatten TipTap/Word HTML (or plain text) into line items for list detection. */
+export function htmlOrTextToLines(value: string): string[] {
+  if (!value?.trim()) return [];
+  const withBreaks = value
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/p>/gi, "\n")
+    .replace(/<\/div>/gi, "\n")
+    .replace(/<\/li>/gi, "\n")
+    .replace(/<\/h[1-6]>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/\r\n?/g, "\n");
+  return withBreaks
+    .split("\n")
+    .map((line) => line.replace(/^[-*•●]\s+/, "").trim())
+    .filter(Boolean);
+}
+
+/**
+ * Turn pasted / legacy "title: + line items" into TipTap HTML with a real `<ul>`.
+ * Example:
+ *   This course is ideal for:
+ *   Portfolio Managers
+ *   PMO Directors
+ */
+export function plainTextToListHtml(text: string): string {
+  const lines = htmlOrTextToLines(text);
+  if (lines.length === 0) return "";
+  if (lines.length === 1) return `<p>${escapeHtml(lines[0]!)}</p>`;
+
+  const first = lines[0]!;
+  const rest = lines.slice(1);
+  const titleThenItems = /[:：]\s*$/.test(first) && rest.length >= 2;
+  const allShortItems = lines.length >= 3 && lines.every((line) => line.length <= 120);
+
+  if (titleThenItems) {
+    const items = rest.map((line) => `<li><p>${escapeHtml(line)}</p></li>`).join("");
+    return `<p>${escapeHtml(first)}</p><ul>${items}</ul>`;
+  }
+  if (allShortItems) {
+    const items = lines.map((line) => `<li><p>${escapeHtml(line)}</p></li>`).join("");
+    return `<ul>${items}</ul>`;
+  }
+  return lines.map((line) => `<p>${escapeHtml(line)}</p>`).join("");
+}
+
+/** True when clipboard/editor HTML has no real list but looks like a line list. */
+export function shouldConvertPasteToList(htmlClip: string, textClip: string): boolean {
+  if (/<[uo]l[\s>]/i.test(htmlClip) || /<[uo]l[\s>]/i.test(textClip)) return false;
+  const lines = htmlOrTextToLines(textClip || htmlClip);
+  if (lines.length < 2) return false;
+  const first = lines[0]!;
+  const rest = lines.slice(1);
+  if (/[:：]\s*$/.test(first) && rest.length >= 2) return true;
+  return lines.length >= 3 && lines.every((line) => line.length <= 120);
+}
+
+/**
+ * Normalize CMS HTML so FAQ/curriculum answers show bullets even when admins
+ * pasted plain lines (or TipTap saved only `<p>` / `<br>` rows) instead of a real list.
+ */
+export function normalizeCmsHtml(value: string): string {
   if (!value?.trim()) return "";
+
+  // Already a real list — leave alone.
+  if (/<[uo]l[\s>]/i.test(value)) return value;
+
+  const lines = htmlOrTextToLines(value);
+  if (lines.length >= 2 && shouldConvertPasteToList("", lines.join("\n"))) {
+    return plainTextToListHtml(lines.join("\n"));
+  }
+
+  // Keep existing HTML that isn't a convert-able line list.
   if (looksLikeHtml(value)) return value;
-  return `<p>${escapeHtml(value)}</p>`;
+
+  return plainTextToListHtml(value);
+}
+
+/** Wrap legacy plain text for TipTap; promote line-lists to `<ul>` when obvious. */
+export function toEditorHtml(value: string): string {
+  return normalizeCmsHtml(value);
 }
 
 /** Convert legacy plain paragraphs into a single HTML string for TipTap. */
@@ -59,14 +139,15 @@ export default function CmsRichHtml({
   className?: string;
   as?: "div" | "span";
 }) {
-  if (!html?.trim()) return null;
-  if (!looksLikeHtml(html)) {
-    return <Tag className={className}>{html}</Tag>;
+  const normalized = normalizeCmsHtml(html);
+  if (!normalized?.trim()) return null;
+  if (!looksLikeHtml(normalized)) {
+    return <Tag className={className}>{normalized}</Tag>;
   }
   return (
     <Tag
       className={`${RICH_HTML_CLASSES} ${className}`.trim()}
-      dangerouslySetInnerHTML={{ __html: html }}
+      dangerouslySetInnerHTML={{ __html: normalized }}
     />
   );
 }

@@ -53,8 +53,9 @@ function LazyRichAnswerField({
   placeholder: string;
 }) {
   const [editing, setEditing] = useState(false);
+  // Promote legacy plain / <br> / multi-<p> line lists into real <ul> for TipTap + preview.
   const html = toEditorHtml(value);
-  const preview = value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const preview = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
   return (
     <div className="block">
@@ -80,8 +81,10 @@ function LazyRichAnswerField({
         <RichTextEditor
           value={html}
           onChange={(next) => {
-            // TipTap may normalize HTML on mount — ignore no-op updates.
-            if (next === value || next === html) return;
+            // Persist TipTap output (including paste→list conversion). Don't block
+            // when `next === html` — TipTap may re-emit the same normalized list and
+            // we still need to replace legacy plain/<br> content in parent state.
+            if (next === value) return;
             onChange(next);
           }}
           placeholder={placeholder}
@@ -91,7 +94,11 @@ function LazyRichAnswerField({
         <>
           <button
             type="button"
-            onClick={() => setEditing(true)}
+            onClick={() => {
+              // Persist normalized list HTML when opening, so save/publish keeps bullets.
+              if (html && html !== value) onChange(html);
+              setEditing(true);
+            }}
             className="flex w-full cursor-pointer items-start gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/80 px-3.5 py-3 text-left transition hover:border-slate-400 hover:bg-white"
           >
             <Pencil className="mt-0.5 size-4 shrink-0 text-slate-400" strokeWidth={2} />

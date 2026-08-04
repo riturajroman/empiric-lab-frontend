@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { EditorContent, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
@@ -27,6 +27,10 @@ import {
 import { MediaPickerModal } from "@/components/admin/MediaPickerField";
 import { BrandTag } from "@/components/admin/tiptap/BrandTag";
 import { Button, Field, Input } from "@/components/admin/ui";
+import {
+  plainTextToListHtml,
+  shouldConvertPasteToList,
+} from "@/components/ui/CmsRichHtml";
 
 /**
  * CMS rich-text editor (TipTap) — built for non-technical admins.
@@ -49,6 +53,9 @@ export function RichTextEditor({
   const [mediaOpen, setMediaOpen] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
   const [, setTick] = useState(0);
+  /** Prevents parent re-renders from resetting TipTap mid-edit (breaks bullet lists). */
+  const lastEmittedHtml = useRef(value || "");
+  const editorRef = useRef<Editor | null>(null);
 
   const editor = useEditor({
     extensions: [
@@ -70,15 +77,46 @@ export function RichTextEditor({
           "tiptap-editor max-w-none focus:outline-none min-h-48 px-3.5 py-3 text-[15px] leading-relaxed text-slate-700",
         "data-placeholder": placeholder,
       },
+      handlePaste(_view, event) {
+        const htmlClip = event.clipboardData?.getData("text/html")?.trim() || "";
+        const textClip = event.clipboardData?.getData("text/plain")?.trim() || "";
+        // Convert multi-line role lists (plain or Word/Docs <p>/<br>) into real <ul>.
+        // Skip only when clipboard already contains a list.
+        if (!shouldConvertPasteToList(htmlClip, textClip)) return false;
+        const source = textClip || htmlClip;
+        const converted = plainTextToListHtml(source);
+        if (!converted.includes("<ul") && !converted.includes("<ol")) return false;
+        const ed = editorRef.current;
+        if (!ed) return false;
+        event.preventDefault();
+        ed.chain().focus().insertContent(converted).run();
+        return true;
+      },
     },
-    onUpdate: ({ editor: ed }) => onChange(ed.getHTML()),
+    onCreate: ({ editor: ed }) => {
+      editorRef.current = ed;
+    },
+    onUpdate: ({ editor: ed }) => {
+      const html = ed.getHTML();
+      lastEmittedHtml.current = html;
+      onChange(html);
+    },
     onSelectionUpdate: () => setTick((n) => n + 1),
     onTransaction: () => setTick((n) => n + 1),
   });
 
   useEffect(() => {
+    editorRef.current = editor;
+  }, [editor]);
+
+  useEffect(() => {
     if (!editor) return;
-    if (value !== editor.getHTML()) editor.commands.setContent(value || "", { emitUpdate: false });
+    // Ignore echoes of what TipTap just emitted — re-setContent kills bullet lists.
+    if (value === lastEmittedHtml.current) return;
+    if (value !== editor.getHTML()) {
+      editor.commands.setContent(value || "", { emitUpdate: false });
+      lastEmittedHtml.current = value || "";
+    }
   }, [editor, value]);
 
   if (!editor) {
