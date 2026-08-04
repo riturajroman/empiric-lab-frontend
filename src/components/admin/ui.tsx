@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, LabelHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type {
+  ButtonHTMLAttributes,
+  HTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
 import type { ContentStatus } from "@/lib/admin-api";
 
 /** Shared, dedicated Admin Panel UI primitives — Tailwind only, no new UI library,
@@ -58,22 +65,39 @@ export function LinkButton({
   );
 }
 
+/**
+ * Admin form field shell.
+ * Renders as a `<div>` (label text is not a wrapping `<label>`) so TipTap, media
+ * pickers, and toggle buttons work — wrapping those in `<label>` steals clicks /
+ * focus and can instantly collapse editors.
+ */
 export function Field({
   label,
   hint,
   required,
   children,
   className = "",
+  htmlFor,
   ...rest
-}: LabelHTMLAttributes<HTMLLabelElement> & { label: string; hint?: ReactNode; required?: boolean; children: ReactNode }) {
+}: HTMLAttributes<HTMLDivElement> & {
+  label: string;
+  hint?: ReactNode;
+  required?: boolean;
+  children: ReactNode;
+  /** Optional — associates the title with a single native input via id. */
+  htmlFor?: string;
+}) {
   return (
-    <label className={`block ${className}`} {...rest}>
-      <span className="mb-1.5 block text-sm font-semibold text-slate-800">
+    <div className={`block ${className}`} {...rest}>
+      <label
+        htmlFor={htmlFor}
+        className={`mb-1.5 block text-sm font-semibold text-slate-800 ${htmlFor ? "cursor-pointer" : ""}`}
+      >
         {label} {required ? <span className="text-red-500">*</span> : null}
-      </span>
+      </label>
       {children}
-      {hint ? <span className="mt-1 block text-xs text-slate-500">{hint}</span> : null}
-    </label>
+      {hint ? <div className="mt-1 text-xs text-slate-500">{hint}</div> : null}
+    </div>
   );
 }
 

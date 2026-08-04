@@ -32,7 +32,11 @@ function newId(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-/** TipTap only mounts when editing — keeps 20+ FAQ rows from freezing the admin tab. */
+/**
+ * TipTap only mounts when editing — keeps 20+ FAQ rows from freezing the admin tab.
+ * IMPORTANT: must NOT wrap controls in `<Field>` (`<label>`), or clicking "Edit answer"
+ * re-activates the newly rendered "Collapse" control and closes the editor instantly.
+ */
 function LazyRichAnswerField({
   label,
   hint,
@@ -52,63 +56,65 @@ function LazyRichAnswerField({
   const html = toEditorHtml(value);
   const preview = value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
-  if (disabled) {
-    return (
-      <Field label={label} hint={hint}>
+  return (
+    <div className="block">
+      <div className="mb-1.5 flex items-center justify-between gap-3">
+        <span className="block text-sm font-semibold text-slate-800">{label}</span>
+        {editing && !disabled ? (
+          <button
+            type="button"
+            onClick={() => setEditing(false)}
+            className="cursor-pointer text-xs font-semibold text-slate-600 hover:underline"
+          >
+            Collapse editor
+          </button>
+        ) : null}
+      </div>
+
+      {disabled ? (
         <div
           className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
           dangerouslySetInnerHTML={{ __html: html || "<p>—</p>" }}
         />
-      </Field>
-    );
-  }
-
-  if (!editing) {
-    return (
-      <Field label={label} hint={hint}>
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          className="flex w-full cursor-pointer items-start gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/80 px-3.5 py-3 text-left transition hover:border-slate-400 hover:bg-white"
-        >
-          <Pencil className="mt-0.5 size-4 shrink-0 text-slate-400" strokeWidth={2} />
-          <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold text-slate-800">
-              {preview ? "Edit answer" : "Write answer"}
+      ) : editing ? (
+        <RichTextEditor
+          value={html}
+          onChange={(next) => {
+            // TipTap may normalize HTML on mount — ignore no-op updates.
+            if (next === value || next === html) return;
+            onChange(next);
+          }}
+          placeholder={placeholder}
+          mediaFolder="courses"
+        />
+      ) : (
+        <>
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="flex w-full cursor-pointer items-start gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/80 px-3.5 py-3 text-left transition hover:border-slate-400 hover:bg-white"
+          >
+            <Pencil className="mt-0.5 size-4 shrink-0 text-slate-400" strokeWidth={2} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-slate-800">
+                {preview ? "Edit answer" : "Write answer"}
+              </span>
+              <span className="mt-0.5 block line-clamp-2 text-sm text-slate-500">
+                {preview || "Opens the full TipTap editor (lists, links, images, Tag…)"}
+              </span>
             </span>
-            <span className="mt-0.5 block line-clamp-2 text-sm text-slate-500">
-              {preview || "Opens the full TipTap editor (lists, links, images, Tag…)"}
-            </span>
-          </span>
-        </button>
-        {html && looksLikeHtml(html) ? (
-          <div
-            className="mt-2 max-h-28 overflow-hidden rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 opacity-90"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        ) : null}
-      </Field>
-    );
-  }
+          </button>
+          {html && looksLikeHtml(html) ? (
+            <div
+              className="mt-2 max-h-28 overflow-hidden rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 opacity-90"
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+          ) : null}
+        </>
+      )}
 
-  return (
-    <Field label={label} hint={hint}>
-      <div className="mb-2 flex justify-end">
-        <button
-          type="button"
-          onClick={() => setEditing(false)}
-          className="cursor-pointer text-xs font-semibold text-slate-600 hover:underline"
-        >
-          Collapse editor
-        </button>
-      </div>
-      <RichTextEditor
-        value={html}
-        onChange={onChange}
-        placeholder={placeholder}
-        mediaFolder="courses"
-      />
-    </Field>
+      {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
+    </div>
   );
 }
 
