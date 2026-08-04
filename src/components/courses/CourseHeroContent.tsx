@@ -25,14 +25,14 @@ function PartnerStrip({ strip }: { strip: CoursePartnerStrip }) {
           {logos.map((logo) => (
             <div
               key={logo.id}
-              className="relative flex h-11 w-auto max-w-28 items-center justify-center sm:h-12 sm:max-w-32"
+              className="relative flex items-center justify-center"
             >
               <Image
                 src={logo.src}
                 alt={logo.alt || "Partner logo"}
-                width={128}
-                height={48}
-                className="h-11 w-auto max-h-12 max-w-full object-contain sm:h-12"
+                width={1920}
+                height={1080}
+                className="w-auto object-contain h-11 sm:h-12 lg:h-20"
               />
             </div>
           ))}

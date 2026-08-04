@@ -109,15 +109,14 @@ export default function CourseCertificateCard({ data }: { data: CourseCertificat
 
   return (
     <aside className="flex w-full flex-col overflow-hidden rounded-[21px] bg-linear-to-b from-[#CDE2FF]/55 via-white to-white">
-      <div className="relative aspect-410/308 w-full shrink-0 bg-[#E8F1FC]">
-        <div className="absolute inset-3 sm:inset-4">
+      <div className="relative w-full bg-[#E8F1FC]">
+        <div className="w-full h-full flex items-center justify-center">
           <Image
             src={data.image}
             alt={data.imageAlt}
-            fill
-            sizes="(min-width: 1024px) 410px, (min-width: 768px) 40vw, 100vw"
-            className="object-contain object-center"
-            priority={false}
+            width={1920}
+            height={1080}
+            className="w-auto object-contain h-100"
             loading="eager"
           />
         </div>
