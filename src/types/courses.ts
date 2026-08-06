@@ -134,6 +134,19 @@ export type CourseBodyTab = {
   href?: string;
 };
 
+/** Admin-toggleable course body sections (Overview through FAQ). */
+export type CourseSectionKey =
+  | "overview"
+  | "curriculum"
+  | "batches"
+  | "about"
+  | "objectives"
+  | "exam"
+  | "test"
+  | "faq";
+
+export type SectionStatus = "draft" | "published";
+
 export type CourseOverviewData = {
   badge: string;
   title: string;
@@ -340,6 +353,8 @@ export type CourseBodyData = {
   courseTitle?: string;
   categorySlug?: string;
   curriculumPdfs?: CoursePdfFile[];
+  /** Sections currently in draft — hidden from the body and their sticky tab. */
+  hiddenSections: CourseSectionKey[];
 };
 
 export type CoursePartnerLogo = {

@@ -33,6 +33,54 @@ function newId(prefix: string) {
 }
 
 /**
+ * Per-section Draft/Published switch shown at the top of a course tab.
+ * Draft hides the section (and its sticky tab) on the public course page.
+ */
+export function SectionStatusToggle({
+  status,
+  onChange,
+  disabled,
+}: {
+  status: "draft" | "published";
+  onChange: (next: "draft" | "published") => void;
+  disabled?: boolean;
+}) {
+  const isDraft = status === "draft";
+  return (
+    <div className="mb-4 flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Section status</span>
+      <div className="flex overflow-hidden rounded-full border border-slate-200 bg-white">
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => onChange("published")}
+          className={`cursor-pointer px-3 py-1 text-xs font-semibold transition ${
+            !isDraft ? "bg-emerald-600 text-white" : "text-slate-500 hover:bg-slate-100"
+          }`}
+        >
+          Published
+        </button>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => onChange("draft")}
+          className={`cursor-pointer px-3 py-1 text-xs font-semibold transition ${
+            isDraft ? "bg-amber-500 text-white" : "text-slate-500 hover:bg-slate-100"
+          }`}
+        >
+          Draft
+        </button>
+      </div>
+      {isDraft ? (
+        <span className="text-xs text-amber-600">
+          Hidden from the public course page and its sticky tab.
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * TipTap only mounts when editing — keeps 20+ FAQ rows from freezing the admin tab.
  * IMPORTANT: must NOT wrap controls in `<Field>` (`<label>`), or clicking "Edit answer"
  * re-activates the newly rendered "Collapse" control and closes the editor instantly.

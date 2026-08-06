@@ -20,7 +20,30 @@ import type {
   CourseHeroData,
   CourseHighlightsData,
   CourseNextStepCtaData,
+  CourseSectionKey,
 } from "@/types/courses";
+
+const ALL_SECTION_KEYS: CourseSectionKey[] = [
+  "overview",
+  "curriculum",
+  "batches",
+  "about",
+  "objectives",
+  "exam",
+  "test",
+  "faq",
+];
+
+/** Maps a BODY_TABS `targetId` (DOM anchor id) to its admin-toggleable section key. */
+const TAB_TARGET_TO_SECTION: Record<string, CourseSectionKey> = {
+  overview: "overview",
+  curriculum: "curriculum",
+  batches: "batches",
+  "about-certification": "about",
+  "learning-objectives": "objectives",
+  "exam-guide": "exam",
+  faq: "faq",
+};
 
 const SHARED_INQUIRY = {
   title: "Request More Information",
@@ -399,6 +422,14 @@ export async function getCourseBodyData(
 
   const examGuide = content.examGuide ?? DEFAULT_EXAM_GUIDE;
 
+  const sectionStatus = content.sectionStatus ?? {};
+  const hiddenSections = ALL_SECTION_KEYS.filter((key) => sectionStatus[key] === "draft");
+  const tabs = BODY_TABS.filter((tab) => {
+    if (!tab.targetId) return true;
+    const key = TAB_TARGET_TO_SECTION[tab.targetId];
+    return !key || sectionStatus[key] !== "draft";
+  });
+
   const testCms = content.test;
   const customAvatars = (testCms?.avatars ?? []).filter((url) => typeof url === "string" && url.trim());
   const test = {
@@ -410,7 +441,8 @@ export async function getCourseBodyData(
   };
 
   return {
-    tabs: BODY_TABS,
+    tabs,
+    hiddenSections,
     overview: {
       badge: content.overviewBadge || "Course Overview",
       title: content.overviewTitle,

@@ -13,8 +13,12 @@ import type {
   CourseHighlightItem,
   CourseObjectiveItem,
   CoursePricingFeature,
+  CourseSectionKey,
   CourseTestData,
+  SectionStatus,
 } from "@/types/courses";
+
+export type { CourseSectionKey, SectionStatus };
 
 export type CoursePageContent = {
   slug: string;
@@ -83,6 +87,8 @@ export type CoursePageContent = {
   nextStepSecondaryHref: string;
   nextStepImage: string;
   nextStepImageAlt: string;
+  /** Per-section draft/publish status. Missing key = "published" (backward compatible). */
+  sectionStatus?: Partial<Record<CourseSectionKey, SectionStatus>>;
 };
 
 export const COURSE_CONTENT_BY_SLUG: Record<string, CoursePageContent> = {

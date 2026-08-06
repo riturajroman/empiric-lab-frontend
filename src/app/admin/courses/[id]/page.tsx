@@ -30,6 +30,7 @@ import {
   OverviewFeaturesEditor,
   PartnerStripLogosEditor,
   PricingFeaturesEditor,
+  SectionStatusToggle,
   StringListEditor,
   TestFieldsEditor,
 } from "@/components/admin/CourseStructuredFields";
@@ -51,7 +52,7 @@ import {
   type CourseHeroAdminSectionId,
   type CourseHeroCms,
 } from "@/data/courseHeroCms";
-import type { CoursePageContent } from "@/data/courseContentBySlug";
+import type { CoursePageContent, CourseSectionKey } from "@/data/courseContentBySlug";
 import type { CourseOffer } from "@/data/courseOffers";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
@@ -90,6 +91,18 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "faq", label: "FAQs" },
   { key: "cta", label: "Next Step CTA" },
   { key: "seo", label: "SEO" },
+];
+
+/** Tabs with a draft/publish toggle — TabKey values match CourseSectionKey 1:1 for these 8. */
+const SECTION_TAB_KEYS: CourseSectionKey[] = [
+  "overview",
+  "curriculum",
+  "batches",
+  "about",
+  "objectives",
+  "exam",
+  "test",
+  "faq",
 ];
 
 function categoryFromSlug(slug?: string | null): string {
@@ -253,6 +266,17 @@ export default function AdminCourseEditorPage() {
 
   function patchPage(patch: Partial<CoursePageContent>) {
     setCms((cms) => ({ ...cms, page: { ...cms.page, ...patch } }));
+  }
+
+  function sectionStatusOf(key: CourseSectionKey): "draft" | "published" {
+    return cms.page.sectionStatus?.[key] ?? "published";
+  }
+
+  function patchSectionStatus(key: CourseSectionKey, status: "draft" | "published") {
+    setCms((cms) => ({
+      ...cms,
+      page: { ...cms.page, sectionStatus: { ...cms.page.sectionStatus, [key]: status } },
+    }));
   }
 
   function patchOffer(patch: Partial<CourseOffer>) {
@@ -467,18 +491,31 @@ export default function AdminCourseEditorPage() {
       />
 
       <div className="mb-6 flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setTab(t.key)}
-            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-              tab === t.key ? "bg-primary-700 text-white" : "bg-white text-slate-600 hover:bg-slate-100"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
+        {TABS.map((t) => {
+          const isSection = SECTION_TAB_KEYS.includes(t.key as CourseSectionKey);
+          const isDraft = isSection && sectionStatusOf(t.key as CourseSectionKey) === "draft";
+          return (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setTab(t.key)}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
+                tab === t.key ? "bg-primary-700 text-white" : "bg-white text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              {t.label}
+              {isDraft ? (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                    tab === t.key ? "bg-white/20 text-white" : "bg-amber-100 text-amber-700"
+                  }`}
+                >
+                  Draft
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
 
       {tab === "identity" ? (
@@ -1095,6 +1132,11 @@ export default function AdminCourseEditorPage() {
           <p className="mt-1 text-xs text-slate-500">
             Left-column curriculum accordion. Download button opens the shared curriculum lead form.
           </p>
+          <SectionStatusToggle
+            status={sectionStatusOf("curriculum")}
+            disabled={!canManage}
+            onChange={(next) => patchSectionStatus("curriculum", next)}
+          />
           <div className="mt-4 space-y-4">
             <Field label="Curriculum title">
               <Input
@@ -1187,6 +1229,11 @@ export default function AdminCourseEditorPage() {
             <p className="mt-1 text-xs text-slate-500">
               Matches <code className="rounded bg-slate-100 px-1">CourseOverviewBlock</code>.
             </p>
+            <SectionStatusToggle
+              status={sectionStatusOf("overview")}
+              disabled={!canManage}
+              onChange={(next) => patchSectionStatus("overview", next)}
+            />
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Section badge">
                 <Input
@@ -1278,6 +1325,11 @@ export default function AdminCourseEditorPage() {
         <div className="space-y-6">
           <Card>
             <h3 className="font-heading text-sm font-bold text-slate-900">Batch Schedule</h3>
+            <SectionStatusToggle
+              status={sectionStatusOf("batches")}
+              disabled={!canManage}
+              onChange={(next) => patchSectionStatus("batches", next)}
+            />
             <p className="mt-1 text-xs text-slate-500">
               Nearest future batch (by start date) appears in the public sidebar; the rest list on the
               left. Set Start date for correct ordering.
@@ -1317,6 +1369,11 @@ export default function AdminCourseEditorPage() {
           <p className="mt-1 text-xs text-slate-500">
             Matches <code className="rounded bg-slate-100 px-1">CourseAboutCertificationBlock</code>.
           </p>
+          <SectionStatusToggle
+            status={sectionStatusOf("about")}
+            disabled={!canManage}
+            onChange={(next) => patchSectionStatus("about", next)}
+          />
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Section badge">
@@ -1349,6 +1406,11 @@ export default function AdminCourseEditorPage() {
           <p className="mt-1 text-xs text-slate-500">
             Matches <code className="rounded bg-slate-100 px-1">CourseObjectivesBlock</code>.
           </p>
+          <SectionStatusToggle
+            status={sectionStatusOf("objectives")}
+            disabled={!canManage}
+            onChange={(next) => patchSectionStatus("objectives", next)}
+          />
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Section badge">
@@ -1382,6 +1444,15 @@ export default function AdminCourseEditorPage() {
             Matches <code className="rounded bg-slate-100 px-1">CourseExamGuideBlock</code> — badge, title,
             description, and stats.
           </p>
+          <SectionStatusToggle
+            status={sectionStatusOf("exam")}
+            disabled={!canManage}
+            onChange={(next) => patchSectionStatus("exam", next)}
+          />
+          <p className="mt-1 text-xs text-slate-500">
+            Remove all stats and keep just the heading + description if you don&apos;t have exam
+            stats for this course yet — use each stat&apos;s &quot;Remove&quot; button below.
+          </p>
           <div className="mt-4">
             <ExamGuideEditor
               value={cms.page.examGuide}
@@ -1398,6 +1469,11 @@ export default function AdminCourseEditorPage() {
           <p className="mt-1 text-xs text-slate-500">
             Matches <code className="rounded bg-slate-100 px-1">CourseTestBlock</code>.
           </p>
+          <SectionStatusToggle
+            status={sectionStatusOf("test")}
+            disabled={!canManage}
+            onChange={(next) => patchSectionStatus("test", next)}
+          />
           <div className="mt-4">
             <TestFieldsEditor
               value={cms.page.test}
@@ -1414,6 +1490,11 @@ export default function AdminCourseEditorPage() {
           <p className="mt-1 text-xs text-slate-500">
             Matches <code className="rounded bg-slate-100 px-1">CourseFaqBlock</code>.
           </p>
+          <SectionStatusToggle
+            status={sectionStatusOf("faq")}
+            disabled={!canManage}
+            onChange={(next) => patchSectionStatus("faq", next)}
+          />
           <div className="mt-4 space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Section badge">

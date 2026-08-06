@@ -32,6 +32,7 @@ function PartnerStrip({ strip }: { strip: CoursePartnerStrip }) {
                 alt={logo.alt || "Partner logo"}
                 width={1920}
                 height={1080}
+                priority
                 className="w-auto object-contain h-11 sm:h-12 lg:h-20"
               />
             </div>

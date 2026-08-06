@@ -12,17 +12,19 @@ export default function CourseExamGuideBlock({ data }: { data: CourseExamGuideDa
         <p className="mt-2 text-base leading-relaxed text-black">{data.description}</p>
       )}
 
-      <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 border-y border-black/10 py-6 lg:grid-cols-4 lg:gap-x-8">
-        {data.stats.map((stat) => (
-          <div key={stat.id}>
-            <p className="text-[10px] font-bold tracking-wide text-black/50 uppercase">
-              {stat.label}
-            </p>
-            <p className="mt-1 text-base font-semibold text-black">{stat.value}</p>
-            <p className="mt-0.5 text-[11px] leading-snug text-black/70">{stat.hint}</p>
-          </div>
-        ))}
-      </div>
+      {data.stats.length > 0 && (
+        <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 border-y border-black/10 py-6 lg:grid-cols-4 lg:gap-x-8">
+          {data.stats.map((stat) => (
+            <div key={stat.id}>
+              <p className="text-[10px] font-bold tracking-wide text-black/50 uppercase">
+                {stat.label}
+              </p>
+              <p className="mt-1 text-base font-semibold text-black">{stat.value}</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-black/70">{stat.hint}</p>
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

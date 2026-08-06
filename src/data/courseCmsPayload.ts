@@ -31,9 +31,22 @@ import type {
   CourseInfoTone,
   CoursePartnerLogo,
   CoursePartnerStrip,
+  CourseSectionKey,
   CourseTrustLogo,
   CourseTrustStat,
+  SectionStatus,
 } from "@/types/courses";
+
+const COURSE_SECTION_KEYS: CourseSectionKey[] = [
+  "overview",
+  "curriculum",
+  "batches",
+  "about",
+  "objectives",
+  "exam",
+  "test",
+  "faq",
+];
 
 export type CourseCmsPayload = {
   page: CoursePageContent;
@@ -231,7 +244,11 @@ function pickArray<T>(value: unknown, fallback: T[]): T[] {
 function asExamGuide(value: unknown, fallback?: CourseExamGuideData): CourseExamGuideData | undefined {
   const base = fallback ?? DEFAULT_EXAM_GUIDE;
   if (!isRecord(value)) return fallback ?? DEFAULT_EXAM_GUIDE;
-  const statsRaw = Array.isArray(value.stats) ? value.stats : base.stats;
+  // Distinguish "field never set" (legacy course -> fall back to defaults) from
+  // "admin explicitly cleared every stat" (an intentional array, possibly empty,
+  // that must be respected as-is so heading/description-only exam guides work).
+  const hasStatsField = Array.isArray(value.stats);
+  const statsRaw = hasStatsField ? value.stats : base.stats;
   const stats: CourseExamStat[] = asRecordArray(statsRaw).map((v, i) => ({
     id: typeof v.id === "string" && v.id ? v.id : `stat-${i}`,
     label: typeof v.label === "string" ? v.label : "",
@@ -242,7 +259,7 @@ function asExamGuide(value: unknown, fallback?: CourseExamGuideData): CourseExam
     badge: str(value.badge, base.badge),
     title: str(value.title, base.title),
     description: typeof value.description === "string" ? value.description : base.description,
-    stats: stats.length > 0 ? stats : base.stats,
+    stats: hasStatsField ? stats : base.stats,
   };
 }
 
@@ -280,6 +297,23 @@ function asTest(value: unknown, fallback?: CoursePageContent["test"]): typeof DE
     ctaLabel: str(value.ctaLabel, base.ctaLabel),
     ctaHref: str(value.ctaHref, base.ctaHref || "#start-quiz"),
   };
+}
+
+/** Keeps only known section keys with a valid status; missing key = "published" everywhere it's read. */
+function asSectionStatus(
+  value: unknown,
+  fallback?: Partial<Record<CourseSectionKey, SectionStatus>>,
+): Partial<Record<CourseSectionKey, SectionStatus>> {
+  const base = fallback ?? {};
+  if (!isRecord(value)) return base;
+  const result: Partial<Record<CourseSectionKey, SectionStatus>> = { ...base };
+  for (const key of COURSE_SECTION_KEYS) {
+    const raw = value[key];
+    if (raw === "draft" || raw === "published") {
+      result[key] = raw;
+    }
+  }
+  return result;
 }
 
 function asRecordArray(value: unknown): Record<string, unknown>[] {
@@ -514,6 +548,7 @@ function asPage(value: unknown, fallback: CoursePageContent): CoursePageContent 
     category: typeof value.category === "string" && value.category.trim()
       ? value.category.trim()
       : fallback.category,
+    sectionStatus: asSectionStatus(value.sectionStatus, fallback.sectionStatus),
   };
 }
 
@@ -556,6 +591,7 @@ export function getStaticCourseCmsBundle(slug: string): CourseCmsPayload | null 
       pageRaw.nextStepImage ||
       "https://d8woh22woc6bf.cloudfront.net/courses/9a0c964c-2369-4fe2-8cf5-e776d3f4de41-original.webp",
     nextStepImageAlt: pageRaw.nextStepImageAlt || "Course advisor ready to help you enroll",
+    sectionStatus: pageRaw.sectionStatus ?? {},
   };
   return {
     page,
@@ -627,6 +663,7 @@ export function emptyCourseCmsPayload(slug = "", category: CoursePageContent["ca
     nextStepImage:
       "https://d8woh22woc6bf.cloudfront.net/courses/9a0c964c-2369-4fe2-8cf5-e776d3f4de41-original.webp",
     nextStepImageAlt: "Course advisor ready to help you enroll",
+    sectionStatus: {},
   };
   return {
     page,

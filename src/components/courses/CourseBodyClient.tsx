@@ -25,6 +25,16 @@ const SIDEBAR_TOP_GAP = 20;
 const SIDEBAR_CARD_GAP = 20;
 
 export default function CourseBodyClient({ data }: CourseBodyClientProps) {
+  const hidden = (key: CourseBodyData["hiddenSections"][number]) => data.hiddenSections?.includes(key) ?? false;
+  const showOverview = !hidden("overview");
+  const showCurriculum = !hidden("curriculum");
+  const showBatches = !hidden("batches");
+  const showAbout = !hidden("about");
+  const showObjectives = !hidden("objectives");
+  const showExamGuide = !hidden("exam");
+  const showTest = !hidden("test");
+  const showFaq = !hidden("faq");
+
   const [isSticky, setIsSticky] = useState(false);
   const [exitOffset, setExitOffset] = useState(0);
   const [formBlockHeight, setFormBlockHeight] = useState(0);
@@ -55,11 +65,19 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
         return;
       }
 
-      const curriculum = document.getElementById("curriculum");
+      // Curriculum is usually the first left-column section, but it can be hidden
+      // (draft) — fall back through the next anchors, then the column itself, so
+      // the sticky math still has something to measure against.
+      const anchor =
+        document.getElementById("curriculum") ??
+        document.getElementById("batches") ??
+        document.getElementById("about-certification") ??
+        document.getElementById("learning-objectives") ??
+        leftColRef.current;
       const leftCol = leftColRef.current;
-      if (!curriculum || !leftCol) return;
+      if (!anchor || !leftCol) return;
 
-      const curriculumTop = curriculum.getBoundingClientRect().top;
+      const curriculumTop = anchor.getBoundingClientRect().top;
       const measuredForm = formWrapRef.current?.offsetHeight ?? 0;
       const formH =
         measuredForm > 0 ? measuredForm + SIDEBAR_CARD_GAP : formBlockHeight;
@@ -148,27 +166,35 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
       <CourseStickyTabs tabs={data.tabs} />
 
       <div className="container relative pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-12 lg:pb-18">
-        <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-[minmax(0,1.65fr)_minmax(260px,0.9fr)] md:gap-8 lg:gap-10 xl:gap-12">
-          <CourseOverviewBlock data={data.overview} />
-          <CourseCertificateCard data={data.certificate} />
-        </div>
+        {showOverview ? (
+          <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-[minmax(0,1.65fr)_minmax(260px,0.9fr)] md:gap-8 lg:gap-10 xl:gap-12">
+            <CourseOverviewBlock data={data.overview} />
+            <CourseCertificateCard data={data.certificate} />
+          </div>
+        ) : (
+          <div className="mx-auto max-w-md md:mx-0 md:ml-auto md:max-w-sm">
+            <CourseCertificateCard data={data.certificate} />
+          </div>
+        )}
 
         <div className="mt-12 grid grid-cols-1 items-start gap-10 sm:mt-14 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(240px,300px)] lg:items-stretch lg:gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(250px,320px)] xl:gap-10">
           <div ref={leftColRef} className="flex min-w-0 flex-col gap-12 sm:gap-14 lg:gap-16">
-            <CourseCurriculumBlock data={data.curriculum} />
-            <CourseBatchesBlock
-              data={data.batches}
-              courseTitle={data.courseTitle || data.curriculum.courseTitle}
-              courseId={data.courseId || data.curriculum.courseId}
-              courseSlug={data.courseSlug}
-              categorySlug={data.categorySlug}
-              pdfs={data.curriculumPdfs || data.curriculum.curriculumPdfs}
-            />
-            <CourseAboutCertificationBlock data={data.aboutCertification} />
-            <CourseObjectivesBlock data={data.objectives} />
-            <CourseExamGuideBlock data={data.examGuide} />
-            <CourseTestBlock data={data.test} />
-            <CourseFaqBlock data={data.faq} />
+            {showCurriculum && <CourseCurriculumBlock data={data.curriculum} />}
+            {showBatches && (
+              <CourseBatchesBlock
+                data={data.batches}
+                courseTitle={data.courseTitle || data.curriculum.courseTitle}
+                courseId={data.courseId || data.curriculum.courseId}
+                courseSlug={data.courseSlug}
+                categorySlug={data.categorySlug}
+                pdfs={data.curriculumPdfs || data.curriculum.curriculumPdfs}
+              />
+            )}
+            {showAbout && <CourseAboutCertificationBlock data={data.aboutCertification} />}
+            {showObjectives && <CourseObjectivesBlock data={data.objectives} />}
+            {showExamGuide && <CourseExamGuideBlock data={data.examGuide} />}
+            {showTest && <CourseTestBlock data={data.test} />}
+            {showFaq && <CourseFaqBlock data={data.faq} />}
           </div>
 
           {/*
