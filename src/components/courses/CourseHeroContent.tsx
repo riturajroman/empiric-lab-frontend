@@ -82,7 +82,7 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
       <PartnerStrip strip={data.partnerStrip} />
 
       <div>
-        <h1 className="font-heading text-[24px] leading-[1.2] font-bold tracking-tight text-balance text-[#001533] sm:text-[30px] sm:leading-[1.18] lg:text-[34px] lg:leading-[1.15] xl:text-[36px]">
+        <h1 className="font-heading text-[24px] leading-[1.2] font-bold tracking-tight text-[#001533] sm:text-[30px] sm:leading-[1.18] lg:text-[34px] lg:leading-[1.15] xl:text-[36px]">
           {before}
           {courseTitleGap(before, highlight)}
           <span

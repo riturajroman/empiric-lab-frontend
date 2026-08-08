@@ -14,7 +14,7 @@ export default async function CourseHighlightsSection({
   return (
     <section className="relative overflow-hidden bg-gray-100">
       <div className="container relative py-12 sm:py-14 lg:py-16">
-        <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,60fr)_minmax(0,40fr)]">
+        <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,50fr)_minmax(0,50fr)]">
           <div className="relative min-w-0">
             <span className="inline-flex w-fit items-center rounded-full border border-primary-700 px-3.5 py-1.5 text-[11px] font-semibold tracking-wide text-primary-700 sm:text-xs">
               {data.badge}
