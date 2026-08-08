@@ -4,11 +4,27 @@ import Link from "next/link";
 import type { ComponentProps, MouseEvent } from "react";
 
 /**
+ * Resolve CMS/admin CTA hashes to the live course-page section id.
+ * Batch schedule is always `id="batches"`; older content used `#upcoming-dates`
+ * / `#enroll` for the same section.
+ */
+function resolveScrollTargetId(rawId: string): string {
+  const id = rawId.replace(/^#/, "").trim();
+  if (!id) return "";
+  if (id === "batches" || id === "upcoming-dates" || id === "enroll") {
+    if (typeof document !== "undefined" && document.getElementById("batches")) {
+      return "batches";
+    }
+  }
+  return id;
+}
+
+/**
  * Smooth-scroll to an in-page id. Works on every click (unlike native hash
  * navigation, which no-ops when the hash is already set).
  */
 export function scrollToHashId(hash: string, behavior: ScrollBehavior = "smooth") {
-  const id = hash.replace(/^#/, "").trim();
+  const id = resolveScrollTargetId(hash);
   if (!id) return;
   const el = document.getElementById(id);
   if (!el) return;

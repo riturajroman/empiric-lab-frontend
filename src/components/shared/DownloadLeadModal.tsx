@@ -95,6 +95,14 @@ export default function DownloadLeadModal({
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  function handleClose() {
+    setForm({ name: "", email: "", phone: "" });
+    setStatus("idle");
+    setErrorMessage("");
+    setSuccessMessage("");
+    onClose();
+  }
+
   useEffect(() => {
     if (!open) return;
 
@@ -103,13 +111,7 @@ export default function DownloadLeadModal({
     closeRef.current?.focus();
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setForm({ name: "", email: "", phone: "" });
-        setStatus("idle");
-        setErrorMessage("");
-        setSuccessMessage("");
-        onClose();
-      }
+      if (e.key === "Escape") handleClose();
     };
     window.addEventListener("keydown", onKey);
 
@@ -117,20 +119,21 @@ export default function DownloadLeadModal({
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, onClose]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  // Show success briefly, then auto-close the popup.
+  useEffect(() => {
+    if (!open || status !== "success") return;
+    const t = window.setTimeout(() => handleClose(), 2500);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, status]);
 
   if (!open || !isClient) return null;
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
-  }
-
-  function handleClose() {
-    setForm({ name: "", email: "", phone: "" });
-    setStatus("idle");
-    setErrorMessage("");
-    setSuccessMessage("");
-    onClose();
   }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {

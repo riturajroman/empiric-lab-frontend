@@ -24,7 +24,7 @@ const SOURCES: { value: string; label: string }[] = [
   { value: "WEBINAR_REGISTRATION", label: "Webinar registration" },
   { value: "INTERVIEW_ADVISOR", label: "Interview advisor" },
   { value: "MEETUP_REGISTRATION", label: "Meetup registration" },
-  { value: "BROCHURE_DOWNLOAD", label: "Brochure / curriculum / ebook" },
+  { value: "BROCHURE_DOWNLOAD", label: "Brochure / curriculum / ebook / coupon" },
   { value: "CORPORATE_TRAINING", label: "Corporate training" },
   { value: "CONSULTING_WORKSHOP", label: "Consulting workshop" },
 ];
@@ -74,6 +74,10 @@ const PAYLOAD_LABELS: Record<string, string> = {
   categoryLabel: "Category",
   resourceTitle: "Resource",
   variant: "Download type",
+  couponCode: "Coupon code",
+  discountLabel: "Offer",
+  discountPercent: "Discount %",
+  headline: "Promo headline",
   page: "Submitted on page",
   mode: "Mode",
   requirement: "Requirement",
@@ -128,7 +132,9 @@ function formatSource(source: string, payloadJson?: unknown) {
   if (source === "INTERVIEW_ADVISOR") {
     const display = str(payload, "displaySource");
     if (display) return display;
-    return str(payload, "origin") === "practice-exam" ? "Practice exam enquiry" : "Interview advisor";
+    return str(payload, "origin") === "practice-exam"
+      ? "Practice test / Mock exam"
+      : "Interview advisor";
   }
 
   if (source === "WEBINAR_REGISTRATION") {
@@ -145,6 +151,10 @@ function formatSource(source: string, payloadJson?: unknown) {
     const variant = str(payload, "variant");
     const course =
       str(payload, "courseTitle") || str(payload, "course") || str(payload, "resourceTitle");
+    if (variant === "coupon") {
+      const code = str(payload, "couponCode");
+      return code ? `Claim offer · ${code}` : "Claim offer";
+    }
     if (variant === "curriculum") return course ? `Curriculum · ${course}` : "Curriculum download";
     if (variant === "brochure") return course ? `Brochure · ${course}` : "Brochure download";
     if (variant === "ebook") {

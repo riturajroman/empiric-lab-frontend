@@ -329,7 +329,7 @@ export async function getCourseHeroData(
             { id: "learning", icon: "user", tone: "blue", label: "Learning", value: "Instructor-led" },
             { id: "credential", icon: "shield", tone: "teal", label: "Credential", value: content.credential },
           ],
-    primaryCta: hero?.primaryCta ?? { label: "View Upcoming Dates", href: "#upcoming-dates" },
+    primaryCta: hero?.primaryCta ?? { label: "View Upcoming Dates", href: "#batches" },
     secondaryCta: hero?.secondaryCta ?? { label: "Download Course Brochure", href: "#brochure" },
     highlights: content.heroBullets,
     courseId: bundle?.courseId,

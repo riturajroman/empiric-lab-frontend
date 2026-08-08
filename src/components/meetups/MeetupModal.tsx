@@ -143,6 +143,10 @@ export default function MeetupModal({
       setSubmitStatus("idle");
       setSubmitted(true);
       toast.success("You're registered!");
+      window.setTimeout(() => {
+        resetForm();
+        onClose();
+      }, 2500);
     } catch (err) {
       setSubmitStatus("error");
       const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";

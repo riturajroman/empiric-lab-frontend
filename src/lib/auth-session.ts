@@ -35,8 +35,8 @@ type RefreshResult = {
 let refreshInFlight: Promise<RefreshResult> | null = null;
 let lastRefreshAt = 0;
 
-/** Access JWT is ~15m — refresh when the admin has been active for a while. */
-const TOUCH_REFRESH_AFTER_MS = 8 * 60 * 1000;
+/** Access JWT is ~2h — refresh when the admin has been active for a while. */
+const TOUCH_REFRESH_AFTER_MS = 15 * 60 * 1000;
 
 /**
  * Rotate the refresh cookie → new access token.
@@ -73,7 +73,7 @@ export function refreshSessionOnce(): Promise<RefreshResult> {
 }
 
 /**
- * Call from admin UI activity (typing/clicks). Refreshes at most once per ~8 minutes
+ * Call from admin UI activity (typing/clicks). Refreshes at most once per ~15 minutes
  * so long edits never hit an expired access token.
  */
 export function touchAdminSession(): void {

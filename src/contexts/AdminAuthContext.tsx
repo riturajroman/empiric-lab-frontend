@@ -34,8 +34,8 @@ function isAdminRole(user: AuthUser | null | undefined) {
   return user?.role === "SUPER_ADMIN" || user?.role === "VIEW_ADMIN";
 }
 
-/** Access JWT TTL is ~15m — refresh a bit earlier while the admin tab stays open. */
-const KEEPALIVE_MS = 10 * 60 * 1000;
+/** Access JWT TTL is ~2h — refresh periodically while the admin tab stays open. */
+const KEEPALIVE_MS = 20 * 60 * 1000;
 
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);

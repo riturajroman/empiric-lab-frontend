@@ -975,10 +975,14 @@ export default function AdminCourseEditorPage() {
                   onChange={(e) => patchHero({ primaryCta: { ...cms.hero.primaryCta, label: e.target.value } })}
                 />
               </Field>
-              <Field label="Primary CTA href">
+              <Field
+                label="Primary CTA href"
+                hint="Use #batches to smooth-scroll to the batch schedule (also accepts #upcoming-dates)."
+              >
                 <Input
                   value={cms.hero.primaryCta.href}
                   disabled={!canManage}
+                  placeholder="#batches"
                   onChange={(e) => patchHero({ primaryCta: { ...cms.hero.primaryCta, href: e.target.value } })}
                 />
               </Field>

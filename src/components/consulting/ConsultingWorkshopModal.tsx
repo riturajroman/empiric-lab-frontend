@@ -141,6 +141,12 @@ function ConsultingWorkshopModalContent({
     };
   }, [onClose]);
 
+  useEffect(() => {
+    if (status !== "success") return;
+    const t = window.setTimeout(() => onClose(), 2500);
+    return () => window.clearTimeout(t);
+  }, [status, onClose]);
+
   function update(field: keyof FormState, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
     setFieldErrors((prev) => ({ ...prev, [field]: undefined }));

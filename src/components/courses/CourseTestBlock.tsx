@@ -1,11 +1,23 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
+import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import CmsIcon from "@/components/ui/CmsIcon";
+import PracticeTestLeadModal from "@/components/courses/PracticeTestLeadModal";
 import type { CourseTestData } from "@/types/courses";
 import { CARD_SHELL, ORANGE_GRADIENT } from "./courseBodyStyles";
 
-export default function CourseTestBlock({ data }: { data: CourseTestData }) {
+type CourseTestBlockProps = {
+  data: CourseTestData;
+  courseTitle?: string;
+  courseId?: string;
+};
+
+export default function CourseTestBlock({ data, courseTitle, courseId }: CourseTestBlockProps) {
+  const [leadOpen, setLeadOpen] = useState(false);
+  const resolvedTitle = courseTitle?.trim() || data.title;
+
   return (
     <section id="course-test" className={CARD_SHELL}>
       <h2 className="font-heading text-2xl font-bold leading-snug text-slate-900 sm:text-[28px] lg:text-[32px]">
@@ -73,15 +85,23 @@ export default function CourseTestBlock({ data }: { data: CourseTestData }) {
             </span>
           </div>
 
-          <Link
-            href={data.ctaHref}
-            className={`mt-1 inline-flex w-full items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold sm:w-auto lg:min-w-52 ${ORANGE_GRADIENT}`}
+          <button
+            type="button"
+            onClick={() => setLeadOpen(true)}
+            className={`mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-7 py-3.5 text-sm font-bold sm:w-auto lg:min-w-52 ${ORANGE_GRADIENT}`}
           >
-            {data.ctaLabel}
+            Start Learning Now
             <ArrowRight className="size-4" strokeWidth={2.4} />
-          </Link>
+          </button>
         </div>
       </div>
+
+      <PracticeTestLeadModal
+        open={leadOpen}
+        onClose={() => setLeadOpen(false)}
+        courseTitle={resolvedTitle}
+        courseId={courseId}
+      />
     </section>
   );
 }

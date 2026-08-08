@@ -1,9 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import type { CourseHeroData, CoursePartnerStrip } from "@/types/courses";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DownloadBrochureButton from "@/components/shared/DownloadBrochureButton";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import CourseHeroHighlights from "./CourseHeroHighlights";
 import CourseInfoGrid from "./CourseInfoGrid";
 import { ORANGE_GRADIENT } from "./courseStyles";
@@ -108,14 +108,14 @@ export default function CourseHeroContent({ data }: CourseHeroContentProps) {
       <CourseInfoGrid items={data.infoItems} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-3">
-        <Link
-          href={data.primaryCta.href}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold whitespace-nowrap sm:text-[15px] ${ORANGE_GRADIENT}`}
+        <HashScrollLink
+          href={data.primaryCta.href || "#batches"}
+          className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold whitespace-nowrap sm:text-[15px] ${ORANGE_GRADIENT}`}
         >
           <CalendarDays className="size-4.5" strokeWidth={2.2} />
           {data.primaryCta.label}
           <ArrowRight className="size-4" strokeWidth={2.4} />
-        </Link>
+        </HashScrollLink>
 
         <DownloadBrochureButton
           label={data.secondaryCta.label}

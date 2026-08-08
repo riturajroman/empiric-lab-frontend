@@ -1047,8 +1047,6 @@ type TestFields = {
   mockTestsLabel: string;
   durationLabel: string;
   marksLabel: string;
-  ctaLabel: string;
-  ctaHref: string;
 };
 
 const EMPTY_TEST: TestFields = {
@@ -1060,8 +1058,6 @@ const EMPTY_TEST: TestFields = {
   mockTestsLabel: "",
   durationLabel: "",
   marksLabel: "",
-  ctaLabel: "",
-  ctaHref: "#start-quiz",
 };
 
 export function TestFieldsEditor({
@@ -1105,8 +1101,9 @@ export function TestFieldsEditor({
   return (
     <div className="space-y-4">
       <p className="text-xs text-slate-500">
-        Matches <code className="rounded bg-slate-100 px-1">CourseTestBlock</code>. Upload avatars via Media
-        Library; leave empty to use site defaults.
+        Matches <code className="rounded bg-slate-100 px-1">CourseTestBlock</code>. The public CTA opens the
+        practice-test lead modal (fixed label). Upload avatars via Media Library; leave empty to use site
+        defaults.
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Title" className="sm:col-span-2">
@@ -1143,16 +1140,6 @@ export function TestFieldsEditor({
         </Field>
         <Field label="Marks label">
           <Input value={data.marksLabel} disabled={disabled} onChange={(e) => set("marksLabel", e.target.value)} />
-        </Field>
-        <Field label="CTA label">
-          <Input value={data.ctaLabel} disabled={disabled} onChange={(e) => set("ctaLabel", e.target.value)} />
-        </Field>
-        <Field label="CTA href">
-          <Input
-            value={data.ctaHref || "#start-quiz"}
-            disabled={disabled}
-            onChange={(e) => set("ctaHref", e.target.value)}
-          />
         </Field>
         <div className="sm:col-span-2 space-y-3">
           <div className="flex items-center justify-between">

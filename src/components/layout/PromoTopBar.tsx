@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowRight, Tag, UserRound } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
-import CouponClaimModal from "@/components/layout/CouponClaimModal";
+import ClaimOfferLeadModal from "@/components/layout/ClaimOfferLeadModal";
 import { useSiteAuth } from "@/contexts/SiteAuthContext";
 import { parseSiteCoupon, SITE_COUPON_KEY, type SiteCoupon } from "@/lib/site-coupon";
 
@@ -35,8 +35,7 @@ export default function PromoTopBar() {
   const { user, loading, setUser } = useSiteAuth();
   const [coupon, setCoupon] = useState<SiteCoupon | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
-  const [couponOpen, setCouponOpen] = useState(false);
-  const [pendingClaim, setPendingClaim] = useState(false);
+  const [claimOpen, setClaimOpen] = useState(false);
 
   const refreshCoupon = useCallback(() => {
     void loadCoupon().then(setCoupon);
@@ -57,20 +56,6 @@ export default function PromoTopBar() {
   }, [refreshCoupon]);
 
   if (!coupon) return null;
-
-  function openClaim() {
-    if (user) {
-      setCouponOpen(true);
-      return;
-    }
-    setPendingClaim(true);
-    setAuthOpen(true);
-  }
-
-  function openAuth() {
-    setPendingClaim(false);
-    setAuthOpen(true);
-  }
 
   const displayName = user?.name?.trim() || user?.email?.split("@")[0] || "Account";
   const avatarUrl = user?.avatarUrl?.trim() || "";
@@ -96,7 +81,7 @@ export default function PromoTopBar() {
             </p>
             <button
               type="button"
-              onClick={openClaim}
+              onClick={() => setClaimOpen(true)}
               className="ml-1 hidden shrink-0 cursor-pointer rounded-full bg-secondary-700 px-3.5 py-1 text-[11px] font-bold text-white transition hover:brightness-105 sm:inline-flex sm:text-xs"
             >
               {coupon.ctaLabel}
@@ -106,7 +91,7 @@ export default function PromoTopBar() {
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <button
               type="button"
-              onClick={openClaim}
+              onClick={() => setClaimOpen(true)}
               className="inline-flex cursor-pointer rounded-full bg-secondary-700 px-3 py-1 text-[11px] font-bold text-white transition hover:brightness-105 sm:hidden"
             >
               {coupon.ctaLabel}
@@ -133,7 +118,7 @@ export default function PromoTopBar() {
             ) : (
               <button
                 type="button"
-                onClick={openAuth}
+                onClick={() => setAuthOpen(true)}
                 className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-white/90 transition hover:text-white"
               >
                 Login / Signup
@@ -146,21 +131,14 @@ export default function PromoTopBar() {
 
       <AuthModal
         open={authOpen}
-        onClose={() => {
-          setAuthOpen(false);
-          setPendingClaim(false);
-        }}
+        onClose={() => setAuthOpen(false)}
         onSuccess={(u) => {
           setUser(u);
           setAuthOpen(false);
-          if (pendingClaim) {
-            setPendingClaim(false);
-            setCouponOpen(true);
-          }
         }}
       />
 
-      <CouponClaimModal open={couponOpen} coupon={coupon} onClose={() => setCouponOpen(false)} />
+      <ClaimOfferLeadModal open={claimOpen} coupon={coupon} onClose={() => setClaimOpen(false)} />
     </>
   );
 }

@@ -193,7 +193,13 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
             {showAbout && <CourseAboutCertificationBlock data={data.aboutCertification} />}
             {showObjectives && <CourseObjectivesBlock data={data.objectives} />}
             {showExamGuide && <CourseExamGuideBlock data={data.examGuide} />}
-            {showTest && <CourseTestBlock data={data.test} />}
+            {showTest && (
+              <CourseTestBlock
+                data={data.test}
+                courseTitle={data.courseTitle || data.curriculum.courseTitle}
+                courseId={data.courseId || data.curriculum.courseId}
+              />
+            )}
             {showFaq && <CourseFaqBlock data={data.faq} />}
           </div>
 

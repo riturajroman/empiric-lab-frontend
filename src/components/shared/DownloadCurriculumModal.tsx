@@ -63,6 +63,14 @@ export default function DownloadCurriculumModal({
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  function handleClose() {
+    setForm({ firstName: "", lastName: "", email: "", phone: "" });
+    setStatus("idle");
+    setErrorMessage("");
+    setSuccessMessage("");
+    onClose();
+  }
+
   useEffect(() => {
     if (!open) return;
 
@@ -82,13 +90,12 @@ export default function DownloadCurriculumModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  function handleClose() {
-    setForm({ firstName: "", lastName: "", email: "", phone: "" });
-    setStatus("idle");
-    setErrorMessage("");
-    setSuccessMessage("");
-    onClose();
-  }
+  useEffect(() => {
+    if (!open || status !== "success") return;
+    const t = window.setTimeout(() => handleClose(), 2500);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, status]);
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));

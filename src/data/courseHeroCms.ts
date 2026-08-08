@@ -173,7 +173,7 @@ export function defaultCourseHeroCms(
       { id: "learning", icon: "lucide:user", tone: "blue", label: "Learning", value: "Instructor-led" },
       { id: "credential", icon: "lucide:shield-check", tone: "teal", label: "Credential", value: credential },
     ],
-    primaryCta: { label: "View Upcoming Dates", href: "#upcoming-dates" },
+    primaryCta: { label: "View Upcoming Dates", href: "#batches" },
     secondaryCta: { label: "Download Course Brochure", href: "#brochure" },
     pricingCard: {
       image: "/images/course-detail/hero.jpg",
