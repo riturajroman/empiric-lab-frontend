@@ -33,7 +33,7 @@ function PartnerStrip({ strip }: { strip: CoursePartnerStrip }) {
                 width={1920}
                 height={1080}
                 priority
-                className="w-auto object-contain h-11 sm:h-12 lg:h-20"
+                className="w-auto object-contain h-11 sm:h-12 lg:h-16"
               />
             </div>
           ))}
