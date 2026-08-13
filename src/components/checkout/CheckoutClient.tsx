@@ -31,7 +31,7 @@ type CouponValidateResult = {
 export default function CheckoutClient() {
   const router = useRouter();
   const toast = useToast();
-  const { user, loading, setUser } = useSiteAuth();
+  const { user, loading, setUser, logout } = useSiteAuth();
   const [cart, setCart] = useState<CheckoutCartItem | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [couponInput, setCouponInput] = useState("");
@@ -44,7 +44,9 @@ export default function CheckoutClient() {
   const [guestStep, setGuestStep] = useState<"details" | "otp">("details");
   const [guestCode, setGuestCode] = useState("");
   const [guestBusy, setGuestBusy] = useState(false);
-  const [credentialsNotice, setCredentialsNotice] = useState(false);
+  const [guestCheckout, setGuestCheckout] = useState(false);
+  const [purchaseDone, setPurchaseDone] = useState(false);
+  const [loginIn, setLoginIn] = useState(5);
 
   useEffect(() => {
     const item = loadCheckoutCart();
@@ -53,6 +55,16 @@ export default function CheckoutClient() {
     if (claimed) setCouponInput(claimed);
   }, []);
 
+  useEffect(() => {
+    if (!purchaseDone) return;
+    if (loginIn <= 0) {
+      router.push("/user-dashboard/login?credentials=sent");
+      return;
+    }
+    const t = window.setTimeout(() => setLoginIn((n) => n - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [purchaseDone, loginIn, router]);
+
   const subtotal = useMemo(() => {
     if (!cart) return 0;
     return cart.unitPrice * cart.quantity;
@@ -60,7 +72,7 @@ export default function CheckoutClient() {
 
   const discount = couponResult?.valid ? couponResult.discountAmount : 0;
   const total = Math.max(0, subtotal - discount);
-  const busy = paying || redirecting;
+  const busy = paying || redirecting || purchaseDone;
 
   async function applyCoupon() {
     if (!cart || !couponInput.trim()) return;
@@ -141,7 +153,7 @@ export default function CheckoutClient() {
         guestCheckout: true,
       });
       if (data.user) setUser(data.user);
-      setCredentialsNotice(true);
+      setGuestCheckout(true);
       toast.success("Email verified. Complete payment below — login details are sent after purchase.");
     } catch (err) {
       const msg = err instanceof ApiRequestError ? err.message : "Invalid or expired code.";
@@ -178,6 +190,16 @@ export default function CheckoutClient() {
         },
       });
       clearCheckoutCart();
+      if (guestCheckout) {
+        setPurchaseDone(true);
+        setPaying(false);
+        try {
+          await logout();
+        } catch {
+          setUser(null);
+        }
+        return;
+      }
       setRedirecting(true);
       toast.success("Payment successful! Taking you to your order…");
       router.push(`/user-dashboard/orders/${order.id}`);
@@ -359,7 +381,7 @@ export default function CheckoutClient() {
                 </div>
               ) : null}
 
-              {credentialsNotice ? (
+              {guestCheckout ? (
                 <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                   Email verified. Complete payment below. We&apos;ll email your login ID, password, and course details after purchase.
                 </p>
@@ -415,6 +437,26 @@ export default function CheckoutClient() {
         )}
       </div>
 
+      {purchaseDone ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040B16]/45 backdrop-blur-[2px]">
+          <div className="mx-4 flex max-w-md flex-col items-center rounded-2xl bg-white px-8 py-7 text-center shadow-xl">
+            <p className="font-heading text-lg font-bold text-[#0B1B33]">Payment successful</p>
+            <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              We sent your <span className="font-semibold">login ID</span> and a{" "}
+              <span className="font-semibold">temporary password</span> to your email, along with your invoice and course
+              details. Check your inbox, then sign in.
+            </p>
+            <p className="mt-3 text-sm text-slate-500">Redirecting to login in {loginIn}s…</p>
+            <Link
+              href="/user-dashboard/login?credentials=sent"
+              className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary-700 text-sm font-bold text-white hover:brightness-105"
+            >
+              Go to login now
+            </Link>
+          </div>
+        </div>
+      ) : null}
+
       {redirecting ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040B16]/45 backdrop-blur-[2px]">
           <div className="mx-4 flex max-w-sm flex-col items-center rounded-2xl bg-white px-8 py-7 text-center shadow-xl">
@@ -429,9 +471,10 @@ export default function CheckoutClient() {
         open={authOpen}
         onClose={() => setAuthOpen(false)}
         intent="checkout"
-        onSuccess={(u) => {
+        onSuccess={(u, meta) => {
           setUser(u);
           setAuthOpen(false);
+          if (meta?.guestCheckout) setGuestCheckout(true);
         }}
       />
     </>

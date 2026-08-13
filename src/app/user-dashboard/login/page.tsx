@@ -27,6 +27,7 @@ function LoginForm() {
 
   const [step, setStep] = useState<Step>("login");
   const [inboxNotice, setInboxNotice] = useState(searchParams.get("credentials") === "sent");
+  const [loginIn, setLoginIn] = useState(5);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -42,6 +43,19 @@ function LoginForm() {
   useEffect(() => {
     if (searchParams.get("credentials") === "sent") setInboxNotice(true);
   }, [searchParams]);
+
+  useEffect(() => {
+    if (step !== "signup-done") return;
+    if (loginIn <= 0) {
+      setInboxNotice(true);
+      setStep("login");
+      setCode("");
+      setStatus("idle");
+      return;
+    }
+    const t = window.setTimeout(() => setLoginIn((n) => n - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [step, loginIn]);
 
   useEffect(() => {
     if (loading || step !== "login" || inboxNotice) return;
@@ -101,7 +115,8 @@ function LoginForm() {
     setStatus("submitting");
     setMessage("");
     try {
-      await verifySignup({ email: form.email, code, name: form.name, phone: form.phone, issueSession: true });
+      await verifySignup({ email: form.email, code, name: form.name, phone: form.phone, issueSession: false });
+      setLoginIn(5);
       setStep("signup-done");
       setStatus("idle");
     } catch (err) {
@@ -310,19 +325,12 @@ function LoginForm() {
             <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
               We sent your <span className="font-semibold">login ID</span> (this email) and a{" "}
               <span className="font-semibold">temporary password</span> to{" "}
-              <span className="font-semibold">{form.email}</span>. Check your inbox, then continue.
+              <span className="font-semibold">{form.email}</span>. Check your inbox, then sign in.
             </p>
+            <p className="mt-3 text-center text-sm text-slate-500">Redirecting to login in {loginIn}s…</p>
             <Button
               type="button"
               className="mt-4 w-full"
-              onClick={() => {
-                void afterLogin({ role: "USER" });
-              }}
-            >
-              Continue to dashboard
-            </Button>
-            <button
-              type="button"
               onClick={() => {
                 setInboxNotice(true);
                 setStep("login");
@@ -330,10 +338,9 @@ function LoginForm() {
                 setMessage("");
                 setStatus("idle");
               }}
-              className="mt-3 w-full cursor-pointer text-center text-xs font-semibold text-slate-500 hover:underline"
             >
-              Sign in with the emailed password
-            </button>
+              Go to login now
+            </Button>
           </div>
         ) : null}
 

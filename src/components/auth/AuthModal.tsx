@@ -23,7 +23,7 @@ import { ApiRequestError } from "@/lib/api";
 type AuthModalProps = {
   open: boolean;
   onClose: () => void;
-  onSuccess?: (user: AuthUser) => void;
+  onSuccess?: (user: AuthUser, meta?: { guestCheckout?: boolean }) => void;
   /**
    * checkout: after email OTP, create a session so the guest can pay.
    * Login details are emailed only after a successful purchase.
@@ -64,7 +64,7 @@ export default function AuthModal({ open, onClose, onSuccess, intent = "default"
   const [statusMessage, setStatusMessage] = useState("");
   const [resending, setResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
-  const [verifiedUser, setVerifiedUser] = useState<AuthUser | null>(null);
+  const [loginIn, setLoginIn] = useState(5);
 
   const handleClose = useCallback(() => {
     setStep("login");
@@ -74,7 +74,7 @@ export default function AuthModal({ open, onClose, onSuccess, intent = "default"
     setStatusMessage("");
     setResending(false);
     setResendCooldown(0);
-    setVerifiedUser(null);
+    setLoginIn(5);
     onClose();
   }, [onClose]);
 
@@ -99,6 +99,17 @@ export default function AuthModal({ open, onClose, onSuccess, intent = "default"
     return () => window.clearInterval(id);
   }, [resendCooldown]);
 
+  useEffect(() => {
+    if (!open || step !== "signup-done") return;
+    if (loginIn <= 0) {
+      handleClose();
+      router.push("/user-dashboard/login?credentials=sent");
+      return;
+    }
+    const t = window.setTimeout(() => setLoginIn((n) => n - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [open, step, loginIn, handleClose, router]);
+
   function startCooldown(seconds?: number) {
     setResendCooldown(seconds && seconds > 0 ? seconds : DEFAULT_RESEND_COOLDOWN);
   }
@@ -111,8 +122,8 @@ export default function AuthModal({ open, onClose, onSuccess, intent = "default"
 
   if (!open || !isClient) return null;
 
-  function goAfterAuth(user: AuthUser) {
-    onSuccess?.(user);
+  function goAfterAuth(user: AuthUser, meta?: { guestCheckout?: boolean }) {
+    onSuccess?.(user, meta);
     handleClose();
     if (!redirectToDashboard || intent === "checkout") return;
     if (user.role === "SUPER_ADMIN" || user.role === "VIEW_ADMIN") {
@@ -171,14 +182,14 @@ export default function AuthModal({ open, onClose, onSuccess, intent = "default"
         code,
         name: form.name,
         phone: form.phone,
-        issueSession: true,
+        issueSession: intent === "checkout",
         guestCheckout: intent === "checkout",
       });
       if (intent === "checkout" && data.user) {
-        goAfterAuth(data.user);
+        goAfterAuth(data.user, { guestCheckout: true });
         return;
       }
-      setVerifiedUser(data.user);
+      setLoginIn(5);
       setStep("signup-done");
       setStatus("idle");
     } catch (err) {
@@ -539,36 +550,19 @@ export default function AuthModal({ open, onClose, onSuccess, intent = "default"
                   <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
                     We sent your <span className="font-semibold">login ID</span> (this email) and a{" "}
                     <span className="font-semibold">temporary password</span> to{" "}
-                    <span className="font-semibold">{form.email}</span>. Check your inbox — you&apos;ll need that password next time you sign in.
+                    <span className="font-semibold">{form.email}</span>. Check your inbox, then sign in.
                   </p>
+                  <p className="mt-3 text-center text-sm text-slate-500">Redirecting to login in {loginIn}s…</p>
                   <button
                     type="button"
                     onClick={() => {
-                      const user = verifiedUser;
-                      if (user) onSuccess?.(user);
                       handleClose();
-                      if (redirectToDashboard) {
-                        if (user?.role === "SUPER_ADMIN" || user?.role === "VIEW_ADMIN") {
-                          router.push("/admin/dashboard");
-                        } else {
-                          router.push("/user-dashboard");
-                        }
-                      }
+                      router.push("/user-dashboard/login?credentials=sent");
                     }}
                     className="brand-gradient mt-5 inline-flex h-12.5 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_12px_32px_rgba(253,51,31,0.35)]"
                   >
-                    {redirectToDashboard ? "Continue to dashboard" : "Continue"}
+                    Go to login now
                   </button>
-                  <Link
-                    href="/user-dashboard/login?credentials=sent"
-                    onClick={() => {
-                      if (verifiedUser) onSuccess?.(verifiedUser);
-                      handleClose();
-                    }}
-                    className="mt-3 block text-center text-xs font-semibold text-slate-500 hover:underline"
-                  >
-                    Or sign in with the emailed password
-                  </Link>
                 </div>
               ) : null}
 
