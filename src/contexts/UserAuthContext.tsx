@@ -52,14 +52,17 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
     async function hydrate() {
       try {
         const existing = getAccessToken();
-        const data = existing ? null : await refreshSession().catch(() => null);
-        if (cancelled) return;
-        if (data) {
-          setUser(data.user);
-        } else if (existing) {
-          const refreshed = await refreshSession().catch(() => null);
-          if (!cancelled && refreshed) setUser(refreshed.user);
+        if (existing) {
+          try {
+            const me = await getMe(existing);
+            if (!cancelled) setUser(me);
+            return;
+          } catch {
+            /* fall through to refresh cookie */
+          }
         }
+        const refreshed = await refreshSession().catch(() => null);
+        if (!cancelled && refreshed) setUser(refreshed.user);
       } finally {
         if (!cancelled) setLoading(false);
       }

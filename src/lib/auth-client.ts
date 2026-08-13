@@ -1,4 +1,4 @@
-import { apiPost, apiGet, apiPatch, apiDelete } from "@/lib/api";
+import { apiPost, apiGet, apiPatch, apiDelete, ApiRequestError } from "@/lib/api";
 import {
   clearAccessToken,
   getAccessToken,
@@ -38,6 +38,12 @@ export type SignupVerifyResult = {
 };
 
 export { clearAccessToken, getAccessToken, setAccessToken, refreshSessionOnce };
+
+export const EXISTING_ACCOUNT_LOGIN_MESSAGE = "An account already exists for this email. Please log in.";
+
+export function isExistingAccountError(err: unknown): err is ApiRequestError {
+  return err instanceof ApiRequestError && err.code === "CONFLICT";
+}
 
 export async function loginWithPassword(input: { email: string; password: string }) {
   const data = await apiPost<{ accessToken: string; user: AuthUser }>("/auth/login", input);

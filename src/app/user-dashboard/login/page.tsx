@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Lock } from "lucide-react";
 import { useUserAuth } from "@/contexts/UserAuthContext";
 import { ApiRequestError } from "@/lib/api";
 import { Button, Field, Input } from "@/components/admin/ui";
+import { EXISTING_ACCOUNT_LOGIN_MESSAGE, isExistingAccountError } from "@/lib/auth-client";
 
 export default function UserDashboardLoginPage() {
   return (
@@ -21,9 +22,11 @@ type Step = "login" | "signup" | "signup-otp" | "signup-done" | "forgot" | "forg
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { login, requestSignupOtp, verifySignup, requestPasswordReset, resetPassword, logout } = useUserAuth();
+  const { user, loading, isUser, login, requestSignupOtp, verifySignup, requestPasswordReset, resetPassword, logout } =
+    useUserAuth();
 
   const [step, setStep] = useState<Step>("login");
+  const [inboxNotice, setInboxNotice] = useState(searchParams.get("credentials") === "sent");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -35,6 +38,17 @@ function LoginForm() {
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (searchParams.get("credentials") === "sent") setInboxNotice(true);
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (loading || step !== "login" || inboxNotice) return;
+    if (user && isUser) {
+      router.replace(searchParams.get("next") || "/user-dashboard");
+    }
+  }, [loading, user, isUser, step, inboxNotice, router, searchParams]);
 
   function fail(err: unknown, fallback: string) {
     setStatus("error");
@@ -72,6 +86,12 @@ function LoginForm() {
       setStep("signup-otp");
       setStatus("idle");
     } catch (err) {
+      if (isExistingAccountError(err)) {
+        setStep("login");
+        setStatus("error");
+        setMessage(err.message || EXISTING_ACCOUNT_LOGIN_MESSAGE);
+        return;
+      }
       fail(err, "Could not send the verification code.");
     }
   }
@@ -81,14 +101,16 @@ function LoginForm() {
     setStatus("submitting");
     setMessage("");
     try {
-      const data = await verifySignup({ email: form.email, code, name: form.name, phone: form.phone, issueSession: true });
-      if (data.user) {
-        await afterLogin(data.user);
-        return;
-      }
+      await verifySignup({ email: form.email, code, name: form.name, phone: form.phone, issueSession: true });
       setStep("signup-done");
       setStatus("idle");
     } catch (err) {
+      if (isExistingAccountError(err)) {
+        setStep("login");
+        setStatus("error");
+        setMessage(err.message || EXISTING_ACCOUNT_LOGIN_MESSAGE);
+        return;
+      }
       fail(err, "Invalid or expired code.");
     }
   }
@@ -150,6 +172,19 @@ function LoginForm() {
 
         {step === "login" ? (
           <form className="mt-6 flex flex-col gap-4" onSubmit={handleLogin}>
+            {inboxNotice ? (
+              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                We emailed your <span className="font-semibold">login ID</span> and a{" "}
+                <span className="font-semibold">temporary password</span>
+                {form.email ? (
+                  <>
+                    {" "}
+                    to <span className="font-semibold">{form.email}</span>
+                  </>
+                ) : null}
+                . Check your inbox, then sign in here.
+              </p>
+            ) : null}
             <Field label="Email" required>
               <Input
                 type="email"
@@ -273,20 +308,32 @@ function LoginForm() {
         {step === "signup-done" ? (
           <div className="mt-6">
             <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-              Check <span className="font-semibold">{form.email}</span> for your login email and temporary password, then sign in below.
+              We sent your <span className="font-semibold">login ID</span> (this email) and a{" "}
+              <span className="font-semibold">temporary password</span> to{" "}
+              <span className="font-semibold">{form.email}</span>. Check your inbox, then continue.
             </p>
             <Button
               type="button"
               className="mt-4 w-full"
               onClick={() => {
+                void afterLogin({ role: "USER" });
+              }}
+            >
+              Continue to dashboard
+            </Button>
+            <button
+              type="button"
+              onClick={() => {
+                setInboxNotice(true);
                 setStep("login");
                 setCode("");
                 setMessage("");
                 setStatus("idle");
               }}
+              className="mt-3 w-full cursor-pointer text-center text-xs font-semibold text-slate-500 hover:underline"
             >
-              Go to login
-            </Button>
+              Sign in with the emailed password
+            </button>
           </div>
         ) : null}
 
@@ -305,6 +352,17 @@ function LoginForm() {
               Send verification code
             </Button>
             {status === "error" ? <p className="text-xs text-red-600">{message}</p> : null}
+            <button
+              type="button"
+              onClick={() => {
+                setStep("signup");
+                setStatus("idle");
+                setMessage("");
+              }}
+              className="cursor-pointer text-center text-xs font-semibold text-primary-700 hover:underline"
+            >
+              No account yet? Sign up
+            </button>
             <button
               type="button"
               onClick={() => {

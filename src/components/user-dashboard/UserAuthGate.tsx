@@ -20,9 +20,6 @@ export function UserAuthGate({ children }: { children: React.ReactNode }) {
     if (!isPublicPath && (!user || !isUser)) {
       router.replace(`/user-dashboard/login?next=${encodeURIComponent(pathname ?? "/user-dashboard")}`);
     }
-    if (isPublicPath && user && isUser) {
-      router.replace("/user-dashboard");
-    }
   }, [loading, user, isUser, isPublicPath, pathname, router]);
 
   if (isPublicPath) return <>{children}</>;
