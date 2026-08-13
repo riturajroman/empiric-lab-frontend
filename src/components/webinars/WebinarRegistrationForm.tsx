@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Check, Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { registerForWebinar, submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
@@ -33,7 +32,6 @@ export default function WebinarRegistrationForm({
     loading,
     dialCode,
   } = useCountryDialCodes();
-  const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -48,9 +46,8 @@ export default function WebinarRegistrationForm({
     setStatusMessage("");
     const phone = form.phone ? `${dialCode}${form.phone}` : undefined;
     try {
-      const turnstileToken = await turnstile.execute();
       if (webinarId) {
-        await registerForWebinar(webinarId, { name: form.fullName, email: form.email, phone, turnstileToken });
+        await registerForWebinar(webinarId, { name: form.fullName, email: form.email, phone });
       } else {
         await submitLead({
           source: "WEBINAR_REGISTRATION",
@@ -59,7 +56,6 @@ export default function WebinarRegistrationForm({
           phone,
           message: form.message || undefined,
           payload: { company: form.company, jobTitle: form.jobTitle, webinarTitle },
-          turnstileToken,
         });
       }
       setStatus("success");
@@ -71,8 +67,6 @@ export default function WebinarRegistrationForm({
       const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
       setStatusMessage(msg);
       toast.error(msg);
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -158,7 +152,6 @@ export default function WebinarRegistrationForm({
               {statusMessage}
             </p>
           ) : null}
-          {turnstile.node}
 
           <p className="flex items-start gap-2 text-[11px] leading-relaxed text-[#64748B]">
             <Check

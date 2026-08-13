@@ -49,6 +49,7 @@ const HIDDEN_PAYLOAD_KEYS = new Set([
   "countryCode",
   "phoneNational",
   "downloadUrl",
+  "pdfs",
   "pdfCount",
   "courseId",
   "blogSlug",

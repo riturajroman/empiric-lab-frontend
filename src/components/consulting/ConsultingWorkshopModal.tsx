@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
@@ -112,7 +111,6 @@ function ConsultingWorkshopModalContent({
   const closeRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const toast = useToast();
-  const turnstile = useTurnstile();
   const {
     countries,
     selectedCountry,
@@ -178,10 +176,6 @@ function ConsultingWorkshopModalContent({
     setStatus("submitting");
     setStatusMessage("");
     try {
-      const turnstileToken = await turnstile.execute();
-      if (!turnstileToken && turnstile.enabled) {
-        throw new Error("Please complete the security check, then submit again.");
-      }
       const interestMeta = INTERESTS.find((i) => i.value === form.interest);
       const timelineLabel = TIMELINES.find((t) => t.value === form.timeline)?.label ?? form.timeline;
       const phoneNational = form.phone.trim().replace(/^\+/, "");
@@ -204,7 +198,6 @@ function ConsultingWorkshopModalContent({
           phoneNational,
           page: pathname,
         },
-        turnstileToken,
       });
       setStatus("success");
       setStatusMessage("Thanks! Confirmation emailed — our consulting team will follow up soon.");
@@ -221,8 +214,6 @@ function ConsultingWorkshopModalContent({
             : "Something went wrong. Please try again.";
       setStatusMessage(msg);
       toast.error(msg);
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -359,7 +350,6 @@ function ConsultingWorkshopModalContent({
                 </Field>
               </div>
             </div>
-            <div className="mt-4">{turnstile.node}</div>
           </div>
 
           <div className="border-t border-slate-200 bg-slate-50 px-5 py-4 sm:px-6">

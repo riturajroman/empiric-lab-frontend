@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import type { CountryDialCode } from "@/lib/countryDialCodes";
 import { registerForMeetup } from "@/lib/leads";
@@ -71,7 +70,6 @@ export default function MeetupModal({
   const [submitted, setSubmitted] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [submitError, setSubmitError] = useState("");
-  const turnstile = useTurnstile();
   const {
     countries,
     selectedCountry,
@@ -131,14 +129,12 @@ export default function MeetupModal({
     setSubmitStatus("submitting");
     setSubmitError("");
     try {
-      const turnstileToken = await turnstile.execute();
       await registerForMeetup(meetup.id, {
         name: form.fullName,
         email: form.email,
         phone: form.phone ? `${dialCode}${form.phone}` : undefined,
         company: form.company || undefined,
         jobTitle: form.jobTitle || undefined,
-        turnstileToken,
       });
       setSubmitStatus("idle");
       setSubmitted(true);
@@ -152,8 +148,6 @@ export default function MeetupModal({
       const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
       setSubmitError(msg);
       toast.error(msg);
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -252,7 +246,6 @@ export default function MeetupModal({
                 onSubmit={handleRegister}
                 submitting={submitStatus === "submitting"}
                 errorMessage={submitStatus === "error" ? submitError : undefined}
-                turnstileNode={turnstile.node}
               />
             )}
           </div>
@@ -398,7 +391,6 @@ function RegisterView({
   onSubmit,
   submitting,
   errorMessage,
-  turnstileNode,
 }: {
   form: {
     fullName: string;
@@ -419,7 +411,6 @@ function RegisterView({
   onSubmit: () => void;
   submitting?: boolean;
   errorMessage?: string;
-  turnstileNode?: React.ReactNode;
 }) {
   return (
     <form
@@ -504,7 +495,6 @@ function RegisterView({
           </Link>
           .
         </p>
-        {turnstileNode ? <div className="mt-3">{turnstileNode}</div> : null}
         <button
           type="submit"
           disabled={submitting}

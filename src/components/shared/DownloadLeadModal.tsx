@@ -7,7 +7,6 @@ import { createPortal } from "react-dom";
 import { CloudDownload, Phone, X } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
@@ -90,7 +89,6 @@ export default function DownloadLeadModal({
   } = useCountryDialCodes();
   const pathname = usePathname();
   const toast = useToast();
-  const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -143,7 +141,6 @@ export default function DownloadLeadModal({
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const turnstileToken = await turnstile.execute();
       const primaryUrl = downloadUrl || pdfs[0]?.url || undefined;
       const isEbook = variant === "ebook";
       await submitLead({
@@ -162,10 +159,10 @@ export default function DownloadLeadModal({
           ebookTitle: isEbook ? resourceTitle : undefined,
           page: pathname,
           downloadUrl: primaryUrl,
+          pdfs: pdfs.map((p) => ({ url: p.url, label: p.label })),
           pdfCount: pdfs.length,
           countryCode: dialCode,
         },
-        turnstileToken,
       });
       if (isEbook) {
         const msg =
@@ -196,8 +193,6 @@ export default function DownloadLeadModal({
       const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
       setErrorMessage(msg);
       toast.error(msg);
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -369,7 +364,6 @@ export default function DownloadLeadModal({
                 {status === "success" && successMessage ? (
                   <p className="mt-2 text-xs text-green-700">{successMessage}</p>
                 ) : null}
-                {turnstile.node}
               </div>
             </form>
           </div>

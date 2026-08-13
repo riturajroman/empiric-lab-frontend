@@ -7,7 +7,6 @@ import { createPortal } from "react-dom";
 import { Phone, X } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
@@ -53,7 +52,6 @@ export default function PracticeTestLeadModal({
   } = useCountryDialCodes();
   const pathname = usePathname();
   const toast = useToast();
-  const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -107,7 +105,6 @@ export default function PracticeTestLeadModal({
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const turnstileToken = await turnstile.execute();
       await submitLead({
         source: "INTERVIEW_ADVISOR",
         name: form.name || undefined,
@@ -125,7 +122,6 @@ export default function PracticeTestLeadModal({
           page: pathname,
           countryCode: dialCode,
         },
-        turnstileToken,
       });
       const msg = `Thank you for mock test enrollment for ${courseLabel}. Our team will contact you shortly.`;
       setStatus("success");
@@ -137,8 +133,6 @@ export default function PracticeTestLeadModal({
       const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
       setErrorMessage(msg);
       toast.error(msg);
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -269,7 +263,6 @@ export default function PracticeTestLeadModal({
             {status === "success" && successMessage ? (
               <p className="text-xs text-green-700">{successMessage}</p>
             ) : null}
-            {turnstile.node}
           </form>
         </div>
       </div>

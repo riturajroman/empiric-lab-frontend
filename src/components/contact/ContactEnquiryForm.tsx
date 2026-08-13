@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
@@ -45,7 +44,6 @@ export default function ContactEnquiryForm({
     dialCode,
   } = useCountryDialCodes("IN");
   const pathname = usePathname();
-  const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -80,10 +78,6 @@ export default function ContactEnquiryForm({
     setStatus("submitting");
     setStatusMessage("");
     try {
-      const turnstileToken = await turnstile.execute();
-      if (!turnstileToken && turnstile.enabled) {
-        throw new Error("Please complete the security check above, then submit again.");
-      }
       const reasonMeta = REASONS.find((r) => r.value === form.reason);
       const phoneNational = form.phone.trim().replace(/^\+/, "");
       await submitLead({
@@ -101,7 +95,6 @@ export default function ContactEnquiryForm({
           phoneNational,
           page: pathname,
         },
-        turnstileToken,
       });
       setStatus("success");
       setStatusMessage("Thanks for reaching out! We've emailed you a confirmation and will reply soon.");
@@ -118,8 +111,6 @@ export default function ContactEnquiryForm({
             : "Something went wrong. Please try again.";
       setStatusMessage(msg);
       toast.error(msg);
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -211,7 +202,6 @@ export default function ContactEnquiryForm({
       </Field>
 
       <div>
-        {turnstile.node}
         <button
           type="submit"
           disabled={status === "submitting"}
@@ -224,7 +214,7 @@ export default function ContactEnquiryForm({
             {statusMessage}
           </p>
         ) : null}
-        <p className="mt-3 max-w-md text-xs leading-5 text-[#94A3B8]">{data.disclaimer}</p>
+        <p className="mt-3 text-xs leading-5 text-[#94A3B8]">{data.disclaimer}</p>
       </div>
     </form>
   );

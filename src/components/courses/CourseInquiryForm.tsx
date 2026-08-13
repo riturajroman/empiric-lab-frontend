@@ -6,7 +6,6 @@ import { Mail, Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { useLeadPrefill } from "@/hooks/useLeadPrefill";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
@@ -53,7 +52,6 @@ export default function CourseInquiryForm({
   } = useCountryDialCodes("IN");
   const pathname = usePathname();
   const toast = useToast();
-  const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -83,7 +81,6 @@ export default function CourseInquiryForm({
     setStatus("submitting");
     setStatusMessage("");
     try {
-      const turnstileToken = await turnstile.execute();
       const phoneNational = form.phone.trim().replace(/^\+/, "");
       const originLabel = context.origin === "course" ? "Course page" : "Blog post";
       const displaySource =
@@ -124,7 +121,6 @@ export default function CourseInquiryForm({
           blogSlug: context.blogSlug,
           page: pathname,
         },
-        turnstileToken,
       });
       setStatus("success");
       setStatusMessage("Thanks! Confirmation emailed — our team will reach out shortly.");
@@ -134,8 +130,6 @@ export default function CourseInquiryForm({
       setStatus("error");
       setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
       toast.error(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -228,7 +222,6 @@ export default function CourseInquiryForm({
               {statusMessage}
             </p>
           ) : null}
-          {turnstile.node}
         </form>
       </div>
     </aside>

@@ -6,7 +6,6 @@ import { Mail, Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { useLeadPrefill } from "@/hooks/useLeadPrefill";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
@@ -35,7 +34,6 @@ export default function BlogQueryForm({
     dialCode,
   } = useCountryDialCodes("IN");
   const pathname = usePathname();
-  const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -63,7 +61,6 @@ export default function BlogQueryForm({
     setStatus("submitting");
     setStatusMessage("");
     try {
-      const turnstileToken = await turnstile.execute();
       const phoneNational = form.phone.trim().replace(/^\+/, "");
       const originLabel = context.origin === "blog" ? "Blog" : "Course category";
       const displaySource =
@@ -89,7 +86,6 @@ export default function BlogQueryForm({
           categorySlug: context.categorySlug || undefined,
           page: pathname,
         },
-        turnstileToken,
       });
       setStatus("success");
       setStatusMessage("Thanks! Confirmation emailed — we'll be in touch shortly.");
@@ -99,8 +95,6 @@ export default function BlogQueryForm({
       setStatus("error");
       setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
       toast.error(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -196,7 +190,6 @@ export default function BlogQueryForm({
             {statusMessage}
           </p>
         ) : null}
-        {turnstile.node}
       </form>
     </div>
   );

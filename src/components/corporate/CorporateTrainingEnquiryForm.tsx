@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
@@ -78,7 +77,6 @@ const EMPTY: FormState = {
 export default function CorporateTrainingEnquiryForm() {
   const toast = useToast();
   const pathname = usePathname();
-  const turnstile = useTurnstile();
   const {
     countries,
     selectedCountry,
@@ -122,10 +120,6 @@ export default function CorporateTrainingEnquiryForm() {
     setStatus("submitting");
     setStatusMessage("");
     try {
-      const turnstileToken = await turnstile.execute();
-      if (!turnstileToken && turnstile.enabled) {
-        throw new Error("Please complete the security check, then submit again.");
-      }
       const modeLabel = TRAINING_MODES.find((m) => m.value === form.trainingMode)?.label ?? form.trainingMode;
       const timelineLabel = TIMELINES.find((t) => t.value === form.timeline)?.label ?? form.timeline;
       const hearLabel = HEAR_ABOUT.find((h) => h.value === form.hearAbout)?.label ?? form.hearAbout;
@@ -152,7 +146,6 @@ export default function CorporateTrainingEnquiryForm() {
           phoneNational,
           page: pathname,
         },
-        turnstileToken,
       });
       setStatus("success");
       setStatusMessage("Thanks! We've emailed you a confirmation and our team will follow up shortly.");
@@ -169,8 +162,6 @@ export default function CorporateTrainingEnquiryForm() {
             : "Something went wrong. Please try again.";
       setStatusMessage(msg);
       toast.error(msg);
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -327,7 +318,6 @@ export default function CorporateTrainingEnquiryForm() {
 
       <div className="mt-7 flex flex-col gap-4 rounded-2xl border border-[#D7E4F4] bg-white/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="min-w-0 space-y-2">
-          {turnstile.node}
           {statusMessage ? (
             <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>{statusMessage}</p>
           ) : (

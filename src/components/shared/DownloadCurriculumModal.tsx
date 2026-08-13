@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
@@ -58,7 +57,6 @@ export default function DownloadCurriculumModal({
     dialCode,
   } = useCountryDialCodes("IN");
   const toast = useToast();
-  const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -108,8 +106,8 @@ export default function DownloadCurriculumModal({
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const turnstileToken = await turnstile.execute();
       const name = [form.firstName, form.lastName].map((s) => s.trim()).filter(Boolean).join(" ");
+      const primaryUrl = pdfs[0]?.url || undefined;
       await submitLead({
         source: "BROCHURE_DOWNLOAD",
         name: name || undefined,
@@ -125,9 +123,10 @@ export default function DownloadCurriculumModal({
           firstName: form.firstName,
           lastName: form.lastName,
           countryCode: dialCode,
+          downloadUrl: primaryUrl,
+          pdfs: pdfs.map((p) => ({ url: p.url, label: p.label })),
           pdfCount: pdfs.length,
         },
-        turnstileToken,
       });
       setStatus("success");
       setSuccessMessage(
@@ -146,8 +145,6 @@ export default function DownloadCurriculumModal({
       const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
       setErrorMessage(msg);
       toast.error(msg);
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -286,7 +283,6 @@ export default function DownloadCurriculumModal({
           {status === "success" && successMessage ? (
             <p className="mt-2 text-xs text-green-700">{successMessage}</p>
           ) : null}
-          {turnstile.node}
         </form>
       </div>
     </div>,

@@ -7,7 +7,6 @@ import { createPortal } from "react-dom";
 import { Phone, Tag, X } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { saveClaimedCouponCode } from "@/lib/checkout-cart";
 import { submitLead } from "@/lib/leads";
@@ -46,7 +45,6 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
   } = useCountryDialCodes();
   const pathname = usePathname();
   const toast = useToast();
-  const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -98,7 +96,6 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
     setErrorMessage("");
     setSuccessMessage("");
     try {
-      const turnstileToken = await turnstile.execute();
       await submitLead({
         source: "BROCHURE_DOWNLOAD",
         name: form.name || undefined,
@@ -113,7 +110,6 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
           page: pathname,
           countryCode: dialCode,
         },
-        turnstileToken,
       });
       saveClaimedCouponCode(coupon.code);
       const msg = "Thanks! We’ve emailed your coupon code to your inbox.";
@@ -126,8 +122,6 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
       const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
       setErrorMessage(msg);
       toast.error(msg);
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -267,7 +261,6 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
                 {status === "success" && successMessage ? (
                   <p className="mt-2 text-xs text-green-700">{successMessage}</p>
                 ) : null}
-                {turnstile.node}
               </div>
             </form>
           </div>

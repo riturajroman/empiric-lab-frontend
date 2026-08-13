@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { useTurnstile } from "@/hooks/useTurnstile";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
@@ -32,7 +31,6 @@ export default function InterviewAdvisorSidebar({
     loading,
     dialCode,
   } = useCountryDialCodes("IN");
-  const turnstile = useTurnstile();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -46,7 +44,6 @@ export default function InterviewAdvisorSidebar({
     setStatus("submitting");
     setStatusMessage("");
     try {
-      const turnstileToken = await turnstile.execute();
       await submitLead({
         source: "INTERVIEW_ADVISOR",
         name: form.fullName || undefined,
@@ -60,7 +57,6 @@ export default function InterviewAdvisorSidebar({
           resourceId: context?.resourceId,
           page: pathname,
         },
-        turnstileToken,
       });
       setStatus("success");
       setStatusMessage("Thanks! Our advisor will reach out shortly.");
@@ -71,8 +67,6 @@ export default function InterviewAdvisorSidebar({
       const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
       setStatusMessage(msg);
       toast.error(msg);
-    } finally {
-      turnstile.reset();
     }
   }
 
@@ -140,8 +134,6 @@ export default function InterviewAdvisorSidebar({
             </Link>
             .
           </p>
-
-          {turnstile.node}
 
           <button
             type="submit"
