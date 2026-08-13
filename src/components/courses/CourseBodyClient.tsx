@@ -36,6 +36,7 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
   const showFaq = !hidden("faq");
 
   const [isSticky, setIsSticky] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
   const [exitOffset, setExitOffset] = useState(0);
   const [formBlockHeight, setFormBlockHeight] = useState(0);
   const [batchHeight, setBatchHeight] = useState(0);
@@ -59,7 +60,9 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
     }
 
     function update() {
-      if (!mq.matches) {
+      const desktop = mq.matches;
+      setIsDesktop(desktop);
+      if (!desktop) {
         setIsSticky(false);
         setExitOffset(0);
         return;
@@ -98,22 +101,22 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
       }
 
       /*
-        Prefer handing off when #batches leaves the sticky zone so the form
-        exits after the schedule section, then the sidebar batch card settles.
+        While #batches is still on the left, clip the sidebar to the form only.
+        After the schedule has left the sticky zone, slide the upcoming-batch
+        card in over the next form-height of scroll (same motion as before).
         Fall back to mid-column progress when #batches is missing.
       */
       const batchesEl = document.getElementById("batches");
       if (batchesEl) {
         const batchesBottom = batchesEl.getBoundingClientRect().bottom;
-        const handoffStart = stickyTop + formH * 0.35;
-        const handoffEnd = stickyTop + formH;
-        if (batchesBottom >= handoffEnd) {
+        const handoffStart = stickyTop;
+        const handoffEnd = stickyTop - formH;
+        if (batchesBottom > handoffStart) {
           setExitOffset(0);
-        } else if (batchesBottom <= handoffStart) {
+        } else if (batchesBottom <= handoffEnd) {
           setExitOffset(formH);
         } else {
-          const handoff =
-            (handoffEnd - batchesBottom) / Math.max(1, handoffEnd - handoffStart);
+          const handoff = (handoffStart - batchesBottom) / Math.max(1, formH);
           setExitOffset(formH * Math.min(1, Math.max(0, handoff)));
         }
         return;
@@ -156,9 +159,11 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
     };
   }, [stickyTop, formBlockHeight, batchHeight]);
 
-  const stackHeight = formBlockHeight + batchHeight;
-  const visibleHeight =
-    isSticky && stackHeight > 0 ? Math.max(batchHeight, stackHeight - exitOffset) : undefined;
+  const handoffT = formBlockHeight > 0 ? Math.min(1, Math.max(0, exitOffset / formBlockHeight)) : 0;
+  const clippedHeight =
+    isDesktop && formBlockHeight > 0
+      ? formBlockHeight * (1 - handoffT) + batchHeight * handoffT
+      : undefined;
 
   return (
     <section className="relative bg-gray-100">
@@ -204,28 +209,28 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
           </div>
 
           {/*
-            Form sticks for the first ~50% of left-column scroll, then hands
-            off to the batch summary for the remaining ~50%.
+            Desktop: form only while the left batch schedule is in view.
+            After that section scrolls out, the upcoming-batch card slides up.
           */}
           <aside className="relative min-w-0 lg:h-full">
             <div
               className={
                 isSticky
-                  ? `lg:sticky lg:z-30 ${exitOffset > 0 ? "lg:overflow-hidden" : "lg:overflow-visible"}`
-                  : ""
+                  ? "lg:sticky lg:z-30 lg:overflow-hidden"
+                  : "lg:overflow-hidden"
               }
               style={
-                isSticky
+                isDesktop
                   ? {
-                      top: stickyTop,
-                      height: visibleHeight,
+                      ...(isSticky ? { top: stickyTop } : {}),
+                      height: clippedHeight,
                     }
                   : undefined
               }
             >
               <div
                 style={
-                  isSticky
+                  isDesktop
                     ? {
                         transform: `translateY(-${exitOffset}px)`,
                         willChange: "transform",

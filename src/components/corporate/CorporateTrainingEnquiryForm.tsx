@@ -181,7 +181,7 @@ export default function CorporateTrainingEnquiryForm() {
         </div>
         <div className="hidden shrink-0 rounded-xl border border-[#D7E4F4] bg-white px-3.5 py-2.5 text-right lg:block">
           <p className="text-[11px] font-semibold tracking-wide text-[#64748B] uppercase">Response time</p>
-          <p className="mt-0.5 font-heading text-sm font-bold text-[#0B1B33]">Within 1 business day</p>
+          <p className="mt-0.5 font-heading text-sm font-bold text-[#0B1B33]">Within 1 hour</p>
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { ChevronDown, Download, Trash2 } from "lucide-react";
+import { ChevronDown, Download, RotateCcw, Trash2 } from "lucide-react";
 import { adminOrders, type AdminOrder } from "@/lib/admin-api";
 import { getAccessToken } from "@/lib/auth-client";
 import {
@@ -142,6 +142,8 @@ export default function AdminOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState("");
   const [datePreset, setDatePreset] = useState<DatePreset>("all");
+  const [showTrash, setShowTrash] = useState(false);
+  const [confirmKind, setConfirmKind] = useState<"trash" | "permanent">("trash");
   const [actingId, setActingId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -153,8 +155,9 @@ export default function AdminOrdersPage() {
     () => ({
       status: status || undefined,
       createdAfter,
+      includeDeleted: showTrash || undefined,
     }),
-    [status, createdAfter],
+    [status, createdAfter, showTrash],
   );
 
   useEffect(() => {
@@ -265,10 +268,13 @@ export default function AdminOrdersPage() {
   }
 
   function confirmDelete(order: AdminOrder) {
+    const permanent = Boolean(order.deletedAt) || showTrash;
+    setConfirmKind(permanent ? "permanent" : "trash");
     confirmDialog.ask(async () => {
       setActingId(order.id);
       try {
-        await adminOrders.remove(order.id);
+        if (permanent) await adminOrders.permanentDelete(order.id);
+        else await adminOrders.remove(order.id);
         setItems((prev) => prev.filter((o) => o.id !== order.id));
         setTotal((t) => Math.max(0, t - 1));
         setSelectedIds((prev) => {
@@ -277,32 +283,75 @@ export default function AdminOrdersPage() {
           return next;
         });
         if (expandedId === order.id) setExpandedId(null);
-        toast.success("Order deleted.");
+        toast.success(permanent ? "Order permanently deleted." : "Moved to trash.");
       } catch (err) {
-        toast.error(errorMessage(err, "Could not delete order."));
+        toast.error(errorMessage(err, permanent ? "Could not permanently delete order." : "Could not move order to trash."));
       } finally {
         setActingId(null);
       }
     });
   }
 
+  async function restoreOrder(order: AdminOrder) {
+    setActingId(order.id);
+    try {
+      await adminOrders.restore(order.id);
+      setItems((prev) => prev.filter((o) => o.id !== order.id));
+      setTotal((t) => Math.max(0, t - 1));
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(order.id);
+        return next;
+      });
+      if (expandedId === order.id) setExpandedId(null);
+      toast.success("Order restored.");
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not restore order."));
+    } finally {
+      setActingId(null);
+    }
+  }
+
   async function bulkDelete() {
     const ids = [...selectedIds];
     if (ids.length === 0) return;
+    const permanent = showTrash;
+    setConfirmKind(permanent ? "permanent" : "trash");
     confirmDialog.ask(async () => {
       setActingId("bulk");
       try {
-        await Promise.all(ids.map((id) => adminOrders.remove(id)));
+        await Promise.all(ids.map((id) => (permanent ? adminOrders.permanentDelete(id) : adminOrders.remove(id))));
         setItems((prev) => prev.filter((o) => !selectedIds.has(o.id)));
         setTotal((t) => Math.max(0, t - ids.length));
         setSelectedIds(new Set());
-        toast.success(`Deleted ${ids.length} order${ids.length === 1 ? "" : "s"}.`);
+        toast.success(
+          permanent
+            ? `Permanently deleted ${ids.length} order${ids.length === 1 ? "" : "s"}.`
+            : `Moved ${ids.length} order${ids.length === 1 ? "" : "s"} to trash.`,
+        );
       } catch (err) {
-        toast.error(errorMessage(err, "Bulk delete failed."));
+        toast.error(errorMessage(err, permanent ? "Bulk permanent delete failed." : "Bulk delete failed."));
       } finally {
         setActingId(null);
       }
     });
+  }
+
+  async function bulkRestore() {
+    const ids = [...selectedIds];
+    if (ids.length === 0) return;
+    setActingId("bulk");
+    try {
+      await Promise.all(ids.map((id) => adminOrders.restore(id)));
+      setItems((prev) => prev.filter((o) => !selectedIds.has(o.id)));
+      setTotal((t) => Math.max(0, t - ids.length));
+      setSelectedIds(new Set());
+      toast.success(`Restored ${ids.length} order${ids.length === 1 ? "" : "s"}.`);
+    } catch (err) {
+      toast.error(errorMessage(err, "Bulk restore failed."));
+    } finally {
+      setActingId(null);
+    }
   }
 
   return (
@@ -317,13 +366,14 @@ export default function AdminOrdersPage() {
         }
       />
 
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Select
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);
             setPage(1);
           }}
+          className="w-full sm:min-w-48 sm:flex-1"
         >
           {STATUS_OPTIONS.map((o) => (
             <option key={o.value || "all"} value={o.value}>
@@ -337,6 +387,7 @@ export default function AdminOrdersPage() {
             setDatePreset(e.target.value as DatePreset);
             setPage(1);
           }}
+          className="w-full sm:min-w-48 sm:flex-1"
         >
           {DATE_PRESETS.map((p) => (
             <option key={p.value} value={p.value}>
@@ -344,6 +395,18 @@ export default function AdminOrdersPage() {
             </option>
           ))}
         </Select>
+        <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-slate-600">
+          <input
+            type="checkbox"
+            checked={showTrash}
+            onChange={(e) => {
+              setShowTrash(e.target.checked);
+              setPage(1);
+            }}
+            className="size-4 cursor-pointer rounded border-slate-300 text-primary-700"
+          />
+          Show trash
+        </label>
       </div>
 
       {selectedIds.size > 0 ? (
@@ -353,9 +416,20 @@ export default function AdminOrdersPage() {
             <Download className="size-4" /> Export selected
           </Button>
           {canManage ? (
-            <Button variant="danger" loading={actingId === "bulk"} onClick={() => void bulkDelete()}>
-              <Trash2 className="size-4" /> Delete selected
-            </Button>
+            showTrash ? (
+              <>
+                <Button variant="secondary" loading={actingId === "bulk"} onClick={() => void bulkRestore()}>
+                  <RotateCcw className="size-4" /> Restore selected
+                </Button>
+                <Button variant="danger" loading={actingId === "bulk"} onClick={() => void bulkDelete()}>
+                  <Trash2 className="size-4" /> Delete forever
+                </Button>
+              </>
+            ) : (
+              <Button variant="danger" loading={actingId === "bulk"} onClick={() => void bulkDelete()}>
+                <Trash2 className="size-4" /> Delete selected
+              </Button>
+            )
           ) : null}
         </div>
       ) : null}
@@ -387,7 +461,7 @@ export default function AdminOrdersPage() {
             ) : items.length === 0 ? (
               <tr>
                 <td colSpan={7}>
-                  <EmptyState message="No orders match this filter." />
+                  <EmptyState message={showTrash ? "Trash is empty." : "No orders match this filter."} />
                 </td>
               </tr>
             ) : (
@@ -451,13 +525,32 @@ export default function AdminOrdersPage() {
                             </Button>
                           ) : null}
                           {canManage ? (
-                            <Button
-                              variant="ghost"
-                              loading={actingId === order.id}
-                              onClick={() => confirmDelete(order)}
-                            >
-                              <Trash2 className="size-3.5 text-red-600" />
-                            </Button>
+                            showTrash ? (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  loading={actingId === order.id}
+                                  onClick={() => void restoreOrder(order)}
+                                >
+                                  <RotateCcw className="size-3.5" /> Restore
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  loading={actingId === order.id}
+                                  onClick={() => confirmDelete(order)}
+                                >
+                                  <Trash2 className="size-3.5 text-red-600" />
+                                </Button>
+                              </>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                loading={actingId === order.id}
+                                onClick={() => confirmDelete(order)}
+                              >
+                                <Trash2 className="size-3.5 text-red-600" />
+                              </Button>
+                            )
                           ) : null}
                         </div>
                       </Td>
@@ -505,9 +598,13 @@ export default function AdminOrdersPage() {
 
       <ConfirmDialog
         open={confirmDialog.open}
-        title="Delete order?"
-        description="This removes the order from the admin list. This cannot be undone from here."
-        confirmLabel="Delete"
+        title={confirmKind === "permanent" ? "Permanently delete order?" : "Move order to trash?"}
+        description={
+          confirmKind === "permanent"
+            ? "This removes the order from the database. Orders with enrollments cannot be permanently deleted."
+            : "The order will be hidden from the list and can be restored later from trash."
+        }
+        confirmLabel={confirmKind === "permanent" ? "Delete forever" : "Move to trash"}
         destructive
         loading={confirmDialog.loading}
         onConfirm={confirmDialog.confirm}

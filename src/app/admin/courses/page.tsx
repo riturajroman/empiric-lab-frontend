@@ -27,7 +27,7 @@ export default function AdminCoursesPage() {
       colSpan={6}
       reloadKey={categoryId}
       extraFilters={
-        <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-auto">
+        <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full sm:w-48">
           <option value="">All categories</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>

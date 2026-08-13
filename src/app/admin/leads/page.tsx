@@ -243,6 +243,7 @@ function LeadDetailModal({
   onClose,
   onToggleHandled,
   onDelete,
+  onRestore,
 }: {
   lead: AdminLead | null;
   loading: boolean;
@@ -251,6 +252,7 @@ function LeadDetailModal({
   onClose: () => void;
   onToggleHandled: () => void;
   onDelete: () => void;
+  onRestore?: () => void;
 }) {
   const isClient = useIsClient();
   if (!isClient) return null;
@@ -367,20 +369,33 @@ function LeadDetailModal({
 
         {lead && canManage ? (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
-            <Button variant="ghost" loading={acting} onClick={onToggleHandled}>
-              {lead.handledAt ? (
-                <>
-                  <RotateCcw className="size-3.5" /> Reopen
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="size-3.5" /> Mark handled
-                </>
-              )}
-            </Button>
-            <Button variant="danger" loading={acting} onClick={onDelete}>
-              <Trash2 className="size-3.5" /> Delete lead
-            </Button>
+            {lead.deletedAt ? (
+              <>
+                <Button variant="ghost" loading={acting} onClick={onRestore}>
+                  <RotateCcw className="size-3.5" /> Restore
+                </Button>
+                <Button variant="danger" loading={acting} onClick={onDelete}>
+                  <Trash2 className="size-3.5" /> Delete forever
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="ghost" loading={acting} onClick={onToggleHandled}>
+                  {lead.handledAt ? (
+                    <>
+                      <RotateCcw className="size-3.5" /> Reopen
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="size-3.5" /> Mark handled
+                    </>
+                  )}
+                </Button>
+                <Button variant="danger" loading={acting} onClick={onDelete}>
+                  <Trash2 className="size-3.5" /> Delete lead
+                </Button>
+              </>
+            )}
           </div>
         ) : null}
       </div>
@@ -402,6 +417,8 @@ export default function AdminLeadsPage() {
   const [source, setSource] = useState("");
   const [handled, setHandled] = useState<"all" | "true" | "false">("all");
   const [datePreset, setDatePreset] = useState<DatePreset>("all");
+  const [showTrash, setShowTrash] = useState(false);
+  const [confirmKind, setConfirmKind] = useState<"trash" | "permanent">("trash");
   const [actingId, setActingId] = useState<string | null>(null);
   const [bulkActing, setBulkActing] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -419,8 +436,9 @@ export default function AdminLeadsPage() {
       source: source || undefined,
       handled: handled === "all" ? undefined : handled === "true",
       createdAfter,
+      includeDeleted: showTrash || undefined,
     }),
-    [source, handled, createdAfter],
+    [source, handled, createdAfter, showTrash],
   );
 
   useEffect(() => {
@@ -542,10 +560,13 @@ export default function AdminLeadsPage() {
   }
 
   function confirmDelete(lead: AdminLead) {
+    const permanent = Boolean(lead.deletedAt);
+    setConfirmKind(permanent ? "permanent" : "trash");
     confirmDialog.ask(async () => {
       setActingId(lead.id);
       try {
-        await adminLeads.remove(lead.id);
+        if (permanent) await adminLeads.permanentDelete(lead.id);
+        else await adminLeads.remove(lead.id);
         setItems((prev) => prev.filter((l) => l.id !== lead.id));
         setTotal((t) => Math.max(0, t - 1));
         setSelectedIds((prev) => {
@@ -555,13 +576,34 @@ export default function AdminLeadsPage() {
         });
         setViewOpen(false);
         setSelected(null);
-        toast.success("Lead deleted.");
+        toast.success(permanent ? "Lead permanently deleted." : "Moved to trash.");
       } catch (err) {
-        toast.error(errorMessage(err, "Could not delete lead."));
+        toast.error(errorMessage(err, permanent ? "Could not permanently delete lead." : "Could not move lead to trash."));
       } finally {
         setActingId(null);
       }
     });
+  }
+
+  async function restoreLead(lead: AdminLead) {
+    setActingId(lead.id);
+    try {
+      await adminLeads.restore(lead.id);
+      setItems((prev) => prev.filter((l) => l.id !== lead.id));
+      setTotal((t) => Math.max(0, t - 1));
+      setSelectedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(lead.id);
+        return next;
+      });
+      setViewOpen(false);
+      setSelected(null);
+      toast.success("Lead restored.");
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not restore lead."));
+    } finally {
+      setActingId(null);
+    }
   }
 
   async function bulkMark(handledNext: boolean) {
@@ -596,20 +638,43 @@ export default function AdminLeadsPage() {
   function confirmBulkDelete() {
     const ids = [...selectedIds];
     if (ids.length === 0) return;
+    const permanent = showTrash;
+    setConfirmKind(permanent ? "permanent" : "trash");
     confirmDialog.ask(async () => {
       setBulkActing(true);
       try {
-        await Promise.all(ids.map((id) => adminLeads.remove(id)));
+        await Promise.all(ids.map((id) => (permanent ? adminLeads.permanentDelete(id) : adminLeads.remove(id))));
         setItems((prev) => prev.filter((l) => !selectedIds.has(l.id)));
         setTotal((t) => Math.max(0, t - ids.length));
         setSelectedIds(new Set());
-        toast.success(`Deleted ${ids.length} lead${ids.length === 1 ? "" : "s"}.`);
+        toast.success(
+          permanent
+            ? `Permanently deleted ${ids.length} lead${ids.length === 1 ? "" : "s"}.`
+            : `Moved ${ids.length} lead${ids.length === 1 ? "" : "s"} to trash.`,
+        );
       } catch (err) {
-        toast.error(errorMessage(err, "Bulk delete failed."));
+        toast.error(errorMessage(err, permanent ? "Bulk permanent delete failed." : "Bulk delete failed."));
       } finally {
         setBulkActing(false);
       }
     });
+  }
+
+  async function bulkRestore() {
+    const ids = [...selectedIds];
+    if (ids.length === 0) return;
+    setBulkActing(true);
+    try {
+      await Promise.all(ids.map((id) => adminLeads.restore(id)));
+      setItems((prev) => prev.filter((l) => !selectedIds.has(l.id)));
+      setTotal((t) => Math.max(0, t - ids.length));
+      setSelectedIds(new Set());
+      toast.success(`Restored ${ids.length} lead${ids.length === 1 ? "" : "s"}.`);
+    } catch (err) {
+      toast.error(errorMessage(err, "Bulk restore failed."));
+    } finally {
+      setBulkActing(false);
+    }
   }
 
   return (
@@ -626,14 +691,14 @@ export default function AdminLeadsPage() {
         }
       />
 
-      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Select
           value={source}
           onChange={(e) => {
             setSource(e.target.value);
             setPage(1);
           }}
-          className="w-full"
+          className="w-full sm:min-w-48 sm:flex-1"
         >
           <option value="">All sources</option>
           {SOURCES.map((s) => (
@@ -648,7 +713,7 @@ export default function AdminLeadsPage() {
             setHandled(e.target.value as "all" | "true" | "false");
             setPage(1);
           }}
-          className="w-full"
+          className="w-full sm:min-w-40 sm:flex-1"
         >
           <option value="all">All statuses</option>
           <option value="false">Unhandled</option>
@@ -660,7 +725,7 @@ export default function AdminLeadsPage() {
             setDatePreset(e.target.value as DatePreset);
             setPage(1);
           }}
-          className="w-full"
+          className="w-full sm:min-w-40 sm:flex-1"
         >
           {DATE_PRESETS.map((p) => (
             <option key={p.value} value={p.value}>
@@ -668,6 +733,18 @@ export default function AdminLeadsPage() {
             </option>
           ))}
         </Select>
+        <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-slate-600">
+          <input
+            type="checkbox"
+            checked={showTrash}
+            onChange={(e) => {
+              setShowTrash(e.target.checked);
+              setPage(1);
+            }}
+            className="size-4 cursor-pointer rounded border-slate-300 text-primary-700"
+          />
+          Show trash
+        </label>
       </div>
 
       {someSelected ? (
@@ -687,17 +764,28 @@ export default function AdminLeadsPage() {
               <Download className="size-3.5" /> Export selected
             </Button>
             {canManage ? (
-              <>
-                <Button variant="secondary" loading={bulkActing} onClick={() => bulkMark(true)}>
-                  <CheckCircle2 className="size-3.5" /> Mark handled
-                </Button>
-                <Button variant="ghost" loading={bulkActing} onClick={() => bulkMark(false)}>
-                  <RotateCcw className="size-3.5" /> Reopen
-                </Button>
-                <Button variant="danger" loading={bulkActing} onClick={confirmBulkDelete}>
-                  <Trash2 className="size-3.5" /> Delete
-                </Button>
-              </>
+              showTrash ? (
+                <>
+                  <Button variant="secondary" loading={bulkActing} onClick={() => void bulkRestore()}>
+                    <RotateCcw className="size-3.5" /> Restore
+                  </Button>
+                  <Button variant="danger" loading={bulkActing} onClick={confirmBulkDelete}>
+                    <Trash2 className="size-3.5" /> Delete forever
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="secondary" loading={bulkActing} onClick={() => bulkMark(true)}>
+                    <CheckCircle2 className="size-3.5" /> Mark handled
+                  </Button>
+                  <Button variant="ghost" loading={bulkActing} onClick={() => bulkMark(false)}>
+                    <RotateCcw className="size-3.5" /> Reopen
+                  </Button>
+                  <Button variant="danger" loading={bulkActing} onClick={confirmBulkDelete}>
+                    <Trash2 className="size-3.5" /> Delete
+                  </Button>
+                </>
+              )
             ) : null}
           </div>
         </div>
@@ -728,7 +816,7 @@ export default function AdminLeadsPage() {
           ) : items.length === 0 ? (
             <tr>
               <td colSpan={6}>
-                <EmptyState message="No leads match these filters." />
+                <EmptyState message={showTrash ? "Trash is empty." : "No leads match these filters."} />
               </td>
             </tr>
           ) : (
@@ -770,17 +858,28 @@ export default function AdminLeadsPage() {
                       <Eye className="size-3.5" /> View
                     </Button>
                     {canManage ? (
-                      <Button variant="ghost" loading={actingId === lead.id} onClick={() => toggleHandled(lead)}>
-                        {lead.handledAt ? (
-                          <>
-                            <RotateCcw className="size-3.5" /> Reopen
-                          </>
-                        ) : (
-                          <>
-                            <CheckCircle2 className="size-3.5" /> Handled
-                          </>
-                        )}
-                      </Button>
+                      showTrash ? (
+                        <>
+                          <Button variant="ghost" loading={actingId === lead.id} onClick={() => void restoreLead(lead)}>
+                            <RotateCcw className="size-3.5" /> Restore
+                          </Button>
+                          <Button variant="ghost" loading={actingId === lead.id} onClick={() => confirmDelete(lead)}>
+                            <Trash2 className="size-3.5 text-red-600" /> Delete forever
+                          </Button>
+                        </>
+                      ) : (
+                        <Button variant="ghost" loading={actingId === lead.id} onClick={() => toggleHandled(lead)}>
+                          {lead.handledAt ? (
+                            <>
+                              <RotateCcw className="size-3.5" /> Reopen
+                            </>
+                          ) : (
+                            <>
+                              <CheckCircle2 className="size-3.5" /> Handled
+                            </>
+                          )}
+                        </Button>
+                      )
                     ) : null}
                   </div>
                 </Td>
@@ -808,14 +907,21 @@ export default function AdminLeadsPage() {
           onDelete={() => {
             if (selected) confirmDelete(selected);
           }}
+          onRestore={() => {
+            if (selected) void restoreLead(selected);
+          }}
         />
       ) : null}
 
       <ConfirmDialog
         open={confirmDialog.open}
-        title="Delete lead(s)?"
-        description="This removes the lead from the admin list. Super Admins only — cannot be undone from the UI."
-        confirmLabel="Delete"
+        title={confirmKind === "permanent" ? "Permanently delete lead(s)?" : "Move lead(s) to trash?"}
+        description={
+          confirmKind === "permanent"
+            ? "This removes the lead from the database. Super Admins only — this cannot be undone."
+            : "The lead will be hidden from the list and can be restored later from trash."
+        }
+        confirmLabel={confirmKind === "permanent" ? "Delete forever" : "Move to trash"}
         destructive
         loading={confirmDialog.loading}
         onConfirm={confirmDialog.confirm}

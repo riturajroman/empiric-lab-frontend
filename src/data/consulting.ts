@@ -19,9 +19,9 @@ export async function getConsultingHeroData(): Promise<ConsultingHeroData> {
     eyebrow: "THE FUTURE OF SAP",
     heading: "Reinvent SAP transformation with Business AI, intelligent integration, and scaled agile delivery.",
     subtext:
-      "Unlock exponential value from SAP Business AI, modernize legacy architectures with SAP CPI, and accelerate enterprise outcomes with SAFe 6.0 transformation strategy.",
+      "Unlock exponential value from SAP Business AI, modernize legacy architectures with SAP Integration Suite, and accelerate enterprise outcomes with SAFe 6.0 transformation strategy.",
     primaryCta: {
-      label: "Book an SAP Transformation Workshop",
+      label: "Book a Digital Transformation Workshop",
       href: "#workshop",
     },
     secondaryCta: {
@@ -64,7 +64,7 @@ export async function getConsultingServicesTilesData(): Promise<ConsultingServic
         title: "Integration Modernization",
         icon: "/images/consulting/services/icon-code.svg",
         items: [
-          "CPI Migration & iFlow optimization",
+          "SAP Integration Suite Migration & iFlow optimization",
           "Event-driven architecture (EDA)",
           "API Management & Clean Core",
         ],
@@ -85,16 +85,16 @@ export async function getConsultingServicesTilesData(): Promise<ConsultingServic
 
 export async function getConsultingMethodologyData(): Promise<ConsultingDiagramSectionData> {
   return {
-    image: "/images/consulting/diagrams/methodology1.png",
+    image: "/images/consulting/diagrams/methodology-new.png",
     imageAlt:
-      "SAP consulting methodology — Business AI advisory, CPI modernization, and SAFe agile consulting",
+      "SAP consulting methodology — Business AI advisory, SAP Integration Suite modernization, and SAFe agile consulting",
     isPlaceholder: true,
   };
 }
 
 export async function getConsultingArchitectureData(): Promise<ConsultingDiagramSectionData> {
   return {
-    image: "/images/consulting/diagrams/joule.png",
+    image: "/images/consulting/diagrams/joule-new.png",
     imageAlt:
       "JOULE SAP Business AI architecture with Business Data Cloud, Databricks, and SAP BTP",
   };
@@ -171,7 +171,7 @@ export async function getConsultingServiceCardsData(): Promise<ConsultingService
         title: "Integration Modernization",
         icon: "/images/consulting/services/detail-integration.svg",
         items: [
-          "CPI Migration & IFlow optimization",
+          "SAP Integration Suite Migration & IFlow optimization",
           "Event-driven architecture (EDA)",
           "API Management & Clean Core",
         ],
@@ -226,7 +226,7 @@ export async function getConsultingFrameworkData(): Promise<ConsultingFrameworkD
         stage: "STAGE 03",
         number: "03",
         title: "Deliver",
-        description: "Execute transformation through PI planning and CPI modernization.",
+        description: "Execute transformation through PI planning and SAP Integration Suite modernization.",
         icon: "/images/consulting/framework/icon-deliver.svg",
         iconBg: "#4C3BFF",
         progress: 75,
@@ -263,7 +263,7 @@ export async function getConsultingWorkshopData(): Promise<ConsultingWorkshopDat
       {
         id: "integration",
         title: "Assess Integration",
-        description: "CPI Readiness Audit",
+        description: "SAP Integration Suite Readiness Audit",
         icon: "/images/consulting/workshop/icon-chart.svg",
         href: "#workshop",
         variant: "secondary",

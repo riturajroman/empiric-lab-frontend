@@ -23,8 +23,15 @@ export type AdminListParams = {
 };
 
 function qs(params: Record<string, unknown> = {}) {
+  const mapped: Record<string, unknown> = { ...params };
+  // ContentListShell and some list clients use includeDeleted; admin list
+  // endpoints filter on `trashed=true`.
+  if (mapped.includeDeleted === true || mapped.includeDeleted === "true") {
+    mapped.trashed = true;
+  }
+  delete mapped.includeDeleted;
   const usp = new URLSearchParams();
-  for (const [k, v] of Object.entries(params)) {
+  for (const [k, v] of Object.entries(mapped)) {
     if (v !== undefined && v !== null && v !== "") usp.set(k, String(v));
   }
   const s = usp.toString();
@@ -424,6 +431,8 @@ export type AdminMediaUsage = {
   field: string;
   adminPath?: string | null;
   publicPath?: string | null;
+  current?: boolean;
+  liveOnWeb?: boolean;
   /** Legacy aliases — kept for older API payloads. */
   model?: string;
   id?: string;
@@ -442,9 +451,13 @@ export type AdminMediaAsset = {
   height?: number | null;
   createdAt: string;
   deletedAt?: string | null;
-  /** Number of CMS references (populated on list). */
+  /** Number of current CMS references (populated on list). */
   usageCount?: number;
   inUse?: boolean;
+  /** True when a published public page currently shows this file. */
+  liveOnWeb?: boolean;
+  /** References on trashed / replaced records. */
+  formerUsageCount?: number;
   /** Raw backend fields (optional — present when API returns unmapped Prisma rows). */
   cloudfrontUrl?: string;
   cloudfrontUrlThumb?: string | null;
@@ -472,12 +485,13 @@ function normalizeMediaAsset(raw: AdminMediaAsset & Record<string, unknown>): Ad
 }
 
 export const adminMedia = {
-  list: async (params?: { page?: number; pageSize?: number; folder?: string; includeDeleted?: boolean }) => {
+  list: async (params?: { page?: number; pageSize?: number; folder?: string; includeDeleted?: boolean; search?: string }) => {
     const res = await apiGetList<AdminMediaAsset>(
       `/admin/media${qs({
         page: params?.page,
         pageSize: params?.pageSize,
         folder: params?.folder,
+        search: params?.search,
         trashed: params?.includeDeleted ? "true" : undefined,
       })}`,
       token(),
@@ -552,6 +566,7 @@ export type AdminLead = {
   handledAt?: string | null;
   createdAt: string;
   updatedAt?: string;
+  deletedAt?: string | null;
 } & Record<string, unknown>;
 
 export const adminLeads = {
@@ -562,11 +577,14 @@ export const adminLeads = {
     handled?: boolean;
     /** ISO date — only leads created on/after this instant. */
     createdAfter?: string;
+    includeDeleted?: boolean;
   }) => apiGetList<AdminLead>(`/admin/leads${qs(params)}`, token()),
   get: (id: string) => apiGet<AdminLead>(`/admin/leads/${id}`, token()),
   markHandled: (id: string) => apiPost<AdminLead>(`/admin/leads/${id}/handled`, undefined, token()),
   markUnhandled: (id: string) => apiPost<AdminLead>(`/admin/leads/${id}/unhandled`, undefined, token()),
   remove: (id: string) => apiDelete<{ deleted: boolean; id: string }>(`/admin/leads/${id}`, token()),
+  restore: (id: string) => apiPost<AdminLead>(`/admin/leads/${id}/restore`, undefined, token()),
+  permanentDelete: (id: string) => apiDelete<{ deleted: boolean; id: string }>(`/admin/leads/${id}/permanent`, token()),
 };
 
 // ---- Orders / Certificates ----
@@ -596,6 +614,7 @@ export type AdminOrder = {
   batchTypeLabel?: string | null;
   trainerName?: string | null;
   startDate?: string | null;
+  deletedAt?: string | null;
   user?: {
     id: string;
     email: string;
@@ -606,10 +625,12 @@ export type AdminOrder = {
 } & Record<string, unknown>;
 
 export const adminOrders = {
-  list: (params?: { page?: number; pageSize?: number; status?: string; createdAfter?: string }) =>
+  list: (params?: { page?: number; pageSize?: number; status?: string; createdAfter?: string; includeDeleted?: boolean }) =>
     apiGetList<AdminOrder>(`/admin/orders${qs(params)}`, token()),
   get: (id: string) => apiGet<AdminOrder>(`/admin/orders/${id}`, token()),
   remove: (id: string) => apiDelete<{ deleted: boolean; id: string }>(`/admin/orders/${id}`, token()),
+  restore: (id: string) => apiPost<AdminOrder>(`/admin/orders/${id}/restore`, undefined, token()),
+  permanentDelete: (id: string) => apiDelete<{ deleted: boolean; id: string }>(`/admin/orders/${id}/permanent`, token()),
   invoiceUrl: (id: string) =>
     `${process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1"}/admin/orders/${id}/invoice`,
 };

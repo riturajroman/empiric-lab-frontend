@@ -111,9 +111,9 @@ export default function AdminUsersPage() {
         description="All accounts on the platform — learners and admins. Deactivate to block sign-in; permanently delete only when there is no purchase history."
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Input
-          className="max-w-xs"
+          className="w-full sm:min-w-48 sm:flex-1 sm:max-w-xs"
           placeholder="Search by name or email…"
           value={search}
           onChange={(e) => {
@@ -127,7 +127,7 @@ export default function AdminUsersPage() {
             setStatus(e.target.value as typeof status);
             setPage(1);
           }}
-          className="w-auto"
+          className="w-full sm:w-48"
         >
           <option value="all">All statuses</option>
           <option value="active">Active</option>
@@ -139,7 +139,7 @@ export default function AdminUsersPage() {
             setRole(e.target.value as typeof role);
             setPage(1);
           }}
-          className="w-auto"
+          className="w-full sm:w-48"
         >
           <option value="ALL">All roles</option>
           <option value="USER">Users</option>

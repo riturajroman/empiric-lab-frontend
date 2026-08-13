@@ -190,7 +190,7 @@ export async function getCorporateBuiltAroundData(): Promise<CorporateBuiltAroun
           description: "Consistent quality whether training 10 or 1,000 employees.",
         },
       ],
-      ctaLabel: "Book a Strategy Session",
+      ctaLabel: "Book a Demo Call",
       ctaHref: "#drop-query",
       ctaIcon: "/images/corporate/advantage/icon-calendar.svg",
     },

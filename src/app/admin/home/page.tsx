@@ -656,7 +656,7 @@ function CollectionEditor({
       </div>
 
       <div className={`space-y-4 ${loading ? "opacity-60" : ""}`}>
-        {items.length === 0 ? <p className="text-sm text-slate-400">Nothing here.</p> : null}
+        {items.length === 0 ? <p className="text-sm text-slate-400">{showTrash ? "Trash is empty." : "Nothing here."}</p> : null}
         {items.map((item) => {
           const draft = drafts[item.id] ?? item;
           return (

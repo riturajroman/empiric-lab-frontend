@@ -21,7 +21,7 @@ const phoneShell =
 const INTERESTS = [
   { value: "sap-transformation-workshop", label: "SAP Transformation Workshop" },
   { value: "schedule-discovery", label: "Schedule Discovery" },
-  { value: "assess-integration", label: "Assess Integration (CPI)" },
+  { value: "assess-integration", label: "Assess Integration (SAP Integration Suite)" },
   { value: "build-ai-roadmap", label: "Build AI Roadmap" },
   { value: "business-ai-advisory", label: "SAP Business AI Advisory" },
   { value: "integration-modernization", label: "Integration Modernization" },
@@ -230,7 +230,7 @@ function ConsultingWorkshopModalContent({
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-[0.14em] text-primary-700 uppercase">Consulting</p>
             <h2 id={titleId} className="font-heading text-lg font-bold text-slate-900 sm:text-xl">
-              Book an SAP Transformation Workshop
+              Book a Digital Transformation Workshop
             </h2>
             <p className="mt-1 text-sm text-slate-500">
               Tell us your goals — we&apos;ll propose a focused workshop agenda.

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, ImageOff, RotateCcw, Trash2, Upload, X } from "lucide-react";
+import { ExternalLink, Globe, History, ImageOff, Pencil, RotateCcw, Trash2, Upload, X } from "lucide-react";
 import { adminMedia, type AdminMediaAsset, type AdminMediaUsage } from "@/lib/admin-api";
 import { Button, EmptyState, Field, Input, PageHeader, Pagination, Select, Spinner } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
@@ -28,6 +28,21 @@ function formatBytes(bytes: number) {
   return `${(bytes / 1024 ** exp).toFixed(1)} ${units[exp]}`;
 }
 
+function humanizeField(field: string) {
+  const last = field.split(".").pop() || field;
+  return last
+    .replace(/Json$/i, "")
+    .replace(/MediaIds?$/i, "")
+    .replace(/Url$/i, "")
+    .replace(/Id$/i, "")
+    .replace(/\[(\d+)\]/g, " $1")
+    .replace(/([A-Z])/g, " $1")
+    .replace(/[_-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^./, (c) => c.toUpperCase());
+}
+
 function normalizeUsage(raw: AdminMediaUsage): AdminMediaUsage {
   const entityId = raw.entityId || raw.id || "";
   return {
@@ -37,7 +52,76 @@ function normalizeUsage(raw: AdminMediaUsage): AdminMediaUsage {
     field: raw.field || "—",
     adminPath: raw.adminPath ?? null,
     publicPath: raw.publicPath ?? null,
+    current: raw.current !== false,
+    liveOnWeb: Boolean(raw.liveOnWeb),
   };
+}
+
+function usageBadge(asset: AdminMediaAsset) {
+  if (asset.deletedAt) {
+    return <span className="absolute right-1 top-1 rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold text-white">Trashed</span>;
+  }
+  if (asset.liveOnWeb) {
+    return (
+      <span className="absolute left-1 top-1 rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold text-white">
+        On site{(asset.usageCount ?? 0) > 1 ? ` · ${asset.usageCount}` : ""}
+      </span>
+    );
+  }
+  if (asset.inUse || (asset.usageCount ?? 0) > 0) {
+    return (
+      <span className="absolute left-1 top-1 rounded bg-amber-600 px-1.5 py-0.5 text-[9px] font-bold text-white">
+        In admin{(asset.usageCount ?? 0) > 1 ? ` · ${asset.usageCount}` : ""}
+      </span>
+    );
+  }
+  if ((asset.formerUsageCount ?? 0) > 0) {
+    return (
+      <span className="absolute left-1 top-1 rounded bg-slate-600 px-1.5 py-0.5 text-[9px] font-bold text-white">
+        Was used
+      </span>
+    );
+  }
+  return null;
+}
+
+function UsageList({ rows }: { rows: AdminMediaUsage[] }) {
+  return (
+    <ul className="space-y-2">
+      {rows.map((u, i) => (
+        <li
+          key={`${u.entityType}-${u.entityId}-${u.field}-${i}`}
+          className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700"
+        >
+          <p className="font-semibold text-slate-900">{u.label}</p>
+          <p className="mt-0.5 text-slate-500">
+            {u.entityType}
+            <span className="text-slate-300"> · </span>
+            {humanizeField(u.field)}
+          </p>
+          {(u.adminPath || u.publicPath) && (
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {u.adminPath ? (
+                <Link href={u.adminPath} className="inline-flex items-center gap-1 font-semibold text-primary-700 hover:underline">
+                  Open in admin <ExternalLink className="size-3" strokeWidth={2.25} />
+                </Link>
+              ) : null}
+              {u.publicPath ? (
+                <Link
+                  href={u.publicPath}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-700 hover:underline"
+                >
+                  View on site <ExternalLink className="size-3" strokeWidth={2.25} />
+                </Link>
+              ) : null}
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export default function AdminMediaPage() {
@@ -47,6 +131,7 @@ export default function AdminMediaPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [folder, setFolder] = useState("all");
+  const [search, setSearch] = useState("");
   const [showTrash, setShowTrash] = useState(false);
   const [uploadFolder, setUploadFolder] = useState("temp");
   const [uploading, setUploading] = useState(false);
@@ -69,6 +154,7 @@ export default function AdminMediaPage() {
           pageSize,
           folder: showTrash || folder === "all" ? undefined : folder,
           includeDeleted: showTrash,
+          search: search || undefined,
         });
         if (cancelled) return;
         setItems(res.items);
@@ -84,7 +170,7 @@ export default function AdminMediaPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, folder, showTrash]);
+  }, [page, folder, showTrash, search]);
 
   async function handleUpload(file: File) {
     setUploading(true);
@@ -177,6 +263,15 @@ export default function AdminMediaPage() {
       <PageHeader title="Media Library" description="Every image and file uploaded across the CMS, stored in S3 and served via CloudFront." />
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <Input
+          placeholder="Search files…"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          className="w-full sm:min-w-48 sm:flex-1 sm:max-w-xs"
+        />
         <Select
           value={showTrash ? "all" : folder}
           onChange={(e) => {
@@ -185,7 +280,7 @@ export default function AdminMediaPage() {
             setPage(1);
             setSelected(null);
           }}
-          className="w-full sm:w-auto"
+          className="w-full sm:w-48"
           disabled={showTrash}
         >
           {FOLDERS.map((f) => (
@@ -244,8 +339,20 @@ export default function AdminMediaPage() {
       ) : items.length === 0 ? (
         <EmptyState message={showTrash ? "Trash is empty." : "No media in this folder yet."} />
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
-          {items.map((asset) => (
+        <>
+          <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-emerald-600" /> On the website
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-amber-600" /> In admin only
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-slate-500" /> Previously used
+            </span>
+          </p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
+            {items.map((asset) => (
             <button
               key={asset.id}
               type="button"
@@ -265,16 +372,11 @@ export default function AdminMediaPage() {
               <span className="absolute inset-x-0 bottom-0 truncate bg-black/50 px-1.5 py-1 text-[10px] text-white opacity-0 transition group-hover:opacity-100">
                 {asset.fileName}
               </span>
-              {asset.deletedAt ? (
-                <span className="absolute right-1 top-1 rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold text-white">Trashed</span>
-              ) : asset.inUse || (asset.usageCount ?? 0) > 0 ? (
-                <span className="absolute left-1 top-1 rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold text-white">
-                  In use{(asset.usageCount ?? 0) > 1 ? ` · ${asset.usageCount}` : ""}
-                </span>
-              ) : null}
+              {usageBadge(asset)}
             </button>
-          ))}
-        </div>
+            ))}
+          </div>
+        </>
       )}
 
       <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
@@ -329,49 +431,54 @@ export default function AdminMediaPage() {
               ) : null}
 
               <div className="mt-5 border-t border-slate-200 pt-4">
-                <h4 className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">
-                  Usage{usage && usage.length > 0 ? ` · ${usage.length}` : ""}
-                </h4>
-                {usageLoading ? (
-                  <Spinner />
-                ) : usage && usage.length > 0 ? (
-                  <ul className="space-y-2">
-                    {usage.map((u, i) => (
-                      <li
-                        key={`${u.entityType}-${u.entityId}-${u.field}-${i}`}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs text-slate-700"
-                      >
-                        <p className="font-semibold text-slate-900">{u.label}</p>
-                        <p className="mt-0.5 text-slate-500">
-                          {u.entityType}
-                          <span className="text-slate-300"> · </span>
-                          field <code className="rounded bg-white px-1 py-0.5 text-[10px] text-slate-600">{u.field}</code>
-                        </p>
-                        {(u.adminPath || u.publicPath) && (
-                          <div className="mt-1.5 flex flex-wrap gap-2">
-                            {u.adminPath ? (
-                              <Link href={u.adminPath} className="inline-flex items-center gap-1 font-semibold text-primary-700 hover:underline">
-                                Open in admin <ExternalLink className="size-3" strokeWidth={2.25} />
-                              </Link>
-                            ) : null}
-                            {u.publicPath ? (
-                              <Link
-                                href={u.publicPath}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-700 hover:underline"
-                              >
-                                View public <ExternalLink className="size-3" strokeWidth={2.25} />
-                              </Link>
-                            ) : null}
-                          </div>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="text-xs text-slate-400">Not referenced anywhere. Safe to delete.</p>
-                )}
+                {(() => {
+                  const liveRows = (usage ?? []).filter((u) => u.liveOnWeb);
+                  const adminRows = (usage ?? []).filter((u) => u.current && !u.liveOnWeb);
+                  const formerRows = (usage ?? []).filter((u) => !u.current);
+                  const total = liveRows.length + adminRows.length + formerRows.length;
+                  return (
+                    <>
+                      <h4 className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">
+                        Where this file is used{total > 0 ? ` · ${total}` : ""}
+                      </h4>
+                      {usageLoading ? (
+                        <Spinner />
+                      ) : total === 0 ? (
+                        <p className="text-xs text-slate-400">Not used on the website or in admin. Safe to delete.</p>
+                      ) : (
+                        <div className="space-y-4">
+                          {liveRows.length > 0 ? (
+                            <div>
+                              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                                <Globe className="size-3.5" /> Live on the website
+                              </p>
+                              <UsageList rows={liveRows} />
+                            </div>
+                          ) : null}
+                          {adminRows.length > 0 ? (
+                            <div>
+                              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-700">
+                                <Pencil className="size-3.5" /> In admin — not published yet
+                              </p>
+                              <UsageList rows={adminRows} />
+                            </div>
+                          ) : null}
+                          {formerRows.length > 0 ? (
+                            <div>
+                              <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500">
+                                <History className="size-3.5" /> Previously used
+                              </p>
+                              <p className="mb-2 text-[11px] text-slate-400">
+                                The page or item was removed, or this file was replaced.
+                              </p>
+                              <UsageList rows={formerRows} />
+                            </div>
+                          ) : null}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
             <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-3">
@@ -387,8 +494,12 @@ export default function AdminMediaPage() {
               ) : (
                 <Button
                   variant="danger"
-                  disabled={!!usage && usage.length > 0}
-                  title={usage && usage.length > 0 ? "This file is in use — remove references before deleting." : undefined}
+                  disabled={!!usage && usage.some((u) => u.current)}
+                  title={
+                    usage && usage.some((u) => u.current)
+                      ? "This file is still in use — remove or replace it on those pages first."
+                      : undefined
+                  }
                   onClick={() => handleDelete(selected)}
                 >
                   <Trash2 className="size-4" /> Move to trash

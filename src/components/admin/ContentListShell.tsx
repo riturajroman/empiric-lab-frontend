@@ -65,7 +65,11 @@ export function ContentListShell<T extends { id?: string; deletedAt?: string | n
           includeDeleted: trashed || undefined,
         });
         if (cancelled) return;
-        setItems(trashed ? res.items.filter((i) => i.deletedAt) : res.items);
+        setItems(
+          trashed
+            ? res.items.filter((i) => Boolean(i.deletedAt))
+            : res.items.filter((i) => !i.deletedAt),
+        );
         setTotal(res.total);
       } catch (err) {
         if (!cancelled) toast.error(errorMessage(err, "Could not load items."));
@@ -81,7 +85,15 @@ export function ContentListShell<T extends { id?: string; deletedAt?: string | n
   }, [page, search, status, trashed, reloadKey]);
 
   const helpers: ListHelpers<T> = {
-    replace: (updated) => setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i))),
+    replace: (updated) => {
+      const nowTrashed = Boolean(updated.deletedAt);
+      if (nowTrashed !== trashed) {
+        setItems((prev) => prev.filter((i) => i.id !== updated.id));
+        setTotal((t) => Math.max(0, t - 1));
+        return;
+      }
+      setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
+    },
     remove: (id) => {
       setItems((prev) => prev.filter((i) => i.id !== id));
       setTotal((t) => Math.max(0, t - 1));
@@ -102,7 +114,7 @@ export function ContentListShell<T extends { id?: string; deletedAt?: string | n
         }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         {searchable ? (
           <Input
             placeholder="Search…"
@@ -111,7 +123,7 @@ export function ContentListShell<T extends { id?: string; deletedAt?: string | n
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="w-auto max-w-xs"
+            className="w-full sm:min-w-48 sm:flex-1 sm:max-w-xs"
           />
         ) : null}
         <Select
@@ -120,14 +132,19 @@ export function ContentListShell<T extends { id?: string; deletedAt?: string | n
             setStatus(e.target.value as ContentStatus | "");
             setPage(1);
           }}
-          className="w-auto"
+          className="w-full sm:w-48"
         >
           <option value="">All statuses</option>
           <option value="DRAFT">Draft</option>
           <option value="PUBLISHED">Published</option>
           <option value="ARCHIVED">Archived</option>
         </Select>
-        <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
+        {extraFilters ? (
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+            {extraFilters}
+          </div>
+        ) : null}
+        <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-slate-600">
           <input
             type="checkbox"
             checked={trashed}
@@ -139,7 +156,6 @@ export function ContentListShell<T extends { id?: string; deletedAt?: string | n
           />
           Show trash
         </label>
-        {extraFilters}
       </div>
 
       <Table>
@@ -152,7 +168,7 @@ export function ContentListShell<T extends { id?: string; deletedAt?: string | n
           ) : items.length === 0 ? (
             <tr>
               <td colSpan={colSpan}>
-                <EmptyState message="Nothing here yet." />
+                <EmptyState message={trashed ? "Trash is empty." : "Nothing here yet."} />
               </td>
             </tr>
           ) : (
