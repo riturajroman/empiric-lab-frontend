@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, Clock, Minus, Monitor, Plus, Sun, User } from "lucide-react";
 import type { CourseBatchesData } from "@/types/courses";
 import DownloadCurriculumButton from "@/components/shared/DownloadCurriculumButton";
-import AuthModal from "@/components/auth/AuthModal";
-import { useOptionalSiteAuth } from "@/contexts/SiteAuthContext";
 import { saveCheckoutCart } from "@/lib/checkout-cart";
 import { ORANGE_GRADIENT, SECTION_LABEL_NEUTRAL } from "./courseBodyStyles";
 
@@ -30,10 +28,8 @@ export default function CourseBatchesBlock({
   pdfs = [],
 }: CourseBatchesBlockProps) {
   const router = useRouter();
-  const siteAuth = useOptionalSiteAuth();
   const [selectedId, setSelectedId] = useState(data.batches[0]?.id ?? "");
   const [expanded, setExpanded] = useState(false);
-  const [authOpen, setAuthOpen] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>(() =>
     Object.fromEntries(data.batches.map((batch) => [batch.id, 1])),
   );
@@ -63,10 +59,6 @@ export default function CourseBatchesBlock({
       title: courseTitle,
       batchLabel: batch.dateRange,
     });
-    if (!siteAuth?.user) {
-      setAuthOpen(true);
-      return;
-    }
     router.push("/checkout");
   }
 
@@ -200,16 +192,6 @@ export default function CourseBatchesBlock({
           />
         </button>
       ) : null}
-
-      <AuthModal
-        open={authOpen}
-        onClose={() => setAuthOpen(false)}
-        onSuccess={(user) => {
-          siteAuth?.setUser(user);
-          setAuthOpen(false);
-          router.push("/checkout");
-        }}
-      />
     </section>
   );
 }

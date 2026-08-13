@@ -132,6 +132,7 @@ export default function PromoTopBar() {
       <AuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
+        redirectToDashboard
         onSuccess={(u) => {
           setUser(u);
           setAuthOpen(false);

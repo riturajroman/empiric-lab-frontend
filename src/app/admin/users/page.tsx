@@ -230,7 +230,7 @@ export default function AdminUsersPage() {
         title={confirmKind === "delete" ? "Permanently delete this user?" : "Change user access?"}
         description={
           confirmKind === "delete"
-            ? "This cannot be undone. Accounts with orders, enrollments, or certificates cannot be permanently deleted — deactivate them instead."
+            ? "This cannot be undone. The account, its orders, enrollments, and certificates will be removed."
             : "Deactivated users can no longer sign in, but their orders, enrollments, and certificates are preserved."
         }
         confirmLabel={confirmKind === "delete" ? "Delete permanently" : "Confirm"}

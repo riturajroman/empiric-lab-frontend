@@ -17,6 +17,7 @@ import {
 } from "@/lib/checkout-cart";
 import { purchaseItem, CheckoutCancelledError, CheckoutFailedError } from "@/lib/checkout";
 import { apiPost, ApiRequestError } from "@/lib/api";
+import { requestSignupOtp, verifySignupOtp } from "@/lib/auth-client";
 
 type CouponValidateResult = {
   valid: boolean;
@@ -39,15 +40,18 @@ export default function CheckoutClient() {
   const [paying, setPaying] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState("");
+  const [guest, setGuest] = useState({ name: "", email: "", phone: "" });
+  const [guestStep, setGuestStep] = useState<"details" | "otp">("details");
+  const [guestCode, setGuestCode] = useState("");
+  const [guestBusy, setGuestBusy] = useState(false);
+  const [credentialsNotice, setCredentialsNotice] = useState(false);
 
   useEffect(() => {
     const item = loadCheckoutCart();
     setCart(item);
     const claimed = loadClaimedCouponCode();
     if (claimed) setCouponInput(claimed);
-    if (!item) return;
-    if (!loading && !user) setAuthOpen(true);
-  }, [loading, user]);
+  }, []);
 
   const subtotal = useMemo(() => {
     if (!cart) return 0;
@@ -96,9 +100,65 @@ export default function CheckoutClient() {
     setCouponResult(null);
   }
 
+  async function verifyGuestEmail() {
+    if (!guest.name.trim() || !guest.email.trim() || !guest.phone.trim()) {
+      const msg = "Enter your name, email, and phone to continue as a guest.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
+    setGuestBusy(true);
+    setError("");
+    try {
+      await requestSignupOtp({ name: guest.name.trim(), email: guest.email.trim(), phone: guest.phone.trim() });
+      setGuestStep("otp");
+      toast.success("We sent a verification code to your email.");
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.code === "CONFLICT") {
+        setAuthOpen(true);
+        toast.error("An account already exists for this email. Please log in to pay.");
+      } else {
+        const msg = err instanceof ApiRequestError ? err.message : "Could not send the verification code.";
+        setError(msg);
+        toast.error(msg);
+      }
+    } finally {
+      setGuestBusy(false);
+    }
+  }
+
+  async function confirmGuestOtp() {
+    if (guestCode.length !== 6) return;
+    setGuestBusy(true);
+    setError("");
+    try {
+      const data = await verifySignupOtp({
+        name: guest.name.trim(),
+        email: guest.email.trim(),
+        phone: guest.phone.trim(),
+        code: guestCode,
+        issueSession: true,
+        guestCheckout: true,
+      });
+      if (data.user) setUser(data.user);
+      setCredentialsNotice(true);
+      toast.success("Email verified. Complete payment below — login details are sent after purchase.");
+    } catch (err) {
+      const msg = err instanceof ApiRequestError ? err.message : "Invalid or expired code.";
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setGuestBusy(false);
+    }
+  }
+
   async function pay() {
     if (!cart || !user) {
-      setAuthOpen(true);
+      if (!user) {
+        const msg = "Verify your email or log in to complete payment.";
+        setError(msg);
+        toast.error(msg);
+      }
       return;
     }
     if (busy) return;
@@ -219,6 +279,91 @@ export default function CheckoutClient() {
                   </p>
                 ) : null}
               </div>
+
+              {!user && !loading ? (
+                <div className="mt-6 border-t border-slate-100 pt-6">
+                  <p className="text-sm font-semibold text-[#0B1B33]">Guest checkout</p>
+                  <p className="mt-1 text-sm text-slate-500">
+                    New here? Verify your email, then pay. Login details are emailed after a successful purchase.
+                  </p>
+                  {guestStep === "details" ? (
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <input
+                        value={guest.name}
+                        onChange={(e) => setGuest((p) => ({ ...p, name: e.target.value }))}
+                        placeholder="Full name"
+                        className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700"
+                      />
+                      <input
+                        type="tel"
+                        value={guest.phone}
+                        onChange={(e) => setGuest((p) => ({ ...p, phone: e.target.value }))}
+                        placeholder="Phone"
+                        className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700"
+                      />
+                      <input
+                        type="email"
+                        value={guest.email}
+                        onChange={(e) => setGuest((p) => ({ ...p, email: e.target.value }))}
+                        placeholder="Email"
+                        className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700 sm:col-span-2"
+                      />
+                      <button
+                        type="button"
+                        disabled={guestBusy}
+                        onClick={() => void verifyGuestEmail()}
+                        className="h-11 cursor-pointer rounded-xl bg-primary-700 px-4 text-sm font-bold text-white hover:brightness-105 disabled:opacity-60 sm:col-span-2"
+                      >
+                        {guestBusy ? "Sending…" : "Verify email"}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-4 flex flex-col gap-3">
+                      <p className="text-sm text-slate-600">
+                        Enter the 6-digit code sent to <span className="font-semibold">{guest.email}</span>.
+                      </p>
+                      <input
+                        value={guestCode}
+                        onChange={(e) => setGuestCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                        placeholder="123456"
+                        maxLength={6}
+                        className="h-11 rounded-xl border border-slate-300 px-3 text-center text-lg tracking-[0.4em] outline-none focus:border-primary-700"
+                      />
+                      <button
+                        type="button"
+                        disabled={guestBusy || guestCode.length !== 6}
+                        onClick={() => void confirmGuestOtp()}
+                        className="h-11 cursor-pointer rounded-xl bg-primary-700 px-4 text-sm font-bold text-white hover:brightness-105 disabled:opacity-60"
+                      >
+                        {guestBusy ? "Verifying…" : "Confirm email"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setGuestStep("details");
+                          setGuestCode("");
+                        }}
+                        className="cursor-pointer text-xs font-semibold text-slate-500 hover:underline"
+                      >
+                        Change email
+                      </button>
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAuthOpen(true)}
+                    className="mt-3 cursor-pointer text-sm font-semibold text-primary-700 hover:underline"
+                  >
+                    Already have an account? Log in
+                  </button>
+                </div>
+              ) : null}
+
+              {credentialsNotice ? (
+                <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                  Email verified. Complete payment below. We&apos;ll email your login ID, password, and course details after purchase.
+                </p>
+              ) : null}
             </section>
 
             <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -244,7 +389,7 @@ export default function CheckoutClient() {
 
               <button
                 type="button"
-                disabled={busy || !cart}
+                disabled={busy || !cart || !user}
                 onClick={() => void pay()}
                 className="mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-secondary-700 text-base font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
               >
@@ -261,7 +406,7 @@ export default function CheckoutClient() {
                 ) : user ? (
                   "Pay with Razorpay"
                 ) : (
-                  "Login to pay"
+                  "Verify email to pay"
                 )}
               </button>
               <p className="mt-3 text-center text-xs text-slate-400">Secure checkout powered by Razorpay</p>
@@ -283,6 +428,7 @@ export default function CheckoutClient() {
       <AuthModal
         open={authOpen}
         onClose={() => setAuthOpen(false)}
+        intent="checkout"
         onSuccess={(u) => {
           setUser(u);
           setAuthOpen(false);

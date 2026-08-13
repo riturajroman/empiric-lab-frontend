@@ -98,6 +98,17 @@ export function UserDashboardShell({ children }: { children: React.ReactNode }) 
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {user?.mustChangePassword && pathname !== "/user-dashboard/settings" ? (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+              <p>You&apos;re using a temporary password. Please set a new one.</p>
+              <Link
+                href="/user-dashboard/settings"
+                className="shrink-0 font-bold text-amber-900 underline-offset-2 hover:underline"
+              >
+                Change password
+              </Link>
+            </div>
+          ) : null}
           {!(user?.name?.trim() && user?.phone?.trim()) && pathname !== "/user-dashboard/profile" ? (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
               <p>

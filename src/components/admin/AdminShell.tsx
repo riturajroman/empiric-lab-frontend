@@ -28,7 +28,7 @@ import {
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { touchAdminSession } from "@/lib/auth-session";
 
-type NavItem = { href: string; label: string; icon: typeof Home; superAdminOnly?: boolean };
+type NavItem = { href: string; label: string; icon: typeof Home; defaultAdminOnly?: boolean };
 
 const RESOURCE_LINKS = [
   { href: "/admin/resources/reference-books", label: "Reference Books" },
@@ -52,7 +52,7 @@ const NAV: NavItem[] = [
   { href: "/admin/certificates", label: "Certificates", icon: Award },
   { href: "/admin/settings", label: "Site Settings & SEO", icon: Settings },
   { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/admins", label: "Admins", icon: ShieldCheck, superAdminOnly: true },
+  { href: "/admin/admins", label: "Admins", icon: ShieldCheck, defaultAdminOnly: true },
   { href: "/admin/profile", label: "My Profile", icon: UserRound },
   { href: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText },
   { href: "/admin/sessions", label: "My Sessions", icon: Laptop },
@@ -68,7 +68,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const visibleNav = NAV.filter((item) => !item.superAdminOnly || user?.role === "SUPER_ADMIN");
+  const visibleNav = NAV.filter((item) => !item.defaultAdminOnly || user?.isDefaultAdmin);
 
   // Any typing/click in admin quietly refreshes the session so long CMS work never expires.
   useEffect(() => {
@@ -119,7 +119,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3">
             <div className="text-right">
               <p className="text-sm font-semibold text-slate-900">{user?.name || user?.email}</p>
-              <p className="text-xs text-slate-500">{user?.role === "SUPER_ADMIN" ? "Super Admin" : "View Admin"}</p>
+              <p className="text-xs text-slate-500">
+                {user?.isDefaultAdmin ? "Default Admin" : user?.role === "SUPER_ADMIN" ? "Super Admin" : "View Admin"}
+              </p>
             </div>
             {user?.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element

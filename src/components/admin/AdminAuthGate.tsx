@@ -6,7 +6,7 @@ import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { Spinner } from "@/components/admin/ui";
 
-const PUBLIC_PATHS = ["/admin/login"];
+const PUBLIC_PATHS = ["/admin/login", "/admin/verify"];
 
 export function AdminAuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -19,7 +19,7 @@ export function AdminAuthGate({ children }: { children: React.ReactNode }) {
     if (!isPublicPath && (!user || !isAdmin)) {
       router.replace(`/admin/login?next=${encodeURIComponent(pathname ?? "/admin/dashboard")}`);
     }
-    if (isPublicPath && user && isAdmin) {
+    if (pathname === "/admin/login" && user && isAdmin) {
       router.replace("/admin/dashboard");
     }
   }, [loading, user, isAdmin, isPublicPath, pathname, router]);

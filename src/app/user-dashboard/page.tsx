@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { GraduationCap, CheckCircle2, Video, ShoppingCart, Award } from "lucide-react";
+import { GraduationCap, Video, ShoppingCart, Award } from "lucide-react";
 import { userDashboard, type DashboardOverview } from "@/lib/user-dashboard-api";
 import { useUserAuth } from "@/contexts/UserAuthContext";
 import { Card, PageHeader, Spinner, EmptyState } from "@/components/admin/ui";
 import { errorMessage } from "@/components/admin/Toast";
+import { LMS_URL } from "@/lib/lms";
 
 export default function UserDashboardOverviewPage() {
   const { user } = useUserAuth();
@@ -47,9 +48,8 @@ export default function UserDashboardOverviewPage() {
         </Card>
       ) : data ? (
         <>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-            <StatCard icon={GraduationCap} label="In Progress" value={data.coursesInProgress} href="/user-dashboard/courses" />
-            <StatCard icon={CheckCircle2} label="Completed" value={data.coursesCompleted} href="/user-dashboard/courses" />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <StatCard icon={GraduationCap} label="Enrolled Courses" value={data.enrolledCourses} href="/user-dashboard/courses" />
             <StatCard icon={Video} label="Webinars" value={data.upcomingWebinars} href="/user-dashboard/webinars" />
             <StatCard icon={ShoppingCart} label="Orders" value={data.totalOrders} href="/user-dashboard/orders" />
             <StatCard icon={Award} label="Certificates" value={data.certificatesEarned} href="/user-dashboard/certificates" />
@@ -72,13 +72,16 @@ export default function UserDashboardOverviewPage() {
                   <li key={enrollment.id} className="flex items-center justify-between py-3">
                     <div>
                       <p className="text-sm font-semibold text-slate-900">{enrollment.course?.title ?? "Course"}</p>
-                      <p className="text-xs text-slate-500">
-                        {enrollment.completedAt ? "Completed" : `${enrollment.progress}% complete`}
-                      </p>
+                      <p className="text-xs text-slate-500">{enrollment.course?.category?.name}</p>
                     </div>
-                    <Link href="/user-dashboard/courses" className="text-sm font-semibold text-primary-700 hover:underline">
-                      View
-                    </Link>
+                    <a
+                      href={LMS_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-semibold text-primary-700 hover:underline"
+                    >
+                      Access LMS
+                    </a>
                   </li>
                 ))}
               </ul>

@@ -111,8 +111,7 @@ export type DashboardDownload = {
 };
 
 export type DashboardOverview = {
-  coursesInProgress: number;
-  coursesCompleted: number;
+  enrolledCourses: number;
   upcomingWebinars: number;
   totalOrders: number;
   certificatesEarned: number;

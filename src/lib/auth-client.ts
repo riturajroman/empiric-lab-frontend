@@ -17,6 +17,9 @@ export type AuthUser = {
   emailOptIn?: boolean;
   avatarMediaId?: string | null;
   avatarUrl?: string | null;
+  emailVerifiedAt?: string | null;
+  mustChangePassword?: boolean;
+  isDefaultAdmin?: boolean;
   createdAt?: string;
 };
 
@@ -26,16 +29,63 @@ export type OtpRequestResult = {
   resendCooldownSeconds: number;
 };
 
+export type SignupVerifyResult = {
+  created: boolean;
+  credentialsEmailed: boolean;
+  email: string;
+  accessToken: string | null;
+  user: AuthUser | null;
+};
+
 export { clearAccessToken, getAccessToken, setAccessToken, refreshSessionOnce };
 
-/** POST /api/v1/auth/otp/request */
-export function requestOtp(input: { name?: string; email: string }) {
-  return apiPost<OtpRequestResult>("/auth/otp/request", input);
+export async function loginWithPassword(input: { email: string; password: string }) {
+  const data = await apiPost<{ accessToken: string; user: AuthUser }>("/auth/login", input);
+  setAccessToken(data.accessToken);
+  return data;
 }
 
-/** POST /api/v1/auth/otp/resend */
-export function resendOtp(input: { email: string }) {
-  return apiPost<OtpRequestResult>("/auth/otp/resend", input);
+export async function loginAdminWithPassword(input: { email: string; password: string }) {
+  const data = await apiPost<{ accessToken: string; user: AuthUser }>("/auth/admin/login", input);
+  setAccessToken(data.accessToken);
+  return data;
+}
+
+export function requestSignupOtp(input: { name?: string; email: string; phone?: string }) {
+  return apiPost<OtpRequestResult>("/auth/signup/request-otp", input);
+}
+
+export function resendSignupOtp(input: { email: string }) {
+  return apiPost<OtpRequestResult>("/auth/signup/resend", input);
+}
+
+export async function verifySignupOtp(input: {
+  email: string;
+  code: string;
+  name?: string;
+  phone?: string;
+  issueSession?: boolean;
+  guestCheckout?: boolean;
+}) {
+  const data = await apiPost<SignupVerifyResult>("/auth/signup/verify", input);
+  if (data.accessToken) setAccessToken(data.accessToken);
+  return data;
+}
+
+export function requestPasswordResetOtp(input: { email: string }) {
+  return apiPost<OtpRequestResult>("/auth/forgot/request-otp", input);
+}
+
+export function resendPasswordResetOtp(input: { email: string }) {
+  return apiPost<OtpRequestResult>("/auth/forgot/resend", input);
+}
+
+export function resetPasswordWithOtp(input: { email: string; code: string; newPassword: string }) {
+  return apiPost<{ reset: boolean; email: string }>("/auth/forgot/reset", input);
+}
+
+export function changePassword(input: { currentPassword: string; newPassword: string }) {
+  return apiPost<{ updated: boolean }>("/auth/password", input, getAccessToken() ?? undefined);
 }
 
 /** POST /api/v1/auth/admin/otp/request — admin must exist before OTP is sent. */
@@ -48,18 +98,27 @@ export function resendAdminOtp(input: { email: string }) {
   return apiPost<OtpRequestResult>("/auth/admin/otp/resend", input);
 }
 
-/** POST /api/v1/auth/otp/verify — also sets the httpOnly refresh-token cookie via Set-Cookie. */
-export async function verifyOtp(input: { email: string; code: string; name?: string }) {
-  const data = await apiPost<{ accessToken: string; user: AuthUser }>("/auth/otp/verify", input);
-  setAccessToken(data.accessToken);
-  return data;
-}
-
 /** POST /api/v1/auth/admin/otp/verify */
 export async function verifyAdminOtp(input: { email: string; code: string; name?: string }) {
   const data = await apiPost<{ accessToken: string; user: AuthUser }>("/auth/admin/otp/verify", input);
   setAccessToken(data.accessToken);
   return data;
+}
+
+export function requestAdminSetupOtp(input: { email: string }) {
+  return apiPost<OtpRequestResult>("/auth/admin/setup/request-otp", input);
+}
+
+export function resendAdminSetupOtp(input: { email: string }) {
+  return apiPost<OtpRequestResult>("/auth/admin/setup/resend", input);
+}
+
+export function verifyAdminSetupOtp(input: { email: string; code: string }) {
+  return apiPost<{ verified: boolean; credentialsEmailed: boolean; email: string }>("/auth/admin/setup/verify", input);
+}
+
+export function verifyAdminInvite(input: { email: string; token: string }) {
+  return apiPost<{ verified: boolean; credentialsEmailed: boolean; email: string }>("/auth/admin/invite/verify", input);
 }
 
 /** POST /api/v1/auth/refresh — uses the httpOnly cookie, returns a fresh access token. */

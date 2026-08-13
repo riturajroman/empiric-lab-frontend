@@ -720,6 +720,7 @@ export type AdminUserRow = {
   role: "SUPER_ADMIN" | "VIEW_ADMIN" | "USER";
   deletedAt?: string | null;
   createdAt: string;
+  isDefaultAdmin?: boolean;
 };
 
 export const adminUsers = {
@@ -750,9 +751,11 @@ export const adminAdmins = {
     apiPost<AdminUserRow>("/admin/admins", data, token()),
   updateRole: (id: string, role: "SUPER_ADMIN" | "VIEW_ADMIN") =>
     apiPatch<AdminUserRow>(`/admin/admins/${id}/role`, { role }, token()),
+  setDefault: (id: string, isDefaultAdmin: boolean) =>
+    apiPatch<AdminUserRow>(`/admin/admins/${id}/default`, { isDefaultAdmin }, token()),
+  remove: (id: string) => apiDelete<{ deleted: boolean; id: string }>(`/admin/admins/${id}`, token()),
   revoke: (id: string) => apiPost<AdminUserRow>(`/admin/admins/${id}/revoke`, undefined, token()),
   deactivate: (id: string) => apiPost<AdminUserRow>(`/admin/admins/${id}/deactivate`, undefined, token()),
-  /** Super Admin viewing/force-revoking another admin's active sessions (security-hardening). */
   sessions: (id: string) => apiGet<AdminSession[]>(`/admin/admins/${id}/sessions`, token()),
   revokeSessions: (id: string) => apiPost<{ revoked: boolean }>(`/admin/admins/${id}/sessions/revoke`, undefined, token()),
 };

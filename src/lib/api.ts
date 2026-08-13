@@ -35,7 +35,13 @@ function isAuthRefreshPath(path: string) {
   return (
     path.startsWith("/auth/refresh") ||
     path.startsWith("/auth/logout") ||
+    path.startsWith("/auth/login") ||
+    path.startsWith("/auth/signup/") ||
+    path.startsWith("/auth/forgot/") ||
     path.startsWith("/auth/otp/") ||
+    path.startsWith("/auth/admin/login") ||
+    path.startsWith("/auth/admin/invite/") ||
+    path.startsWith("/auth/admin/setup/") ||
     path.startsWith("/auth/admin/otp/")
   );
 }

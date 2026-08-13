@@ -8,6 +8,7 @@ import { useUserAuth } from "@/contexts/UserAuthContext";
 import { purchaseItem, CheckoutCancelledError } from "@/lib/checkout";
 import { Card, PageHeader, Spinner, EmptyState, Button } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
+import { LMS_URL } from "@/lib/lms";
 
 function formatPrice(price?: string | number | null) {
   const n = Number(price ?? 0);
@@ -80,7 +81,7 @@ export default function MyCoursesPage() {
 
   return (
     <div>
-      <PageHeader title="My Courses" description="Courses you're enrolled in and your progress." />
+      <PageHeader title="My Courses" description="Courses you're enrolled in." />
 
       <Card>
         {!enrollments || enrollments.length === 0 ? (
@@ -88,24 +89,26 @@ export default function MyCoursesPage() {
         ) : (
           <ul className="divide-y divide-slate-100">
             {enrollments.map((enrollment) => (
-              <li key={enrollment.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                <div className="flex items-center gap-3">
-                  <span className="inline-flex size-10 items-center justify-center rounded-full bg-primary-700/10 text-primary-700">
-                    <GraduationCap className="size-5" strokeWidth={2} />
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">{enrollment.course?.title ?? "Course"}</p>
-                    <p className="text-xs text-slate-500">{enrollment.course?.category?.name}</p>
+              <li key={enrollment.id}>
+                <a
+                  href={LMS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-wrap items-center justify-between gap-3 py-4 transition hover:bg-slate-50"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex size-10 items-center justify-center rounded-full bg-primary-700/10 text-primary-700">
+                      <GraduationCap className="size-5" strokeWidth={2} />
+                    </span>
+                    <div>
+                      <p className="text-sm font-semibold text-slate-900">{enrollment.course?.title ?? "Course"}</p>
+                      <p className="text-xs text-slate-500">{enrollment.course?.category?.name}</p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="h-2 w-32 overflow-hidden rounded-full bg-slate-100">
-                    <div className="h-full rounded-full bg-primary-700" style={{ width: `${enrollment.progress}%` }} />
-                  </div>
-                  <span className="w-24 text-right text-xs font-semibold text-slate-600">
-                    {enrollment.completedAt ? "Completed" : `${enrollment.progress}%`}
+                  <span className="inline-flex h-10 items-center justify-center rounded-lg bg-primary-700 px-4 text-sm font-semibold text-white">
+                    Access LMS
                   </span>
-                </div>
+                </a>
               </li>
             ))}
           </ul>

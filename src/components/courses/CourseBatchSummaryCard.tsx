@@ -4,8 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Globe, Minus, Plus, Sun, User } from "lucide-react";
 import type { CourseBatchSummaryData } from "@/types/courses";
-import AuthModal from "@/components/auth/AuthModal";
-import { useOptionalSiteAuth } from "@/contexts/SiteAuthContext";
 import { saveCheckoutCart } from "@/lib/checkout-cart";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
 
@@ -25,9 +23,7 @@ export default function CourseBatchSummaryCard({
   courseTitle = "",
 }: CourseBatchSummaryCardProps) {
   const router = useRouter();
-  const siteAuth = useOptionalSiteAuth();
   const [quantity, setQuantity] = useState(1);
-  const [authOpen, setAuthOpen] = useState(false);
 
   function scrollToBatches() {
     const el = document.getElementById("batches");
@@ -48,10 +44,6 @@ export default function CourseBatchSummaryCard({
       title: courseTitle,
       batchLabel: data.dateRange,
     });
-    if (!siteAuth?.user) {
-      setAuthOpen(true);
-      return;
-    }
     router.push("/checkout");
   }
 
@@ -151,16 +143,6 @@ export default function CourseBatchSummaryCard({
           </button>
         </div>
       </aside>
-
-      <AuthModal
-        open={authOpen}
-        onClose={() => setAuthOpen(false)}
-        onSuccess={(user) => {
-          siteAuth?.setUser(user);
-          setAuthOpen(false);
-          router.push("/checkout");
-        }}
-      />
     </>
   );
 }

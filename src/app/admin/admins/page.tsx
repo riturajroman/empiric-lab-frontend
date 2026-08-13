@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Plus, ShieldOff, UserX, Laptop, X } from "lucide-react";
+import { Plus, ShieldOff, UserX, Laptop, X, Trash2, Star } from "lucide-react";
 import { adminAdmins, type AdminUserRow, type AdminSession } from "@/lib/admin-api";
 import { Button, Card, EmptyState, Field, Input, PageHeader, Select, Spinner, Table, Td, Th, Thead, Tr } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
@@ -12,7 +12,7 @@ import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
 export default function AdminAdminsPage() {
   const toast = useToast();
   const { user } = useAdminAuth();
-  const isSuperAdmin = user?.role === "SUPER_ADMIN";
+  const isDefaultAdmin = Boolean(user?.isDefaultAdmin);
   const [items, setItems] = useState<AdminUserRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -60,7 +60,7 @@ export default function AdminAdminsPage() {
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      if (!isSuperAdmin) return;
+      if (!isDefaultAdmin) return;
       try {
         const admins = await adminAdmins.list();
         if (!cancelled) setItems(admins);
@@ -75,14 +75,14 @@ export default function AdminAdminsPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSuperAdmin]);
+  }, [isDefaultAdmin]);
 
-  if (!isSuperAdmin) {
+  if (!isDefaultAdmin) {
     return (
       <div>
         <PageHeader title="Admins" />
         <Card>
-          <p className="text-sm text-slate-600">Only Super Admins can view or manage admin accounts.</p>
+          <p className="text-sm text-slate-600">Only a default admin can view or manage admin accounts.</p>
         </Card>
       </div>
     );
@@ -95,7 +95,7 @@ export default function AdminAdminsPage() {
       const admin = await adminAdmins.create(form);
       setItems((prev) => [admin, ...prev]);
       setForm({ name: "", email: "", role: "VIEW_ADMIN" });
-      toast.success("Admin account created.");
+      toast.success("Invite sent. They must open the verify-admin link from their email.");
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -114,6 +114,34 @@ export default function AdminAdminsPage() {
     } finally {
       setActingId(null);
     }
+  }
+
+  async function handleDefaultToggle(row: AdminUserRow) {
+    setActingId(row.id);
+    try {
+      const updated = await adminAdmins.setDefault(row.id, !row.isDefaultAdmin);
+      setItems((prev) => prev.map((r) => (r.id === row.id ? updated : r)));
+      toast.success(updated.isDefaultAdmin ? "Marked as default admin." : "Default access removed.");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setActingId(null);
+    }
+  }
+
+  function handleDelete(row: AdminUserRow) {
+    confirmDialog.ask(async () => {
+      setActingId(row.id);
+      try {
+        await adminAdmins.remove(row.id);
+        setItems((prev) => prev.filter((r) => r.id !== row.id));
+        toast.success("Admin deleted.");
+      } catch (err) {
+        toast.error(errorMessage(err));
+      } finally {
+        setActingId(null);
+      }
+    });
   }
 
   function handleRevoke(row: AdminUserRow) {
@@ -148,7 +176,7 @@ export default function AdminAdminsPage() {
 
   return (
     <div>
-      <PageHeader title="Admins" description="Super Admin and View Admin accounts — visible only to Super Admins." />
+      <PageHeader title="Admins" description="Default admins can add, delete, and promote other admins. New admins verify a portal link, then receive a temporary password." />
 
       <Card className="mb-6">
         <h2 className="font-heading text-sm font-bold text-slate-900">Add an admin</h2>
@@ -190,6 +218,7 @@ export default function AdminAdminsPage() {
               <Th>Name</Th>
               <Th>Email</Th>
               <Th>Role</Th>
+              <Th>Default</Th>
               <Th>Status</Th>
               <Th className="text-right">Actions</Th>
             </tr>
@@ -197,7 +226,7 @@ export default function AdminAdminsPage() {
           <tbody>
             {items.length === 0 ? (
               <tr>
-                <td colSpan={5}>
+                <td colSpan={6}>
                   <EmptyState message="No admins yet." />
                 </td>
               </tr>
@@ -218,12 +247,30 @@ export default function AdminAdminsPage() {
                     </Select>
                   </Td>
                   <Td>
+                    {row.isDefaultAdmin ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-700/10 px-2.5 py-0.5 text-xs font-semibold text-primary-700">
+                        <Star className="size-3" /> Default
+                      </span>
+                    ) : (
+                      <span className="text-xs text-slate-400">—</span>
+                    )}
+                  </Td>
+                  <Td>
                     <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${row.deletedAt ? "bg-slate-100 text-slate-500" : "bg-green-100 text-green-700"}`}>
                       {row.deletedAt ? "Deactivated" : "Active"}
                     </span>
                   </Td>
                   <Td className="text-right">
                     <div className="flex justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        loading={actingId === row.id}
+                        disabled={row.id === user?.id}
+                        onClick={() => handleDefaultToggle(row)}
+                        title={row.isDefaultAdmin ? "Remove default access" : "Make default admin"}
+                      >
+                        <Star className="size-3.5" /> {row.isDefaultAdmin ? "Unset default" : "Make default"}
+                      </Button>
                       <Button variant="ghost" onClick={() => openSessions(row)} title="View active sessions">
                         <Laptop className="size-3.5" /> Sessions
                       </Button>
@@ -232,6 +279,15 @@ export default function AdminAdminsPage() {
                       </Button>
                       <Button variant="ghost" loading={actingId === row.id} onClick={() => handleDeactivate(row)} title="Deactivate account">
                         <UserX className="size-3.5" /> Deactivate
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        loading={actingId === row.id}
+                        disabled={row.id === user?.id}
+                        onClick={() => handleDelete(row)}
+                        title="Permanently delete"
+                      >
+                        <Trash2 className="size-3.5" /> Delete
                       </Button>
                     </div>
                   </Td>
@@ -254,7 +310,7 @@ export default function AdminAdminsPage() {
 
       {sessionsFor
         ? createPortal(
-            <div className="fixed inset-0 z-[150] flex items-center justify-center p-4" role="presentation">
+            <div className="fixed inset-0 z-150 flex items-center justify-center p-4" role="presentation">
               <button
                 type="button"
                 aria-label="Close sessions dialog backdrop"

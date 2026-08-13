@@ -7,12 +7,16 @@ import {
   clearAccessToken,
   getAccessToken,
   getMe,
+  loginAdminWithPassword,
   logout as logoutRequest,
   refreshSessionOnce,
-  requestAdminOtp,
-  resendAdminOtp,
+  requestAdminSetupOtp,
+  requestPasswordResetOtp,
+  resendAdminSetupOtp,
+  resendPasswordResetOtp,
+  resetPasswordWithOtp,
   updateMe,
-  verifyAdminOtp,
+  verifyAdminSetupOtp,
 } from "@/lib/auth-client";
 
 type AdminAuthState = {
@@ -20,9 +24,13 @@ type AdminAuthState = {
   /** true while the initial silent-refresh (via the httpOnly cookie) is in flight. */
   loading: boolean;
   isAdmin: boolean;
-  requestOtp: (input: { email: string }) => Promise<OtpRequestResult>;
-  resendOtp: (input: { email: string }) => Promise<OtpRequestResult>;
-  verifyOtp: (input: { email: string; code: string; name?: string }) => Promise<AuthUser>;
+  login: (input: { email: string; password: string }) => Promise<AuthUser>;
+  requestSetupOtp: (input: { email: string }) => Promise<OtpRequestResult>;
+  resendSetupOtp: (input: { email: string }) => Promise<OtpRequestResult>;
+  verifySetupOtp: (input: { email: string; code: string }) => Promise<{ verified: boolean; credentialsEmailed: boolean; email: string }>;
+  requestPasswordReset: (email: string) => Promise<OtpRequestResult>;
+  resendPasswordReset: (email: string) => Promise<OtpRequestResult>;
+  resetPassword: (input: { email: string; code: string; newPassword: string }) => Promise<void>;
   refreshProfile: () => Promise<AuthUser | null>;
   updateProfile: (data: Partial<Pick<AuthUser, "name" | "phone" | "company" | "jobTitle" | "emailOptIn" | "avatarMediaId">>) => Promise<AuthUser>;
   logout: () => Promise<void>;
@@ -93,13 +101,22 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     };
   }, [user]);
 
-  const handleRequestOtp = useCallback((input: { email: string }) => requestAdminOtp(input), []);
-  const handleResendOtp = useCallback((input: { email: string }) => resendAdminOtp(input), []);
-
-  const handleVerifyOtp = useCallback(async (input: { email: string; code: string; name?: string }) => {
-    const data = await verifyAdminOtp(input);
+  const handleLogin = useCallback(async (input: { email: string; password: string }) => {
+    const data = await loginAdminWithPassword(input);
     setUser(data.user);
     return data.user;
+  }, []);
+
+  const handleRequestSetupOtp = useCallback((input: { email: string }) => requestAdminSetupOtp(input), []);
+  const handleResendSetupOtp = useCallback((input: { email: string }) => resendAdminSetupOtp(input), []);
+  const handleVerifySetupOtp = useCallback(
+    (input: { email: string; code: string }) => verifyAdminSetupOtp(input),
+    [],
+  );
+  const handleRequestPasswordReset = useCallback((email: string) => requestPasswordResetOtp({ email }), []);
+  const handleResendPasswordReset = useCallback((email: string) => resendPasswordResetOtp({ email }), []);
+  const handleResetPassword = useCallback(async (input: { email: string; code: string; newPassword: string }) => {
+    await resetPasswordWithOtp(input);
   }, []);
 
   const refreshProfile = useCallback(async () => {
@@ -128,14 +145,18 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       isAdmin: isAdminRole(user),
-      requestOtp: handleRequestOtp,
-      resendOtp: handleResendOtp,
-      verifyOtp: handleVerifyOtp,
+      login: handleLogin,
+      requestSetupOtp: handleRequestSetupOtp,
+      resendSetupOtp: handleResendSetupOtp,
+      verifySetupOtp: handleVerifySetupOtp,
+      requestPasswordReset: handleRequestPasswordReset,
+      resendPasswordReset: handleResendPasswordReset,
+      resetPassword: handleResetPassword,
       refreshProfile,
       updateProfile: handleUpdateProfile,
       logout: handleLogout,
     }),
-    [user, loading, handleRequestOtp, handleResendOtp, handleVerifyOtp, refreshProfile, handleUpdateProfile, handleLogout],
+    [user, loading, handleLogin, handleRequestSetupOtp, handleResendSetupOtp, handleVerifySetupOtp, handleRequestPasswordReset, handleResendPasswordReset, handleResetPassword, refreshProfile, handleUpdateProfile, handleLogout],
   );
 
   return <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>;

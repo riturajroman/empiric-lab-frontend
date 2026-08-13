@@ -30,7 +30,7 @@ type SiteAuthState = {
 const SiteAuthContext = createContext<SiteAuthState | null>(null);
 
 /**
- * Lightweight public-site auth (OTP login/signup from AuthModal).
+ * Lightweight public-site auth (password login / signup from AuthModal).
  * Independent of UserAuthProvider / AdminAuthProvider so Header and claim flows work everywhere.
  */
 export function SiteAuthProvider({ children }: { children: ReactNode }) {

@@ -1,33 +1,42 @@
 "use client";
 
 /**
- * Auth context for the User Dashboard (plan Section 7E) — mirrors
- * `AdminAuthContext.tsx` exactly (same Email OTP flow, same shared
- * `el_access_token` + httpOnly refresh cookie), but gates on `role === "USER"`
- * instead of an admin role. Deliberately a separate context/provider (rather
- * than one shared context for both areas) so `/admin/**` and
- * `/user-dashboard/**` stay independent surfaces per the plan's "an admin
- * hitting /user-dashboard is a separate concern from /admin access" note.
+ * Learner auth: email + password login.
+ * OTP only for signup / guest email verification and forgot-password.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   type AuthUser,
+  changePassword as changePasswordRequest,
   clearAccessToken,
   getAccessToken,
   getMe,
+  loginWithPassword,
   logout as logoutRequest,
   refreshSession,
-  requestOtp,
-  verifyOtp,
+  requestPasswordResetOtp,
+  requestSignupOtp,
+  resetPasswordWithOtp,
+  verifySignupOtp,
 } from "@/lib/auth-client";
 
 type UserAuthState = {
   user: AuthUser | null;
-  /** true while the initial silent-refresh (via the httpOnly cookie) is in flight. */
   loading: boolean;
   isUser: boolean;
-  requestOtp: (input: { name: string; email: string }) => Promise<void>;
-  verifyOtp: (input: { email: string; code: string; name?: string }) => Promise<AuthUser>;
+  login: (input: { email: string; password: string }) => Promise<AuthUser>;
+  requestSignupOtp: (input: { name: string; email: string; phone?: string }) => Promise<void>;
+  verifySignup: (input: {
+    email: string;
+    code: string;
+    name?: string;
+    phone?: string;
+    issueSession?: boolean;
+    guestCheckout?: boolean;
+  }) => Promise<{ user: AuthUser | null; credentialsEmailed: boolean }>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  resetPassword: (input: { email: string; code: string; newPassword: string }) => Promise<void>;
+  changePassword: (input: { currentPassword: string; newPassword: string }) => Promise<void>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<AuthUser | null>;
 };
@@ -61,13 +70,37 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const handleRequestOtp = useCallback((input: { name: string; email: string }) => requestOtp(input).then(() => undefined), []);
-
-  const handleVerifyOtp = useCallback(async (input: { email: string; code: string; name?: string }) => {
-    const data = await verifyOtp(input);
+  const login = useCallback(async (input: { email: string; password: string }) => {
+    const data = await loginWithPassword(input);
     setUser(data.user);
     return data.user;
   }, []);
+
+  const handleRequestSignupOtp = useCallback(
+    (input: { name: string; email: string; phone?: string }) => requestSignupOtp(input).then(() => undefined),
+    [],
+  );
+
+  const verifySignup = useCallback(
+    async (input: { email: string; code: string; name?: string; phone?: string; issueSession?: boolean; guestCheckout?: boolean }) => {
+      const data = await verifySignupOtp(input);
+      if (data.user) setUser(data.user);
+      return { user: data.user, credentialsEmailed: data.credentialsEmailed };
+    },
+    [],
+  );
+
+  const requestPasswordReset = useCallback((email: string) => requestPasswordResetOtp({ email }).then(() => undefined), []);
+
+  const resetPassword = useCallback(
+    (input: { email: string; code: string; newPassword: string }) => resetPasswordWithOtp(input).then(() => undefined),
+    [],
+  );
+
+  const changePassword = useCallback(
+    (input: { currentPassword: string; newPassword: string }) => changePasswordRequest(input).then(() => undefined),
+    [],
+  );
 
   const handleLogout = useCallback(async () => {
     try {
@@ -95,12 +128,27 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       isUser: user?.role === "USER",
-      requestOtp: handleRequestOtp,
-      verifyOtp: handleVerifyOtp,
+      login,
+      requestSignupOtp: handleRequestSignupOtp,
+      verifySignup,
+      requestPasswordReset,
+      resetPassword,
+      changePassword,
       logout: handleLogout,
       refreshProfile,
     }),
-    [user, loading, handleRequestOtp, handleVerifyOtp, handleLogout, refreshProfile],
+    [
+      user,
+      loading,
+      login,
+      handleRequestSignupOtp,
+      verifySignup,
+      requestPasswordReset,
+      resetPassword,
+      changePassword,
+      handleLogout,
+      refreshProfile,
+    ],
   );
 
   return <UserAuthContext.Provider value={value}>{children}</UserAuthContext.Provider>;

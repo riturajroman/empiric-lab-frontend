@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Lock } from "lucide-react";
 import { useUserAuth } from "@/contexts/UserAuthContext";
@@ -15,47 +16,114 @@ export default function UserDashboardLoginPage() {
   );
 }
 
+type Step = "login" | "signup" | "signup-otp" | "signup-done" | "forgot" | "forgot-otp";
+
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { requestOtp, verifyOtp, logout } = useUserAuth();
+  const { login, requestSignupOtp, verifySignup, requestPasswordReset, resetPassword, logout } = useUserAuth();
 
-  const [step, setStep] = useState<"request" | "verify">("request");
-  const [form, setForm] = useState({ name: "", email: "" });
+  const [step, setStep] = useState<Step>("login");
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
   const [code, setCode] = useState("");
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [message, setMessage] = useState("");
 
-  async function handleRequest(e: React.FormEvent<HTMLFormElement>) {
+  function fail(err: unknown, fallback: string) {
+    setStatus("error");
+    setMessage(err instanceof ApiRequestError ? err.message : fallback);
+  }
+
+  async function afterLogin(user: { role: string }) {
+    if (user.role !== "USER") {
+      await logout();
+      setStatus("error");
+      setMessage("This login is for learner accounts. Admins should use the Admin Panel instead.");
+      return;
+    }
+    router.replace(searchParams.get("next") || "/user-dashboard");
+  }
+
+  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("submitting");
     setMessage("");
     try {
-      await requestOtp({ name: form.name, email: form.email });
-      setStep("verify");
-      setStatus("idle");
+      const user = await login({ email: form.email, password: form.password });
+      await afterLogin(user);
     } catch (err) {
-      setStatus("error");
-      setMessage(err instanceof ApiRequestError ? err.message : "Something went wrong.");
+      fail(err, "Invalid email or password.");
     }
   }
 
-  async function handleVerify(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSignupRequest(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setStatus("submitting");
     setMessage("");
     try {
-      const user = await verifyOtp({ email: form.email, code, name: form.name });
-      if (user.role !== "USER") {
-        await logout();
-        setStatus("error");
-        setMessage("This login is for learner accounts. Admins should use the Admin Panel instead.");
+      await requestSignupOtp({ name: form.name, email: form.email, phone: form.phone });
+      setStep("signup-otp");
+      setStatus("idle");
+    } catch (err) {
+      fail(err, "Could not send the verification code.");
+    }
+  }
+
+  async function handleSignupVerify(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setStatus("submitting");
+    setMessage("");
+    try {
+      const data = await verifySignup({ email: form.email, code, name: form.name, phone: form.phone, issueSession: true });
+      if (data.user) {
+        await afterLogin(data.user);
         return;
       }
-      router.replace(searchParams.get("next") || "/user-dashboard");
+      setStep("signup-done");
+      setStatus("idle");
     } catch (err) {
+      fail(err, "Invalid or expired code.");
+    }
+  }
+
+  async function handleForgotRequest(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setStatus("submitting");
+    setMessage("");
+    try {
+      await requestPasswordReset(form.email);
+      setStep("forgot-otp");
+      setStatus("idle");
+    } catch (err) {
+      fail(err, "Could not send the verification code.");
+    }
+  }
+
+  async function handleForgotReset(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (form.newPassword !== form.confirmPassword) {
       setStatus("error");
-      setMessage(err instanceof ApiRequestError ? err.message : "Invalid or expired code.");
+      setMessage("Passwords do not match.");
+      return;
+    }
+    setStatus("submitting");
+    setMessage("");
+    try {
+      await resetPassword({ email: form.email, code, newPassword: form.newPassword });
+      setCode("");
+      setForm((p) => ({ ...p, password: "", newPassword: "", confirmPassword: "" }));
+      setStep("login");
+      setStatus("idle");
+      setMessage("Password updated. Log in with your new password.");
+    } catch (err) {
+      fail(err, "Could not reset your password.");
     }
   }
 
@@ -68,13 +136,74 @@ function LoginForm() {
           </span>
           <div>
             <p className="font-heading text-base font-bold text-slate-900">My EmpiricLab</p>
-            <p className="text-xs text-slate-500">Sign in to your learner account</p>
+            <p className="text-xs text-slate-500">
+              {step === "login"
+                ? "Sign in with email and password"
+                : step === "signup" || step === "signup-otp"
+                  ? "Verify your email to create an account"
+                  : step === "signup-done"
+                    ? "Check your inbox"
+                    : "Reset your password"}
+            </p>
           </div>
         </div>
 
-        {step === "request" ? (
-          <form className="mt-6 flex flex-col gap-4" onSubmit={handleRequest}>
-            <Field label="Name" required>
+        {step === "login" ? (
+          <form className="mt-6 flex flex-col gap-4" onSubmit={handleLogin}>
+            <Field label="Email" required>
+              <Input
+                type="email"
+                required
+                autoComplete="email"
+                value={form.email}
+                onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                placeholder="you@company.com"
+              />
+            </Field>
+            <Field label="Password" required>
+              <Input
+                type="password"
+                required
+                autoComplete="current-password"
+                value={form.password}
+                onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
+                placeholder="Your password"
+              />
+            </Field>
+            <button
+              type="button"
+              onClick={() => {
+                setStep("forgot");
+                setStatus("idle");
+                setMessage("");
+              }}
+              className="cursor-pointer self-end text-xs font-semibold text-primary-700 hover:underline"
+            >
+              Forgot password?
+            </button>
+            <Button type="submit" className="w-full" loading={status === "submitting"}>
+              Log in
+            </Button>
+            {message ? (
+              <p className={`text-xs ${status === "error" ? "text-red-600" : "text-emerald-700"}`}>{message}</p>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => {
+                setStep("signup");
+                setStatus("idle");
+                setMessage("");
+              }}
+              className="cursor-pointer text-center text-xs font-semibold text-slate-500 hover:underline"
+            >
+              New here? Create an account
+            </button>
+          </form>
+        ) : null}
+
+        {step === "signup" ? (
+          <form className="mt-6 flex flex-col gap-4" onSubmit={handleSignupRequest}>
+            <Field label="Full name" required>
               <Input
                 required
                 value={form.name}
@@ -91,13 +220,35 @@ function LoginForm() {
                 placeholder="you@company.com"
               />
             </Field>
+            <Field label="Phone" required>
+              <Input
+                type="tel"
+                required
+                value={form.phone}
+                onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                placeholder="98765 43210"
+              />
+            </Field>
             <Button type="submit" className="w-full" loading={status === "submitting"}>
-              Get OTP
+              Send verification code
             </Button>
             {status === "error" ? <p className="text-xs text-red-600">{message}</p> : null}
+            <button
+              type="button"
+              onClick={() => {
+                setStep("login");
+                setStatus("idle");
+                setMessage("");
+              }}
+              className="cursor-pointer text-center text-xs font-semibold text-slate-500 hover:underline"
+            >
+              Already have an account? Log in
+            </button>
           </form>
-        ) : (
-          <form className="mt-6 flex flex-col gap-4" onSubmit={handleVerify}>
+        ) : null}
+
+        {step === "signup-otp" ? (
+          <form className="mt-6 flex flex-col gap-4" onSubmit={handleSignupVerify}>
             <p className="text-sm text-slate-600">
               We&apos;ve sent a 6-digit code to <span className="font-semibold text-slate-900">{form.email}</span>.
             </p>
@@ -113,23 +264,111 @@ function LoginForm() {
               />
             </Field>
             <Button type="submit" className="w-full" loading={status === "submitting"} disabled={code.length !== 6}>
-              Verify & sign in
+              Verify email
+            </Button>
+            {status === "error" ? <p className="text-xs text-red-600">{message}</p> : null}
+          </form>
+        ) : null}
+
+        {step === "signup-done" ? (
+          <div className="mt-6">
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+              Check <span className="font-semibold">{form.email}</span> for your login email and temporary password, then sign in below.
+            </p>
+            <Button
+              type="button"
+              className="mt-4 w-full"
+              onClick={() => {
+                setStep("login");
+                setCode("");
+                setMessage("");
+                setStatus("idle");
+              }}
+            >
+              Go to login
+            </Button>
+          </div>
+        ) : null}
+
+        {step === "forgot" ? (
+          <form className="mt-6 flex flex-col gap-4" onSubmit={handleForgotRequest}>
+            <Field label="Email" required>
+              <Input
+                type="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                placeholder="you@company.com"
+              />
+            </Field>
+            <Button type="submit" className="w-full" loading={status === "submitting"}>
+              Send verification code
             </Button>
             {status === "error" ? <p className="text-xs text-red-600">{message}</p> : null}
             <button
               type="button"
               onClick={() => {
-                setStep("request");
-                setCode("");
+                setStep("login");
                 setStatus("idle");
                 setMessage("");
               }}
               className="cursor-pointer text-center text-xs font-semibold text-slate-500 hover:underline"
             >
-              Use a different email
+              Back to login
             </button>
           </form>
-        )}
+        ) : null}
+
+        {step === "forgot-otp" ? (
+          <form className="mt-6 flex flex-col gap-4" onSubmit={handleForgotReset}>
+            <p className="text-sm text-slate-600">
+              We&apos;ve sent a 6-digit code to <span className="font-semibold text-slate-900">{form.email}</span>.
+            </p>
+            <Field label="One-time code" required>
+              <Input
+                required
+                maxLength={6}
+                inputMode="numeric"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="123456"
+                className="text-center text-lg tracking-[0.4em]"
+              />
+            </Field>
+            <Field label="New password" required>
+              <Input
+                type="password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+                value={form.newPassword}
+                onChange={(e) => setForm((p) => ({ ...p, newPassword: e.target.value }))}
+                placeholder="At least 8 characters"
+              />
+            </Field>
+            <Field label="Confirm password" required>
+              <Input
+                type="password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+                value={form.confirmPassword}
+                onChange={(e) => setForm((p) => ({ ...p, confirmPassword: e.target.value }))}
+                placeholder="Repeat new password"
+              />
+            </Field>
+            <Button type="submit" className="w-full" loading={status === "submitting"} disabled={code.length !== 6}>
+              Set new password
+            </Button>
+            {status === "error" ? <p className="text-xs text-red-600">{message}</p> : null}
+          </form>
+        ) : null}
+
+        <p className="mt-5 text-center text-[11px] text-slate-400">
+          <Link href="/" className="hover:underline">
+            Back to EmpiricLab
+          </Link>
+        </p>
       </div>
     </div>
   );

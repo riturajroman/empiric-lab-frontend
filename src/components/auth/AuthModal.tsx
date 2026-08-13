@@ -3,17 +3,35 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { Lock, X } from "lucide-react";
-import { requestOtp, resendOtp, verifyOtp, type AuthUser } from "@/lib/auth-client";
+import {
+  loginWithPassword,
+  requestPasswordResetOtp,
+  requestSignupOtp,
+  resendPasswordResetOtp,
+  resendSignupOtp,
+  resetPasswordWithOtp,
+  verifySignupOtp,
+  type AuthUser,
+} from "@/lib/auth-client";
 import { ApiRequestError } from "@/lib/api";
 
 type AuthModalProps = {
   open: boolean;
   onClose: () => void;
-  /** Called after a successful OTP verify (signup or login). */
   onSuccess?: (user: AuthUser) => void;
+  /**
+   * checkout: after email OTP, create a session so the guest can pay.
+   * Login details are emailed only after a successful purchase.
+   */
+  intent?: "default" | "checkout";
+  /** After login/signup, send learners to the user dashboard. */
+  redirectToDashboard?: boolean;
 };
+
+type Step = "login" | "signup" | "signup-otp" | "signup-done" | "forgot" | "forgot-otp";
 
 const DEFAULT_RESEND_COOLDOWN = 30;
 
@@ -32,25 +50,23 @@ function retryAfterFromError(err: unknown): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/**
- * Central Sign up / Login modal — reusable across the app.
- * Fields: Name + Email (OTP flow). Left panel uses /signin.jpg.
- */
-export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
+export default function AuthModal({ open, onClose, onSuccess, intent = "default", redirectToDashboard = false }: AuthModalProps) {
+  const router = useRouter();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const isClient = useIsClient();
-  const [form, setForm] = useState({ name: "", email: "" });
+  const [step, setStep] = useState<Step>("login");
+  const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", newPassword: "", confirmPassword: "" });
   const [code, setCode] = useState("");
-  const [step, setStep] = useState<"request" | "verify">("request");
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
   const [resending, setResending] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
 
   const handleClose = useCallback(() => {
-    setStep("request");
+    setStep("login");
     setCode("");
+    setForm({ name: "", email: "", phone: "", password: "", newPassword: "", confirmPassword: "" });
     setStatus("idle");
     setStatusMessage("");
     setResending(false);
@@ -60,15 +76,12 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
 
   useEffect(() => {
     if (!open) return;
-
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     closeRef.current?.focus();
-
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") handleClose();
     };
-
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
@@ -78,9 +91,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
-    const id = window.setInterval(() => {
-      setResendCooldown((s) => Math.max(0, s - 1));
-    }, 1000);
+    const id = window.setInterval(() => setResendCooldown((s) => Math.max(0, s - 1)), 1000);
     return () => window.clearInterval(id);
   }, [resendCooldown]);
 
@@ -88,41 +99,116 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
     setResendCooldown(seconds && seconds > 0 ? seconds : DEFAULT_RESEND_COOLDOWN);
   }
 
+  function fail(err: unknown, fallback: string) {
+    setStatus("error");
+    setStatusMessage(err instanceof ApiRequestError ? err.message : fallback);
+    return retryAfterFromError(err);
+  }
+
   if (!open || !isClient) return null;
 
-  async function handleRequestOtp(e: React.FormEvent<HTMLFormElement>) {
+  function goAfterAuth(user: AuthUser) {
+    onSuccess?.(user);
+    handleClose();
+    if (!redirectToDashboard || intent === "checkout") return;
+    if (user.role === "SUPER_ADMIN" || user.role === "VIEW_ADMIN") {
+      router.push("/admin/dashboard");
+      return;
+    }
+    router.push("/user-dashboard");
+  }
+
+  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
     setStatus("submitting");
     setStatusMessage("");
     try {
-      const result = await requestOtp({ name: form.name, email: form.email });
+      const data = await loginWithPassword({ email: form.email, password: form.password });
+      goAfterAuth(data.user);
+    } catch (err) {
+      fail(err, "Could not sign in. Check your email and password.");
+    }
+  }
+
+  async function handleSignupRequest(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    setStatus("submitting");
+    setStatusMessage("");
+    try {
+      const result = await requestSignupOtp({ name: form.name, email: form.email, phone: form.phone });
       startCooldown(result.resendCooldownSeconds);
-      setStep("verify");
+      setStep("signup-otp");
       setStatus("idle");
     } catch (err) {
-      setStatus("error");
-      setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
-      const retry = retryAfterFromError(err);
+      const retry = fail(err, "Could not send the verification code.");
       if (retry) {
         startCooldown(retry);
-        setStep("verify");
+        setStep("signup-otp");
       }
     }
   }
 
-  async function handleVerifyOtp(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSignupVerify(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
     setStatus("submitting");
     setStatusMessage("");
     try {
-      const data = await verifyOtp({ email: form.email, code, name: form.name });
-      onSuccess?.(data.user);
-      handleClose();
+      const data = await verifySignupOtp({
+        email: form.email,
+        code,
+        name: form.name,
+        phone: form.phone,
+        issueSession: true,
+        guestCheckout: intent === "checkout",
+      });
+      if (data.user) {
+        goAfterAuth(data.user);
+        return;
+      }
+      setStep("signup-done");
+      setStatus("idle");
     } catch (err) {
+      fail(err, "Invalid or expired code. Please try again.");
+    }
+  }
+
+  async function handleForgotRequest(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    setStatus("submitting");
+    setStatusMessage("");
+    try {
+      const result = await requestPasswordResetOtp({ email: form.email });
+      startCooldown(result.resendCooldownSeconds);
+      setStep("forgot-otp");
+      setStatus("idle");
+    } catch (err) {
+      fail(err, "Could not send the verification code.");
+    }
+  }
+
+  async function handleForgotReset(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (status === "submitting") return;
+    if (form.newPassword !== form.confirmPassword) {
       setStatus("error");
-      setStatusMessage(err instanceof ApiRequestError ? err.message : "Invalid or expired code. Please try again.");
+      setStatusMessage("Passwords do not match.");
+      return;
+    }
+    setStatus("submitting");
+    setStatusMessage("");
+    try {
+      await resetPasswordWithOtp({ email: form.email, code, newPassword: form.newPassword });
+      setForm((p) => ({ ...p, password: "", newPassword: "", confirmPassword: "" }));
+      setCode("");
+      setStep("login");
+      setStatus("idle");
+      setStatusMessage("");
+    } catch (err) {
+      fail(err, "Could not reset your password.");
     }
   }
 
@@ -131,18 +217,41 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
     setResending(true);
     setStatusMessage("");
     try {
-      const result = await resendOtp({ email: form.email });
+      const result =
+        step === "forgot-otp"
+          ? await resendPasswordResetOtp({ email: form.email })
+          : await resendSignupOtp({ email: form.email });
       startCooldown(result.resendCooldownSeconds);
       setStatus("idle");
     } catch (err) {
-      setStatus("error");
-      setStatusMessage(err instanceof ApiRequestError ? err.message : "Could not resend code.");
-      const retry = retryAfterFromError(err);
+      const retry = fail(err, "Could not resend code.");
       if (retry) startCooldown(retry);
     } finally {
       setResending(false);
     }
   }
+
+  const heading =
+    step === "login"
+      ? "Welcome back"
+      : step === "signup" || step === "signup-otp"
+        ? intent === "checkout"
+          ? "Verify your email to continue"
+          : "Create your account"
+        : step === "signup-done"
+          ? "Check your email"
+          : "Reset your password";
+
+  const subtext =
+    step === "login"
+      ? "Sign in with your email and password."
+      : step === "signup"
+        ? "We'll send a one-time code to confirm your email."
+        : step === "signup-otp" || step === "forgot-otp"
+          ? `We've sent a 6-digit code to ${form.email}.`
+          : step === "signup-done"
+            ? "Your login details are on the way. Use them on the login page."
+            : "Enter the email on your account. We'll send a verification code.";
 
   return createPortal(
     <div
@@ -160,7 +269,7 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative z-10 flex h-dvh w-full max-w-none flex-col overflow-hidden bg-white shadow-[0_40px_100px_rgba(4,11,22,0.5)] sm:h-auto sm:max-h-[min(640px,90dvh)] sm:max-w-220 sm:rounded-3xl"
+        className="relative z-10 flex h-dvh w-full max-w-none flex-col overflow-hidden bg-white shadow-[0_40px_100px_rgba(4,11,22,0.5)] sm:h-auto sm:max-h-[min(720px,90dvh)] sm:max-w-220 sm:rounded-3xl"
       >
         <button
           ref={closeRef}
@@ -196,40 +305,15 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 Secure access
               </div>
               <h3 className="mt-4 font-heading text-[28px] leading-tight font-bold text-white xl:text-[32px]">
-                Unlock full interview answers
+                Your learning, one login
               </h3>
               <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-white/90">
-                Sign up once to access beginner and advanced question sets with
-                expert sample answers.
+                Sign in with email and password. We only use a one-time code to verify a new email or reset a forgotten password.
               </p>
             </div>
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-            <div className="relative h-28 shrink-0 overflow-hidden sm:h-32 lg:hidden">
-              <Image
-                src="/signin.jpg"
-                alt=""
-                fill
-                sizes="100vw"
-                className="object-cover object-[center_25%]"
-                priority
-              />
-              <div
-                aria-hidden
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(11,31,63,0.35) 0%, rgba(11,31,63,0.75) 100%)",
-                }}
-              />
-              <div className="absolute inset-x-0 bottom-0 px-5 pb-4 pr-14">
-                <p className="font-heading text-lg font-bold text-white">
-                  Unlock full interview answers
-                </p>
-              </div>
-            </div>
-
             <div className="flex flex-1 flex-col justify-center px-5 py-6 sm:px-8 sm:py-8 lg:px-10 lg:py-10">
               <p className="text-[11px] font-bold tracking-[0.16em] text-secondary-700 uppercase">
                 Empiric Access
@@ -238,39 +322,42 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                 id={titleId}
                 className="mt-2 font-heading text-[24px] leading-[1.15] font-bold tracking-tight text-[#0B1B33] sm:text-[28px]"
               >
-                {step === "request" ? "Welcome! Sign up or Login" : "Enter the code we sent you"}
+                {heading}
               </h2>
-              <p className="mt-2 max-w-md text-sm leading-relaxed text-[#64748B] sm:text-[15px]">
-                {step === "request"
-                  ? "Enter your details to get a one-time password and continue."
-                  : `We've sent a 6-digit code to ${form.email}.`}
-              </p>
+              <p className="mt-2 max-w-md text-sm leading-relaxed text-[#64748B] sm:text-[15px]">{subtext}</p>
 
-              {step === "request" ? (
-                <form className="mt-6 flex flex-col gap-4 sm:mt-7 sm:gap-5" onSubmit={handleRequestOtp}>
-                  <label className="block">
-                    <span className="mb-1.5 block text-sm font-semibold text-[#0B1B33]">
-                      Name <span className="text-secondary-700">*</span>
-                    </span>
-                    <input
-                      type="text"
-                      name="name"
-                      autoComplete="name"
-                      required
-                      value={form.name}
-                      onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                      placeholder="Your full name"
-                      className={fieldClass}
-                    />
-                  </label>
+              {step === "login" || step === "signup" ? (
+                <div className="mt-5 grid grid-cols-2 gap-2 rounded-xl bg-[#F1F5F9] p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep("login");
+                      setStatus("idle");
+                      setStatusMessage("");
+                    }}
+                    className={`h-9 cursor-pointer rounded-lg text-sm font-semibold ${step === "login" ? "bg-white text-[#0B1B33] shadow-sm" : "text-slate-500"}`}
+                  >
+                    Log in
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep("signup");
+                      setStatus("idle");
+                      setStatusMessage("");
+                    }}
+                    className={`h-9 cursor-pointer rounded-lg text-sm font-semibold ${step === "signup" ? "bg-white text-[#0B1B33] shadow-sm" : "text-slate-500"}`}
+                  >
+                    Sign up
+                  </button>
+                </div>
+              ) : null}
 
-                  <label className="block">
-                    <span className="mb-1.5 block text-sm font-semibold text-[#0B1B33]">
-                      Email <span className="text-secondary-700">*</span>
-                    </span>
+              {step === "login" ? (
+                <form className="mt-6 flex flex-col gap-4" onSubmit={handleLogin}>
+                  <Field label="Email" required>
                     <input
                       type="email"
-                      name="email"
                       autoComplete="email"
                       required
                       value={form.email}
@@ -278,25 +365,80 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                       placeholder="you@company.com"
                       className={fieldClass}
                     />
-                  </label>
-
+                  </Field>
+                  <Field label="Password" required>
+                    <input
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                      value={form.password}
+                      onChange={(e) => setForm((p) => ({ ...p, password: e.target.value }))}
+                      placeholder="Your password"
+                      className={fieldClass}
+                    />
+                  </Field>
                   <button
-                    type="submit"
-                    disabled={status === "submitting"}
-                    className="brand-gradient mt-1 inline-flex h-12.5 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_12px_32px_rgba(253,51,31,0.35)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 sm:h-13"
+                    type="button"
+                    onClick={() => {
+                      setStep("forgot");
+                      setStatus("idle");
+                      setStatusMessage("");
+                    }}
+                    className="cursor-pointer self-end text-xs font-semibold text-primary-700 hover:underline"
                   >
-                    {status === "submitting" ? "Sending…" : "Get OTP"}
+                    Forgot password?
                   </button>
-                  {status === "error" ? (
-                    <p className="text-xs text-red-600">{statusMessage}</p>
-                  ) : null}
+                  <Submit loading={status === "submitting"} label="Log in" />
+                  {status === "error" ? <p className="text-xs text-red-600">{statusMessage}</p> : null}
                 </form>
-              ) : (
-                <form className="mt-6 flex flex-col gap-4 sm:mt-7 sm:gap-5" onSubmit={handleVerifyOtp}>
-                  <label className="block">
-                    <span className="mb-1.5 block text-sm font-semibold text-[#0B1B33]">
-                      One-time code <span className="text-secondary-700">*</span>
-                    </span>
+              ) : null}
+
+              {step === "signup" ? (
+                <form className="mt-6 flex flex-col gap-4" onSubmit={handleSignupRequest}>
+                  <Field label="Full name" required>
+                    <input
+                      type="text"
+                      autoComplete="name"
+                      required
+                      value={form.name}
+                      onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                      placeholder="Your full name"
+                      className={fieldClass}
+                    />
+                  </Field>
+                  <Field label="Email" required>
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={form.email}
+                      onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="you@company.com"
+                      className={fieldClass}
+                    />
+                  </Field>
+                  <Field label="Phone" required>
+                    <input
+                      type="tel"
+                      autoComplete="tel"
+                      required
+                      value={form.phone}
+                      onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                      placeholder="98765 43210"
+                      className={fieldClass}
+                    />
+                  </Field>
+                  <Submit loading={status === "submitting"} label="Send verification code" />
+                  {status === "error" ? <p className="text-xs text-red-600">{statusMessage}</p> : null}
+                </form>
+              ) : null}
+
+              {step === "signup-otp" || step === "forgot-otp" ? (
+                <form
+                  className="mt-6 flex flex-col gap-4"
+                  onSubmit={step === "signup-otp" ? handleSignupVerify : handleForgotReset}
+                >
+                  <Field label="One-time code" required>
                     <input
                       type="text"
                       inputMode="numeric"
@@ -309,28 +451,49 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                       placeholder="123456"
                       className={`${fieldClass} text-center text-lg tracking-[0.4em]`}
                     />
-                  </label>
-
-                  <button
-                    type="submit"
-                    disabled={status === "submitting" || code.length !== 6}
-                    className="brand-gradient mt-1 inline-flex h-12.5 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_12px_32px_rgba(253,51,31,0.35)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 sm:h-13"
-                  >
-                    {status === "submitting" ? "Verifying…" : "Verify & Continue"}
-                  </button>
-                  {status === "error" ? (
-                    <p className="text-xs text-red-600">{statusMessage}</p>
+                  </Field>
+                  {step === "forgot-otp" ? (
+                    <>
+                      <Field label="New password" required>
+                        <input
+                          type="password"
+                          autoComplete="new-password"
+                          required
+                          minLength={8}
+                          value={form.newPassword}
+                          onChange={(e) => setForm((p) => ({ ...p, newPassword: e.target.value }))}
+                          placeholder="At least 8 characters"
+                          className={fieldClass}
+                        />
+                      </Field>
+                      <Field label="Confirm password" required>
+                        <input
+                          type="password"
+                          autoComplete="new-password"
+                          required
+                          minLength={8}
+                          value={form.confirmPassword}
+                          onChange={(e) => setForm((p) => ({ ...p, confirmPassword: e.target.value }))}
+                          placeholder="Repeat new password"
+                          className={fieldClass}
+                        />
+                      </Field>
+                    </>
                   ) : null}
-
+                  <Submit
+                    loading={status === "submitting"}
+                    disabled={code.length !== 6}
+                    label={step === "signup-otp" ? "Verify email" : "Set new password"}
+                  />
+                  {status === "error" ? <p className="text-xs text-red-600">{statusMessage}</p> : null}
                   <div className="flex items-center justify-between text-xs">
                     <button
                       type="button"
                       onClick={() => {
-                        setStep("request");
+                        setStep(step === "forgot-otp" ? "forgot" : "signup");
                         setCode("");
                         setStatus("idle");
                         setStatusMessage("");
-                        setResendCooldown(0);
                       }}
                       className="cursor-pointer font-semibold text-[#0B1B33] hover:underline"
                     >
@@ -342,29 +505,63 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
                       disabled={resending || resendCooldown > 0}
                       className="cursor-pointer font-semibold text-primary-700 hover:underline disabled:cursor-not-allowed disabled:opacity-70"
                     >
-                      {resending
-                        ? "Resending…"
-                        : resendCooldown > 0
-                          ? `Resend in ${resendCooldown}s`
-                          : "Resend code"}
+                      {resending ? "Resending…" : resendCooldown > 0 ? `Resend in ${resendCooldown}s` : "Resend code"}
                     </button>
                   </div>
                 </form>
-              )}
+              ) : null}
+
+              {step === "signup-done" ? (
+                <div className="mt-6">
+                  <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+                    Check <span className="font-semibold">{form.email}</span> for your login email and temporary password.
+                  </p>
+                  <Link
+                    href="/user-dashboard/login"
+                    onClick={handleClose}
+                    className="brand-gradient mt-5 inline-flex h-12.5 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_12px_32px_rgba(253,51,31,0.35)]"
+                  >
+                    Go to login
+                  </Link>
+                </div>
+              ) : null}
+
+              {step === "forgot" ? (
+                <form className="mt-6 flex flex-col gap-4" onSubmit={handleForgotRequest}>
+                  <Field label="Email" required>
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={form.email}
+                      onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="you@company.com"
+                      className={fieldClass}
+                    />
+                  </Field>
+                  <Submit loading={status === "submitting"} label="Send verification code" />
+                  {status === "error" ? <p className="text-xs text-red-600">{statusMessage}</p> : null}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep("login");
+                      setStatus("idle");
+                      setStatusMessage("");
+                    }}
+                    className="cursor-pointer text-center text-xs font-semibold text-slate-500 hover:underline"
+                  >
+                    Back to login
+                  </button>
+                </form>
+              ) : null}
 
               <p className="mt-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs leading-relaxed text-[#64748B] sm:mt-6">
-                By tapping submit, you agree to Empiric{" "}
-                <Link
-                  href="/privacy-policy"
-                  className="font-semibold text-primary-700 underline-offset-2 hover:underline"
-                >
+                By continuing, you agree to Empiric{" "}
+                <Link href="/privacy-policy" className="font-semibold text-primary-700 underline-offset-2 hover:underline">
                   Privacy Policy
                 </Link>{" "}
                 and{" "}
-                <Link
-                  href="/terms-conditions"
-                  className="font-semibold text-primary-700 underline-offset-2 hover:underline"
-                >
+                <Link href="/terms-conditions" className="font-semibold text-primary-700 underline-offset-2 hover:underline">
                   Terms & Conditions
                 </Link>
                 .
@@ -375,6 +572,29 @@ export default function AuthModal({ open, onClose, onSuccess }: AuthModalProps) 
       </div>
     </div>,
     document.body,
+  );
+}
+
+function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1.5 block text-sm font-semibold text-[#0B1B33]">
+        {label} {required ? <span className="text-secondary-700">*</span> : null}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+function Submit({ loading, label, disabled }: { loading: boolean; label: string; disabled?: boolean }) {
+  return (
+    <button
+      type="submit"
+      disabled={loading || disabled}
+      className="brand-gradient mt-1 inline-flex h-12.5 w-full cursor-pointer items-center justify-center rounded-xl text-base font-bold text-white shadow-[0_12px_32px_rgba(253,51,31,0.35)] transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 sm:h-13"
+    >
+      {loading ? "Please wait…" : label}
+    </button>
   );
 }
 

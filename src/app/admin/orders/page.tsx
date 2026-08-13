@@ -601,7 +601,7 @@ export default function AdminOrdersPage() {
         title={confirmKind === "permanent" ? "Permanently delete order?" : "Move order to trash?"}
         description={
           confirmKind === "permanent"
-            ? "This removes the order from the database. Orders with enrollments cannot be permanently deleted."
+            ? "This removes the order, its enrollments, and related certificates from the database. This cannot be undone."
             : "The order will be hidden from the list and can be restored later from trash."
         }
         confirmLabel={confirmKind === "permanent" ? "Delete forever" : "Move to trash"}
