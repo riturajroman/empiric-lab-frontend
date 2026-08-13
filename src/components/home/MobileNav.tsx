@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
+import HeaderContactLink from "@/components/home/HeaderContactLink";
 import type { MobileNavProps } from "@/types/home";
 
 export default function MobileNav({
@@ -313,13 +314,12 @@ export default function MobileNav({
           </div>
 
           <div className="border-t border-black/6 bg-slate-50/80 px-4 py-4 sm:px-5">
-            <Link
-              href="/contact-us"
+            <HeaderContactLink
               onClick={close}
               className="inline-flex w-full items-center justify-center rounded-full bg-secondary-700 px-8 py-3.5 font-heading text-base font-bold text-white shadow-[0_10px_24px_rgba(234,78,26,0.28)] transition hover:brightness-105"
             >
               Contact
-            </Link>
+            </HeaderContactLink>
           </div>
         </div>
       </div>

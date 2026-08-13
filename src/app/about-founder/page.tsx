@@ -5,6 +5,7 @@ import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import SectionBadge from "@/components/ui/SectionBadge";
 
 export const metadata: Metadata = {
@@ -210,12 +211,12 @@ export default function AboutFounderPage() {
                 </div>
 
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
-                  <Link
+                  <HashScrollLink
                     href="/contact-us"
                     className="inline-flex items-center justify-center rounded-full bg-secondary-700 px-7 py-3.5 font-heading text-base font-bold text-white shadow-[0_12px_32px_rgba(234,78,26,0.35)] transition hover:brightness-110"
                   >
                     Connect with Empiric
-                  </Link>
+                  </HashScrollLink>
                   <Link
                     href="/about-us"
                     className="inline-flex items-center justify-center rounded-full border border-white/35 bg-white/10 px-7 py-3.5 font-heading text-base font-bold text-white backdrop-blur-sm transition hover:bg-white/18"
@@ -500,12 +501,12 @@ export default function AboutFounderPage() {
               >
                 Explore Courses
               </Link>
-              <Link
+              <HashScrollLink
                 href="/contact-us"
                 className="inline-flex items-center justify-center rounded-full bg-secondary-700 px-6 py-3.5 font-heading text-base font-bold text-white transition hover:brightness-110"
               >
                 Contact Us
-              </Link>
+              </HashScrollLink>
             </div>
           </div>
         </section>

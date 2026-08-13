@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import type { CorporateHeroData } from "@/types/corporate";
 import CorporateAudienceCard from "./CorporateAudienceCard";
 
@@ -62,7 +62,7 @@ export default function CorporateHeroSection({ data }: { data: CorporateHeroData
             </div>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
-              <Link
+              <HashScrollLink
                 href={data.primaryCta.href}
                 className="inline-flex items-center justify-center gap-3 rounded-lg bg-[#FE6431] px-5 py-3.5 font-heading text-base font-bold text-white transition hover:brightness-105 sm:px-6 sm:py-4 sm:text-lg"
               >
@@ -74,8 +74,8 @@ export default function CorporateHeroSection({ data }: { data: CorporateHeroData
                   height={16}
                   className="size-4 object-contain"
                 />
-              </Link>
-              <Link
+              </HashScrollLink>
+              <HashScrollLink
                 href={data.secondaryCta.href}
                 className="inline-flex items-center justify-center gap-3 rounded-lg border-2 border-white/20 bg-white/5 px-5 py-3.5 font-heading text-base font-bold text-white backdrop-blur-[2px] transition hover:bg-white/10 sm:px-6 sm:py-4 sm:text-lg"
               >
@@ -87,7 +87,7 @@ export default function CorporateHeroSection({ data }: { data: CorporateHeroData
                   height={16}
                   className="size-4 object-contain"
                 />
-              </Link>
+              </HashScrollLink>
             </div>
           </div>
 

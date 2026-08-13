@@ -5,6 +5,7 @@ import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import SectionBadge from "@/components/ui/SectionBadge";
 
 export const metadata: Metadata = {
@@ -110,12 +111,12 @@ export default function AboutUsPage() {
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
-                <Link
+                <HashScrollLink
                   href="/contact-us"
                   className="inline-flex items-center justify-center rounded-full bg-secondary-700 px-7 py-3.5 font-heading text-base font-bold text-white shadow-[0_12px_32px_rgba(234,78,26,0.35)] transition hover:brightness-110"
                 >
                   Talk to Us
-                </Link>
+                </HashScrollLink>
                 <Link
                   href="/corporate-training"
                   className="inline-flex items-center justify-center rounded-full border border-white/35 bg-white/10 px-7 py-3.5 font-heading text-base font-bold text-white backdrop-blur-sm transition hover:bg-white/18"
@@ -338,13 +339,13 @@ export default function AboutUsPage() {
                 <h3 className="font-heading text-2xl font-bold tracking-tight text-[#0B1B33] sm:text-3xl">
                   Reasons To Choose Empiric
                 </h3>
-                <Link
+                <HashScrollLink
                   href="/contact-us"
                   className="inline-flex items-center gap-2 font-heading text-sm font-bold tracking-wide text-secondary-700 uppercase transition hover:text-primary-700"
                 >
                   Start a conversation
                   <span aria-hidden>→</span>
-                </Link>
+                </HashScrollLink>
               </div>
 
               <ul className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -397,12 +398,12 @@ export default function AboutUsPage() {
               >
                 Explore Courses
               </Link>
-              <Link
+              <HashScrollLink
                 href="/contact-us"
                 className="inline-flex items-center justify-center rounded-full bg-secondary-700 px-6 py-3.5 font-heading text-base font-bold text-white transition hover:brightness-110"
               >
                 Contact Us
-              </Link>
+              </HashScrollLink>
             </div>
           </div>
         </section>

@@ -115,8 +115,8 @@ export default function ContactEnquiryForm({
   }
 
   return (
-    <form className="mt-8 flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+    <form className="mt-5 flex flex-col gap-3.5 lg:mt-6" onSubmit={handleSubmit} noValidate>
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <Field label={data.firstNameLabel} required error={fieldErrors.firstName}>
           <input
             type="text"
@@ -191,13 +191,13 @@ export default function ContactEnquiryForm({
 
       <Field label={data.messageLabel} required error={fieldErrors.message}>
         <textarea
-          rows={5}
+          rows={3}
           required
           minLength={10}
           value={form.message}
           onChange={(e) => update("message", e.target.value)}
           placeholder={data.messagePlaceholder || data.messageLabel || "How can we help?"}
-          className="min-h-32 w-full resize-y rounded-lg border border-[#D2D5DA] bg-white px-3.5 py-3 text-sm text-[#121826] outline-none transition placeholder:text-[#9AA3B2] focus:border-primary-700"
+          className="min-h-20 w-full resize-y rounded-lg border border-[#D2D5DA] bg-white px-3.5 py-2.5 text-sm text-[#121826] outline-none transition placeholder:text-[#9AA3B2] focus:border-primary-700 lg:min-h-24"
         />
       </Field>
 

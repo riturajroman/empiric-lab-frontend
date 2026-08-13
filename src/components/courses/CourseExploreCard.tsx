@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import type { Course } from "@/types/home";
 import CmsIcon from "@/components/ui/CmsIcon";
+import CourseStarRating from "@/components/courses/CourseStarRating";
 import { DEFAULT_COURSE_LISTING_CARD } from "@/data/courseListingCard";
 
 const BLUE = "#1D59AB";
@@ -141,11 +142,7 @@ export default function CourseExploreCard({
           <MetaRow icon={durationIcon} label={course.trainingDuration} />
         </div>
 
-        <div className="mt-4 flex items-center gap-1">
-          {Array.from({ length: Math.max(0, Math.round(course.rating)) }).map((_, index) => (
-            <CmsIcon key={index} icon={starIcon} className="size-6 text-amber-500" imageSize={24} />
-          ))}
-        </div>
+        <CourseStarRating rating={course.rating} icon={starIcon} className="mt-4" />
 
         {/* Price shares the bottom row with the CTA — no extra blank height */}
         <div

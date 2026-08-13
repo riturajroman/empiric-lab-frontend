@@ -1,4 +1,4 @@
-import Link from "next/link";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import type { CorporateProgramsData } from "@/types/corporate";
 
 export default function CorporateProgramsSection({ data }: { data: CorporateProgramsData }) {
@@ -43,12 +43,12 @@ export default function CorporateProgramsSection({ data }: { data: CorporateProg
         </div>
 
         <div className="mt-10 flex justify-center">
-          <Link
+          <HashScrollLink
             href="#drop-query"
             className="brand-gradient inline-flex items-center justify-center rounded-lg px-6 py-3 text-sm font-bold text-white transition hover:brightness-105"
           >
             Request a custom program plan
-          </Link>
+          </HashScrollLink>
         </div>
       </div>
     </section>

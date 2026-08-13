@@ -57,6 +57,7 @@ import type { CourseOffer } from "@/data/courseOffers";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
+import { COURSE_RATING_OPTIONS, snapCourseRating } from "@/lib/course-rating";
 import { takeAdminDraftValue, writeAdminDraft } from "@/lib/admin-editor-draft";
 import { readCourseDraft, clearCourseDraft } from "@/lib/admin-course-draft";
 import { ensureAdminSession } from "@/lib/auth-session";
@@ -212,7 +213,7 @@ export default function AdminCourseEditorPage() {
           ...data,
           price: toNum(data.price) ?? cms.offer.price,
           originalPrice: toNum(data.originalPrice) ?? cms.offer.originalPrice,
-          rating: toNum(data.rating),
+          rating: snapCourseRating(toNum(data.rating)),
           contentJson: cms,
           brochurePdfs: asCoursePdfs(data.brochurePdfs),
           curriculumPdfs: asCoursePdfs(data.curriculumPdfs),
@@ -398,7 +399,7 @@ export default function AdminCourseEditorPage() {
         trainingDuration: (item.trainingDuration as string | null | undefined) ?? null,
         price: toNum(item.price),
         originalPrice: toNum(item.originalPrice),
-        rating: toNum(item.rating),
+        rating: snapCourseRating(toNum(item.rating)),
         status: item.status,
         contentJson,
         brochureMediaIds: brochurePdfs.map((p) => p.id),
@@ -422,7 +423,7 @@ export default function AdminCourseEditorPage() {
           ...updated,
           price: toNum(updated.price) ?? nextCms.offer.price,
           originalPrice: toNum(updated.originalPrice) ?? nextCms.offer.originalPrice,
-          rating: toNum(updated.rating),
+          rating: snapCourseRating(toNum(updated.rating)),
           contentJson: nextCms,
           brochurePdfs: asCoursePdfs(updated.brochurePdfs),
           curriculumPdfs: asCoursePdfs(updated.curriculumPdfs),
@@ -471,7 +472,7 @@ export default function AdminCourseEditorPage() {
                     ...next,
                     price: toNum(next.price) ?? nextCms.offer.price,
                     originalPrice: toNum(next.originalPrice) ?? nextCms.offer.originalPrice,
-                    rating: toNum(next.rating),
+                    rating: snapCourseRating(toNum(next.rating)),
                     contentJson: nextCms,
                   });
                 }}
@@ -588,21 +589,23 @@ export default function AdminCourseEditorPage() {
                 placeholder="e.g. 2 Days Training"
               />
             </Field>
-            <Field label="Rating" hint="0.0 – 5.0 — controls how many stars show on the card">
-              <Input
-                type="number"
-                step="0.1"
-                min="0"
-                max="5"
-                value={toNum(item.rating) ?? ""}
+            <Field label="Rating" hint="1 – 5 in half-star steps — shown on home and category course cards">
+              <Select
+                value={String(snapCourseRating(toNum(item.rating)))}
                 onChange={(e) =>
                   setItem((p) => ({
                     ...p,
-                    rating: e.target.value === "" ? null : Number(e.target.value),
+                    rating: Number(e.target.value),
                   }))
                 }
                 disabled={!canManage}
-              />
+              >
+                {COURSE_RATING_OPTIONS.map((value) => (
+                  <option key={value} value={String(value)}>
+                    {value % 1 === 0 ? `${value}.0` : String(value)} stars
+                  </option>
+                ))}
+              </Select>
             </Field>
           </div>
 

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import { ArrowUpRight, Check } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import type { PageHeroData } from "@/types/page-hero";
@@ -67,19 +67,19 @@ export default function PageHeroSection({ data }: { data: PageHeroData }) {
             </ul>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
-              <Link
+              <HashScrollLink
                 href={data.primaryCta.href}
                 className="inline-flex items-center justify-center rounded-lg border-2 border-[#EA4E1A] bg-white px-5 py-3.5 text-center text-sm font-bold text-[#0B1B33] transition hover:bg-[#FFF7F4] sm:px-6 sm:text-base"
               >
                 {data.primaryCta.label}
-              </Link>
-              <Link
+              </HashScrollLink>
+              <HashScrollLink
                 href={data.secondaryCta.href}
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#EA4E1A] px-5 py-3.5 text-center text-sm font-bold text-white transition hover:brightness-105 sm:px-6 sm:text-base"
               >
                 {data.secondaryCta.label}
                 <ArrowUpRight className="size-4.5 shrink-0" strokeWidth={2.5} />
-              </Link>
+              </HashScrollLink>
             </div>
           </div>
 

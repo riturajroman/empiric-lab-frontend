@@ -1,6 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import type { CategoryMentorshipCtaData } from "@/types/category";
 
 export default function CategoryMentorshipCta({
@@ -74,13 +74,13 @@ export default function CategoryMentorshipCta({
 
             {/* CTA */}
             <div className="shrink-0 pb-1 lg:py-8">
-              <Link
+              <HashScrollLink
                 href={data.ctaHref}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-white px-6 py-3 text-[15px] font-semibold text-white transition hover:bg-white/10 sm:px-7 sm:py-3.5 sm:text-base"
               >
                 {data.ctaLabel}
                 <ChevronRight className="size-4.5" strokeWidth={2.25} />
-              </Link>
+              </HashScrollLink>
             </div>
           </div>
         </div>

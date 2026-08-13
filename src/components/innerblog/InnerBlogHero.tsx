@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import DownloadBrochureButton from "@/components/shared/DownloadBrochureButton";
 import type { InnerBlogHeroData } from "@/types/innerblog";
 
@@ -36,13 +36,13 @@ export default function InnerBlogHero({ data }: { data: InnerBlogHeroData }) {
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
-          <Link
+          <HashScrollLink
             href={data.primaryCta.href}
             className="brand-gradient inline-flex cursor-pointer items-center gap-2 rounded-lg px-5 py-3.5 text-sm font-bold text-white shadow-[0_6px_18px_rgba(253,51,31,0.28)] transition hover:brightness-105 sm:px-6 sm:text-[15px]"
           >
             {data.primaryCta.label}
             <ArrowRight className="size-4" strokeWidth={2.5} />
-          </Link>
+          </HashScrollLink>
           <DownloadBrochureButton
             label={data.brochureCtaLabel}
             resourceTitle={data.brochureResourceTitle}

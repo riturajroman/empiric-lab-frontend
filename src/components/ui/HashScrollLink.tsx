@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { ComponentProps, MouseEvent } from "react";
+import { firstHashId, withContactFormHash } from "@/lib/contact-href";
 
 /**
  * Resolve CMS/admin CTA hashes to the live course-page section id.
@@ -9,7 +11,7 @@ import type { ComponentProps, MouseEvent } from "react";
  * / `#enroll` for the same section.
  */
 function resolveScrollTargetId(rawId: string): string {
-  const id = rawId.replace(/^#/, "").trim();
+  const id = firstHashId(rawId);
   if (!id) return "";
   if (id === "batches" || id === "upcoming-dates" || id === "enroll") {
     if (typeof document !== "undefined" && document.getElementById("batches")) {
@@ -19,20 +21,51 @@ function resolveScrollTargetId(rawId: string): string {
   return id;
 }
 
+function splitHref(href: string): { path: string; hash: string } {
+  const i = href.indexOf("#");
+  if (i === -1) return { path: href, hash: "" };
+  const path = href.slice(0, i);
+  const id = firstHashId(href);
+  return { path, hash: id ? `#${id}` : "" };
+}
+
+function isSamePage(path: string, pathname: string) {
+  if (!path || path === "") return true;
+  const normalized = path.replace(/\/$/, "") || "/";
+  const current = pathname.replace(/\/$/, "") || "/";
+  return normalized === current;
+}
+
+function stickyTopOffset() {
+  const header = document.querySelector("header");
+  if (!(header instanceof HTMLElement)) return 0;
+  const pos = window.getComputedStyle(header).position;
+  if (pos !== "sticky" && pos !== "fixed") return 0;
+  return header.getBoundingClientRect().height;
+}
+
+/** Update the fragment only — never rewrite Next.js history state. */
+function setLocationHash(id: string) {
+  const next = `${window.location.pathname}${window.location.search}#${id}`;
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (current === next) return;
+  window.history.replaceState(window.history.state, "", next);
+}
+
 /**
- * Smooth-scroll to an in-page id. Works on every click (unlike native hash
- * navigation, which no-ops when the hash is already set).
+ * Smooth-scroll so the section sits flush at the top of the viewport.
+ * Re-runs on every click (native hash navigation no-ops when the hash is
+ * already set). Never appends a second `#id` onto the URL.
  */
 export function scrollToHashId(hash: string, behavior: ScrollBehavior = "smooth") {
   const id = resolveScrollTargetId(hash);
   if (!id) return;
   const el = document.getElementById(id);
   if (!el) return;
-  el.scrollIntoView({ behavior, block: "start" });
-  // Keep URL in sync without relying on hashchange for scrolling.
-  if (typeof window !== "undefined" && window.location.hash !== `#${id}`) {
-    window.history.replaceState(null, "", `#${id}`);
-  }
+
+  const nextTop = window.scrollY + el.getBoundingClientRect().top - stickyTopOffset();
+  window.scrollTo({ top: Math.max(0, nextTop), behavior });
+  setLocationHash(id);
 }
 
 type HashScrollLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
@@ -40,18 +73,25 @@ type HashScrollLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
 };
 
 /**
- * Drop-in Link that smooth-scrolls for `#section` hrefs and re-scrolls on
- * every click. Non-hash hrefs behave like a normal Next.js Link.
+ * Drop-in Link that smooth-scrolls for `#section` (and same-page `/path#section`)
+ * hrefs and re-scrolls on every click. Cross-page hash links navigate normally;
+ * `HashScrollOnLoad` finishes the scroll after the destination mounts.
+ *
+ * Plain paths (`/safe`, `/blog/...`) pass through as a normal Link — no hash.
  */
 export default function HashScrollLink({ href, onClick, ...props }: HashScrollLinkProps) {
-  const isHash = typeof href === "string" && href.startsWith("#");
+  const pathname = usePathname();
+  const resolvedHref = typeof href === "string" ? withContactFormHash(href) : href;
+  const { path, hash } = splitHref(typeof resolvedHref === "string" ? resolvedHref : "");
 
   function handleClick(e: MouseEvent<HTMLAnchorElement>) {
     onClick?.(e);
-    if (e.defaultPrevented || !isHash) return;
+    if (e.defaultPrevented || !hash) return;
+    if (!isSamePage(path, pathname)) return;
     e.preventDefault();
-    scrollToHashId(href);
+    e.stopPropagation();
+    scrollToHashId(hash);
   }
 
-  return <Link href={href} onClick={handleClick} {...props} />;
+  return <Link href={resolvedHref} scroll={!hash} onClick={handleClick} {...props} />;
 }

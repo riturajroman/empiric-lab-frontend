@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Course } from "@/types/home";
 import CmsIcon from "@/components/ui/CmsIcon";
+import CourseStarRating from "@/components/courses/CourseStarRating";
 import { DEFAULT_COURSE_LISTING_CARD } from "@/data/courseListingCard";
 
 export default function CourseCard({ course }: { course: Course }) {
@@ -46,16 +47,7 @@ export default function CourseCard({ course }: { course: Course }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <CmsIcon
-              key={index}
-              icon={starIcon}
-              className={`size-6 text-amber-500 ${index < course.rating ? "opacity-100" : "opacity-20"}`}
-              imageSize={24}
-            />
-          ))}
-        </div>
+        <CourseStarRating rating={course.rating} icon={starIcon} />
 
         <div className="mt-auto flex flex-col items-start justify-between gap-2 pt-2 md:flex-row md:items-center md:gap-4">
           <div className="flex items-baseline gap-2">

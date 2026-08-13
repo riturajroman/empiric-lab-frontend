@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 
 type ButtonVariant = "primary" | "solid" | "outline";
 
@@ -30,12 +30,12 @@ export default function Button({
   ...rest
 }: ButtonProps) {
   return (
-    <Link
+    <HashScrollLink
       href={href}
       className={`inline-flex items-center justify-center rounded-full px-10 py-3 font-heading text-base font-bold whitespace-nowrap transition-all duration-200 ${VARIANT_CLASSES[variant]} ${className}`}
       {...rest}
     >
       {children}
-    </Link>
+    </HashScrollLink>
   );
 }

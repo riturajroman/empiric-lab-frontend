@@ -9,12 +9,12 @@ import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
 
 const inputClass =
-  "h-11 w-full rounded-xl border border-[#DCE5F0] bg-white px-3.5 text-sm text-[#0F172A] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] outline-none transition placeholder:text-[#94A3B8] hover:border-[#B8C9DE] focus:border-primary-700 focus:ring-2 focus:ring-primary-700/15";
+  "h-10 w-full rounded-lg border border-[#C5D3E5] bg-white px-3 text-sm font-medium text-[#0B1B33] shadow-none outline-none transition placeholder:text-[#64748B] hover:border-[#9FB4CE] focus:border-primary-700 focus:ring-2 focus:ring-primary-700/15";
 
 const selectClass = `${inputClass} appearance-none`;
 
 const phoneShell =
-  "flex h-11 items-center gap-2 rounded-xl border border-[#DCE5F0] bg-white px-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition focus-within:border-primary-700 focus-within:ring-2 focus-within:ring-primary-700/15 sm:px-3";
+  "flex h-10 items-center gap-2 rounded-lg border border-[#C5D3E5] bg-white px-2.5 transition focus-within:border-primary-700 focus-within:ring-2 focus-within:ring-primary-700/15 sm:px-3";
 
 const TRAINING_MODES = [
   { value: "classroom", label: "Classroom" },
@@ -167,25 +167,25 @@ export default function CorporateTrainingEnquiryForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="relative mx-auto max-w-6xl">
-      <div className="mb-8 flex flex-col gap-4 sm:mb-9 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-5 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-2xl">
           <p className="text-[11px] font-semibold tracking-[0.16em] text-primary-700 uppercase">
             Get in touch
           </p>
-          <h2 className="mt-2 font-heading text-[26px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-[32px]">
+          <h2 className="mt-1.5 font-heading text-[22px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-[26px]">
             Request Corporate Training
           </h2>
-          <p className="mt-2 text-sm leading-6 text-[#64748B] sm:text-[15px]">
+          <p className="mt-1.5 text-sm leading-6 text-[#475569]">
             Share your training needs and we&apos;ll design the right solution for your team.
           </p>
         </div>
-        <div className="hidden shrink-0 rounded-2xl border border-[#D7E4F4] bg-white/80 px-4 py-3 text-right sm:block">
+        <div className="hidden shrink-0 rounded-xl border border-[#D7E4F4] bg-white px-3.5 py-2.5 text-right lg:block">
           <p className="text-[11px] font-semibold tracking-wide text-[#64748B] uppercase">Response time</p>
           <p className="mt-0.5 font-heading text-sm font-bold text-[#0B1B33]">Within 1 business day</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="First Name" required error={fieldErrors.firstName}>
           <input
             required
@@ -233,7 +233,7 @@ export default function CorporateTrainingEnquiryForm() {
               autoComplete="tel-national"
               value={form.phone}
               onChange={(e) => update("phone", e.target.value)}
-              className="min-w-0 flex-1 bg-transparent text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
+              className="min-w-0 flex-1 bg-transparent text-sm font-medium text-[#0B1B33] outline-none placeholder:text-[#64748B]"
               placeholder="Phone number"
             />
           </div>
@@ -301,27 +301,27 @@ export default function CorporateTrainingEnquiryForm() {
             ))}
           </select>
         </Field>
-        <div className="sm:col-span-2 xl:col-span-3">
+        <div className="sm:col-span-2 lg:col-span-3">
           <Field label="Training Requirement" required error={fieldErrors.requirement}>
             <textarea
               required
-              rows={3}
+              rows={2}
               minLength={10}
               value={form.requirement}
               onChange={(e) => update("requirement", e.target.value)}
-              className="min-h-24 w-full resize-y rounded-xl border border-[#DCE5F0] bg-white px-3.5 py-3 text-sm text-[#0F172A] outline-none transition placeholder:text-[#94A3B8] hover:border-[#B8C9DE] focus:border-primary-700 focus:ring-2 focus:ring-primary-700/15"
+              className="min-h-16 w-full resize-y rounded-lg border border-[#C5D3E5] bg-white px-3 py-2 text-sm font-medium text-[#0B1B33] outline-none transition placeholder:text-[#64748B] hover:border-[#9FB4CE] focus:border-primary-700 focus:ring-2 focus:ring-primary-700/15"
               placeholder="Roles, skills, certifications, batch size, locations…"
             />
           </Field>
         </div>
       </div>
 
-      <div className="mt-7 flex flex-col gap-4 rounded-2xl border border-[#D7E4F4] bg-white/70 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <div className="min-w-0 space-y-2">
+      <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[#D7E4F4] bg-white px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+        <div className="min-w-0 space-y-1">
           {statusMessage ? (
             <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>{statusMessage}</p>
           ) : (
-            <p className="text-xs leading-5 text-[#94A3B8]">
+            <p className="text-xs leading-5 text-[#475569]">
               Your information is safe with us. We respect your privacy.
             </p>
           )}
@@ -329,7 +329,7 @@ export default function CorporateTrainingEnquiryForm() {
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="brand-gradient inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-xl px-8 text-sm font-bold text-white shadow-[0_10px_24px_rgba(254,100,49,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
+          className="brand-gradient inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-lg px-6 text-sm font-bold text-white shadow-[0_10px_24px_rgba(254,100,49,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {status === "submitting" ? "Sending…" : "Send Corporate Enquiry"}
         </button>
@@ -340,6 +340,7 @@ export default function CorporateTrainingEnquiryForm() {
 
 function Field({
   label,
+  required,
   error,
   children,
 }: {
@@ -349,7 +350,11 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block min-w-0" aria-label={label}>
+    <label className="block min-w-0">
+      <span className="mb-1.5 block text-[13px] font-semibold text-[#0B1B33]">
+        {label}
+        {required ? <span className="text-secondary-700"> *</span> : null}
+      </span>
       {children}
       {error ? <span className="mt-1 block text-xs text-red-600">{error}</span> : null}
     </label>

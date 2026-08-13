@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import HeaderContactLink from "@/components/home/HeaderContactLink";
 import { getCoursesMegaMenuData } from "@/data/category";
 import { getNavDropdowns, getNavLinks } from "@/data/home";
 import PromoTopBar from "@/components/layout/PromoTopBar";
@@ -49,12 +50,11 @@ export default async function Header() {
             resourcesDropdown={resourcesDropdown}
           />
 
-          <Link
-            href="/contact-us"
+          <HeaderContactLink
             className="hidden shrink-0 cursor-pointer rounded-full bg-secondary-700 px-8 py-2.5 font-heading text-base font-bold text-white shadow-[0_4px_12px_rgba(234,78,26,0.28)] transition hover:brightness-105 lg:inline-flex"
           >
             Contact
-          </Link>
+          </HeaderContactLink>
 
           <MobileNav {...mobileNavProps} />
         </div>

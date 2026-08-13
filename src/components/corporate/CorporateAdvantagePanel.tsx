@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import type { CorporateBuiltAroundData } from "@/types/corporate";
 
 export default function CorporateAdvantagePanel({
@@ -48,7 +48,7 @@ export default function CorporateAdvantagePanel({
         ))}
       </ul>
 
-      <Link
+      <HashScrollLink
         href={advantage.ctaHref}
         className="brand-gradient relative inline-flex w-full items-center justify-center gap-3 rounded-lg px-5 py-4 font-heading text-base font-bold text-white transition hover:brightness-105 sm:py-5 sm:text-lg"
       >
@@ -60,7 +60,7 @@ export default function CorporateAdvantagePanel({
           className="h-5 w-4.5 object-contain"
         />
         {advantage.ctaLabel}
-      </Link>
+      </HashScrollLink>
     </div>
   );
 }

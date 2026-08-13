@@ -10,17 +10,20 @@ export default function ContactEnquirySection({
   const { form, direct } = data;
 
   return (
-    <section id="enquiry" className="scroll-mt-28 bg-[#F3F5F8] py-14 sm:py-16 lg:py-20">
+    <section className="bg-[#F3F5F8] py-10 sm:py-12 lg:py-14">
       <div className="container">
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.55fr_1fr] lg:gap-7 xl:gap-8">
-          <div className="rounded-3xl bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-8 lg:p-10">
+          <div
+            id="enquiry"
+            className="rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,0.06)] sm:p-7 lg:p-8"
+          >
             <p className="text-xs font-bold tracking-[1.4px] text-secondary-700 uppercase sm:text-[13px]">
               {form.eyebrow}
             </p>
-            <h2 className="mt-3 font-heading text-[26px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-3xl lg:text-[34px]">
+            <h2 className="mt-2 font-heading text-[24px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-[28px] lg:text-[30px]">
               {form.heading}
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-[#64748B] sm:text-base">
+            <p className="mt-2 max-w-xl text-sm leading-6 text-[#64748B] sm:text-[15px]">
               {form.subtext}
             </p>
 

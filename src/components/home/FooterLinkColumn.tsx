@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import type { FooterLink } from "@/types/home";
 
 type FooterLinkColumnProps = {
@@ -38,13 +38,13 @@ export default function FooterLinkColumn({
       <ul className="flex flex-col gap-2.5 sm:gap-3">
         {links.map((link) => (
           <li key={link.id}>
-            <Link
+            <HashScrollLink
               href={link.href}
               className="flex items-start gap-1 text-sm text-black transition-colors hover:text-secondary-700"
             >
               <Chevron />
               <span>{link.label}</span>
-            </Link>
+            </HashScrollLink>
           </li>
         ))}
       </ul>

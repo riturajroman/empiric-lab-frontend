@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import type { InnerBlogMembershipCtaData } from "@/types/innerblog";
 
 export default function InnerBlogMembershipCta({ data }: { data: InnerBlogMembershipCtaData }) {
@@ -55,12 +55,12 @@ export default function InnerBlogMembershipCta({ data }: { data: InnerBlogMember
               <p className="mt-2.5 text-[15px] leading-snug font-normal text-white sm:text-base lg:text-lg">
                 {data.subtitle}
               </p>
-              <Link
+              <HashScrollLink
                 href={data.ctaHref}
                 className="brand-gradient mt-5 inline-flex cursor-pointer items-center justify-center rounded-full px-7 py-3 text-sm font-bold text-white shadow-[0_6px_18px_rgba(253,51,31,0.3)] transition hover:brightness-105 sm:mt-6 sm:px-8 sm:py-3.5 sm:text-[15px]"
               >
                 {data.ctaLabel}
-              </Link>
+              </HashScrollLink>
             </div>
           </div>
         </div>

@@ -12,6 +12,7 @@ import type {
 import type { Course } from "@/types/home";
 import type { PageHeroFeature, PageHeroStat } from "@/types/page-hero";
 import { getBackendJson, str } from "@/lib/backend-content";
+import { snapCourseRating } from "@/lib/course-rating";
 import { COURSE_IDENTITIES } from "@/data/courseIdentity";
 import { getCourseListingDate, getCourseOffer } from "@/data/courseOffers";
 import {
@@ -391,7 +392,7 @@ function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
     date: dateLabel,
     bonusLabel: listing.bonus.label.trim() || DEFAULT_COURSE_LISTING_CARD.bonus.label,
     trainingDuration: durationLabel,
-    rating: toNumber(course.rating, DEFAULT_COURSE_META.rating),
+    rating: snapCourseRating(toNumber(course.rating, DEFAULT_COURSE_META.rating)),
     price,
     originalPrice: originalPrice > price ? originalPrice : 0,
     listingCard: {

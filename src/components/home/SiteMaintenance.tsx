@@ -1,4 +1,5 @@
 import { Wrench } from "lucide-react";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 
 /** Shown when `GET /home` is unreachable so CMS sections cannot render. */
 export default function SiteMaintenance({
@@ -18,9 +19,9 @@ export default function SiteMaintenance({
         <p className="mt-3 text-base leading-relaxed text-slate-600 sm:text-lg">{message}</p>
         <p className="mt-6 text-sm text-slate-500">
           Need help now?{" "}
-          <a href="/contact-us" className="font-semibold text-primary-700 underline-offset-2 hover:underline">
+          <HashScrollLink href="/contact-us" className="font-semibold text-primary-700 underline-offset-2 hover:underline">
             Contact us
-          </a>
+          </HashScrollLink>
         </p>
       </div>
     </section>

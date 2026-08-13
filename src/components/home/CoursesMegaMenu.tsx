@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
@@ -307,14 +308,14 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                       <p className="text-[12px] font-medium text-white/90 xl:text-sm">
                         Not sure which certification fits your goal?
                       </p>
-                      <Link
+                      <HashScrollLink
                         href="/contact-us"
                         onClick={close}
                         className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-secondary-700 px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:brightness-110 xl:px-4 xl:py-2 xl:text-sm"
                       >
                         Get course guidance
                         <ArrowRight className="size-3.5" strokeWidth={2.4} />
-                      </Link>
+                      </HashScrollLink>
                     </div>
                   </div>
                 </div>

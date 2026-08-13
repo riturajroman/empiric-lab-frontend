@@ -1,4 +1,5 @@
 import Image from "next/image";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import type { ContactHeroData } from "@/types/contact";
 
 export default function ContactHeroSection({ data }: { data: ContactHeroData }) {
@@ -26,13 +27,13 @@ export default function ContactHeroSection({ data }: { data: ContactHeroData }) 
 
             <div className="mt-8 flex flex-wrap gap-2.5 sm:gap-3">
               {data.pills.map((pill) => (
-                <a
+                <HashScrollLink
                   key={pill}
                   href="#enquiry"
                   className="inline-flex items-center rounded-full border border-white/35 px-4 py-2 text-sm font-medium text-white transition hover:border-white/60 hover:bg-white/5 sm:px-5"
                 >
                   {pill}
-                </a>
+                </HashScrollLink>
               ))}
             </div>
           </div>

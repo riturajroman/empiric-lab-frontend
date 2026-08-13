@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import { ChevronRight, Mail } from "lucide-react";
 
 export type CounsellingCtaData = {
@@ -113,13 +113,13 @@ export default function CounsellingCtaBanner({
 
             {/* CTA */}
             <div className="shrink-0 pb-1 lg:py-8">
-              <Link
+              <HashScrollLink
                 href={content.ctaHref}
                 className="brand-gradient inline-flex items-center gap-1.5 rounded-lg px-6 py-3.5 text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(253,51,31,0.28)] transition hover:brightness-105 sm:px-7 sm:text-base"
               >
                 {content.ctaLabel}
                 <ChevronRight className="size-4.5" strokeWidth={2.5} />
-              </Link>
+              </HashScrollLink>
             </div>
           </div>
         </div>

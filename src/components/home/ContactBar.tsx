@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import { getFooterData } from "@/data/home";
 import FloatingActions from "./FloatingActions";
 
@@ -61,7 +61,7 @@ export default async function ContactBar() {
             <span className="truncate">{copyrightContacts.phone}</span>
           </a>
 
-          <Link
+          <HashScrollLink
             href={copyrightContacts.queryHref}
             className="relative flex min-w-0 items-center justify-center gap-1.5 text-xs font-bold transition hover:brightness-110 sm:gap-2.5 sm:text-sm"
           >
@@ -89,7 +89,7 @@ export default async function ContactBar() {
             <span className="relative truncate whitespace-nowrap">
               {copyrightContacts.queryLabel}
             </span>
-          </Link>
+          </HashScrollLink>
         </div>
       </section>
     </>
