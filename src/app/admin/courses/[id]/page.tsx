@@ -341,6 +341,11 @@ export default function AdminCourseEditorPage() {
       setTab("identity");
       return;
     }
+    if (!item.featuredMediaId) {
+      toast.error("Add a card image in Identity. Each course needs its own listing image.");
+      setTab("identity");
+      return;
+    }
     setSaving(true);
     try {
       await ensureAdminSession();
@@ -401,6 +406,7 @@ export default function AdminCourseEditorPage() {
         originalPrice: toNum(item.originalPrice),
         rating: snapCourseRating(toNum(item.rating)),
         status: item.status,
+        featuredMediaId: (item.featuredMediaId as string | null | undefined) ?? null,
         contentJson,
         brochureMediaIds: brochurePdfs.map((p) => p.id),
         curriculumMediaIds: curriculumPdfs.map((p) => p.id),
@@ -652,12 +658,39 @@ export default function AdminCourseEditorPage() {
           <div className="mt-8 border-t border-slate-200 pt-6">
             <h4 className="font-heading text-sm font-bold text-slate-900">Listing card details</h4>
             <p className="mt-1 text-xs text-slate-500">
-              Icons + labels for home, category, and “Explore courses” cards. Same icon picker as categories.
-              Course duration text comes from Highlights → At a Glance (row id{" "}
+              Card image, icons, and labels for home, category, and “Explore courses” cards. Same icon picker as
+              categories. Course duration text comes from Highlights → At a Glance (row id{" "}
               <code className="rounded bg-slate-100 px-1">duration</code>).
             </p>
 
-            <div className="mt-4 space-y-5">
+            <div className="mt-4">
+              <MediaPickerField
+                label="Card image"
+                folder="courses"
+                disabled={!canManage}
+                value={
+                  item.featuredMediaId
+                    ? {
+                        id: String(item.featuredMediaId),
+                        url: String(item.featuredMediaUrl || ""),
+                      }
+                    : null
+                }
+                onChange={(asset) =>
+                  setItem((p) => ({
+                    ...p,
+                    featuredMediaId: asset?.id ?? null,
+                    featuredMediaUrl: asset?.url ?? null,
+                  }))
+                }
+              />
+              <p className="mt-1.5 text-xs text-slate-500">
+                Required. This image is shown on the home page and category course cards. Use a unique image for each
+                course.
+              </p>
+            </div>
+
+            <div className="mt-5 space-y-5">
               <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:grid-cols-2">
                 <IconPickerField
                   label="Assured results icon"
