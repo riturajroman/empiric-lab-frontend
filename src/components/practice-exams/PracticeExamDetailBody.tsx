@@ -30,8 +30,9 @@ export default function PracticeExamDetailBody({
   const [authOpen, setAuthOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<string | null>(data.faqs[0]?.id ?? null);
 
-  function handleStartTest(series: PracticeTestSeries) {
-    if (siteAuth?.user) {
+  async function handleStartTest(series: PracticeTestSeries) {
+    const sessionUser = siteAuth?.user ?? (await siteAuth?.ensureUser());
+    if (sessionUser) {
       setActiveSeries(series);
       return;
     }

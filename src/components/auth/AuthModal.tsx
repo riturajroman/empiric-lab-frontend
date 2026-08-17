@@ -19,6 +19,7 @@ import {
   type AuthUser,
 } from "@/lib/auth-client";
 import { ApiRequestError } from "@/lib/api";
+import { useOptionalSiteAuth } from "@/contexts/SiteAuthContext";
 
 type AuthModalProps = {
   open: boolean;
@@ -54,6 +55,7 @@ function retryAfterFromError(err: unknown): number | null {
 
 export default function AuthModal({ open, onClose, onSuccess, intent = "default", redirectToDashboard = false }: AuthModalProps) {
   const router = useRouter();
+  const siteAuth = useOptionalSiteAuth();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const isClient = useIsClient();
@@ -123,6 +125,7 @@ export default function AuthModal({ open, onClose, onSuccess, intent = "default"
   if (!open || !isClient) return null;
 
   function goAfterAuth(user: AuthUser, meta?: { guestCheckout?: boolean }) {
+    siteAuth?.setUser(user);
     onSuccess?.(user, meta);
     handleClose();
     if (!redirectToDashboard || intent === "checkout") return;

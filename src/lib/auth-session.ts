@@ -4,12 +4,20 @@
  */
 
 const ACCESS_TOKEN_KEY = "el_access_token";
+const ACCESS_TOKEN_EVENT = "el-access-token";
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
 
+function notifyAccessTokenChange() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(ACCESS_TOKEN_EVENT));
+}
+
 export function setAccessToken(token: string) {
-  if (typeof window !== "undefined") window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+  if (typeof window !== "undefined") {
+    window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    notifyAccessTokenChange();
+  }
 }
 
 export function getAccessToken(): string | null {
@@ -18,7 +26,24 @@ export function getAccessToken(): string | null {
 }
 
 export function clearAccessToken() {
-  if (typeof window !== "undefined") window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+  if (typeof window === "undefined") return;
+  const had = window.localStorage.getItem(ACCESS_TOKEN_KEY);
+  window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+  if (had) notifyAccessTokenChange();
+}
+
+/** Same-tab token writes (login/logout) plus other-tab `storage` updates. */
+export function subscribeAccessToken(onChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === ACCESS_TOKEN_KEY || event.key === null) onChange();
+  };
+  window.addEventListener(ACCESS_TOKEN_EVENT, onChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(ACCESS_TOKEN_EVENT, onChange);
+    window.removeEventListener("storage", onStorage);
+  };
 }
 
 type RefreshResult = {

@@ -3,8 +3,10 @@
  * Success stories are testimonials embedded in storiesSectionJson — not a separate resource.
  */
 import { getBackendJson } from "@/lib/backend-content";
+import { toContactEnquiryHref } from "@/lib/contact-href";
 import type { PublicSeoMeta } from "@/lib/seo";
 import type {
+  PlacementCourseOption,
   PlacementPartnerLogo,
   PlacementStory,
   PlacementWhyItem,
@@ -95,11 +97,11 @@ export async function getPlacementsHeroData(): Promise<ResourcePageData | null> 
     features,
     primaryCta: {
       label: str(primary, "label"),
-      href: str(primary, "href"),
+      href: toContactEnquiryHref(str(primary, "href"), true),
     },
     secondaryCta: {
       label: str(secondary, "label"),
-      href: str(secondary, "href"),
+      href: toContactEnquiryHref(str(secondary, "href"), true),
     },
     heroImage: str(hero, "heroImage"),
     heroImageAlt: str(hero, "heroImageAlt"),
@@ -185,10 +187,38 @@ export async function getPlacementsListingData(): Promise<PlacementsListingData>
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),
       ctaLabel: str(cta, "ctaLabel"),
-      ctaHref: str(cta, "ctaHref"),
+      ctaHref: toContactEnquiryHref(str(cta, "ctaHref"), true),
       image: str(cta, "image"),
       imageAlt: str(cta, "imageAlt"),
     },
     seo: page?.seo ?? null,
   };
+}
+
+type BackendCourseRow = {
+  id?: string;
+  title?: string | null;
+  slug?: string | null;
+  category?: { name?: string | null; slug?: string | null } | null;
+};
+
+/** Published course titles for the placements "Applying for" dropdown. */
+export async function getPlacementCourseOptions(): Promise<PlacementCourseOption[]> {
+  const rows = await getBackendJson<BackendCourseRow[]>("/courses");
+  const seen = new Set<string>();
+  const options: PlacementCourseOption[] = [];
+
+  for (const row of rows ?? []) {
+    const title = typeof row.title === "string" ? row.title.trim() : "";
+    const id = typeof row.id === "string" && row.id ? row.id : "";
+    if (!title || !id || seen.has(id)) continue;
+    seen.add(id);
+    options.push({
+      id,
+      title,
+      category: typeof row.category?.name === "string" ? row.category.name.trim() : "",
+    });
+  }
+
+  return options.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
 }

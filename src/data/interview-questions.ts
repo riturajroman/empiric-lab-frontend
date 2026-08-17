@@ -5,6 +5,7 @@
  * API is down, matching the reference-books / meetups CMS pattern.
  */
 import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
+import { toContactEnquiryHref } from "@/lib/contact-href";
 import type { PublicSeoMeta } from "@/lib/seo";
 import { paragraphsToHtml } from "@/components/ui/CmsRichHtml";
 import type {
@@ -146,11 +147,11 @@ export async function getInterviewQuestionsHeroData(): Promise<ResourcePageData 
     features,
     primaryCta: {
       label: str(primary, "label"),
-      href: str(primary, "href"),
+      href: toContactEnquiryHref(str(primary, "href")),
     },
     secondaryCta: {
       label: str(secondary, "label"),
-      href: str(secondary, "href"),
+      href: toContactEnquiryHref(str(secondary, "href")),
     },
     heroImage: str(hero, "heroImage"),
     heroImageAlt: str(hero, "heroImageAlt"),
@@ -197,7 +198,7 @@ export async function getInterviewQuestionsListingData(): Promise<InterviewQuest
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),
       ctaLabel: str(cta, "ctaLabel"),
-      ctaHref: str(cta, "ctaHref"),
+      ctaHref: toContactEnquiryHref(str(cta, "ctaHref")),
       image: str(cta, "image"),
       imageAlt: str(cta, "imageAlt"),
     },
@@ -266,7 +267,7 @@ export async function getInterviewQuestionBySlug(
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),
       ctaLabel: str(cta, "ctaLabel"),
-      ctaHref: str(cta, "ctaHref"),
+      ctaHref: toContactEnquiryHref(str(cta, "ctaHref")),
       image: str(cta, "image"),
       imageAlt: str(cta, "imageAlt"),
     },

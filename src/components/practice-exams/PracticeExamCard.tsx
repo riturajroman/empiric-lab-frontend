@@ -23,9 +23,10 @@ export default function PracticeExamCard({
     router.push(card.href);
   }
 
-  function handleStart(e: React.MouseEvent) {
+  async function handleStart(e: React.MouseEvent) {
     e.preventDefault();
-    if (siteAuth?.user) {
+    const sessionUser = siteAuth?.user ?? (await siteAuth?.ensureUser());
+    if (sessionUser) {
       goToExam();
       return;
     }

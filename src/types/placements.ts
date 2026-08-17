@@ -50,3 +50,9 @@ export type PlacementsListingData = {
   cta: ResourceListingCta & { image?: string; imageAlt?: string };
   seo?: PublicSeoMeta | null;
 };
+
+export type PlacementCourseOption = {
+  id: string;
+  title: string;
+  category: string;
+};

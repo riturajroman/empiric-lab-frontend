@@ -483,6 +483,12 @@ export async function getFooterData(): Promise<FooterData> {
         href: "https://www.youtube.com/channel/UCYWDEzwLNjZ_bWkjdQVUPOA/",
         icon: "/images/footer/icon-youtube.svg",
       },
+      {
+        id: "instagram",
+        label: "Instagram",
+        href: "https://www.instagram.com/empiricmanagement/",
+        icon: "/images/footer/icon-instagram.svg",
+      },
     ],
     learningPaths,
     activeProgramsLabel,

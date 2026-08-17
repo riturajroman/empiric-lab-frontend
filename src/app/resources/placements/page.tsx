@@ -3,12 +3,14 @@ import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
 import PageHeroSection from "@/components/page-hero/PageHeroSection";
+import PlacementProfileForm from "@/components/placements/PlacementProfileForm";
 import PlacementSuccessStoriesSection from "@/components/placements/PlacementSuccessStoriesSection";
 import PlacementWhySection from "@/components/placements/PlacementWhySection";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
 import LogoMarqueeSection from "@/components/shared/LogoMarqueeSection";
 import RelatedUpcomingWebinars from "@/components/webinars/RelatedUpcomingWebinars";
 import {
+  getPlacementCourseOptions,
   getPlacementsHeroData,
   getPlacementsListingData,
 } from "@/data/placements";
@@ -27,10 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PlacementsPage() {
-  const [hero, listing, webinars] = await Promise.all([
+  const [hero, listing, webinars, courses] = await Promise.all([
     getPlacementsHeroData(),
     getPlacementsListingData(),
     getWebinarsListingData(),
+    getPlacementCourseOptions(),
   ]);
 
   if (!hero) return null;
@@ -59,6 +62,7 @@ export default async function PlacementsPage() {
           heading={listing.webinarsHeading}
           subtext={listing.webinarsSubtext}
         />
+        <PlacementProfileForm courses={courses} />
         <CounsellingCtaBanner data={listing.cta} />
       </main>
       <Footer />

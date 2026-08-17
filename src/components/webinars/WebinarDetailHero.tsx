@@ -1,7 +1,7 @@
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowLeft, CalendarDays, Clock3, UserRound } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import HashScrollLink from "@/components/ui/HashScrollLink";
 import WebinarCountdown from "@/components/webinars/WebinarCountdown";
 import type { WebinarEvent } from "@/types/webinars";
 
@@ -22,13 +22,13 @@ export default function WebinarDetailHero({ data }: { data: WebinarEvent }) {
 
         <div className="mt-6 grid grid-cols-1 items-center gap-10 lg:mt-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-12 xl:gap-16">
           <div className="min-w-0">
-            <Link
+            <HashScrollLink
               href="/resources/webinars"
               className="inline-flex items-center gap-2 text-sm font-semibold text-primary-700 transition hover:text-[#00438E]"
             >
               <ArrowLeft className="size-4" strokeWidth={2.25} />
               Back to Webinars
-            </Link>
+            </HashScrollLink>
 
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               {data.isFree && (
@@ -69,12 +69,12 @@ export default function WebinarDetailHero({ data }: { data: WebinarEvent }) {
             </div>
 
             <div className="mt-7">
-              <a
+              <HashScrollLink
                 href="#register"
                 className="brand-gradient inline-flex items-center rounded-xl px-6 py-3.5 text-sm font-bold text-white shadow-[0_10px_24px_rgba(253,51,31,0.28)] transition hover:brightness-105 sm:text-base"
               >
                 Register for Free
-              </a>
+              </HashScrollLink>
             </div>
           </div>
 

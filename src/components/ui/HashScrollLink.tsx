@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ComponentProps, MouseEvent } from "react";
-import { firstHashId, withContactFormHash } from "@/lib/contact-href";
+import { CONTACT_FORM_HREF, firstHashId, withContactFormHash } from "@/lib/contact-href";
 
 /**
  * Resolve CMS/admin CTA hashes to the live course-page section id.
@@ -77,10 +77,14 @@ type HashScrollLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
  * hrefs and re-scrolls on every click. Cross-page hash links navigate normally;
  * `HashScrollOnLoad` finishes the scroll after the destination mounts.
  *
+ * Same-page hashes whose target is missing fall through to `/contact-us#enquiry`
+ * instead of silently doing nothing. `/contact-us` always opens the contact form.
+ *
  * Plain paths (`/safe`, `/blog/...`) pass through as a normal Link — no hash.
  */
 export default function HashScrollLink({ href, onClick, ...props }: HashScrollLinkProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const resolvedHref = typeof href === "string" ? withContactFormHash(href) : href;
   const { path, hash } = splitHref(typeof resolvedHref === "string" ? resolvedHref : "");
 
@@ -90,7 +94,14 @@ export default function HashScrollLink({ href, onClick, ...props }: HashScrollLi
     if (!isSamePage(path, pathname)) return;
     e.preventDefault();
     e.stopPropagation();
-    scrollToHashId(hash);
+    const id = resolveScrollTargetId(hash);
+    if (id && document.getElementById(id)) {
+      scrollToHashId(hash);
+      return;
+    }
+    if (!id || id === "enquiry" || id === "drop-query") {
+      router.push(CONTACT_FORM_HREF);
+    }
   }
 
   return <Link href={resolvedHref} scroll={!hash} onClick={handleClick} {...props} />;

@@ -49,6 +49,7 @@ function isAuthRefreshPath(path: string) {
 async function rawRequest<T>(path: string, init?: RequestInit, retried = false): Promise<ApiSuccess<T>> {
   let res: Response;
   try {
+    const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
     res = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       // Admin data must always be fresh — browser 304 cache was serving pre-mapping
@@ -56,7 +57,7 @@ async function rawRequest<T>(path: string, init?: RequestInit, retried = false):
       cache: "no-store",
       credentials: "include",
       headers: {
-        "Content-Type": "application/json",
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
         ...(init?.headers ?? {}),
       },
     });
@@ -121,6 +122,14 @@ export function apiPost<T>(path: string, body?: unknown, accessToken?: string) {
   return request<T>(path, {
     method: "POST",
     body: body !== undefined ? JSON.stringify(body) : undefined,
+    headers: authHeaders(accessToken),
+  });
+}
+
+export function apiPostForm<T>(path: string, form: FormData, accessToken?: string) {
+  return request<T>(path, {
+    method: "POST",
+    body: form,
     headers: authHeaders(accessToken),
   });
 }

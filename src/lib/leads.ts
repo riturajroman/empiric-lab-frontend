@@ -1,4 +1,4 @@
-import { apiPost } from "@/lib/api";
+import { apiPost, apiPostForm } from "@/lib/api";
 
 /** Mirrors backend/prisma/schema.prisma LeadSource enum (minus AUTH_OTP_REQUEST, which isn't a form). */
 export type LeadSource =
@@ -49,4 +49,23 @@ export function registerForMeetup(
   },
 ) {
   return apiPost<{ id: string }>(`/resources/meetups/${meetupId}/register`, input);
+}
+
+/** POST /api/v1/leads/placement — multipart resume upload for /resources/placements. */
+export function submitPlacementApplication(input: {
+  name: string;
+  email: string;
+  applyingFor: string;
+  courseId?: string;
+  file: File;
+  page?: string;
+}) {
+  const form = new FormData();
+  form.append("name", input.name);
+  form.append("email", input.email);
+  form.append("applyingFor", input.applyingFor);
+  form.append("file", input.file);
+  if (input.courseId) form.append("courseId", input.courseId);
+  if (input.page) form.append("page", input.page);
+  return apiPostForm<{ id: string }>("/leads/placement", form);
 }

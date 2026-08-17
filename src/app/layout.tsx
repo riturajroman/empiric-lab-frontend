@@ -36,6 +36,7 @@ const organizationJsonLd = {
     "https://twitter.com/EmpiricManagem1",
     "https://www.linkedin.com/in/empiricmanagement/",
     "https://www.youtube.com/channel/UCYWDEzwLNjZ_bWkjdQVUPOA/",
+    "https://www.instagram.com/empiricmanagement/",
   ],
 };
 

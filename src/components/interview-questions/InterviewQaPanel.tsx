@@ -56,8 +56,9 @@ export default function InterviewQaPanel({
     // Keep expanded state across tabs once unlocked.
   }
 
-  function handleViewMore() {
-    if (isLoggedIn) {
+  async function handleViewMore() {
+    const sessionUser = siteAuth?.user ?? (await siteAuth?.ensureUser());
+    if (sessionUser) {
       setExpanded(true);
       return;
     }

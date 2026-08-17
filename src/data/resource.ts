@@ -6,6 +6,7 @@
  */
 import type { ResourceMeta, ResourcePageData } from "@/types/resource";
 import type { PageHeroStat } from "@/types/page-hero";
+import { toContactEnquiryHref } from "@/lib/contact-href";
 
 export const RESOURCE_SLUGS = [
   "reference-books",
@@ -257,9 +258,9 @@ export async function getResourcePageData(
         label: "Trusted by professionals across 130+ countries worldwide.",
       },
     ],
-    primaryCta: overrides.primaryCta ?? {
-      label: "Contact Learning Advisor",
-      href: "/contact-us",
+    primaryCta: {
+      label: overrides.primaryCta?.label ?? "Contact Learning Advisor",
+      href: toContactEnquiryHref(overrides.primaryCta?.href ?? "/contact-us"),
     },
     secondaryCta: overrides.secondaryCta ?? {
       label: "Explore Resources",

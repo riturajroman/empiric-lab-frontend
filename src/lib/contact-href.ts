@@ -28,3 +28,21 @@ export function withContactFormHash(href: string | null | undefined): string {
   const id = firstHashId(raw);
   return id ? `${path}#${id}` : path;
 }
+
+/**
+ * Empty / contact / enquiry CTAs open the contact page form.
+ * Real paths (`#batches`, `#resources`, `/courses`) stay as-is.
+ */
+export function toContactEnquiryHref(href: string | null | undefined, force = false): string {
+  if (force) return CONTACT_FORM_HREF;
+  const raw = (href ?? "").trim();
+  if (!raw || raw === "#") return CONTACT_FORM_HREF;
+  const resolved = withContactFormHash(raw);
+  const hashIndex = resolved.indexOf("#");
+  const pathPart = (hashIndex === -1 ? resolved : resolved.slice(0, hashIndex)).replace(/\/$/, "") || "";
+  const id = firstHashId(resolved);
+  if (!pathPart || pathPart === "/contact-us") {
+    if (!id || id === "enquiry" || id === "drop-query") return CONTACT_FORM_HREF;
+  }
+  return resolved;
+}

@@ -27,6 +27,7 @@ const SOURCES: { value: string; label: string }[] = [
   { value: "BROCHURE_DOWNLOAD", label: "Brochure / curriculum / ebook / coupon" },
   { value: "CORPORATE_TRAINING", label: "Corporate training" },
   { value: "CONSULTING_WORKSHOP", label: "Consulting workshop" },
+  { value: "PLACEMENT_APPLICATION", label: "Placement application" },
 ];
 
 type DatePreset = "all" | "day" | "week" | "month" | "3month" | "6month" | "year";
@@ -54,6 +55,8 @@ const HIDDEN_PAYLOAD_KEYS = new Set([
   "courseId",
   "blogSlug",
   "categorySlug",
+  "mediaAssetId",
+  "resumeMimeType",
 ]);
 
 const PAYLOAD_LABELS: Record<string, string> = {
@@ -82,6 +85,9 @@ const PAYLOAD_LABELS: Record<string, string> = {
   page: "Submitted on page",
   mode: "Mode",
   requirement: "Requirement",
+  applyingFor: "Applying for",
+  resumeUrl: "Resume",
+  resumeFileName: "Resume file",
 };
 
 function useIsClient() {
@@ -120,6 +126,11 @@ function createdAfterForPreset(preset: DatePreset): string | undefined {
 
 function formatSource(source: string, payloadJson?: unknown) {
   const payload = asPayload(payloadJson);
+
+  if (str(payload, "origin") === "placement" || source === "PLACEMENT_APPLICATION") {
+    const role = str(payload, "applyingFor");
+    return role ? `Placement · ${role}` : "Placement application";
+  }
 
   if (source === "BLOG_QUERY") {
     const display = str(payload, "displaySource") || str(payload, "originLabel");
@@ -168,9 +179,16 @@ function formatSource(source: string, payloadJson?: unknown) {
   return known?.label || String(source).replaceAll("_", " ");
 }
 
-function formatValue(value: unknown): string {
+function formatValue(value: unknown): ReactNode {
   if (value == null || value === "") return "—";
   if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "string" && /^https?:\/\//i.test(value)) {
+    return (
+      <a href={value} target="_blank" rel="noopener noreferrer" className="text-primary-700 hover:underline">
+        Open file
+      </a>
+    );
+  }
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }
@@ -263,7 +281,7 @@ function LeadDetailModal({
         if (HIDDEN_PAYLOAD_KEYS.has(key)) return false;
         if (value == null || value === "") return false;
         // Skip duplicates already shown in core fields
-        if (["courseTitle", "blogTitle", "displaySource", "reasonLabel"].includes(key)) return false;
+        if (["courseTitle", "blogTitle", "displaySource", "reasonLabel", "applyingFor", "resumeUrl", "resumeFileName"].includes(key)) return false;
         return true;
       })
     : [];
@@ -335,6 +353,22 @@ function LeadDetailModal({
                 ) : null}
                 {str(payload, "interestLabel") || str(payload, "interest") ? (
                   <DetailRow label="Interest" value={str(payload, "interestLabel") || str(payload, "interest")} />
+                ) : null}
+                {str(payload, "applyingFor") ? <DetailRow label="Applying for" value={str(payload, "applyingFor")} /> : null}
+                {str(payload, "resumeUrl") ? (
+                  <DetailRow
+                    label="Resume"
+                    value={
+                      <a
+                        href={str(payload, "resumeUrl")}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary-700 hover:underline"
+                      >
+                        {str(payload, "resumeFileName") || "Open file"}
+                      </a>
+                    }
+                  />
                 ) : null}
                 <DetailRow label="Message" value={lead.message?.trim() || "—"} />
                 <DetailRow

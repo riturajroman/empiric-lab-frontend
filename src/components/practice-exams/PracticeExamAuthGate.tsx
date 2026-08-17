@@ -17,10 +17,17 @@ export default function PracticeExamAuthGate({ children }: { children: ReactNode
   const loggedIn = Boolean(siteAuth?.user || unlocked);
 
   useEffect(() => {
-    if (!siteAuth?.loading && !siteAuth?.user && !unlocked) {
-      setAuthOpen(true);
-    }
-  }, [siteAuth?.loading, siteAuth?.user, unlocked]);
+    if (siteAuth?.loading || siteAuth?.user || unlocked) return;
+    let cancelled = false;
+    void (async () => {
+      const sessionUser = await siteAuth?.ensureUser();
+      if (cancelled) return;
+      if (!sessionUser) setAuthOpen(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [siteAuth?.loading, siteAuth?.user, siteAuth?.ensureUser, unlocked]);
 
   if (siteAuth?.loading && !loggedIn) {
     return (

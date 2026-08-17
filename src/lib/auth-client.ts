@@ -4,6 +4,7 @@ import {
   getAccessToken,
   refreshSessionOnce,
   setAccessToken,
+  subscribeAccessToken,
 } from "@/lib/auth-session";
 
 export type AuthUser = {
@@ -37,7 +38,7 @@ export type SignupVerifyResult = {
   user: AuthUser | null;
 };
 
-export { clearAccessToken, getAccessToken, setAccessToken, refreshSessionOnce };
+export { clearAccessToken, getAccessToken, setAccessToken, refreshSessionOnce, subscribeAccessToken };
 
 export const EXISTING_ACCOUNT_LOGIN_MESSAGE = "An account already exists for this email. Please log in.";
 
