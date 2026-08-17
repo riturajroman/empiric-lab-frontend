@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
@@ -12,6 +12,7 @@ import { getCourses } from "@/data/home";
 import {
   getInterviewQuestionBySlug,
   getInterviewQuestionSlugs,
+  getInterviewQuestionsListingData,
 } from "@/data/interview-questions";
 
 type PageProps = {
@@ -36,6 +37,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function InterviewQuestionDetailPage({ params }: PageProps) {
   const { slug } = await params;
+  const listing = await getInterviewQuestionsListingData();
+  if (listing.comingSoon.enabled) redirect("/resources/interview-questions");
   const [data, courses] = await Promise.all([
     getInterviewQuestionBySlug(slug),
     getCourses(),

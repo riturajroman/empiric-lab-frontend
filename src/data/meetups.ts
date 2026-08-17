@@ -3,6 +3,7 @@
  */
 import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
 import { toContactEnquiryHref } from "@/lib/contact-href";
+import { parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import type { MeetupEvent, MeetupHighlight, MeetupsListingData } from "@/types/meetups";
 import type { ResourcePageData } from "@/types/resource";
@@ -16,6 +17,7 @@ type BackendPage = {
   highlightsSectionJson?: Record<string, unknown> | null;
   ctaJson?: Record<string, unknown> | null;
   webinarsStripJson?: Record<string, unknown> | null;
+  comingSoonJson?: unknown;
   seo?: PublicSeoMeta | null;
 };
 
@@ -249,5 +251,6 @@ export async function getMeetupsListingData(): Promise<MeetupsListingData> {
       imageAlt: str(cta, "imageAlt"),
     },
     seo: page?.seo ?? null,
+    comingSoon: parseComingSoon(page?.comingSoonJson),
   };
 }

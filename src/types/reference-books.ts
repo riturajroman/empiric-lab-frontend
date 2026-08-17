@@ -1,4 +1,5 @@
 import type { PublicSeoMeta } from "@/lib/seo";
+import type { ResourceComingSoon } from "@/lib/resource-coming-soon";
 
 export type EbookCard = {
   id: string;
@@ -52,4 +53,5 @@ export type ReferenceBooksListingData = {
     imageAlt: string;
   };
   seo?: PublicSeoMeta | null;
+  comingSoon: ResourceComingSoon;
 };

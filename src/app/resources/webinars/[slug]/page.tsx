@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
@@ -46,6 +46,7 @@ export default async function WebinarDetailPage({ params }: PageProps) {
     getRelatedUpcomingWebinars(slug),
     getWebinarsListingData(),
   ]);
+  if (listing.comingSoon.enabled) redirect("/resources/webinars");
   if (!data) notFound();
 
   // Event schema (plan Section 8A) — from the same `data` already rendered below.

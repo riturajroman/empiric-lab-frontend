@@ -1,5 +1,6 @@
 import type { BreadcrumbItem } from "@/types/breadcrumb";
 import type { PublicSeoMeta } from "@/lib/seo";
+import type { ResourceComingSoon } from "@/lib/resource-coming-soon";
 import type { CounsellingCtaData } from "@/components/shared/CounsellingCtaBanner";
 
 export type InterviewCategoryTone =
@@ -75,4 +76,5 @@ export type InterviewQuestionsListingData = {
   cards: InterviewQuestionCard[];
   cta: Partial<CounsellingCtaData>;
   seo?: PublicSeoMeta | null;
+  comingSoon: ResourceComingSoon;
 };

@@ -163,6 +163,7 @@ export const adminReferenceBooks = {
     explorerJson?: unknown;
     ctaJson?: unknown;
     webinarsStripJson?: unknown;
+    comingSoonJson?: unknown;
   }) => apiPatch<AdminReferenceBooksPage>("/admin/resources/reference-books/page", data, token()),
   listCategories: () => apiGet<AdminReferenceBookCategory[]>("/admin/resources/reference-books/categories", token()),
   createCategory: (data: {
@@ -217,6 +218,7 @@ export const adminPlacements = {
     partnersSectionJson?: unknown;
     ctaJson?: unknown;
     webinarsStripJson?: unknown;
+    comingSoonJson?: unknown;
   }) => apiPatch<AdminPlacementsPage>("/admin/resources/placements/page", data, token()),
   listPartners: () => apiGet<AdminPlacementPartner[]>("/admin/resources/placements/partners", token()),
   createPartner: (data: { name: string; logoMediaId?: string | null; order?: number }) =>
@@ -247,6 +249,7 @@ export const adminMeetups = {
     highlightsSectionJson?: unknown;
     ctaJson?: unknown;
     webinarsStripJson?: unknown;
+    comingSoonJson?: unknown;
   }) => apiPatch<AdminMeetupsPage>("/admin/resources/meetups/page", data, token()),
 };
 
@@ -269,6 +272,7 @@ export const adminWebinars = {
     upcomingSectionJson?: unknown;
     recordedSectionJson?: unknown;
     ctaJson?: unknown;
+    comingSoonJson?: unknown;
   }) => apiPatch<AdminWebinarsPage>("/admin/resources/webinars/page", data, token()),
 };
 
@@ -292,7 +296,7 @@ export type AdminInterviewQuestionCategory = {
 
 export const adminInterviewQuestions = {
   getPage: () => apiGet<AdminInterviewQuestionsPage>("/admin/resources/interview-questions/page", token()),
-  updatePage: (data: { heroJson?: unknown; ctaJson?: unknown }) =>
+  updatePage: (data: { heroJson?: unknown; ctaJson?: unknown; comingSoonJson?: unknown }) =>
     apiPatch<AdminInterviewQuestionsPage>("/admin/resources/interview-questions/page", data, token()),
   listCategories: () => apiGet<AdminInterviewQuestionCategory[]>("/admin/resources/interview-questions/categories", token()),
   createCategory: (data: { label: string; slug?: string; iconKey?: string | null; tone?: string; order?: number }) =>
@@ -326,7 +330,7 @@ export type AdminPracticeExamCategory = {
 
 export const adminPracticeExams = {
   getPage: () => apiGet<AdminPracticeExamsPage>("/admin/resources/practice-exams/page", token()),
-  updatePage: (data: { heroJson?: unknown; benefitsJson?: unknown; ctaJson?: unknown }) =>
+  updatePage: (data: { heroJson?: unknown; benefitsJson?: unknown; ctaJson?: unknown; comingSoonJson?: unknown }) =>
     apiPatch<AdminPracticeExamsPage>("/admin/resources/practice-exams/page", data, token()),
   listCategories: () => apiGet<AdminPracticeExamCategory[]>("/admin/resources/practice-exams/categories", token()),
   createCategory: (data: { label: string; slug?: string; iconKey?: string | null; tone?: string; order?: number }) =>

@@ -1,5 +1,6 @@
 import type { BreadcrumbItem } from "@/types/breadcrumb";
 import type { PublicSeoMeta } from "@/lib/seo";
+import type { ResourceComingSoon } from "@/lib/resource-coming-soon";
 
 export type WebinarWhyReason = {
   id: string;
@@ -116,4 +117,5 @@ export type WebinarsListingData = {
     imageAlt?: string;
   };
   seo?: PublicSeoMeta | null;
+  comingSoon: ResourceComingSoon;
 };

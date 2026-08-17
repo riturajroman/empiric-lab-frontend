@@ -135,10 +135,22 @@ export default function AdminResourceTypeListPage() {
             </Td>
           ) : null}
           {type === "webinars" ? (
-            <Td className="text-slate-600">{item.isRecorded ? "Recorded" : "Upcoming"}</Td>
+            <Td className="text-slate-600">
+              {item.isRecorded
+                ? "Recorded"
+                : item.scheduledAt && new Date(String(item.scheduledAt)).getTime() < Date.now()
+                  ? "Ended"
+                  : "Upcoming"}
+            </Td>
           ) : null}
           <Td>
-            <StatusBadge status={item.status} />
+            <StatusBadge
+              status={
+                type === "webinars" && !item.isRecorded && item.status === "ARCHIVED"
+                  ? "ENDED"
+                  : item.status
+              }
+            />
           </Td>
           <Td className="whitespace-nowrap text-xs text-slate-500">{new Date(item.updatedAt).toLocaleDateString()}</Td>
           <Td className="text-right">

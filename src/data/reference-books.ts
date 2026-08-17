@@ -4,6 +4,7 @@
  */
 import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
 import { toContactEnquiryHref } from "@/lib/contact-href";
+import { parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import { getToneClasses } from "@/data/interview-questions";
 import type {
@@ -51,6 +52,7 @@ type BackendPage = {
   explorerJson?: Record<string, unknown> | null;
   ctaJson?: Record<string, unknown> | null;
   webinarsStripJson?: Record<string, unknown> | null;
+  comingSoonJson?: unknown;
   seo?: PublicSeoMeta | null;
 };
 
@@ -215,5 +217,6 @@ export async function getReferenceBooksListingData(): Promise<ReferenceBooksList
       imageAlt: str(cta, "imageAlt"),
     },
     seo: page?.seo ?? null,
+    comingSoon: parseComingSoon(page?.comingSoonJson),
   };
 }

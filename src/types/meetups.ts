@@ -4,6 +4,7 @@ import type {
   ResourceWhyItem,
 } from "@/types/resources-shared";
 import type { PublicSeoMeta } from "@/lib/seo";
+import type { ResourceComingSoon } from "@/lib/resource-coming-soon";
 
 export type MeetupHighlight = {
   id: string;
@@ -56,4 +57,5 @@ export type MeetupsListingData = {
   webinarsSubtext: string;
   cta: ResourceListingCta & { image?: string; imageAlt?: string };
   seo?: PublicSeoMeta | null;
+  comingSoon: ResourceComingSoon;
 };

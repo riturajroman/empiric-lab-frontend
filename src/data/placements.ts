@@ -4,6 +4,7 @@
  */
 import { getBackendJson } from "@/lib/backend-content";
 import { toContactEnquiryHref } from "@/lib/contact-href";
+import { parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import type {
   PlacementCourseOption,
@@ -23,6 +24,7 @@ type BackendPage = {
   partnersSectionJson?: Record<string, unknown> | null;
   ctaJson?: Record<string, unknown> | null;
   webinarsStripJson?: Record<string, unknown> | null;
+  comingSoonJson?: unknown;
   seo?: PublicSeoMeta | null;
 };
 
@@ -192,6 +194,7 @@ export async function getPlacementsListingData(): Promise<PlacementsListingData>
       imageAlt: str(cta, "imageAlt"),
     },
     seo: page?.seo ?? null,
+    comingSoon: parseComingSoon(page?.comingSoonJson),
   };
 }
 

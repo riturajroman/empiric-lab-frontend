@@ -10,11 +10,12 @@ import { IconPickerField } from "@/components/admin/IconPickerField";
 import { FeatureListEditor } from "@/components/admin/HomeStructuredFields";
 import { ToneColorPicker, HERO_STAT_TONE_SWATCHES } from "@/components/admin/ToneColorPicker";
 import { SeoPanel } from "@/components/admin/SeoPanel";
+import { ComingSoonSettingsCard } from "@/components/admin/ComingSoonSettingsCard";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 
-type TabKey = "hero" | "why" | "upcoming" | "recorded" | "cta" | "seo";
+type TabKey = "hero" | "why" | "upcoming" | "recorded" | "cta" | "coming-soon" | "seo";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "hero", label: "Hero" },
@@ -22,6 +23,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "upcoming", label: "Upcoming headings" },
   { key: "recorded", label: "Recorded headings" },
   { key: "cta", label: "CTA" },
+  { key: "coming-soon", label: "Coming soon" },
   { key: "seo", label: "SEO" },
 ];
 
@@ -90,6 +92,9 @@ export default function WebinarsPageSettings() {
   function patchCta(patch: Record<string, unknown>) {
     setPage((prev) => (prev ? { ...prev, ctaJson: { ...asObj(prev.ctaJson), ...patch } } : prev));
   }
+  function patchComingSoon(patch: Record<string, unknown>) {
+    setPage((prev) => (prev ? { ...prev, comingSoonJson: { ...asObj(prev.comingSoonJson), ...patch } } : prev));
+  }
 
   async function handleSave() {
     if (!page) return;
@@ -101,6 +106,7 @@ export default function WebinarsPageSettings() {
         upcomingSectionJson: page.upcomingSectionJson ?? {},
         recordedSectionJson: page.recordedSectionJson ?? {},
         ctaJson: page.ctaJson ?? {},
+        comingSoonJson: page.comingSoonJson ?? {},
       });
       setPage(updated);
       bustCmsCache();
@@ -140,6 +146,7 @@ export default function WebinarsPageSettings() {
   const upcoming = asObj(page.upcomingSectionJson);
   const recorded = asObj(page.recordedSectionJson);
   const cta = asObj(page.ctaJson);
+  const comingSoon = asObj(page.comingSoonJson);
   const enrolled = asObj(hero.enrolled);
   const primaryCta = ctaObj(hero, "primaryCta");
   const secondaryCta = ctaObj(hero, "secondaryCta");
@@ -656,6 +663,17 @@ export default function WebinarsPageSettings() {
             </Button>
           ) : null}
         </div>
+      ) : null}
+
+      {tab === "coming-soon" ? (
+        <ComingSoonSettingsCard
+          value={comingSoon}
+          onChange={patchComingSoon}
+          onSave={handleSave}
+          saving={saving}
+          disabled={!canManage}
+          hint="When enabled, /resources/webinars shows this coming-soon copy, inner webinar pages are hidden, and upcoming webinar sections on other resource pages are not shown."
+        />
       ) : null}
 
       {tab === "seo" ? <SeoPanel entityType="WebinarsPage" entityId={page.id} /> : null}

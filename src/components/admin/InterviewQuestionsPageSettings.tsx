@@ -10,15 +10,17 @@ import { FeatureListEditor } from "@/components/admin/HomeStructuredFields";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { ToneColorPicker, HERO_STAT_TONE_SWATCHES } from "@/components/admin/ToneColorPicker";
 import { SeoPanel } from "@/components/admin/SeoPanel";
+import { ComingSoonSettingsCard } from "@/components/admin/ComingSoonSettingsCard";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 
-type TabKey = "hero" | "cta" | "seo";
+type TabKey = "hero" | "cta" | "coming-soon" | "seo";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "hero", label: "Hero" },
   { key: "cta", label: "CTA" },
+  { key: "coming-soon", label: "Coming soon" },
   { key: "seo", label: "SEO" },
 ];
 
@@ -73,6 +75,9 @@ export default function InterviewQuestionsPageSettings() {
   function patchCta(patch: Record<string, unknown>) {
     setPage((prev) => (prev ? { ...prev, ctaJson: { ...asObj(prev.ctaJson), ...patch } } : prev));
   }
+  function patchComingSoon(patch: Record<string, unknown>) {
+    setPage((prev) => (prev ? { ...prev, comingSoonJson: { ...asObj(prev.comingSoonJson), ...patch } } : prev));
+  }
 
   async function handleSave() {
     if (!page) return;
@@ -81,6 +86,7 @@ export default function InterviewQuestionsPageSettings() {
       const updated = await adminInterviewQuestions.updatePage({
         heroJson: page.heroJson ?? {},
         ctaJson: page.ctaJson ?? {},
+        comingSoonJson: page.comingSoonJson ?? {},
       });
       setPage(updated);
       bustCmsCache();
@@ -117,6 +123,7 @@ export default function InterviewQuestionsPageSettings() {
 
   const hero = asObj(page.heroJson);
   const cta = asObj(page.ctaJson);
+  const comingSoon = asObj(page.comingSoonJson);
   const enrolled = asObj(hero.enrolled);
   const primaryCta = ctaObj(hero, "primaryCta");
   const secondaryCta = ctaObj(hero, "secondaryCta");
@@ -436,6 +443,17 @@ export default function InterviewQuestionsPageSettings() {
             </Button>
           ) : null}
         </div>
+      ) : null}
+
+      {tab === "coming-soon" ? (
+        <ComingSoonSettingsCard
+          value={comingSoon}
+          onChange={patchComingSoon}
+          onSave={handleSave}
+          saving={saving}
+          disabled={!canManage}
+          hint="When enabled, /resources/interview-questions shows this coming-soon copy and none of its inner question pages are reachable."
+        />
       ) : null}
 
       {tab === "seo" ? <SeoPanel entityType="InterviewQuestionsPage" entityId={page.id} /> : null}

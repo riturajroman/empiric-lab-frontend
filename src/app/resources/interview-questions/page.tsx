@@ -12,6 +12,7 @@ import {
 } from "@/data/interview-questions";
 import { getCourses } from "@/data/home";
 import { seoToMetadata } from "@/lib/seo";
+import ResourceComingSoonView from "@/components/resources/ResourceComingSoonView";
 
 export async function generateMetadata(): Promise<Metadata> {
   const listing = await getInterviewQuestionsListingData();
@@ -31,6 +32,9 @@ export default async function InterviewQuestionsPage() {
   ]);
 
   if (!hero) return null;
+  if (listing.comingSoon.enabled) {
+    return <ResourceComingSoonView comingSoon={listing.comingSoon} />;
+  }
 
   return (
     <>

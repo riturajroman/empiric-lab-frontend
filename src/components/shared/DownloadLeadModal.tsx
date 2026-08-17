@@ -25,7 +25,7 @@ type DownloadLeadModalProps = {
   bookId?: string;
   /** Course brochure / ebook PDFs — emailed after submit. */
   pdfs?: { id: string; url: string; label: string }[];
-  /** Fallback / immediate open URL for the first PDF. */
+  /** Fallback PDF URL used when emailing the file (not opened in the browser). */
   downloadUrl?: string | null;
 };
 
@@ -164,29 +164,17 @@ export default function DownloadLeadModal({
           countryCode: dialCode,
         },
       });
-      if (isEbook) {
-        const msg =
-          pdfs.length > 0 || primaryUrl
-            ? "Thanks! We’ve emailed the ebook to your inbox."
-            : "Thanks! We’ll send the ebook shortly.";
-        setStatus("success");
-        setSuccessMessage(msg);
-        toast.success(msg);
-        if (primaryUrl) window.open(primaryUrl, "_blank", "noopener,noreferrer");
-        setForm({ name: "", email: "", phone: "" });
-        return;
-      }
+      const hasFile = pdfs.length > 0 || Boolean(primaryUrl);
+      const msg = isEbook
+        ? hasFile
+          ? "Thanks! We’ve emailed the ebook to your inbox."
+          : "Thanks! We’ll send the ebook shortly."
+        : hasFile
+          ? "Thanks! We’ve emailed the brochure to your inbox."
+          : "Thanks! We’ll send the brochure shortly.";
       setStatus("success");
-      setSuccessMessage(
-        pdfs.length > 0
-          ? "Thanks! We’ve emailed the brochure to your inbox."
-          : "Thanks! We’ll send the brochure shortly.",
-      );
-      toast.success(
-        pdfs.length > 0
-          ? "Thanks! We’ve emailed the brochure to your inbox."
-          : "Thanks! We’ll send the brochure shortly.",
-      );
+      setSuccessMessage(msg);
+      toast.success(msg);
       setForm({ name: "", email: "", phone: "" });
     } catch (err) {
       setStatus("error");

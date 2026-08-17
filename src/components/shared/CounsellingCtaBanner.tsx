@@ -66,7 +66,7 @@ export default function CounsellingCtaBanner({
             alt=""
             width={342}
             height={249}
-            unoptimized
+    loading="eager"
             className="pointer-events-none absolute top-1/2 right-[-4%] z-0 hidden h-[130%] w-auto max-w-none -translate-y-1/2 object-contain opacity-40 lg:block"
           />
 

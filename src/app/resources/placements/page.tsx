@@ -16,6 +16,7 @@ import {
 } from "@/data/placements";
 import { getWebinarsListingData } from "@/data/webinars";
 import { seoToMetadata } from "@/lib/seo";
+import ResourceComingSoonView from "@/components/resources/ResourceComingSoonView";
 
 export async function generateMetadata(): Promise<Metadata> {
   const listing = await getPlacementsListingData();
@@ -37,6 +38,9 @@ export default async function PlacementsPage() {
   ]);
 
   if (!hero) return null;
+  if (listing.comingSoon.enabled) {
+    return <ResourceComingSoonView comingSoon={listing.comingSoon} />;
+  }
 
   return (
     <>

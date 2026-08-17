@@ -13,12 +13,13 @@ import { IconPickerField } from "@/components/admin/IconPickerField";
 import { FeatureListEditor } from "@/components/admin/HomeStructuredFields";
 import { ToneColorPicker, HERO_STAT_TONE_SWATCHES } from "@/components/admin/ToneColorPicker";
 import { SeoPanel } from "@/components/admin/SeoPanel";
+import { ComingSoonSettingsCard } from "@/components/admin/ComingSoonSettingsCard";
 import MeetupsEventsEditor from "@/components/admin/MeetupsEventsEditor";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 
-type TabKey = "hero" | "why" | "meetups" | "upcoming" | "highlights" | "cta" | "webinars" | "seo";
+type TabKey = "hero" | "why" | "meetups" | "upcoming" | "highlights" | "cta" | "webinars" | "coming-soon" | "seo";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "hero", label: "Hero" },
@@ -28,6 +29,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "highlights", label: "Highlights headings" },
   { key: "cta", label: "CTA" },
   { key: "webinars", label: "Webinars strip" },
+  { key: "coming-soon", label: "Coming soon" },
   { key: "seo", label: "SEO" },
 ];
 
@@ -100,6 +102,9 @@ export default function MeetupsPageSettings() {
       prev ? { ...prev, webinarsStripJson: { ...asObj(prev.webinarsStripJson), ...patch } } : prev,
     );
   }
+  function patchComingSoon(patch: Record<string, unknown>) {
+    setPage((prev) => (prev ? { ...prev, comingSoonJson: { ...asObj(prev.comingSoonJson), ...patch } } : prev));
+  }
 
   async function handleSave() {
     if (!page) return;
@@ -112,6 +117,7 @@ export default function MeetupsPageSettings() {
         highlightsSectionJson: page.highlightsSectionJson ?? {},
         ctaJson: page.ctaJson ?? {},
         webinarsStripJson: page.webinarsStripJson ?? {},
+        comingSoonJson: page.comingSoonJson ?? {},
       });
       setPage(updated);
       bustCmsCache();
@@ -151,6 +157,7 @@ export default function MeetupsPageSettings() {
   const upcoming = asObj(page.upcomingSectionJson);
   const highlights = asObj(page.highlightsSectionJson);
   const cta = asObj(page.ctaJson);
+  const comingSoon = asObj(page.comingSoonJson);
   const webinars = asObj(page.webinarsStripJson);
   const enrolled = asObj(hero.enrolled);
   const primaryCta = ctaObj(hero, "primaryCta");
@@ -637,6 +644,17 @@ export default function MeetupsPageSettings() {
             </Button>
           ) : null}
         </div>
+      ) : null}
+
+      {tab === "coming-soon" ? (
+        <ComingSoonSettingsCard
+          value={comingSoon}
+          onChange={patchComingSoon}
+          onSave={handleSave}
+          saving={saving}
+          disabled={!canManage}
+          hint="When enabled, /resources/meetups shows this coming-soon copy instead of the meetup listing."
+        />
       ) : null}
 
       {tab === "seo" ? <SeoPanel entityType="MeetupsPage" entityId={page.id} /> : null}

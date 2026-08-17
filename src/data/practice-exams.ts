@@ -6,6 +6,7 @@
  */
 import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
 import { toContactEnquiryHref } from "@/lib/contact-href";
+import { parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import { paragraphsToHtml } from "@/components/ui/CmsRichHtml";
 import type {
@@ -28,6 +29,7 @@ type BackendPage = {
   heroJson?: Record<string, unknown> | null;
   benefitsJson?: Record<string, unknown> | null;
   ctaJson?: Record<string, unknown> | null;
+  comingSoonJson?: unknown;
   seo?: PublicSeoMeta | null;
 };
 
@@ -344,12 +346,14 @@ export async function getPracticeExamsListingData(): Promise<PracticeExamsListin
       imageAlt: str(cta, "imageAlt"),
     },
     seo: page?.seo ?? null,
+    comingSoon: parseComingSoon(page?.comingSoonJson),
   };
 }
 
 export async function getPracticeExamSlugs(): Promise<string[]> {
-  const exams = await getAllExams();
-  return exams.map((e) => e.slug);
+  const listing = await getPracticeExamsListingData();
+  if (listing.comingSoon.enabled) return [];
+  return listing.cards.map((e) => e.slug);
 }
 
 export async function getPracticeExamBySlug(slug: string): Promise<PracticeExamDetail | null> {
@@ -357,7 +361,7 @@ export async function getPracticeExamBySlug(slug: string): Promise<PracticeExamD
     getBackendJson<BackendExam>(`/resources/practice-exams/${slug}`),
     getPracticeExamsPage(),
   ]);
-  if (!exam) return null;
+  if (!exam || parseComingSoon(page?.comingSoonJson).enabled) return null;
 
   const card = mapCard(exam);
   const overview = exam.overviewJson ?? {};

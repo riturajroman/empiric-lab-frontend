@@ -6,6 +6,7 @@
  */
 import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
 import { toContactEnquiryHref } from "@/lib/contact-href";
+import { isUpcomingWebinarStart, parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import type {
   RecordedWebinar,
@@ -24,6 +25,7 @@ type BackendPage = {
   upcomingSectionJson?: Record<string, unknown> | null;
   recordedSectionJson?: Record<string, unknown> | null;
   ctaJson?: Record<string, unknown> | null;
+  comingSoonJson?: unknown;
   seo?: PublicSeoMeta | null;
 };
 
@@ -214,6 +216,7 @@ export async function getWebinarsListingData(): Promise<WebinarsListingData> {
   const upcomingSection = asObj(page?.upcomingSectionJson);
   const recordedSection = asObj(page?.recordedSectionJson);
   const cta = asObj(page?.ctaJson);
+  const comingSoon = parseComingSoon(page?.comingSoonJson);
 
   const whyReasons = Array.isArray(why.items)
     ? (why.items as Record<string, unknown>[])
@@ -226,8 +229,10 @@ export async function getWebinarsListingData(): Promise<WebinarsListingData> {
         }))
     : [];
 
-  const upcoming = webinars.filter((w) => !w.isRecorded).map(mapUpcoming);
-  const recorded = webinars.filter((w) => w.isRecorded).map(mapRecorded);
+  const upcoming = comingSoon.enabled
+    ? []
+    : webinars.filter((w) => !w.isRecorded && isUpcomingWebinarStart(w.startsAt)).map(mapUpcoming);
+  const recorded = comingSoon.enabled ? [] : webinars.filter((w) => w.isRecorded).map(mapRecorded);
 
   return {
     whyEyebrow: str(why, "eyebrow"),
@@ -256,22 +261,27 @@ export async function getWebinarsListingData(): Promise<WebinarsListingData> {
       imageAlt: str(cta, "imageAlt"),
     },
     seo: page?.seo ?? null,
+    comingSoon,
   };
 }
 
 export async function getUpcomingWebinarSlugs(): Promise<string[]> {
-  const webinars = await getAllWebinars();
-  return webinars.filter((w) => !w.isRecorded).map((w) => w.slug);
+  const listing = await getWebinarsListingData();
+  if (listing.comingSoon.enabled) return [];
+  return listing.upcoming.map((w) => w.slug);
 }
 
 export async function getUpcomingWebinarBySlug(slug: string): Promise<WebinarEvent | null> {
+  const listing = await getWebinarsListingData();
+  if (listing.comingSoon.enabled) return null;
   const webinar = await getBackendJson<BackendWebinar>(`/resources/webinars/${slug}`);
-  if (!webinar || webinar.isRecorded) return null;
+  if (!webinar || webinar.isRecorded || !isUpcomingWebinarStart(webinar.startsAt)) return null;
   return mapUpcoming(webinar);
 }
 
 /** Other upcoming webinars for the detail-page carousel (excludes current). */
 export async function getRelatedUpcomingWebinars(slug: string): Promise<WebinarEvent[]> {
-  const webinars = await getAllWebinars();
-  return webinars.filter((w) => !w.isRecorded && w.slug !== slug).map(mapUpcoming);
+  const listing = await getWebinarsListingData();
+  if (listing.comingSoon.enabled) return [];
+  return listing.upcoming.filter((w) => w.slug !== slug);
 }

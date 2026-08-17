@@ -1,5 +1,6 @@
 import type { ResourceListingCta } from "@/types/resources-shared";
 import type { PublicSeoMeta } from "@/lib/seo";
+import type { ResourceComingSoon } from "@/lib/resource-coming-soon";
 
 export type PlacementWhyItem = {
   id: string;
@@ -49,6 +50,7 @@ export type PlacementsListingData = {
   webinarsSubtext: string;
   cta: ResourceListingCta & { image?: string; imageAlt?: string };
   seo?: PublicSeoMeta | null;
+  comingSoon: ResourceComingSoon;
 };
 
 export type PlacementCourseOption = {

@@ -1,5 +1,6 @@
 import type { BreadcrumbItem } from "@/types/breadcrumb";
 import type { PublicSeoMeta } from "@/lib/seo";
+import type { ResourceComingSoon } from "@/lib/resource-coming-soon";
 import type { CounsellingCtaData } from "@/components/shared/CounsellingCtaBanner";
 import type { InterviewCategoryTone } from "@/types/interview-questions";
 
@@ -50,6 +51,7 @@ export type PracticeExamsListingData = {
     imageAlt?: string;
   };
   seo?: PublicSeoMeta | null;
+  comingSoon: ResourceComingSoon;
 };
 
 export type PracticeTestQuestion = {

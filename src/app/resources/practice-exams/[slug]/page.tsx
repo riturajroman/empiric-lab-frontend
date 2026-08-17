@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import ContactBar from "@/components/home/ContactBar";
 import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
@@ -12,6 +12,7 @@ import { getCourses } from "@/data/home";
 import {
   getPracticeExamBySlug,
   getPracticeExamSlugs,
+  getPracticeExamsListingData,
 } from "@/data/practice-exams";
 import { seoToMetadata } from "@/lib/seo";
 
@@ -38,6 +39,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function PracticeExamDetailPage({ params }: PageProps) {
   const { slug } = await params;
+  const listing = await getPracticeExamsListingData();
+  if (listing.comingSoon.enabled) redirect("/resources/practice-exams");
   const [data, courses] = await Promise.all([
     getPracticeExamBySlug(slug),
     getCourses(),

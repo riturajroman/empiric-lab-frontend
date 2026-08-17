@@ -6,6 +6,7 @@
  */
 import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
 import { toContactEnquiryHref } from "@/lib/contact-href";
+import { parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import { paragraphsToHtml } from "@/components/ui/CmsRichHtml";
 import type {
@@ -21,6 +22,7 @@ type BackendPage = {
   id: string;
   heroJson?: Record<string, unknown> | null;
   ctaJson?: Record<string, unknown> | null;
+  comingSoonJson?: unknown;
   seo?: PublicSeoMeta | null;
 };
 
@@ -203,12 +205,14 @@ export async function getInterviewQuestionsListingData(): Promise<InterviewQuest
       imageAlt: str(cta, "imageAlt"),
     },
     seo: page?.seo ?? null,
+    comingSoon: parseComingSoon(page?.comingSoonJson),
   };
 }
 
 export async function getInterviewQuestionSlugs(): Promise<string[]> {
-  const guides = await getBackendJsonList<BackendGuide>("/resources/interview-questions");
-  return (guides?.items ?? []).map((g) => g.slug);
+  const listing = await getInterviewQuestionsListingData();
+  if (listing.comingSoon.enabled) return [];
+  return listing.cards.map((g) => g.slug);
 }
 
 export async function getInterviewQuestionBySlug(
@@ -218,7 +222,7 @@ export async function getInterviewQuestionBySlug(
     getBackendJson<BackendGuide>(`/resources/interview-questions/${slug}`),
     getInterviewQuestionsPage(),
   ]);
-  if (!guide) return null;
+  if (!guide || parseComingSoon(page?.comingSoonJson).enabled) return null;
 
   const card = mapCard(guide);
   const intro = guide.introductionJson ?? {};

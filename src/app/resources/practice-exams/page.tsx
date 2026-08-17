@@ -13,6 +13,7 @@ import {
   getPracticeExamsListingData,
 } from "@/data/practice-exams";
 import { seoToMetadata } from "@/lib/seo";
+import ResourceComingSoonView from "@/components/resources/ResourceComingSoonView";
 
 export async function generateMetadata(): Promise<Metadata> {
   const listing = await getPracticeExamsListingData();
@@ -31,6 +32,9 @@ export default async function PracticeExamsPage() {
   ]);
 
   if (!hero) return null;
+  if (listing.comingSoon.enabled) {
+    return <ResourceComingSoonView comingSoon={listing.comingSoon} />;
+  }
 
   return (
     <>
