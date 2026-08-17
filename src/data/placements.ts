@@ -3,7 +3,7 @@
  * Success stories are testimonials embedded in storiesSectionJson — not a separate resource.
  */
 import { getBackendJson } from "@/lib/backend-content";
-import { toContactEnquiryHref } from "@/lib/contact-href";
+import { resolveHeroCtaHref } from "@/lib/contact-href";
 import { parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import type {
@@ -99,11 +99,11 @@ export async function getPlacementsHeroData(): Promise<ResourcePageData | null> 
     features,
     primaryCta: {
       label: str(primary, "label"),
-      href: toContactEnquiryHref(str(primary, "href"), true),
+      href: resolveHeroCtaHref(str(primary, "href"), str(primary, "label"), "#success-stories"),
     },
     secondaryCta: {
       label: str(secondary, "label"),
-      href: toContactEnquiryHref(str(secondary, "href"), true),
+      href: resolveHeroCtaHref(str(secondary, "href"), str(secondary, "label"), "#success-stories"),
     },
     heroImage: str(hero, "heroImage"),
     heroImageAlt: str(hero, "heroImageAlt"),
@@ -189,7 +189,7 @@ export async function getPlacementsListingData(): Promise<PlacementsListingData>
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),
       ctaLabel: str(cta, "ctaLabel"),
-      ctaHref: toContactEnquiryHref(str(cta, "ctaHref"), true),
+      ctaHref: str(cta, "ctaHref"),
       image: str(cta, "image"),
       imageAlt: str(cta, "imageAlt"),
     },

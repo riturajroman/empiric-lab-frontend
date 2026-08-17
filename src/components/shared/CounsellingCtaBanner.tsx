@@ -1,6 +1,7 @@
 import Image from "next/image";
 import HashScrollLink from "@/components/ui/HashScrollLink";
 import { ChevronRight, Mail } from "lucide-react";
+import { CONTACT_FORM_HREF } from "@/lib/contact-href";
 
 export type CounsellingCtaData = {
   eyebrow: string;
@@ -15,7 +16,7 @@ const DEFAULT_DATA: CounsellingCtaData = {
   eyebrow: "Got more questions? We've got answers.",
   heading: "Book Your Free Counselling Session Today.",
   ctaLabel: "Connect With Us",
-  ctaHref: "/contact-us",
+  ctaHref: CONTACT_FORM_HREF,
   image: "/images/course-detail/gril-cta.png",
   imageAlt: "Learner ready to connect with a counsellor",
 };
@@ -33,7 +34,7 @@ export default function CounsellingCtaBanner({
     eyebrow: data.eyebrow?.trim() || DEFAULT_DATA.eyebrow,
     heading: data.heading?.trim() || DEFAULT_DATA.heading,
     ctaLabel: data.ctaLabel?.trim() || DEFAULT_DATA.ctaLabel,
-    ctaHref: data.ctaHref?.trim() || DEFAULT_DATA.ctaHref,
+    ctaHref: CONTACT_FORM_HREF,
     image: data.image?.trim() || DEFAULT_DATA.image,
     imageAlt: data.imageAlt?.trim() || DEFAULT_DATA.imageAlt,
   };

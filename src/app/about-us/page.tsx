@@ -289,7 +289,7 @@ export default function AboutUsPage() {
                 <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   <div className="relative aspect-3/4 overflow-hidden rounded-3xl shadow-[0_20px_50px_rgba(15,23,42,0.14)]">
                     <Image
-                      src="/images/whoweare/photo-2.png"
+                      src="/abt1.webp"
                       alt="Empiric instructor mentoring learners"
                       fill
                       sizes="(min-width: 1024px) 22vw, 45vw"
@@ -298,7 +298,7 @@ export default function AboutUsPage() {
                   </div>
                   <div className="relative mt-8 aspect-3/4 overflow-hidden rounded-3xl shadow-[0_20px_50px_rgba(15,23,42,0.14)] sm:mt-12">
                     <Image
-                      src="/images/whoweare/photo-3.png"
+                      src="/abt2.webp"
                       alt="Empiric expert facilitating a session"
                       fill
                       sizes="(min-width: 1024px) 22vw, 45vw"

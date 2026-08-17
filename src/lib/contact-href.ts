@@ -29,6 +29,36 @@ export function withContactFormHash(href: string | null | undefined): string {
   return id ? `${path}#${id}` : path;
 }
 
+function contactPathname(href: string): string {
+  const raw = href.trim();
+  if (!raw) return "";
+  try {
+    if (/^https?:\/\//i.test(raw)) {
+      return new URL(raw).pathname.replace(/\/$/, "") || "/";
+    }
+  } catch {
+    return "";
+  }
+  const hashIndex = raw.indexOf("#");
+  const pathPart = (hashIndex === -1 ? raw : raw.slice(0, hashIndex)).replace(/\/$/, "") || "";
+  return pathPart;
+}
+
+/** True only for actual contact-page URLs — empty / in-page hashes are not contact. */
+export function isContactHref(href: string | null | undefined): boolean {
+  const raw = (href ?? "").trim();
+  if (!raw) return false;
+  const id = firstHashId(raw);
+  if (id === "enquiry" || id === "drop-query") return true;
+  return contactPathname(raw) === "/contact-us";
+}
+
+export function isContactCtaLabel(label: string | null | undefined): boolean {
+  return /\b(contact|advisor|counsellor|counselor|enquire|inquiry|talk to|connect with)\b/i.test(
+    (label ?? "").trim(),
+  );
+}
+
 /**
  * Empty / contact / enquiry CTAs open the contact page form.
  * Real paths (`#batches`, `#resources`, `/courses`) stay as-is.
@@ -37,6 +67,7 @@ export function toContactEnquiryHref(href: string | null | undefined, force = fa
   if (force) return CONTACT_FORM_HREF;
   const raw = (href ?? "").trim();
   if (!raw || raw === "#") return CONTACT_FORM_HREF;
+  if (isContactHref(raw)) return CONTACT_FORM_HREF;
   const resolved = withContactFormHash(raw);
   const hashIndex = resolved.indexOf("#");
   const pathPart = (hashIndex === -1 ? resolved : resolved.slice(0, hashIndex)).replace(/\/$/, "") || "";
@@ -45,4 +76,21 @@ export function toContactEnquiryHref(href: string | null | undefined, force = fa
     if (!id || id === "enquiry" || id === "drop-query") return CONTACT_FORM_HREF;
   }
   return resolved;
+}
+
+/**
+ * Hero CTAs: only the contact-related button goes to the enquiry form.
+ * Browse / explore / in-page hashes keep their own targets.
+ */
+export function resolveHeroCtaHref(
+  href: string | null | undefined,
+  label: string,
+  inPageFallback: string,
+): string {
+  const raw = (href ?? "").trim();
+  if (isContactHref(raw)) return CONTACT_FORM_HREF;
+  if (!raw || raw === "#") {
+    return isContactCtaLabel(label) ? CONTACT_FORM_HREF : inPageFallback;
+  }
+  return toContactEnquiryHref(raw);
 }

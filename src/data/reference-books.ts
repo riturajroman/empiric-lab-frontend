@@ -3,7 +3,7 @@
  * No marketing hardcodes: empty/minimal structural fallbacks only when API is down.
  */
 import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
-import { toContactEnquiryHref } from "@/lib/contact-href";
+import { resolveHeroCtaHref } from "@/lib/contact-href";
 import { parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import { getToneClasses } from "@/data/interview-questions";
@@ -145,11 +145,11 @@ export async function getReferenceBooksHeroData(): Promise<ResourcePageData | nu
     features,
     primaryCta: {
       label: str(primary, "label"),
-      href: toContactEnquiryHref(str(primary, "href"), true),
+      href: resolveHeroCtaHref(str(primary, "href"), str(primary, "label"), "#resources"),
     },
     secondaryCta: {
       label: str(secondary, "label"),
-      href: toContactEnquiryHref(str(secondary, "href"), true),
+      href: resolveHeroCtaHref(str(secondary, "href"), str(secondary, "label"), "#resources"),
     },
     heroImage: str(hero, "heroImage"),
     heroImageAlt: str(hero, "heroImageAlt"),
@@ -212,7 +212,7 @@ export async function getReferenceBooksListingData(): Promise<ReferenceBooksList
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),
       ctaLabel: str(cta, "ctaLabel"),
-      ctaHref: toContactEnquiryHref(str(cta, "ctaHref")),
+      ctaHref: str(cta, "ctaHref"),
       image: str(cta, "image"),
       imageAlt: str(cta, "imageAlt"),
     },

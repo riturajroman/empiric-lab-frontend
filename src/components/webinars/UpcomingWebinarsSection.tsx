@@ -30,7 +30,7 @@ export default function UpcomingWebinarsSection({
   const canExpand = webinars.length > initialCount;
 
   return (
-    <section className="relative overflow-hidden bg-[#F8F9FB] py-12 sm:py-14 lg:py-16">
+    <section id="resources" className="scroll-mt-24 relative overflow-hidden bg-[#F8F9FB] py-12 sm:py-14 lg:py-16">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"

@@ -5,7 +5,7 @@
  * API is down, matching the reference-books / meetups CMS pattern.
  */
 import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
-import { toContactEnquiryHref } from "@/lib/contact-href";
+import { resolveHeroCtaHref } from "@/lib/contact-href";
 import { isUpcomingWebinarStart, parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import type {
@@ -192,11 +192,11 @@ export async function getWebinarsHeroData(): Promise<ResourcePageData | null> {
     features,
     primaryCta: {
       label: str(primary, "label"),
-      href: toContactEnquiryHref(str(primary, "href")),
+      href: resolveHeroCtaHref(str(primary, "href"), str(primary, "label"), "#resources"),
     },
     secondaryCta: {
       label: str(secondary, "label"),
-      href: toContactEnquiryHref(str(secondary, "href")),
+      href: resolveHeroCtaHref(str(secondary, "href"), str(secondary, "label"), "#resources"),
     },
     heroImage: str(hero, "heroImage"),
     heroImageAlt: str(hero, "heroImageAlt"),
@@ -256,7 +256,7 @@ export async function getWebinarsListingData(): Promise<WebinarsListingData> {
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),
       ctaLabel: str(cta, "ctaLabel"),
-      ctaHref: toContactEnquiryHref(str(cta, "ctaHref")),
+      ctaHref: str(cta, "ctaHref"),
       image: str(cta, "image"),
       imageAlt: str(cta, "imageAlt"),
     },
