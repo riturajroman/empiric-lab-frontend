@@ -116,7 +116,7 @@ export async function getCorporateWhyChooseUsData(): Promise<CorporateWhyChooseU
         id: "partnership",
         title: "Collaborative Partnership",
         description:
-          "We work as an extension of your HR and L&D teams. Every workshop is co-created to align with your specific tech stack, culture, and business objectives.",
+          "We work as an extension of your HR and L&D teams. Each workshop is co-created to align with your specific tech stack, culture, and business objectives.",
         icon: "/images/corporate/why/icon-handshake.svg",
         watermark: "/images/corporate/why/watermark-star.svg",
       },
@@ -124,7 +124,7 @@ export async function getCorporateWhyChooseUsData(): Promise<CorporateWhyChooseU
     promise: {
       label: "Our Core Promise",
       quote:
-        "Practical Learning. Expert Guidance. Measurable Impact. Empowering your teams to perform, adapt and lead in a rapidly changing world.",
+        "Practical Learning. Expert Guidance. Measurable Impact. Empower your teams to perform, adapt and lead in a rapidly changing world.",
       icon: "/images/corporate/why/icon-promise.svg",
       trendIcon: "/images/corporate/why/icon-trend.svg",
     },
@@ -217,7 +217,7 @@ export async function getCorporateBuiltAroundData(): Promise<CorporateBuiltAroun
         id: "pricing",
         question: "Pricing models for corporate plans?",
         answer:
-          "We offer cohort-based pricing, annual learning retainers, and enterprise volume plans. After a short discovery call we share a transparent proposal aligned to headcount, delivery mode, and customization depth — with no hidden trainer or platform fees.",
+          "We offer cohort-based pricing, annual learning retainers, and enterprise volume plans. After a short discovery call, we share a transparent proposal aligned to headcount, delivery mode, and customization depth — with no hidden trainers or platform fees.",
         icon: "/images/corporate/faq/icon-pricing.svg",
       },
       {
@@ -250,7 +250,7 @@ export async function getCorporateProgramsData(): Promise<CorporateProgramsData>
     eyebrow: "Capability areas",
     heading: "Training programs built for modern enterprises",
     description:
-      "From project leadership to SAP and scaled agile — we design role-based journeys that move the needle on delivery, quality, and team performance.",
+      "From project leadership to SAP and scaling agile — we design role-based journeys that move the needle on delivery, quality, and team performance.",
     programs: [
       {
         id: "project",
@@ -262,13 +262,13 @@ export async function getCorporateProgramsData(): Promise<CorporateProgramsData>
         id: "agile",
         title: "Agile & SAFe Transformation",
         description: "Scrum, Kanban, and SAFe 6.0 enablement for ARTs, product owners, and leaders.",
-        topics: ["Scrum / PSM", "SAFe for teams", "PI Planning labs"],
+        topics: ["Scrum / PSM", "SAFe for Teams", "PI Planning Labs"],
       },
       {
         id: "sap",
         title: "SAP & Digital Core Upskilling",
         description: "Role-based SAP capability building for functional, integration, and AI-ready teams.",
-        topics: ["SAP functional tracks", "CPI / integration", "Business AI readiness"],
+        topics: ["SAP functional tracks", "SAP Integration Suite", "Business AI readiness"],
       },
       {
         id: "leadership",
@@ -280,7 +280,7 @@ export async function getCorporateProgramsData(): Promise<CorporateProgramsData>
         id: "quality",
         title: "Quality & Business Analysis",
         description: "CBAP®, testing, and analysis skills that tighten requirements-to-delivery loops.",
-        topics: ["Business analysis", "Quality engineering", "Requirements workshops"],
+        topics: ["Business Analysis", "Quality Engineering", "Requirements workshops"],
       },
       {
         id: "custom",

@@ -21,7 +21,7 @@ export default function ConsultingMethodologySection({
             {data.isPlaceholder ? (
               <p className="sr-only">
                 Diagram placeholder — replace `/images/consulting/diagrams/methodology.png` when
-                final artwork is ready.
+                the final artwork is ready.
               </p>
             ) : null}
           </div>

@@ -79,7 +79,7 @@ export default function CustomerGrievancePage() {
                   handling complaints.
                 </li>
                 <li>
-                  To keep customers informed as to the progress of their
+                  Keep customers informed as to the progress of their
                   complaint and the expected time frame for resolution.
                 </li>
               </ul>
@@ -116,9 +116,9 @@ export default function CustomerGrievancePage() {
                 </li>
                 <li>
                   If your complaint is urgent, such as where you have made a
-                  payment for the class and the class details (login etc) are not
-                  received even 2 days prior to start of the training class,
-                  payment is completed at your end for training, but you
+                  payment for a class and the class details (login etc) are not
+                  received even 2 days prior to the start of the training class,
+                  payment is completed on your end for training, but you
                   didn&apos;t get the acknowledgment etc we will prioritize your
                   complaint and attempt to resolve it within 2 working days. If we
                   cannot, we will explain why and the reasons for taking longer.
@@ -128,12 +128,12 @@ export default function CustomerGrievancePage() {
                   proposed actions and the expected timeframe for resolution.
                 </li>
                 <li>
-                  Our aim is to resolve complaints in a timely manner and we will
+                  Our goal is to resolve complaints in a timely manner and we will
                   generally resolve a matter within 20 calendar days.
                 </li>
                 <li>We will advise you of the outcome of your complaint.</li>
                 <li>
-                  Where you have requested us to do so, we will advise you in
+                  Where you have requested that we do so, we will advise you in
                   writing.
                 </li>
                 <li>
@@ -143,7 +143,7 @@ export default function CustomerGrievancePage() {
                   than 6 months old.
                 </li>
                 <li>
-                  Stage One: Early resolution: the best place to raise concerns is
+                  Stage One: Early resolution: The best place to raise concerns
                   for early and speedy resolution is to email our support team at{" "}
                   <a
                     href="mailto:info@empiriclab.in"
@@ -156,7 +156,7 @@ export default function CustomerGrievancePage() {
                 <li>
                   Stage two: Grievance review: If you are dissatisfied with the
                   outcome of how the complaint was handled, and you want to talk
-                  to our team please do call / reach out to and or contact on{" "}
+                  to our team please do call / reach out to and or contact us at{" "}
                   <a
                     href="mailto:koti@empiriclab.in"
                     className="font-semibold text-primary-700 hover:underline"
@@ -170,14 +170,14 @@ export default function CustomerGrievancePage() {
                 Stage One:
               </h2>
               <p className="mt-3 text-sm leading-7 text-[#334155] sm:text-base sm:leading-8">
-                The complaint will be formally acknowledged within 48 hours and
-                will be logged to our customer feedback register within 2 working
+                Your complaint will be formally acknowledged within 48 hours and
+                will be logged into our customer feedback register within 2 working
                 days. An acknowledgement will confirm details of the complaint
                 and when the complainant can expect a reply. Within 5 working days
-                after sending the acknowledgment a detailed reply of the course of
-                resolution will be sent to the complainant. Upon the Acceptance of
+                after sending the acknowledgment, a detailed reply of the course of
+                resolution will be sent to the complainant. Upon the acceptance of
                 the resolution suggestion from the complainant, the matter will be
-                resolved with in 10 working days after the complainant acceptance
+                resolved within 10 working days after the complainant acceptance
                 reply.
               </p>
 
@@ -190,19 +190,19 @@ export default function CustomerGrievancePage() {
               <p className="mt-3 text-sm leading-7 text-[#334155] sm:text-base sm:leading-8">
                 If the complainant feels that the problem has not been
                 satisfactorily resolved at Stage One, they can request that the
-                complaint is reviewed at next level, Escalation. At this stage,
-                the complaint will be passed to Managing partner. The request for
-                the review will be acknowledged within 5 working days of receiving
-                it. The acknowledgement will confirm who will deal with the case
-                and when the complainant can expect a reply. Within 5 working days
-                after sending the Managing Partner may investigate the facts of
-                the case themselves. This may involve reviewing the case and
+                complaint is reviewed at the next level, Escalation. At this stage,
+                the complaint will be passed to Managing partner. Your request for
+                review will be acknowledged within 5 working days of receiving
+                it. The acknowledgment will confirm who will be dealing with the
+                case and when the complainant can expect a reply. Within 5 working
+                days after sending the Managing Partner may investigate the facts
+                of the case themselves. This may involve reviewing the case and
                 speaking with the person who dealt with the complaint at Stage
                 One. Stage two complaints will receive a definitive reply within
                 10 working days. If this is not possible because for example, the
-                details are not fully received like payment details from bank etc,
-                a progress report will be sent with an indication of when a full
-                reply will be given. The decision taken at this stage is final
+                details are not fully received like payment details from a bank
+                etc, a progress report will be sent with an indication of when a
+                full reply will be given. The decision taken at this stage is final
               </p>
 
               <h3 className="mt-8 font-heading text-sm font-bold tracking-wide text-[#0B1B33] sm:text-base">
@@ -214,7 +214,7 @@ export default function CustomerGrievancePage() {
               <p className="mt-3 text-sm leading-7 text-[#334155] sm:text-base sm:leading-8">
                 If the complainant is still not satisfied with the outcome of the
                 complaint, they can approach the local arbitrator under the
-                jurisdiction of Hyderabad, Telangana only
+                jurisdiction of Hyderabad, Telangana only.
               </p>
             </div>
           </div>

@@ -19,7 +19,7 @@ export async function getConsultingHeroData(): Promise<ConsultingHeroData> {
     eyebrow: "THE FUTURE OF SAP",
     heading: "Reinvent SAP transformation with Business AI, intelligent integration, and scaled agile delivery.",
     subtext:
-      "Unlock exponential value from SAP Business AI, modernize legacy architectures with SAP Integration Suite, and accelerate enterprise outcomes with SAFe 6.0 transformation strategy.",
+      "Unlock exponential value from SAP Business AI, modernize legacy architectures with SAP Integration Suite, and accelerate enterprise outcomes with SAFe 6.0 transformation strategies.",
     primaryCta: {
       label: "Book a Digital Transformation Workshop",
       href: "#workshop",
@@ -30,7 +30,7 @@ export async function getConsultingHeroData(): Promise<ConsultingHeroData> {
     },
     image: "/images/consulting/hero/hero-image.jpg",
     stat: {
-      label: "Efficiency Gain",
+      label: "Efficiency Gains",
       value: "40%",
       icon: "/images/consulting/hero/icon-bolt.svg",
     },
@@ -134,7 +134,7 @@ export async function getConsultingOutcomesData(): Promise<ConsultingOutcomesDat
       },
       {
         id: "predictability",
-        title: "Delivery predictability",
+        title: "Delivery Predictability",
         description:
           "Use SAFe Agile planning and governance to align business priorities, architecture, and execution.",
         icon: "/images/consulting/outcomes/icon-rocket.svg",
@@ -206,7 +206,7 @@ export async function getConsultingFrameworkData(): Promise<ConsultingFrameworkD
         stage: "STAGE 01",
         number: "01",
         title: "Discover",
-        description: "Assess technical debt, integration landscapes, and AI opportunities.",
+        description: "Assess technical debt, integration landscape, and AI opportunities.",
         icon: "/images/consulting/framework/icon-discover.svg",
         iconBg: "#003FE1",
         progress: 25,

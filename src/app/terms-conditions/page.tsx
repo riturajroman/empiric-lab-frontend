@@ -28,7 +28,8 @@ export default function TermsAndConditionsPage() {
               Terms and Conditions
             </h1>
             <p className="mt-3 max-w-2xl text-base leading-7 text-[#64748B] sm:text-lg">
-              Please read these terms carefully before using our site or services.
+              Please read these terms carefully before using our site or
+              services.
             </p>
           </div>
         </section>
@@ -40,26 +41,27 @@ export default function TermsAndConditionsPage() {
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-24 bottom-0 size-80 rounded-full bg-[#FFD8C8]/60 blur-3xl sm:size-[28rem]"
+            className="pointer-events-none absolute -right-24 bottom-0 size-80 rounded-full bg-[#FFD8C8]/60 blur-3xl sm:size-112"
           />
 
           <div className="container relative">
             <div className="max-w-4xl">
               <h2 className="font-heading text-sm font-bold tracking-[0.04em] text-[#0B1B33] uppercase sm:text-base">
-                By accessing or using the site or by using the service (defined
+                By accessing or using the Site or by using the Services (defined
                 below)&nbsp;:-
               </h2>
               <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-[#334155] sm:text-base sm:leading-8">
                 <li>
-                  You agree to be bound by these terms and conditions set forth
-                  below including any additional guidelines and future
+                  You agree to be bound by the terms and conditions set forth
+                  below, including any additional guidelines and future
                   modifications as updated from time to time.
                 </li>
                 <li>
                   If at any time you do not agree to these terms and conditions
                   or do not wish to be bound by these terms and conditions, you
-                  may not access or use the site and immediately terminate your
-                  use of the services and if needed get in touch with us.
+                  may not access or use the Site and should immediately
+                  terminate your use of the Services and if needed get in touch
+                  with us.
                 </li>
               </ul>
             </div>
@@ -75,15 +77,15 @@ export default function TermsAndConditionsPage() {
                 </h3>
                 <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-7 text-[#334155]">
                   <li>
-                    The services are not available to persons under the age of 18
+                    The service is not available to persons under the age of 18
                     or to anyone previously suspended or removed from the
-                    services by EMS (Empiric Management Solutions).
+                    service by EMS (Empiric Management Solutions).
                   </li>
                   <li>
                     By accepting these Terms &amp; Conditions or by otherwise
-                    using the Services or the Site, You represent that You are at
-                    least 18 years of age and have not been previously suspended
-                    or removed from the Services.
+                    using the Services or the Site, You represent that You are
+                    at least 18 years of age and have not been previously
+                    suspended or removed from the Services.
                   </li>
                 </ul>
               </article>
@@ -98,9 +100,9 @@ export default function TermsAndConditionsPage() {
                 </h3>
                 <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-7 text-[#334155]">
                   <li>
-                    Coupon REDEMPTION/DISCOUNTS is purely subjected to standard
+                    Coupon REDEMPTION / DISCOUNTS are purely subject to standard
                     and specified terms and conditions mentioned by the
-                    respective retailer/Re-selling policy /EMS (Empiric
+                    respective retailer/Reseller policy / EMS (Empiric
                     Management Solutions) and updated from time to time.
                   </li>
                   <li>
@@ -108,13 +110,13 @@ export default function TermsAndConditionsPage() {
                     retailer/re-seller/EMS (Empiric Management Solutions).
                   </li>
                   <li>
-                    Hence, any damages, losses incurred by the end user by using
-                    the coupon is not the responsibility of EMS (Empiric
+                    Hence, any damages or losses incurred by the end user by
+                    using the coupon is not the responsibility of EMS (Empiric
                     Management Solutions).
                   </li>
                   <li>
-                    Total discount for a user cannot be more than 20% of his base
-                    payments.
+                    Total discount for a user cannot be more than 20% of his
+                    base payment.
                   </li>
                 </ul>
               </article>
@@ -131,15 +133,16 @@ export default function TermsAndConditionsPage() {
                   <li>
                     EMS (Empiric Management Solutions) reserves the right to
                     change, modify, add or remove portions of this Agreement
-                    (each, a &quot;change&quot;) at any time by posting
-                    notification to the Site or otherwise communicating the
+                    (each, a &quot;Change&quot;) at any time by posting
+                    notification on the Site or otherwise communicating the
                     notification to you or updated here as necessary.
                   </li>
                   <li>
                     The changes will become effective, and shall be deemed
-                    accepted by you, 24 hours after the initial posting and shall
-                    apply immediately on a going-forward basis with respect to
-                    payment transactions initiated after the posting date.
+                    accepted by you, 24 hours after the initial posting and
+                    shall apply immediately on a going-forward basis with
+                    respect to payment transactions initiated after the posting
+                    date.
                   </li>
                 </ul>
               </article>

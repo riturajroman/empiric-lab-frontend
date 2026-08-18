@@ -59,9 +59,9 @@ export default function CancellationsAndRefundPolicyPage() {
               </h2>
               <p className="mt-4 text-sm leading-7 text-[#334155] sm:text-base sm:leading-8">
                 If you cancel 7 days or more before the start of the course, you
-                will receive a 80% refund. Any cancellations made after 7 days,
-                we will allow a one-time transfer into the next available course
-                and will not be entertained for a refund.
+                will receive a 80% refund. For any cancellations made after 7
+                days, we will allow a one-time transfer into the next available
+                course and will not be entertained for a refund.
               </p>
 
               <h2 className="mt-10 font-heading text-base font-bold tracking-wide text-[#0B1B33] uppercase sm:text-lg">
@@ -73,12 +73,12 @@ export default function CancellationsAndRefundPolicyPage() {
                   EMS (Empiric Management Solutions) reserves the right to cancel
                   or reschedule a class at any time, including but not limited
                   to insufficient registrations, classroom or trainer
-                  unavailability, or if the trainer could not attend due to
+                  unavailability, or if the trainer cannot attend due to
                   unforeseen circumstances.
                 </li>
                 <li>
                   You are advised to consult EMS (Empiric Management Solutions)
-                  support team prior to making any travel arrangements for a
+                  support team prior to making any travel arrangements for
                   training.
                 </li>
                 <li>
@@ -90,9 +90,9 @@ export default function CancellationsAndRefundPolicyPage() {
                 </li>
                 <li>
                   Registrants would not be charged for the training and would be
-                  offered full credit to a future workshop/training/online
-                  training/workshop or full refund minus the applicable taxes as
-                  per the wish of the registrant.
+                  offered full credit towards a future workshop/training/online
+                  training/workshop or a full refund minus the applicable taxes
+                  as per the wishes of the registrant.
                 </li>
               </ul>
             </div>

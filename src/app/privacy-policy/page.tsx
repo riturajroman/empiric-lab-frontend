@@ -46,11 +46,11 @@ export default function PrivacyPolicyPage() {
               </h2>
               <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-7 text-[#334155] sm:text-base sm:leading-8">
                 <li>
-                  By accepting the terms and conditions the customer accepts that
-                  EMS (Empiric Management Solutions) may send the alerts to the
-                  mobile phone number/E-mail provided by the customer while
-                  registering for the service or to any such number replaced and
-                  informed by the customer.
+                  By accepting these terms and conditions, the customer accepts
+                  that EMS (Empiric Management Solutions) may send the alerts to
+                  the mobile phone number/email provided by the customer while
+                  registering for the service or to any such number replaced
+                  and/or informed by the customer.
                 </li>
                 <li>
                   The customer acknowledges that the alerts will be received only
@@ -59,21 +59,21 @@ export default function PrivacyPolicyPage() {
                 </li>
                 <li>
                   If the mobile phone is in &apos;Off&apos; mode then the
-                  customer may not get / get after delay any alerts sent during
-                  such period.
+                  customer may not get / get after a delay any alerts sent
+                  during such period.
                 </li>
-                <li>The E-mail provided by the customer should be valid.</li>
+                <li>The email provided by the customer should be valid.</li>
                 <li>
-                  EMS (Empiric Management Solutions) do not share your personal
-                  information (Mobile No. / Email / your personal details) with
+                  EMS (Empiric Management Solutions) will not share your personal
+                  information (Mobile No. / email / your personal details) with
                   any third party unless as required by law of the land.
                 </li>
                 <li>
                   EMS (Empiric Management Solutions) will make best efforts to
                   provide the service and it shall be deemed that the customer
-                  shall have received the information sent from EMS (Empiric
+                  shall have received the information sent by EMS (Empiric
                   Management Solutions) as an alert on the mobile phone
-                  number/Email provided during the course of booking and EMS
+                  number/email provided during the course of booking and EMS
                   (Empiric Management Solutions) shall not be under any
                   obligation to confirm the authenticity of the person(s)
                   receiving the alert.
@@ -84,14 +84,14 @@ export default function PrivacyPolicyPage() {
                   whatsoever.
                 </li>
                 <li>
-                  By accepting the terms and conditions the customer acknowledges
-                  and agrees that EMS (Empiric Management Solutions)
+                  By accepting these terms and conditions, the customer
+                  acknowledges and agrees that EMS (Empiric Management Solutions)
                   representative may call the mobile phone number provided by the
                   customer while registering for the service or to any such
-                  number replaced and informed by the customer, for the purpose
-                  of collecting feedback from the customer regarding their
-                  facilities and/or services of the EMS (Empiric Management
-                  Solutions) or as deemed necessary.
+                  number replaced and/or informed by the customer, for the
+                  purpose of collecting feedback from the customer regarding
+                  their facilities and/or services of the EMS (Empiric
+                  Management Solutions) or as deemed necessary.
                 </li>
               </ul>
 
@@ -102,7 +102,7 @@ export default function PrivacyPolicyPage() {
                 <li>
                   EMS (Empiric Management Solutions) reserves the right to
                   change, modify, add, or remove portions of this Agreement
-                  (each, a &quot;change&quot;) at any time by posting
+                  (each, a &quot;Change&quot;) at any time by posting
                   notification to the Site or otherwise communicating the
                   notification to you in a suitable mode.
                 </li>

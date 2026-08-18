@@ -62,6 +62,18 @@ export function requestSignupOtp(input: { name?: string; email: string; phone?: 
   return apiPost<OtpRequestResult>("/auth/signup/request-otp", input);
 }
 
+export async function initiateCheckoutAuth(input: { name?: string; email: string; phone?: string }) {
+  const data = await apiPost<{
+    exists: boolean;
+    requiresOtp: boolean;
+    accessToken?: string | null;
+    user?: AuthUser | null;
+    message?: string;
+  }>("/auth/checkout/initiate", input);
+  if (data.accessToken) setAccessToken(data.accessToken);
+  return data;
+}
+
 export function resendSignupOtp(input: { email: string }) {
   return apiPost<OtpRequestResult>("/auth/signup/resend", input);
 }

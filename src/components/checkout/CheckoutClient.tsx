@@ -15,9 +15,13 @@ import {
   updateCheckoutCart,
   type CheckoutCartItem,
 } from "@/lib/checkout-cart";
-import { purchaseItem, CheckoutCancelledError, CheckoutFailedError } from "@/lib/checkout";
+import {
+  purchaseItem,
+  CheckoutCancelledError,
+  CheckoutFailedError,
+} from "@/lib/checkout";
 import { apiPost, ApiRequestError } from "@/lib/api";
-import { requestSignupOtp, verifySignupOtp } from "@/lib/auth-client";
+import { initiateCheckoutAuth, verifySignupOtp } from "@/lib/auth-client";
 
 type CouponValidateResult = {
   valid: boolean;
@@ -32,10 +36,14 @@ export default function CheckoutClient() {
   const router = useRouter();
   const toast = useToast();
   const { user, loading, setUser, logout } = useSiteAuth();
-  const [cart, setCart] = useState<CheckoutCartItem | null>(null);
+  const [cart, setCart] = useState<CheckoutCartItem | null>(() =>
+    loadCheckoutCart(),
+  );
   const [authOpen, setAuthOpen] = useState(false);
-  const [couponInput, setCouponInput] = useState("");
-  const [couponResult, setCouponResult] = useState<CouponValidateResult | null>(null);
+  const [couponInput, setCouponInput] = useState(() => loadClaimedCouponCode());
+  const [couponResult, setCouponResult] = useState<CouponValidateResult | null>(
+    null,
+  );
   const [applying, setApplying] = useState(false);
   const [paying, setPaying] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
@@ -47,13 +55,6 @@ export default function CheckoutClient() {
   const [guestCheckout, setGuestCheckout] = useState(false);
   const [purchaseDone, setPurchaseDone] = useState(false);
   const [loginIn, setLoginIn] = useState(5);
-
-  useEffect(() => {
-    const item = loadCheckoutCart();
-    setCart(item);
-    const claimed = loadClaimedCouponCode();
-    if (claimed) setCouponInput(claimed);
-  }, []);
 
   useEffect(() => {
     if (!purchaseDone) return;
@@ -95,7 +96,10 @@ export default function CheckoutClient() {
       }
     } catch (err) {
       setCouponResult(null);
-      const msg = err instanceof ApiRequestError ? err.message : "Could not validate coupon.";
+      const msg =
+        err instanceof ApiRequestError
+          ? err.message
+          : "Could not validate coupon.";
       setError(msg);
       toast.error(msg);
     } finally {
@@ -122,18 +126,36 @@ export default function CheckoutClient() {
     setGuestBusy(true);
     setError("");
     try {
-      await requestSignupOtp({ name: guest.name.trim(), email: guest.email.trim(), phone: guest.phone.trim() });
-      setGuestStep("otp");
-      toast.success("We sent a verification code to your email.");
-    } catch (err) {
-      if (err instanceof ApiRequestError && err.code === "CONFLICT") {
-        setAuthOpen(true);
-        toast.error("An account already exists for this email. Please log in to pay.");
+      const result = await initiateCheckoutAuth({
+        name: guest.name.trim(),
+        email: guest.email.trim(),
+        phone: guest.phone.trim(),
+      });
+
+      if (!result.requiresOtp && result.user) {
+        // Existing user: populate correct registered name from database
+        const correctName = result.user.name || guest.name.trim();
+        const correctPhone = result.user.phone || guest.phone.trim();
+        setGuest({
+          name: correctName,
+          email: result.user.email,
+          phone: correctPhone,
+        });
+        setUser(result.user);
+        setGuestCheckout(true);
+        toast.success(`Welcome back, ${correctName}! Ready for payment.`);
       } else {
-        const msg = err instanceof ApiRequestError ? err.message : "Could not send the verification code.";
-        setError(msg);
-        toast.error(msg);
+        // New user: verify OTP to confirm email
+        setGuestStep("otp");
+        toast.success("We sent a verification code to your email.");
       }
+    } catch (err) {
+      const msg =
+        err instanceof ApiRequestError
+          ? err.message
+          : "Could not process your details.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setGuestBusy(false);
     }
@@ -152,11 +174,25 @@ export default function CheckoutClient() {
         issueSession: true,
         guestCheckout: true,
       });
-      if (data.user) setUser(data.user);
+      if (data.user) {
+        const u = data.user;
+        setUser(u);
+        setGuest((prev) => ({
+          ...prev,
+          name: u.name || prev.name,
+          email: u.email,
+          phone: u.phone || prev.phone,
+        }));
+      }
       setGuestCheckout(true);
-      toast.success("Email verified. Complete payment below — login details are sent after purchase.");
+      toast.success(
+        "Email verified. Complete payment below — login details are sent after purchase.",
+      );
     } catch (err) {
-      const msg = err instanceof ApiRequestError ? err.message : "Invalid or expired code.";
+      const msg =
+        err instanceof ApiRequestError
+          ? err.message
+          : "Invalid or expired code.";
       setError(msg);
       toast.error(msg);
     } finally {
@@ -214,7 +250,10 @@ export default function CheckoutClient() {
         setError(msg);
         toast.error(msg);
       } else {
-        const msg = err instanceof ApiRequestError ? err.message : "Payment failed. Please try again.";
+        const msg =
+          err instanceof ApiRequestError
+            ? err.message
+            : "Payment failed. Please try again.";
         setError(msg);
         toast.error(msg);
       }
@@ -226,22 +265,37 @@ export default function CheckoutClient() {
   return (
     <>
       <div className="container py-10 sm:py-14">
-        <h1 className="font-heading text-2xl font-bold text-[#0B1B33] sm:text-3xl">Checkout</h1>
-        <p className="mt-1 text-sm text-slate-500">Review your batch, apply a coupon, and complete payment securely.</p>
+        <h1 className="font-heading text-2xl font-bold text-[#0B1B33] sm:text-3xl">
+          Checkout
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Review your batch, apply a coupon, and complete payment securely.
+        </p>
 
         {!cart ? (
           <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-8 text-center">
             <p className="text-slate-600">Your cart is empty.</p>
-            <Link href="/" className="mt-4 inline-flex font-semibold text-primary-700 hover:underline">
+            <Link
+              href="/"
+              className="mt-4 inline-flex font-semibold text-primary-700 hover:underline"
+            >
               Browse courses
             </Link>
           </div>
         ) : (
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <p className="text-xs font-bold tracking-wide text-slate-400 uppercase">Course</p>
-              <h2 className="mt-1 font-heading text-xl font-bold text-[#0B1B33]">{cart.title}</h2>
-              {cart.batchLabel ? <p className="mt-2 text-sm text-slate-600">Batch: {cart.batchLabel}</p> : null}
+              <p className="text-xs font-bold tracking-wide text-slate-400 uppercase">
+                Course
+              </p>
+              <h2 className="mt-1 font-heading text-xl font-bold text-[#0B1B33]">
+                {cart.title}
+              </h2>
+              {cart.batchLabel ? (
+                <p className="mt-2 text-sm text-slate-600">
+                  Batch: {cart.batchLabel}
+                </p>
+              ) : null}
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6">
                 <div>
@@ -260,7 +314,9 @@ export default function CheckoutClient() {
                   >
                     <Minus className="size-4" />
                   </button>
-                  <span className="min-w-12 text-center font-heading text-lg font-bold">{cart.quantity}</span>
+                  <span className="min-w-12 text-center font-heading text-lg font-bold">
+                    {cart.quantity}
+                  </span>
                   <button
                     type="button"
                     aria-label="Increase quantity"
@@ -282,7 +338,9 @@ export default function CheckoutClient() {
                   <input
                     value={couponInput}
                     disabled={busy}
-                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    onChange={(e) =>
+                      setCouponInput(e.target.value.toUpperCase())
+                    }
                     placeholder="Enter code"
                     className="h-11 flex-1 rounded-xl border border-slate-300 px-3 text-sm uppercase outline-none focus:border-primary-700 disabled:opacity-60"
                   />
@@ -296,7 +354,9 @@ export default function CheckoutClient() {
                   </button>
                 </div>
                 {couponResult ? (
-                  <p className={`mt-2 text-sm ${couponResult.valid ? "text-green-700" : "text-red-600"}`}>
+                  <p
+                    className={`mt-2 text-sm ${couponResult.valid ? "text-green-700" : "text-red-600"}`}
+                  >
                     {couponResult.message}
                   </p>
                 ) : null}
@@ -304,29 +364,38 @@ export default function CheckoutClient() {
 
               {!user && !loading ? (
                 <div className="mt-6 border-t border-slate-100 pt-6">
-                  <p className="text-sm font-semibold text-[#0B1B33]">Guest checkout</p>
+                  <p className="text-sm font-semibold text-[#0B1B33]">
+                    Guest checkout
+                  </p>
                   <p className="mt-1 text-sm text-slate-500">
-                    New here? Verify your email, then pay. Login details are emailed after a successful purchase.
+                    New here? Verify your email, then pay. Login details are
+                    emailed after a successful purchase.
                   </p>
                   {guestStep === "details" ? (
                     <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <input
                         value={guest.name}
-                        onChange={(e) => setGuest((p) => ({ ...p, name: e.target.value }))}
+                        onChange={(e) =>
+                          setGuest((p) => ({ ...p, name: e.target.value }))
+                        }
                         placeholder="Full name"
                         className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700"
                       />
                       <input
                         type="tel"
                         value={guest.phone}
-                        onChange={(e) => setGuest((p) => ({ ...p, phone: e.target.value }))}
+                        onChange={(e) =>
+                          setGuest((p) => ({ ...p, phone: e.target.value }))
+                        }
                         placeholder="Phone"
                         className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700"
                       />
                       <input
                         type="email"
                         value={guest.email}
-                        onChange={(e) => setGuest((p) => ({ ...p, email: e.target.value }))}
+                        onChange={(e) =>
+                          setGuest((p) => ({ ...p, email: e.target.value }))
+                        }
                         placeholder="Email"
                         className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700 sm:col-span-2"
                       />
@@ -342,11 +411,16 @@ export default function CheckoutClient() {
                   ) : (
                     <div className="mt-4 flex flex-col gap-3">
                       <p className="text-sm text-slate-600">
-                        Enter the 6-digit code sent to <span className="font-semibold">{guest.email}</span>.
+                        Enter the 6-digit code sent to{" "}
+                        <span className="font-semibold">{guest.email}</span>.
                       </p>
                       <input
                         value={guestCode}
-                        onChange={(e) => setGuestCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                        onChange={(e) =>
+                          setGuestCode(
+                            e.target.value.replace(/\D/g, "").slice(0, 6),
+                          )
+                        }
                         placeholder="123456"
                         maxLength={6}
                         className="h-11 rounded-xl border border-slate-300 px-3 text-center text-lg tracking-[0.4em] outline-none focus:border-primary-700"
@@ -383,13 +457,16 @@ export default function CheckoutClient() {
 
               {guestCheckout ? (
                 <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-                  Email verified. Complete payment below. We&apos;ll email your login ID, password, and course details after purchase.
+                  Email verified. Complete payment below. We&apos;ll email your
+                  login ID, password, and course details after purchase.
                 </p>
               ) : null}
             </section>
 
             <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 className="font-heading text-lg font-bold text-[#0B1B33]">Order summary</h3>
+              <h3 className="font-heading text-lg font-bold text-[#0B1B33]">
+                Order summary
+              </h3>
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between text-slate-600">
                   <dt>Subtotal</dt>
@@ -407,7 +484,9 @@ export default function CheckoutClient() {
                 </div>
               </dl>
 
-              {error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
+              {error ? (
+                <p className="mt-4 text-sm text-red-600">{error}</p>
+              ) : null}
 
               <button
                 type="button"
@@ -426,12 +505,14 @@ export default function CheckoutClient() {
                     Processing…
                   </>
                 ) : user ? (
-                  "Pay with Razorpay"
+                  "Continue to Secure Payment"
                 ) : (
                   "Verify email to pay"
                 )}
               </button>
-              <p className="mt-3 text-center text-xs text-slate-400">Secure checkout powered by Razorpay</p>
+              <p className="mt-3 text-center text-xs text-slate-400">
+                Secure checkout powered by Razorpay
+              </p>
             </aside>
           </div>
         )}
@@ -440,13 +521,18 @@ export default function CheckoutClient() {
       {purchaseDone ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040B16]/45 backdrop-blur-[2px]">
           <div className="mx-4 flex max-w-md flex-col items-center rounded-2xl bg-white px-8 py-7 text-center shadow-xl">
-            <p className="font-heading text-lg font-bold text-[#0B1B33]">Payment successful</p>
+            <p className="font-heading text-lg font-bold text-[#0B1B33]">
+              Payment successful
+            </p>
             <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
               We sent your <span className="font-semibold">login ID</span> and a{" "}
-              <span className="font-semibold">temporary password</span> to your email, along with your invoice and course
-              details. Check your inbox, then sign in.
+              <span className="font-semibold">temporary password</span> to your
+              email, along with your invoice and course details. Check your
+              inbox, then sign in.
             </p>
-            <p className="mt-3 text-sm text-slate-500">Redirecting to login in {loginIn}s…</p>
+            <p className="mt-3 text-sm text-slate-500">
+              Redirecting to login in {loginIn}s…
+            </p>
             <Link
               href="/user-dashboard/login?credentials=sent"
               className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-xl bg-primary-700 text-sm font-bold text-white hover:brightness-105"
@@ -461,8 +547,12 @@ export default function CheckoutClient() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#040B16]/45 backdrop-blur-[2px]">
           <div className="mx-4 flex max-w-sm flex-col items-center rounded-2xl bg-white px-8 py-7 text-center shadow-xl">
             <Loader2 className="size-8 animate-spin text-primary-700" />
-            <p className="mt-4 font-heading text-lg font-bold text-[#0B1B33]">Payment successful</p>
-            <p className="mt-1 text-sm text-slate-500">Opening your order dashboard…</p>
+            <p className="mt-4 font-heading text-lg font-bold text-[#0B1B33]">
+              Payment successful
+            </p>
+            <p className="mt-1 text-sm text-slate-500">
+              Opening your order dashboard…
+            </p>
           </div>
         </div>
       ) : null}
