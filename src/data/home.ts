@@ -399,19 +399,18 @@ export async function getFooterData(): Promise<FooterData> {
   const { getCoursesMegaMenuData } = await import("@/data/category");
   const mega = await getCoursesMegaMenuData();
 
-  /** Footer shows at most 4 categories × 7 latest courses each (newest last from API → reverse). */
-  const learningPaths = mega.categories.slice(0, 4).map((category) => {
-    const latest = [...category.courses].reverse().slice(0, 7);
-    return {
+  /** Footer shows all course categories and their published courses dynamically from the backend. */
+  const learningPaths = mega.categories
+    .filter((category) => category.courses.length > 0)
+    .map((category) => ({
       id: category.id,
       heading: category.label,
-      links: latest.map((course) => ({
+      links: category.courses.map((course) => ({
         id: course.id,
         label: course.title,
         href: course.href,
       })),
-    };
-  });
+    }));
 
   const totalCourses = mega.categories.reduce((sum, c) => sum + c.courseCount, 0);
   const activeProgramsLabel =

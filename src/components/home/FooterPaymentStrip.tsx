@@ -73,7 +73,17 @@ export default function FooterPaymentStrip({
   return (
     <div className="relative border-t border-slate-200/80 bg-white">
       <div className="container flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:py-5">
-        <p className="text-sm text-slate-500">{copyright}</p>
+        <p className="text-sm text-slate-500">
+          {copyright} | Design &amp; Developed by{" "}
+          <a
+            href="https://bhavyawebtech.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-slate-700 transition hover:text-secondary-700 hover:underline"
+          >
+            BWT
+          </a>
+        </p>
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           <span className="text-sm font-bold text-[#0B1B33]">We accept</span>
           <div className="flex flex-wrap items-center gap-2">

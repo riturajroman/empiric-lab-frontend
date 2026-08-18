@@ -4,8 +4,36 @@ import { getFooterData } from "@/data/home";
 import FooterLinkColumn from "./FooterLinkColumn";
 import FooterPaymentStrip from "./FooterPaymentStrip";
 
+function distributeIntoColumns<T extends { links: unknown[] }>(
+  items: T[],
+  numCols: number,
+): T[][] {
+  const cols: T[][] = Array.from({ length: numCols }, () => []);
+  const colHeights = Array.from({ length: numCols }, () => 0);
+
+  // Sort by count descending so larger categories get placed first into distinct columns
+  const sorted = [...items].sort((a, b) => b.links.length - a.links.length);
+
+  for (const item of sorted) {
+    let minIndex = 0;
+    for (let i = 1; i < numCols; i++) {
+      if (colHeights[i] < colHeights[minIndex]) {
+        minIndex = i;
+      }
+    }
+    cols[minIndex].push(item);
+    colHeights[minIndex] += item.links.length + 3;
+  }
+
+  return cols;
+}
+
 export default async function Footer() {
   const data = await getFooterData();
+
+  const desktop4Cols = distributeIntoColumns(data.learningPaths, 4);
+  const tablet3Cols = distributeIntoColumns(data.learningPaths, 3);
+  const tablet2Cols = distributeIntoColumns(data.learningPaths, 2);
 
   return (
     <footer className="relative overflow-hidden bg-[#F5F6F8]">
@@ -23,27 +51,43 @@ export default async function Footer() {
                 className="h-24 w-auto sm:h-28 mix-blend-darken"
               />
             </Link>
-            <p className="max-w-sm text-sm leading-relaxed text-black">{data.description}</p>
+            <p className="max-w-sm text-sm leading-relaxed text-black">
+              {data.description}
+            </p>
             <div className="flex flex-col gap-2.5 pt-1">
               <a
                 href={`tel:${data.phone.replace(/\s/g, "")}`}
                 className="flex items-center gap-3 font-bold text-black transition hover:text-secondary-700"
               >
-                <Image src="/images/footer/icon-phone.svg" alt="" width={18} height={18} />
+                <Image
+                  src="/images/footer/icon-phone.svg"
+                  alt=""
+                  width={18}
+                  height={18}
+                />
                 {data.phone}
               </a>
               <a
                 href={`mailto:${data.email}`}
                 className="flex items-center gap-3 font-bold text-black transition hover:text-secondary-700"
               >
-                <Image src="/images/footer/icon-mail.svg" alt="" width={20} height={16} />
+                <Image
+                  src="/images/footer/icon-mail.svg"
+                  alt=""
+                  width={20}
+                  height={16}
+                />
                 {data.email}
               </a>
             </div>
           </div>
 
           {data.linkGroups.map((group) => (
-            <FooterLinkColumn key={group.id} heading={group.heading} links={group.links} />
+            <FooterLinkColumn
+              key={group.id}
+              heading={group.heading}
+              links={group.links}
+            />
           ))}
 
           <div className="flex flex-col gap-3 sm:gap-4">
@@ -76,7 +120,7 @@ export default async function Footer() {
         </div>
       </div>
 
-      {/* Certifications & courses — live categories (max 4 × 7 latest) */}
+      {/* Certifications & courses — live categories (4 cols desktop, 3 cols small desktop, 2 cols tablet, 1 col mobile) */}
       <div className="relative border-t border-[#9D9EA7]/60">
         <div className="container py-7.5 sm:py-9.5 lg:py-11.5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
@@ -93,7 +137,8 @@ export default async function Footer() {
             </span>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-8 sm:mt-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-6 xl:gap-8">
+          {/* Mobile (1 col) */}
+          <div className="mt-8 flex flex-col gap-8 sm:hidden">
             {data.learningPaths.map((group) => (
               <FooterLinkColumn
                 key={group.id}
@@ -101,6 +146,54 @@ export default async function Footer() {
                 links={group.links}
                 uppercaseHeading
               />
+            ))}
+          </div>
+
+          {/* Tablet (2 cols) */}
+          <div className="mt-8 hidden grid-cols-2 gap-8 sm:grid md:hidden">
+            {tablet2Cols.map((col, idx) => (
+              <div key={idx} className="flex flex-col gap-8">
+                {col.map((group) => (
+                  <FooterLinkColumn
+                    key={group.id}
+                    heading={group.heading}
+                    links={group.links}
+                    uppercaseHeading
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+
+          {/* Small Desktop / Laptop (3 cols) */}
+          <div className="mt-8 hidden grid-cols-3 gap-8 md:grid lg:hidden">
+            {tablet3Cols.map((col, idx) => (
+              <div key={idx} className="flex flex-col gap-8">
+                {col.map((group) => (
+                  <FooterLinkColumn
+                    key={group.id}
+                    heading={group.heading}
+                    links={group.links}
+                    uppercaseHeading
+                  />
+                ))}
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop (4 cols) */}
+          <div className="mt-8 hidden grid-cols-4 gap-8 lg:grid">
+            {desktop4Cols.map((col, idx) => (
+              <div key={idx} className="flex flex-col gap-8">
+                {col.map((group) => (
+                  <FooterLinkColumn
+                    key={group.id}
+                    heading={group.heading}
+                    links={group.links}
+                    uppercaseHeading
+                  />
+                ))}
+              </div>
             ))}
           </div>
         </div>
