@@ -8,7 +8,16 @@ import {
   type AdminResourceItem,
   type ContentStatus,
 } from "@/lib/admin-api";
-import { Button, Card, Checkbox, Field, Input, Select, Spinner, Textarea } from "@/components/admin/ui";
+import {
+  Button,
+  Card,
+  Checkbox,
+  Field,
+  Input,
+  Select,
+  Spinner,
+  Textarea,
+} from "@/components/admin/ui";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { ToneColorPicker } from "@/components/admin/ToneColorPicker";
@@ -46,7 +55,8 @@ type MeetupDraft = {
 };
 
 function linesFromJson(value: unknown): string {
-  if (Array.isArray(value)) return value.filter((v) => typeof v === "string").join("\n");
+  if (Array.isArray(value))
+    return value.filter((v) => typeof v === "string").join("\n");
   if (typeof value === "string") return value;
   return "";
 }
@@ -62,7 +72,9 @@ function toDateTimeLocal(iso?: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
 }
 
 function emptyMeetup(): MeetupDraft {
@@ -135,7 +147,9 @@ function toPayload(draft: MeetupDraft) {
     location: draft.location || null,
     city: draft.city || null,
     mode: draft.mode || null,
-    scheduledAt: draft.scheduledAt ? new Date(draft.scheduledAt).toISOString() : null,
+    scheduledAt: draft.scheduledAt
+      ? new Date(draft.scheduledAt).toISOString()
+      : null,
     timeLabel: draft.timeLabel || null,
     durationLabel: draft.durationLabel || null,
     seatsLabel: draft.seatsLabel || null,
@@ -152,19 +166,27 @@ function toPayload(draft: MeetupDraft) {
     tone: draft.tone || null,
     heroMediaId: draft.heroMediaId,
     order: draft.order,
+    status: draft.status,
   };
 }
 
-function placementFor(draft: MeetupDraft): "upcoming" | "highlight" | "unset" {
+function placementFor(
+  draft: MeetupDraft,
+  now = Date.now(),
+): "upcoming" | "highlight" | "unset" {
   if (!draft.scheduledAt) return "unset";
-  return new Date(draft.scheduledAt).getTime() < Date.now() ? "highlight" : "upcoming";
+  return new Date(draft.scheduledAt).getTime() < now ? "highlight" : "upcoming";
 }
 
 /**
  * Inline meetup events editor for the single Meetups page-settings screen.
  * Future-dated published meetups → Upcoming; past → Recent Highlights.
  */
-export default function MeetupsEventsEditor({ canManage }: { canManage: boolean }) {
+export default function MeetupsEventsEditor({
+  canManage,
+}: {
+  canManage: boolean;
+}) {
   const toast = useToast();
   const client = adminResources("meetups");
   const [items, setItems] = useState<MeetupDraft[]>([]);
@@ -172,18 +194,37 @@ export default function MeetupsEventsEditor({ canManage }: { canManage: boolean 
   const [openId, setOpenId] = useState<string | "new" | null>(null);
   const [draft, setDraft] = useState<MeetupDraft | null>(null);
   const [saving, setSaving] = useState(false);
+  const [now] = useState(() => Date.now());
 
   async function reload() {
     const res = await client.list({ pageSize: 100 });
-    const mapped = (res.items ?? []).map(fromApi).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+    const mapped = (res.items ?? [])
+      .map(fromApi)
+      .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
     setItems(mapped);
   }
 
   useEffect(() => {
     let cancelled = false;
-    reload()
-      .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load meetups.")))
-      .finally(() => !cancelled && setLoading(false));
+    client
+      .list({ pageSize: 100 })
+      .then((res) => {
+        if (!cancelled) {
+          const mapped = (res.items ?? [])
+            .map(fromApi)
+            .sort(
+              (a, b) => a.order - b.order || a.title.localeCompare(b.title),
+            );
+          setItems(mapped);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled)
+          toast.error(errorMessage(err, "Could not load meetups."));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -212,25 +253,45 @@ export default function MeetupsEventsEditor({ canManage }: { canManage: boolean 
       const payload = toPayload(draft);
       if (!draft.id) {
         const created = await client.create(payload);
-        if (draft.status === "PUBLISHED") await client.publish(created.id);
-        bustCmsCache();
-        const where = placementFor(draft);
-        toast.success(
-          where === "highlight"
-            ? "Saved. This past meetup will show under Recent Highlights (with takeaways)."
-            : "Saved. This meetup will show under Upcoming Meetups.",
-        );
-      } else {
-        const updated = await client.update(draft.id, { ...payload, version: draft.version });
-        if (draft.status === "PUBLISHED" && updated.status !== "PUBLISHED") {
-          await client.publish(draft.id);
+        if (draft.status === "PUBLISHED") {
+          await client.publish(created.id);
+        } else if (draft.status === "ARCHIVED") {
+          await client.archive(created.id);
         }
         bustCmsCache();
         const where = placementFor(draft);
         toast.success(
-          where === "highlight"
-            ? "Saved. Check Recent Highlights on the public page for takeaways."
-            : "Saved. Takeaways appear only after the event date (Recent Highlights).",
+          draft.status === "DRAFT"
+            ? "Saved as draft."
+            : draft.status === "ARCHIVED"
+              ? "Saved as archived."
+              : where === "highlight"
+                ? "Saved. This past meetup will show under Recent Highlights (with takeaways)."
+                : "Saved. This meetup will show under Upcoming Meetups.",
+        );
+      } else {
+        const updated = await client.update(draft.id, {
+          ...payload,
+          version: draft.version,
+        });
+        if (draft.status === "PUBLISHED" && updated.status !== "PUBLISHED") {
+          await client.publish(draft.id);
+        } else if (
+          draft.status === "ARCHIVED" &&
+          updated.status !== "ARCHIVED"
+        ) {
+          await client.archive(draft.id);
+        }
+        bustCmsCache();
+        const where = placementFor(draft);
+        toast.success(
+          draft.status === "DRAFT"
+            ? "Saved as draft."
+            : draft.status === "ARCHIVED"
+              ? "Saved as archived."
+              : where === "highlight"
+                ? "Saved. Check Recent Highlights on the public page for takeaways."
+                : "Saved. Takeaways appear only after the event date (Recent Highlights).",
         );
       }
       setOpenId(null);
@@ -280,10 +341,16 @@ export default function MeetupsEventsEditor({ canManage }: { canManage: boolean 
   }
 
   const upcomingCount = items.filter(
-    (i) => i.status === "PUBLISHED" && i.scheduledAt && new Date(i.scheduledAt).getTime() >= Date.now(),
+    (i) =>
+      i.status === "PUBLISHED" &&
+      i.scheduledAt &&
+      new Date(i.scheduledAt).getTime() >= now,
   ).length;
   const pastCount = items.filter(
-    (i) => i.status === "PUBLISHED" && i.scheduledAt && new Date(i.scheduledAt).getTime() < Date.now(),
+    (i) =>
+      i.status === "PUBLISHED" &&
+      i.scheduledAt &&
+      new Date(i.scheduledAt).getTime() < now,
   ).length;
 
   return (
@@ -291,14 +358,19 @@ export default function MeetupsEventsEditor({ canManage }: { canManage: boolean 
       <Card>
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="font-heading text-base font-bold text-slate-900">Meetup events</h3>
+            <h3 className="font-heading text-base font-bold text-slate-900">
+              Meetup events
+            </h3>
             <p className="mt-1 max-w-2xl text-sm text-slate-500">
-              One list powers both public sections. Set a <span className="font-semibold text-slate-700">future date</span> →
-              Upcoming Meetups. Set a <span className="font-semibold text-slate-700">past date</span> → Recent Highlights
-              (where takeaways show).
+              One list powers both public sections. Set a{" "}
+              <span className="font-semibold text-slate-700">future date</span>{" "}
+              → Upcoming Meetups. Set a{" "}
+              <span className="font-semibold text-slate-700">past date</span> →
+              Recent Highlights (where takeaways show).
             </p>
             <p className="mt-1 text-xs text-slate-400">
-              {items.length} total · {upcomingCount} upcoming · {pastCount} highlights
+              {items.length} total · {upcomingCount} upcoming · {pastCount}{" "}
+              highlights
             </p>
           </div>
           {canManage ? (
@@ -310,7 +382,8 @@ export default function MeetupsEventsEditor({ canManage }: { canManage: boolean 
 
         {items.length === 0 && openId !== "new" ? (
           <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-            No meetups yet — add one to populate Upcoming / Highlights on the public page.
+            No meetups yet — add one to populate Upcoming / Highlights on the
+            public page.
           </p>
         ) : null}
 
@@ -318,35 +391,55 @@ export default function MeetupsEventsEditor({ canManage }: { canManage: boolean 
           {items.map((item) => {
             const isOpen = openId === item.id;
             const when = item.scheduledAt ? new Date(item.scheduledAt) : null;
-            const isPast = when ? when.getTime() < Date.now() : false;
+            const isPast = when ? when.getTime() < now : false;
             return (
-              <li key={item.id} className="overflow-hidden rounded-xl border border-slate-200">
+              <li
+                key={item.id}
+                className="overflow-hidden rounded-xl border border-slate-200"
+              >
                 <button
                   type="button"
                   className="flex w-full cursor-pointer items-center gap-3 bg-white px-4 py-3 text-left hover:bg-slate-50"
-                  onClick={() => (isOpen ? (setOpenId(null), setDraft(null)) : startEdit(item))}
+                  onClick={() =>
+                    isOpen ? (setOpenId(null), setDraft(null)) : startEdit(item)
+                  }
                 >
                   {item.heroImageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.heroImageUrl} alt="" className="size-12 rounded-lg object-cover" />
+                    <img
+                      src={item.heroImageUrl}
+                      alt=""
+                      className="size-12 rounded-lg object-cover"
+                    />
                   ) : (
                     <span className="inline-flex size-12 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-400">
                       No img
                     </span>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-slate-900">{item.title}</p>
+                    <p className="truncate text-sm font-semibold text-slate-900">
+                      {item.title}
+                    </p>
                     <p className="truncate text-xs text-slate-500">
-                      {item.topic || "No topic"} · {item.mode || "—"} · {item.status}
+                      {item.topic || "No topic"} · {item.mode || "—"} ·{" "}
+                      {item.status}
                       {when ? ` · ${when.toLocaleDateString()}` : ""}
                     </p>
                     {item.status === "PUBLISHED" ? (
                       <span
                         className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase ${
-                          isPast ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"
+                          isPast
+                            ? "bg-amber-50 text-amber-800"
+                            : "bg-emerald-50 text-emerald-800"
                         }`}
                       >
-                        {isPast ? "Shows in Recent Highlights" : "Shows in Upcoming"}
+                        {isPast
+                          ? "Shows in Recent Highlights"
+                          : "Shows in Upcoming"}
+                      </span>
+                    ) : item.status === "ARCHIVED" ? (
+                      <span className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold tracking-wide text-slate-500 uppercase">
+                        Archived — not on public page
                       </span>
                     ) : (
                       <span className="mt-1 inline-flex rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold tracking-wide text-slate-500 uppercase">
@@ -354,7 +447,9 @@ export default function MeetupsEventsEditor({ canManage }: { canManage: boolean 
                       </span>
                     )}
                   </div>
-                  <ChevronDown className={`size-4 shrink-0 text-slate-400 transition ${isOpen ? "rotate-180" : ""}`} />
+                  <ChevronDown
+                    className={`size-4 shrink-0 text-slate-400 transition ${isOpen ? "rotate-180" : ""}`}
+                  />
                 </button>
 
                 {isOpen && draft && draft.id === item.id ? (
@@ -363,6 +458,7 @@ export default function MeetupsEventsEditor({ canManage }: { canManage: boolean 
                     setDraft={setDraft}
                     canManage={canManage}
                     saving={saving}
+                    now={now}
                     onSave={handleSave}
                     onPublish={() => handlePublish(item)}
                     onDelete={() => handleDelete(item)}
@@ -387,6 +483,7 @@ export default function MeetupsEventsEditor({ canManage }: { canManage: boolean 
               setDraft={setDraft}
               canManage={canManage}
               saving={saving}
+              now={now}
               onSave={handleSave}
               onCancel={() => {
                 setOpenId(null);
@@ -414,6 +511,7 @@ function MeetupForm({
   setDraft,
   canManage,
   saving,
+  now,
   onSave,
   onPublish,
   onDelete,
@@ -423,6 +521,7 @@ function MeetupForm({
   setDraft: (d: MeetupDraft) => void;
   canManage: boolean;
   saving: boolean;
+  now: number;
   onSave: () => void;
   onPublish?: () => void;
   onDelete?: () => void;
@@ -432,7 +531,7 @@ function MeetupForm({
     setDraft({ ...draft, ...p });
   }
 
-  const placement = placementFor(draft);
+  const placement = placementFor(draft, now);
 
   return (
     <div className="space-y-4 border-t border-slate-100 bg-slate-50/60 p-4">
@@ -446,22 +545,26 @@ function MeetupForm({
         >
           {placement === "highlight" ? (
             <>
-              <span className="font-semibold">Past date</span> — this meetup appears under{" "}
-              <span className="font-semibold">Recent Highlights</span>. Fill takeaways, attendees, rating, icon, and color
-              below — those show on that card.
+              <span className="font-semibold">Past date</span> — this meetup
+              appears under{" "}
+              <span className="font-semibold">Recent Highlights</span>. Fill
+              takeaways, attendees, rating, icon, and color below — those show
+              on that card.
             </>
           ) : (
             <>
-              <span className="font-semibold">Future date</span> — this meetup appears under{" "}
-              <span className="font-semibold">Upcoming Meetups</span>. Agenda and “what to expect” show in the popup when
-              visitors click View Details. Takeaways only show after the event date.
+              <span className="font-semibold">Future date</span> — this meetup
+              appears under{" "}
+              <span className="font-semibold">Upcoming Meetups</span>. Agenda
+              and “what to expect” show in the popup when visitors click View
+              Details. Takeaways only show after the event date.
             </>
           )}
         </div>
       ) : (
         <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-600">
-          Set a <span className="font-semibold">date & time</span> so we know whether this goes in Upcoming or Recent
-          Highlights.
+          Set a <span className="font-semibold">date & time</span> so we know
+          whether this goes in Upcoming or Recent Highlights.
         </div>
       )}
 
@@ -471,20 +574,39 @@ function MeetupForm({
           help="Title, topic, and schedule visitors see on the public page."
         />
         <Field label="Meetup title" required className="sm:col-span-2">
-          <Input value={draft.title} disabled={!canManage} onChange={(e) => patch({ title: e.target.value })} />
+          <Input
+            value={draft.title}
+            disabled={!canManage}
+            onChange={(e) => patch({ title: e.target.value })}
+          />
         </Field>
         <Field label="Topic" hint="Short label on the card, e.g. Scrum">
-          <Input value={draft.topic} disabled={!canManage} onChange={(e) => patch({ topic: e.target.value })} />
+          <Input
+            value={draft.topic}
+            disabled={!canManage}
+            onChange={(e) => patch({ topic: e.target.value })}
+          />
         </Field>
         <Field label="Online / on-site / hybrid">
-          <Select value={draft.mode} disabled={!canManage} onChange={(e) => patch({ mode: e.target.value })}>
+          <Select
+            value={draft.mode}
+            disabled={!canManage}
+            onChange={(e) => patch({ mode: e.target.value })}
+          >
             <option value="offline">On-site (in person)</option>
             <option value="online">Online</option>
             <option value="hybrid">Hybrid</option>
           </Select>
         </Field>
-        <Field label="Venue / location" hint="e.g. Koramangala, Bangalore or Zoom">
-          <Input value={draft.location} disabled={!canManage} onChange={(e) => patch({ location: e.target.value })} />
+        <Field
+          label="Venue / location"
+          hint="e.g. Koramangala, Bangalore or Zoom"
+        >
+          <Input
+            value={draft.location}
+            disabled={!canManage}
+            onChange={(e) => patch({ location: e.target.value })}
+          />
         </Field>
         <Field label="City" hint="Used on highlight cards">
           <Input
@@ -494,7 +616,11 @@ function MeetupForm({
             onChange={(e) => patch({ city: e.target.value })}
           />
         </Field>
-        <Field label="Date & time" hint="Future → Upcoming · Past → Highlights" required>
+        <Field
+          label="Date & time"
+          hint="Future → Upcoming · Past → Highlights"
+          required
+        >
           <Input
             type="datetime-local"
             value={draft.scheduledAt}
@@ -502,7 +628,10 @@ function MeetupForm({
             onChange={(e) => patch({ scheduledAt: e.target.value })}
           />
         </Field>
-        <Field label="Time shown on card" hint="Optional override, e.g. 06:30 pm – 08:30 pm IST">
+        <Field
+          label="Time shown on card"
+          hint="Optional override, e.g. 06:30 pm – 08:30 pm IST"
+        >
           <Input
             value={draft.timeLabel}
             disabled={!canManage}
@@ -553,15 +682,30 @@ function MeetupForm({
             onChange={(e) => patch({ isFree: e.target.checked })}
           />
         </div>
-        <Field label="Short summary" className="sm:col-span-2" hint="1–2 sentences on the card / popup">
-          <Textarea value={draft.summary} disabled={!canManage} onChange={(e) => patch({ summary: e.target.value })} />
+        <Field
+          label="Short summary"
+          className="sm:col-span-2"
+          hint="1–2 sentences on the card / popup"
+        >
+          <Textarea
+            value={draft.summary}
+            disabled={!canManage}
+            onChange={(e) => patch({ summary: e.target.value })}
+          />
         </Field>
         <div className="sm:col-span-2">
           <MediaPickerField
             label="Card photo"
-            value={draft.heroMediaId || draft.heroImageUrl ? { id: draft.heroMediaId ?? "", url: draft.heroImageUrl } : null}
+            value={
+              draft.heroMediaId || draft.heroImageUrl
+                ? { id: draft.heroMediaId ?? "", url: draft.heroImageUrl }
+                : null
+            }
             onChange={(asset: AdminMediaAsset | null) =>
-              patch({ heroMediaId: asset?.id ?? null, heroImageUrl: asset?.url ?? "" })
+              patch({
+                heroMediaId: asset?.id ?? null,
+                heroImageUrl: asset?.url ?? "",
+              })
             }
           />
         </div>
@@ -571,7 +715,11 @@ function MeetupForm({
           help="Shown on the details popup and on Recent Highlights cards."
         />
         <Field label="Host name">
-          <Input value={draft.hostName} disabled={!canManage} onChange={(e) => patch({ hostName: e.target.value })} />
+          <Input
+            value={draft.hostName}
+            disabled={!canManage}
+            onChange={(e) => patch({ hostName: e.target.value })}
+          />
         </Field>
         <Field label="Host role / title">
           <Input
@@ -595,19 +743,31 @@ function MeetupForm({
           />
         </Field>
         <div className="hidden sm:block" />
-        <Field label="Agenda" hint="One item per line" className="sm:col-span-2">
+        <Field
+          label="Agenda"
+          hint="One item per line"
+          className="sm:col-span-2"
+        >
           <Textarea
             value={draft.agendaText}
             disabled={!canManage}
-            placeholder={"Welcome & networking\nTalk: Facilitation patterns\nOpen Q&A"}
+            placeholder={
+              "Welcome & networking\nTalk: Facilitation patterns\nOpen Q&A"
+            }
             onChange={(e) => patch({ agendaText: e.target.value })}
           />
         </Field>
-        <Field label="What to expect" hint="One item per line — shown in the popup" className="sm:col-span-2">
+        <Field
+          label="What to expect"
+          hint="One item per line — shown in the popup"
+          className="sm:col-span-2"
+        >
           <Textarea
             value={draft.whatToExpectText}
             disabled={!canManage}
-            placeholder={"Peer networking\nActionable takeaways\nLight refreshments"}
+            placeholder={
+              "Peer networking\nActionable takeaways\nLight refreshments"
+            }
             onChange={(e) => patch({ whatToExpectText: e.target.value })}
           />
         </Field>
@@ -618,8 +778,9 @@ function MeetupForm({
         />
         {placement === "upcoming" ? (
           <p className="sm:col-span-2 rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-xs text-slate-500">
-            This meetup’s date is still in the future, so takeaways / attendees / rating / icon / color won’t appear on the
-            public page yet. Change the date to the past to preview them under Recent Highlights.
+            This meetup’s date is still in the future, so takeaways / attendees
+            / rating / icon / color won’t appear on the public page yet. Change
+            the date to the past to preview them under Recent Highlights.
           </p>
         ) : null}
         <Field label="How many attended?" hint="e.g. 92 attendees">
@@ -646,7 +807,9 @@ function MeetupForm({
           <Textarea
             value={draft.takeawaysText}
             disabled={!canManage}
-            placeholder={"3 facilitation moves for quiet rooms\nRetro formats that drive action\nPeer networking"}
+            placeholder={
+              "3 facilitation moves for quiet rooms\nRetro formats that drive action\nPeer networking"
+            }
             onChange={(e) => patch({ takeawaysText: e.target.value })}
           />
         </Field>

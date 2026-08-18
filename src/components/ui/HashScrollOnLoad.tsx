@@ -6,35 +6,55 @@ import { scrollToHashId } from "@/components/ui/HashScrollLink";
 import { firstHashId } from "@/lib/contact-href";
 
 /**
- * After a cross-page navigation to `/path#section`, scroll to the target once
- * the destination has painted. Same-page clicks are handled by HashScrollLink.
+ * After cross-page navigation to `/path#section`, reliably scroll to the target
+ * once the destination component mounts and hydrates.
+ *
+ * If the URL has no hash (e.g. clicking "Contact" in header -> `/contact-us`),
+ * it does not scroll, preserving top-of-page position.
  */
 export default function HashScrollOnLoad() {
   const pathname = usePathname();
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    // Prevent browser native scrollRestoration from resetting scroll after hydration
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
     const id = firstHashId(window.location.hash);
     if (!id) return;
 
     let cancelled = false;
-    let attempts = 0;
+    const startTime = Date.now();
 
-    const run = () => {
+    const checkAndScroll = () => {
       if (cancelled) return;
       const el = document.getElementById(id);
       if (el) {
         scrollToHashId(`#${id}`, "smooth");
         return;
       }
-      attempts += 1;
-      if (attempts < 24) window.requestAnimationFrame(run);
+      // Retry up to 3 seconds for slower devices / async SSR hydration
+      if (Date.now() - startTime < 3000) {
+        requestAnimationFrame(checkAndScroll);
+      }
     };
 
-    const t = window.setTimeout(run, 40);
+    const timer = setTimeout(checkAndScroll, 60);
+
+    const onPageLoad = () => {
+      if (!cancelled && document.getElementById(id)) {
+        scrollToHashId(`#${id}`, "smooth");
+      }
+    };
+    window.addEventListener("load", onPageLoad);
+
     return () => {
       cancelled = true;
-      window.clearTimeout(t);
+      clearTimeout(timer);
+      window.removeEventListener("load", onPageLoad);
     };
   }, [pathname]);
 

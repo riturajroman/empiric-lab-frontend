@@ -53,7 +53,7 @@ function setLocationHash(id: string) {
 }
 
 /**
- * Smooth-scroll so the section sits flush at the top of the viewport.
+ * Smooth-scroll so the section sits flush below the sticky header.
  * Re-runs on every click (native hash navigation no-ops when the hash is
  * already set). Never appends a second `#id` onto the URL.
  */
@@ -63,9 +63,14 @@ export function scrollToHashId(hash: string, behavior: ScrollBehavior = "smooth"
   const el = document.getElementById(id);
   if (!el) return;
 
-  const nextTop = window.scrollY + el.getBoundingClientRect().top - stickyTopOffset();
+  const headerOffset = stickyTopOffset();
+  const nextTop = window.scrollY + el.getBoundingClientRect().top - headerOffset - 16;
   window.scrollTo({ top: Math.max(0, nextTop), behavior });
-  setLocationHash(id);
+  
+  // Defer location hash replacement so WebKit (Safari) doesn't interrupt the smooth scroll
+  setTimeout(() => {
+    setLocationHash(id);
+  }, 400);
 }
 
 type HashScrollLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
