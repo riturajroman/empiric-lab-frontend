@@ -7,12 +7,10 @@ import MeetupHighlightsSection from "@/components/meetups/MeetupHighlightsSectio
 import { MeetupsWhySection } from "@/components/meetups/MeetupsSections";
 import UpcomingMeetupsSection from "@/components/meetups/UpcomingMeetupsSection";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
-import RelatedUpcomingWebinars from "@/components/webinars/RelatedUpcomingWebinars";
 import {
   getMeetupsHeroData,
   getMeetupsListingData,
 } from "@/data/meetups";
-import { getWebinarsListingData } from "@/data/webinars";
 import { seoToMetadata } from "@/lib/seo";
 import ResourceComingSoonView from "@/components/resources/ResourceComingSoonView";
 
@@ -28,10 +26,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function MeetupsPage() {
-  const [hero, listing, webinars] = await Promise.all([
+  const [hero, listing] = await Promise.all([
     getMeetupsHeroData(),
     getMeetupsListingData(),
-    getWebinarsListingData(),
   ]);
 
   if (!hero) return null;
@@ -56,12 +53,6 @@ export default async function MeetupsPage() {
           heading={listing.highlightsHeading}
           subtext={listing.highlightsSubtext}
           highlights={listing.highlights}
-        />
-        <RelatedUpcomingWebinars
-          webinars={webinars.upcoming}
-          eyebrow={listing.webinarsEyebrow}
-          heading={listing.webinarsHeading}
-          subtext={listing.webinarsSubtext}
         />
         <CounsellingCtaBanner data={listing.cta} />
       </main>

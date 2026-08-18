@@ -19,13 +19,12 @@ import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 
-type TabKey = "hero" | "explorer" | "cta" | "webinars" | "coming-soon" | "seo";
+type TabKey = "hero" | "explorer" | "cta" | "coming-soon" | "seo";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "hero", label: "Hero" },
   { key: "explorer", label: "Explorer" },
   { key: "cta", label: "CTA" },
-  { key: "webinars", label: "Webinars strip" },
   { key: "coming-soon", label: "Coming soon" },
   { key: "seo", label: "SEO" },
 ];
@@ -92,12 +91,6 @@ export default function ReferenceBooksPageSettings() {
     });
   }
 
-  function patchWebinars(patch: Record<string, unknown>) {
-    setPage((prev) => {
-      if (!prev) return prev;
-      return { ...prev, webinarsStripJson: { ...asObj(prev.webinarsStripJson), ...patch } };
-    });
-  }
   function patchComingSoon(patch: Record<string, unknown>) {
     setPage((prev) => (prev ? { ...prev, comingSoonJson: { ...asObj(prev.comingSoonJson), ...patch } } : prev));
   }
@@ -135,7 +128,6 @@ export default function ReferenceBooksPageSettings() {
   const explorer = asObj(page.explorerJson);
   const cta = asObj(page.ctaJson);
   const comingSoon = asObj(page.comingSoonJson);
-  const webinars = asObj(page.webinarsStripJson);
   const enrolled = asObj(hero.enrolled);
   const primaryCta = ctaObj(hero, "primaryCta");
   const secondaryCta = ctaObj(hero, "secondaryCta");
@@ -154,7 +146,7 @@ export default function ReferenceBooksPageSettings() {
     <div>
       <PageHeader
         title="Reference Books — Page Settings"
-        description="Hero, explorer intro, counselling CTA, webinars strip copy, and SEO for /resources/reference-books."
+        description="Hero, explorer intro, counselling CTA, and SEO for /resources/reference-books."
         actions={
           <Link
             href="/admin/resources/reference-books"
@@ -335,7 +327,7 @@ export default function ReferenceBooksPageSettings() {
                         patchHero({
                           stats: [
                             ...stats,
-                            { id: `stat-${Date.now()}`, value: "", label: "", icon: "lucide:user", tone: "green" },
+                            { id: `stat-${stats.length + 1}`, value: "", label: "", icon: "lucide:user", tone: "green" },
                           ],
                         })
                       }
@@ -532,37 +524,6 @@ export default function ReferenceBooksPageSettings() {
           {canManage ? (
             <Button loading={saving} onClick={handleSave}>
               Save CTA
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
-      {tab === "webinars" ? (
-        <div className="space-y-6">
-          <Card>
-            <p className="mb-4 text-sm text-slate-500">
-              Webinar cards stay dynamic from the webinars catalog. Only the strip headings are editable here.
-            </p>
-            <div className="grid grid-cols-1 gap-4">
-              <Field label="Heading">
-                <Input
-                  value={str(webinars, "heading")}
-                  onChange={(e) => patchWebinars({ heading: e.target.value })}
-                  disabled={!canManage}
-                />
-              </Field>
-              <Field label="Subtext">
-                <Textarea
-                  value={str(webinars, "subtext")}
-                  onChange={(e) => patchWebinars({ subtext: e.target.value })}
-                  disabled={!canManage}
-                />
-              </Field>
-            </div>
-          </Card>
-          {canManage ? (
-            <Button loading={saving} onClick={handleSave}>
-              Save webinars strip
             </Button>
           ) : null}
         </div>

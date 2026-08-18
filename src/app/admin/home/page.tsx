@@ -534,12 +534,47 @@ function CollectionEditor({
   );
 
   useEffect(() => {
-    setPage(1);
-  }, [showTrash, collection]);
-
-  useEffect(() => {
-    load(showTrash, page);
-  }, [load, showTrash, page]);
+    let cancelled = false;
+    async function fetchList() {
+      setLoading(true);
+      setHydrated(false);
+      try {
+        const res = await adminHome.listCollection<CollectionItem>(collection, {
+          trashed: showTrash,
+          page,
+          pageSize,
+        });
+        if (cancelled) return;
+        setItems(res.items);
+        setTotal(res.total);
+        const next: Record<string, CollectionItem> = {};
+        for (const item of res.items) next[item.id] = item;
+        const key = `home:collection:${collection}:p${page}:trash${showTrash ? 1 : 0}`;
+        const restored = takeAdminDraftValue<Record<string, CollectionItem>>(key);
+        if (restored && Object.keys(restored.value).length > 0) {
+          setDrafts({ ...next, ...restored.value });
+          noteRestored(next, restored.updatedAt);
+        } else {
+          setDrafts(next);
+          setBaseline(next);
+        }
+        setHydrated(true);
+        const maxPage = Math.max(1, Math.ceil(res.total / pageSize));
+        if (page > maxPage) {
+          setPage(maxPage);
+        }
+      } catch (err) {
+        if (!cancelled) toast.error(errorMessage(err, "Could not load."));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    fetchList();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [collection, pageSize, showTrash, page]);
 
   function patchDraft(id: string, patch: Partial<CollectionItem>) {
     setDrafts((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
@@ -549,7 +584,11 @@ function CollectionEditor({
     setCreating(true);
     try {
       await adminHome.createCollectionItem<CollectionItem>(collection, {
-        ...(kind === "stat" ? { label: "New stat", value: "0", variant: "solid" } : { name: "New item" }),
+        ...(kind === "stat"
+          ? { label: "New stat", value: "0", variant: "solid" }
+          : kind === "testimonial"
+            ? { name: "New student", quote: "Student feedback quote" }
+            : { name: "New item" }),
         order: total,
         status: "PUBLISHED",
       });
@@ -637,7 +676,10 @@ function CollectionEditor({
           <input
             type="checkbox"
             checked={showTrash}
-            onChange={(e) => setShowTrash(e.target.checked)}
+            onChange={(e) => {
+              setShowTrash(e.target.checked);
+              setPage(1);
+            }}
             className="size-4 cursor-pointer rounded border-slate-300 text-primary-700"
           />
           Show trash

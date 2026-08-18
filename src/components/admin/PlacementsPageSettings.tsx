@@ -19,7 +19,7 @@ import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 
-type TabKey = "hero" | "why" | "stories" | "partners" | "cta" | "webinars" | "coming-soon" | "seo";
+type TabKey = "hero" | "why" | "stories" | "partners" | "cta" | "coming-soon" | "seo";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "hero", label: "Hero" },
@@ -27,7 +27,6 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "stories", label: "Success stories" },
   { key: "partners", label: "Partners" },
   { key: "cta", label: "CTA" },
-  { key: "webinars", label: "Webinars strip" },
   { key: "coming-soon", label: "Coming soon" },
   { key: "seo", label: "SEO" },
 ];
@@ -109,9 +108,6 @@ export default function PlacementsPageSettings() {
   function patchCta(patch: Record<string, unknown>) {
     setPage((prev) => (prev ? { ...prev, ctaJson: { ...asObj(prev.ctaJson), ...patch } } : prev));
   }
-  function patchWebinars(patch: Record<string, unknown>) {
-    setPage((prev) => (prev ? { ...prev, webinarsStripJson: { ...asObj(prev.webinarsStripJson), ...patch } } : prev));
-  }
   function patchComingSoon(patch: Record<string, unknown>) {
     setPage((prev) => (prev ? { ...prev, comingSoonJson: { ...asObj(prev.comingSoonJson), ...patch } } : prev));
   }
@@ -186,7 +182,6 @@ export default function PlacementsPageSettings() {
   const partnersSection = asObj(page.partnersSectionJson);
   const cta = asObj(page.ctaJson);
   const comingSoon = asObj(page.comingSoonJson);
-  const webinars = asObj(page.webinarsStripJson);
   const enrolled = asObj(hero.enrolled);
   const primaryCta = ctaObj(hero, "primaryCta");
   const secondaryCta = ctaObj(hero, "secondaryCta");
@@ -237,7 +232,7 @@ export default function PlacementsPageSettings() {
     <div>
       <PageHeader
         title="Placements — Page Settings"
-        description="Single CMS for /resources/placements — hero, why boxes, success-story testimonials, partner logos, CTA, webinars, and SEO."
+        description="Single CMS for /resources/placements — hero, why boxes, success-story testimonials, partner logos, CTA, and SEO."
       />
 
       <div className="mb-6 flex flex-wrap gap-2">
@@ -363,7 +358,7 @@ export default function PlacementsPageSettings() {
                       variant="secondary"
                       onClick={() =>
                         patchHero({
-                          stats: [...stats, { id: `stat-${Date.now()}`, value: "", label: "", icon: "lucide:user", tone: "green" }],
+                          stats: [...stats, { id: `stat-${stats.length + 1}`, value: "", label: "", icon: "lucide:user", tone: "green" }],
                         })
                       }
                     >
@@ -869,27 +864,6 @@ export default function PlacementsPageSettings() {
           {canManage ? (
             <Button loading={saving} onClick={handleSave}>
               Save CTA
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
-      {tab === "webinars" ? (
-        <div className="space-y-6">
-          <Card>
-            <p className="mb-4 text-sm text-slate-500">Webinar cards stay dynamic. Only strip headings are editable.</p>
-            <div className="grid grid-cols-1 gap-4">
-              <Field label="Heading">
-                <Input value={str(webinars, "heading")} onChange={(e) => patchWebinars({ heading: e.target.value })} disabled={!canManage} />
-              </Field>
-              <Field label="Subtext">
-                <Textarea value={str(webinars, "subtext")} onChange={(e) => patchWebinars({ subtext: e.target.value })} disabled={!canManage} />
-              </Field>
-            </div>
-          </Card>
-          {canManage ? (
-            <Button loading={saving} onClick={handleSave}>
-              Save webinars strip
             </Button>
           ) : null}
         </div>

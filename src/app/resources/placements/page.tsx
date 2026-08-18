@@ -8,13 +8,11 @@ import PlacementSuccessStoriesSection from "@/components/placements/PlacementSuc
 import PlacementWhySection from "@/components/placements/PlacementWhySection";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
 import LogoMarqueeSection from "@/components/shared/LogoMarqueeSection";
-import RelatedUpcomingWebinars from "@/components/webinars/RelatedUpcomingWebinars";
 import {
   getPlacementCourseOptions,
   getPlacementsHeroData,
   getPlacementsListingData,
 } from "@/data/placements";
-import { getWebinarsListingData } from "@/data/webinars";
 import { seoToMetadata } from "@/lib/seo";
 import ResourceComingSoonView from "@/components/resources/ResourceComingSoonView";
 
@@ -30,10 +28,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PlacementsPage() {
-  const [hero, listing, webinars, courses] = await Promise.all([
+  const [hero, listing, courses] = await Promise.all([
     getPlacementsHeroData(),
     getPlacementsListingData(),
-    getWebinarsListingData(),
     getPlacementCourseOptions(),
   ]);
 
@@ -59,12 +56,6 @@ export default async function PlacementsPage() {
           eyebrow={listing.partners.eyebrow}
           heading={listing.partners.heading}
           ariaLabel="Placement partners"
-        />
-        <RelatedUpcomingWebinars
-          webinars={webinars.upcoming}
-          eyebrow="Live Learning"
-          heading={listing.webinarsHeading}
-          subtext={listing.webinarsSubtext}
         />
         <PlacementProfileForm courses={courses} />
         <CounsellingCtaBanner data={listing.cta} />

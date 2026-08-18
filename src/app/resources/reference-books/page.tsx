@@ -5,12 +5,10 @@ import Header from "@/components/home/Header";
 import PageHeroSection from "@/components/page-hero/PageHeroSection";
 import ReferenceBooksExplorer from "@/components/reference-books/ReferenceBooksExplorer";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
-import RelatedUpcomingWebinars from "@/components/webinars/RelatedUpcomingWebinars";
 import {
   getReferenceBooksHeroData,
   getReferenceBooksListingData,
 } from "@/data/reference-books";
-import { getWebinarsListingData } from "@/data/webinars";
 import { seoToMetadata } from "@/lib/seo";
 import ResourceComingSoonView from "@/components/resources/ResourceComingSoonView";
 
@@ -26,10 +24,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ReferenceBooksPage() {
-  const [hero, listing, webinars] = await Promise.all([
+  const [hero, listing] = await Promise.all([
     getReferenceBooksHeroData(),
     getReferenceBooksListingData(),
-    getWebinarsListingData(),
   ]);
 
   if (!hero) return null;
@@ -43,12 +40,6 @@ export default async function ReferenceBooksPage() {
       <main className="flex-1 bg-[#F8F9FB]">
         <PageHeroSection data={hero} />
         <ReferenceBooksExplorer data={listing} />
-        <RelatedUpcomingWebinars
-          webinars={webinars.upcoming}
-          eyebrow="Live Learning"
-          heading={listing.webinarsHeading}
-          subtext={listing.webinarsSubtext}
-        />
         <CounsellingCtaBanner data={listing.cta} />
       </main>
       <Footer />
