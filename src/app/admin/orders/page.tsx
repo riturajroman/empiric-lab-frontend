@@ -120,9 +120,11 @@ function orderExportRows(orders: AdminOrder[]): Record<string, string>[] {
     Trainer: o.trainerName || "",
     Quantity: String(o.quantity ?? 1),
     "Unit price": String(o.unitPrice ?? ""),
+    Subtotal: String(o.subtotal ?? ((Number(o.unitPrice || 0) * (o.quantity || 1)) || "")),
     Discount: String(o.discountAmount ?? ""),
     Coupon: o.couponCode || "",
-    Amount: String(o.amount ?? ""),
+    "GST (18%)": String(o.taxAmount ?? ""),
+    "Total Amount": String(o.amount ?? ""),
     Currency: o.currency || "INR",
     Gateway: (o.gatewayProvider as string) || "",
     "Payment ref": (o.gatewayRefId as string) || "",
@@ -574,10 +576,18 @@ export default function AdminOrdersPage() {
                             <DetailRow label="Quantity" value={order.quantity} />
                             <DetailRow label="Unit price" value={money(order.currency, order.unitPrice)} />
                             <DetailRow
+                              label="Course fee"
+                              value={order.unitPrice ? money(order.currency, Number(order.unitPrice) * (order.quantity || 1)) : null}
+                            />
+                            <DetailRow
                               label="Discount"
                               value={order.discountAmount ? money(order.currency, order.discountAmount) : null}
                             />
                             <DetailRow label="Coupon" value={order.couponCode} />
+                            <DetailRow
+                              label="GST (18%)"
+                              value={order.taxAmount ? money(order.currency, order.taxAmount) : null}
+                            />
                             <DetailRow label="Total paid" value={money(order.currency, order.amount)} />
                             <DetailRow label="Gateway" value={order.gatewayProvider ?? undefined} />
                             <DetailRow label="Payment ref" value={order.gatewayRefId ?? undefined} />

@@ -604,6 +604,11 @@ export type AdminOrder = {
   createdAt: string;
   quantity?: number;
   unitPrice?: number | null;
+  subtotal?: number | null;
+  taxableAmount?: number | null;
+  taxAmount?: number | null;
+  gstRate?: number | null;
+  sacCode?: string | null;
   discountAmount?: number | null;
   couponCode?: string | null;
   batchId?: string | null;

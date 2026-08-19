@@ -72,7 +72,9 @@ export default function CheckoutClient() {
   }, [cart]);
 
   const discount = couponResult?.valid ? couponResult.discountAmount : 0;
-  const total = Math.max(0, subtotal - discount);
+  const taxableAmount = Math.max(0, subtotal - discount);
+  const gstAmount = Math.round((taxableAmount * 18) / 100);
+  const total = taxableAmount + gstAmount;
   const busy = paying || redirecting || purchaseDone;
 
   async function applyCoupon() {
@@ -467,22 +469,40 @@ export default function CheckoutClient() {
               <h3 className="font-heading text-lg font-bold text-[#0B1B33]">
                 Order summary
               </h3>
-              <dl className="mt-4 space-y-2 text-sm">
+              <dl className="mt-4 space-y-2.5 text-sm">
                 <div className="flex justify-between text-slate-600">
-                  <dt>Subtotal</dt>
-                  <dd>₹{subtotal.toLocaleString("en-IN")}</dd>
+                  <dt>Course fee (Subtotal)</dt>
+                  <dd className="font-medium text-[#0B1B33]">₹{subtotal.toLocaleString("en-IN")}</dd>
                 </div>
                 {discount > 0 ? (
                   <div className="flex justify-between text-green-700">
-                    <dt>Discount</dt>
-                    <dd>-₹{discount.toLocaleString("en-IN")}</dd>
+                    <dt>Coupon discount</dt>
+                    <dd className="font-medium">-₹{discount.toLocaleString("en-IN")}</dd>
                   </div>
                 ) : null}
-                <div className="flex justify-between border-t border-slate-100 pt-3 font-heading text-lg font-bold text-[#0B1B33]">
-                  <dt>Total</dt>
+                {discount > 0 ? (
+                  <div className="flex justify-between text-slate-600 border-t border-slate-100/60 pt-1">
+                    <dt>Taxable amount</dt>
+                    <dd className="font-medium text-[#0B1B33]">₹{taxableAmount.toLocaleString("en-IN")}</dd>
+                  </div>
+                ) : null}
+                <div className="flex justify-between text-slate-600">
+                  <dt className="flex items-center gap-1.5">
+                    <span>GST (18%)</span>
+                    <span className="inline-flex items-center rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                      SAC 9992
+                    </span>
+                  </dt>
+                  <dd className="font-medium text-[#0B1B33]">+₹{gstAmount.toLocaleString("en-IN")}</dd>
+                </div>
+                <div className="flex justify-between border-t border-slate-200 pt-3 font-heading text-lg font-bold text-[#0B1B33]">
+                  <dt>Total payable</dt>
                   <dd>₹{total.toLocaleString("en-IN")}</dd>
                 </div>
               </dl>
+              <div className="mt-3.5 rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">
+                18% GST applicable under Indian tax laws (SAC 999293 — Commercial Training &amp; Coaching). Tax invoice is generated upon payment.
+              </div>
 
               {error ? (
                 <p className="mt-4 text-sm text-red-600">{error}</p>
@@ -492,7 +512,7 @@ export default function CheckoutClient() {
                 type="button"
                 disabled={busy || !cart || !user}
                 onClick={() => void pay()}
-                className="mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-secondary-700 text-base font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-5 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-secondary-700 text-base font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {redirecting ? (
                   <>

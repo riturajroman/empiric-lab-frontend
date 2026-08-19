@@ -137,19 +137,29 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
               </div>
             ) : null}
             <div>
-              <dt className="text-slate-500">Amount paid</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">
-                ₹ {Number(order.amount).toLocaleString("en-IN")} {order.currency}
-              </dd>
-            </div>
-            <div>
               <dt className="text-slate-500">Quantity</dt>
               <dd className="mt-0.5 font-semibold text-slate-900">{order.quantity ?? 1}</dd>
             </div>
+            {order.unitPrice ? (
+              <div>
+                <dt className="text-slate-500">Unit rate</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  ₹ {Number(order.unitPrice).toLocaleString("en-IN")}
+                </dd>
+              </div>
+            ) : null}
+            {order.subtotal || order.unitPrice ? (
+              <div>
+                <dt className="text-slate-500">Course fee (Subtotal)</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  ₹ {Number(order.subtotal ?? (Number(order.unitPrice || 0) * (order.quantity || 1))).toLocaleString("en-IN")}
+                </dd>
+              </div>
+            ) : null}
             {order.couponCode ? (
               <div>
                 <dt className="text-slate-500">Coupon</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">
+                <dd className="mt-0.5 font-semibold text-green-700">
                   {order.couponCode}
                   {order.discountAmount
                     ? ` (−₹${Number(order.discountAmount).toLocaleString("en-IN")})`
@@ -157,6 +167,19 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 </dd>
               </div>
             ) : null}
+            <div>
+              <dt className="text-slate-500">GST (18%)</dt>
+              <dd className="mt-0.5 font-semibold text-slate-900">
+                +₹ {Number(order.taxAmount ?? Math.max(0, Number(order.amount) - (Number(order.subtotal ?? order.unitPrice ?? 0) - Number(order.discountAmount ?? 0)))).toLocaleString("en-IN")}
+                <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 text-[10px] font-medium text-slate-500">SAC 999293</span>
+              </dd>
+            </div>
+            <div>
+              <dt className="text-slate-500">Total amount paid</dt>
+              <dd className="mt-0.5 font-heading text-lg font-bold text-[#0B1B33]">
+                ₹ {Number(order.amount).toLocaleString("en-IN")} {order.currency}
+              </dd>
+            </div>
             <div>
               <dt className="text-slate-500">Payment ref</dt>
               <dd className="mt-0.5 font-semibold text-slate-900">{order.gatewayRefId ?? "—"}</dd>
