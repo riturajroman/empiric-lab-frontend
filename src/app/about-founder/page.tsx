@@ -9,7 +9,8 @@ import HashScrollLink from "@/components/ui/HashScrollLink";
 import SectionBadge from "@/components/ui/SectionBadge";
 
 export const metadata: Metadata = {
-  title: "About Our Founder | Dr. Koti Reddy Bhavanam | Empiric Management Solutions",
+  title:
+    "About Our Founder | Dr. Koti Reddy Bhavanam | Empiric Management Solutions",
   description:
     "Meet Dr. Koti Reddy Bhavanam, Ph.D. — Chief Consultant at Empiric with 25+ years in Agile, enterprise transformation, coaching, and global training leadership.",
 };
@@ -189,9 +190,10 @@ export default function AboutFounderPage() {
                 </h1>
                 <p className="mt-5 max-w-2xl text-base leading-8 text-white/90 sm:text-lg sm:leading-8">
                   Self-driven, passionate and result-oriented professional with
-                  25+ years of rich experience in Agile projects. Managed Software
-                  development &amp; testing projects spread geographically in both
-                  dispersed and distributed delivery model.
+                  25+ years of rich experience in Agile projects. Managed
+                  Software development &amp; testing projects spread
+                  geographically in both dispersed and distributed delivery
+                  model.
                 </p>
 
                 <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
@@ -229,9 +231,9 @@ export default function AboutFounderPage() {
               <div className="relative mx-auto w-full max-w-md lg:mx-0 lg:max-w-none animate-[founder-rise_1s_ease-out_both]">
                 <div className="absolute -inset-3 rounded-4xl bg-linear-to-br from-secondary-700/40 via-transparent to-white/20 blur-2xl" />
                 <div className="relative overflow-hidden rounded-4xl border border-white/20 bg-white/10 shadow-[0_30px_80px_rgba(0,0,0,0.35)] backdrop-blur-sm">
-                  <div className="relative aspect-600/540">
+                  <div className="relative aspect-600/600">
                     <Image
-                      src="/koti-reddy2.webp"
+                      src="/dr-koti.jpg"
                       alt="Dr. Koti Reddy Bhavanam speaking at a professional training session"
                       fill
                       priority
@@ -244,7 +246,8 @@ export default function AboutFounderPage() {
                       Practitioner. Coach. Trainer.
                     </p>
                     <p className="mt-1 text-sm text-white/80">
-                      Enterprise Agile transformation &amp; leadership enablement
+                      Enterprise Agile transformation &amp; leadership
+                      enablement
                     </p>
                   </div>
                 </div>
@@ -357,8 +360,8 @@ export default function AboutFounderPage() {
                 </h2>
               </div>
               <p className="max-w-md text-sm leading-7 text-[#64748B] sm:text-base">
-                Awards, speaking engagements, and research contributions spanning
-                a decade of Agile excellence.
+                Awards, speaking engagements, and research contributions
+                spanning a decade of Agile excellence.
               </p>
             </div>
 
@@ -443,7 +446,9 @@ export default function AboutFounderPage() {
                     <tr className="border-b border-[#E8EEF5] bg-[#F8FAFC] text-xs tracking-wide text-[#64748B] uppercase">
                       <th className="px-6 py-4 font-bold sm:px-8">Duration</th>
                       <th className="px-6 py-4 font-bold sm:px-8">Role</th>
-                      <th className="px-6 py-4 font-bold sm:px-8">Organization</th>
+                      <th className="px-6 py-4 font-bold sm:px-8">
+                        Organization
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
