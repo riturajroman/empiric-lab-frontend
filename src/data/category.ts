@@ -365,13 +365,27 @@ function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
   const batchDate = formatBatchDate(course.batches?.[0]?.startDate);
   const glanceDuration = glanceDurationFromContentJson(course.contentJson);
 
-  // Prefer hero / CMS offer prices (same source as Hero → pricing card), then Course columns.
-  const price = firstFinitePrice(cms.offer.price, course.price, offer?.price);
-  const originalPrice = firstFinitePrice(
-    cms.offer.originalPrice,
-    course.originalPrice,
-    offer?.originalPrice,
-  );
+  // If price is explicitly in CMS / DB, respect it (including null/empty).
+  const hasCmsPrice = Boolean(cms.offer && "price" in cms.offer && cms.offer.price !== undefined);
+  const hasDbPrice = course.price !== undefined;
+
+  let price: number | null = null;
+  if (hasCmsPrice && typeof cms.offer.price === "number" && cms.offer.price > 0) {
+    price = cms.offer.price;
+  } else if (hasDbPrice && course.price != null && Number(course.price) > 0) {
+    price = Number(course.price);
+  } else if (!hasCmsPrice && !hasDbPrice && typeof offer?.price === "number" && offer.price > 0) {
+    price = offer.price;
+  }
+
+  let originalPrice: number | null = null;
+  if (cms.offer && typeof cms.offer.originalPrice === "number" && cms.offer.originalPrice > 0) {
+    originalPrice = cms.offer.originalPrice;
+  } else if (course.originalPrice != null && Number(course.originalPrice) > 0) {
+    originalPrice = Number(course.originalPrice);
+  } else if (!hasCmsPrice && !hasDbPrice && typeof offer?.originalPrice === "number" && offer.originalPrice > 0) {
+    originalPrice = offer.originalPrice;
+  }
 
   const dateLabel =
     listing.date.label.trim() ||
@@ -394,7 +408,7 @@ function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
     trainingDuration: durationLabel,
     rating: snapCourseRating(toNumber(course.rating, DEFAULT_COURSE_META.rating)),
     price,
-    originalPrice: originalPrice > price ? originalPrice : 0,
+    originalPrice: originalPrice && price && originalPrice > price ? originalPrice : null,
     listingCard: {
       assuredIcon: listing.assured.icon,
       assuredLabel: listing.assured.label.trim() || DEFAULT_COURSE_LISTING_CARD.assured.label,
@@ -404,17 +418,6 @@ function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
       starIcon: listing.starIcon,
     },
   };
-}
-
-function firstFinitePrice(
-  ...values: Array<string | number | null | undefined>
-): number {
-  for (const value of values) {
-    if (value == null || value === "") continue;
-    const n = typeof value === "number" ? value : Number(value);
-    if (Number.isFinite(n) && n >= 0) return n;
-  }
-  return 0;
 }
 
 export async function getCourseCategorySlugs(): Promise<string[]> {

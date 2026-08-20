@@ -52,10 +52,12 @@ function overlayRowOnBundle(row: PublicCourseRow, base: CourseCmsPayload): Cours
   const faqsFromDb = base.page.faqs;
 
   const priceFromRow =
-    row.price != null && row.price !== "" ? Number(row.price) : base.offer.price;
+    row.price !== undefined
+      ? (row.price != null && row.price !== "" && Number(row.price) > 0 ? Number(row.price) : null)
+      : base.offer.price;
   const originalFromRow =
-    row.originalPrice != null && row.originalPrice !== ""
-      ? Number(row.originalPrice)
+    row.originalPrice !== undefined
+      ? (row.originalPrice != null && row.originalPrice !== "" && Number(row.originalPrice) > 0 ? Number(row.originalPrice) : null)
       : base.offer.originalPrice;
 
   const certUrl = row.certificateAsset?.url?.trim();
@@ -71,8 +73,8 @@ function overlayRowOnBundle(row: PublicCourseRow, base: CourseCmsPayload): Cours
     },
     offer: {
       ...base.offer,
-      price: Number.isFinite(priceFromRow) ? priceFromRow : base.offer.price,
-      originalPrice: Number.isFinite(originalFromRow) ? originalFromRow : base.offer.originalPrice,
+      price: priceFromRow !== undefined ? priceFromRow : base.offer.price,
+      originalPrice: originalFromRow !== undefined ? originalFromRow : base.offer.originalPrice,
     },
     hero: base.hero,
     listingCard: base.listingCard,

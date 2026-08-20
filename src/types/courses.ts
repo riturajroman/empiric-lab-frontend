@@ -37,9 +37,9 @@ export type CoursePricingCardData = {
   imageAlt: string;
   liveBadge: string;
   feeLabel: string;
-  price: number;
+  price?: number | null;
   /** Struck-through compare / MRP — hide when ≤ sale price */
-  originalPrice?: number;
+  originalPrice?: number | null;
   examFeeBadge: string;
   features: CoursePricingFeature[];
   ctaLabel: string;

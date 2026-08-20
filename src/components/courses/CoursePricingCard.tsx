@@ -31,33 +31,41 @@ export default function CoursePricingCard({ data }: CoursePricingCardProps) {
       </div>
 
       <div className="flex flex-col gap-5 p-5 sm:p-6">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.12em] text-black uppercase">
-            {data.feeLabel}
-          </p>
-          <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
-            <p className="inline-flex items-baseline font-heading text-[28px] leading-none font-bold text-[#001533] sm:text-[32px]">
-              <span aria-hidden className="mr-0.5">
-                ₹
-              </span>
-              {Number(data.price || 0).toLocaleString("en-IN")}
-            </p>
-            {typeof data.originalPrice === "number" &&
-            data.originalPrice > Number(data.price || 0) ? (
-              <p className="inline-flex items-baseline font-heading text-lg text-[#9CA3AF] line-through sm:text-xl">
-                <span aria-hidden className="mr-0.5">
-                  ₹
-                </span>
-                {data.originalPrice.toLocaleString("en-IN")}
-              </p>
-            ) : null}
-            <span className="rounded-full border border-[#FFD4B8] bg-[#FFF1E7] px-2.5 py-1 text-xs font-semibold text-[#C2410C]">
-              {data.examFeeBadge}
-            </span>
-          </div>
-        </div>
+        {Boolean(data.price != null && Number(data.price) > 0) && (
+          <>
+            <div>
+              {data.feeLabel ? (
+                <p className="text-[11px] font-semibold tracking-[0.12em] text-black uppercase">
+                  {data.feeLabel}
+                </p>
+              ) : null}
+              <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
+                <p className="inline-flex items-baseline font-heading text-[28px] leading-none font-bold text-[#001533] sm:text-[32px]">
+                  <span aria-hidden className="mr-0.5">
+                    ₹
+                  </span>
+                  {Number(data.price).toLocaleString("en-IN")}
+                </p>
+                {typeof data.originalPrice === "number" &&
+                data.originalPrice > Number(data.price) ? (
+                  <p className="inline-flex items-baseline font-heading text-lg text-[#9CA3AF] line-through sm:text-xl">
+                    <span aria-hidden className="mr-0.5">
+                      ₹
+                    </span>
+                    {data.originalPrice.toLocaleString("en-IN")}
+                  </p>
+                ) : null}
+                {data.examFeeBadge ? (
+                  <span className="rounded-full border border-[#FFD4B8] bg-[#FFF1E7] px-2.5 py-1 text-xs font-semibold text-[#C2410C]">
+                    {data.examFeeBadge}
+                  </span>
+                ) : null}
+              </div>
+            </div>
 
-        <div className="h-px w-full bg-[#EEF2F6]" />
+            <div className="h-px w-full bg-[#EEF2F6]" />
+          </>
+        )}
 
         <ul className="flex flex-col gap-3.5">
           {data.features.map((feature) => {

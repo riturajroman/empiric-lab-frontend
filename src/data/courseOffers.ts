@@ -28,8 +28,8 @@ export type CourseBatchOffer = {
 
 export type CourseOffer = {
   /** Listing / hero card price (₹). Not applied to every batch. */
-  price: number;
-  originalPrice: number;
+  price?: number | null;
+  originalPrice?: number | null;
   examFeeBadge: string;
   /** Short perk shown on home/listing course cards */
   bonusLabel: string;
@@ -1471,10 +1471,12 @@ export function buildCourseBatchesSection(
     .filter((batch) => batch.id !== sidebarId)
     .sort((a, b) => batchStartMs(a) - batchStartMs(b))
     .map((batch) => {
-      const price = Number.isFinite(batch.price) ? batch.price : offer.price;
+      const price = Number.isFinite(batch.price)
+        ? batch.price
+        : (offer.price ?? 0);
       const originalPrice = Number.isFinite(batch.originalPrice)
         ? batch.originalPrice
-        : offer.originalPrice;
+        : (offer.originalPrice ?? 0);
       return {
         ...batch,
         startDate: batch.startDate || "",
@@ -1511,11 +1513,11 @@ export function buildCourseBatchSummary(slug: string, offerOverride?: CourseOffe
   const source = sidebar ?? first;
   const price =
     (typeof source?.price === "number" && Number.isFinite(source.price) ? source.price : undefined) ??
-    offer.price;
+    (offer.price ?? 0);
   const originalPrice =
     (typeof source?.originalPrice === "number" && Number.isFinite(source.originalPrice)
       ? source.originalPrice
-      : undefined) ?? offer.originalPrice;
+      : undefined) ?? (offer.originalPrice ?? 0);
 
   return {
     id: source?.id || "",

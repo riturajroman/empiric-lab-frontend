@@ -148,10 +148,26 @@ function asNumber(value: unknown, fallback: number): number {
   return fallback;
 }
 
+function asOptionalNumber(value: unknown, fallback: number | null = null): number | null {
+  if (value === null || value === "") return null;
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value > 0 ? value : null;
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (trimmed === "" || trimmed === "null") return null;
+    const n = Number(trimmed);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  }
+  return fallback;
+}
+
 function asOffer(value: unknown, fallback: CourseOffer): CourseOffer {
   if (!isRecord(value)) return fallback;
-  const price = asNumber(value.price, fallback.price);
-  const originalPrice = asNumber(value.originalPrice, fallback.originalPrice);
+  const price = "price" in value ? asOptionalNumber(value.price, null) : fallback.price;
+  const originalPrice = "originalPrice" in value ? asOptionalNumber(value.originalPrice, null) : fallback.originalPrice;
+  const batchDefaultPrice = typeof price === "number" && price > 0 ? price : (fallback.price ?? 0);
+  const batchDefaultOrig = typeof originalPrice === "number" && originalPrice > 0 ? originalPrice : (fallback.originalPrice ?? 0);
 
   const rawBatches = Array.isArray(value.batches) && value.batches.length > 0 ? value.batches : fallback.batches;
   const batches: CourseOffer["batches"] = rawBatches.map((raw, i) => {
@@ -168,8 +184,8 @@ function asOffer(value: unknown, fallback: CourseOffer): CourseOffer {
       batchTypeLabel: str(v.batchTypeLabel, fb?.batchTypeLabel ?? "Weekday Batch"),
       trainerName: str(v.trainerName, fb?.trainerName ?? ""),
       ...(startDateRaw || startDateFb ? { startDate: startDateRaw || startDateFb } : {}),
-      price: asNumber(v.price, fb?.price ?? price),
-      originalPrice: asNumber(v.originalPrice, fb?.originalPrice ?? originalPrice),
+      price: asNumber(v.price, fb?.price ?? batchDefaultPrice),
+      originalPrice: asNumber(v.originalPrice, fb?.originalPrice ?? batchDefaultOrig),
       ...(typeof v.emiLabel === "string" && v.emiLabel.trim()
         ? { emiLabel: v.emiLabel.trim() }
         : fb?.emiLabel

@@ -146,25 +146,27 @@ export default function CourseExploreCard({
 
         {/* Price shares the bottom row with the CTA — no extra blank height */}
         <div
-          className="relative mt-4 flex items-end"
+          className="mt-auto flex flex-col justify-end pt-3"
           style={{ minHeight: buttonSize / 2 , paddingRight: buttonSize + 8 }}
         >
-          <div className="flex flex-wrap items-baseline gap-2.5 pb-1">
-            <span className="inline-flex items-baseline font-heading text-2xl font-bold text-black">
-              <span aria-hidden className="mr-0.5">
-                ₹
-              </span>
-              {course.price.toLocaleString("en-IN")}
-            </span>
-            {course.originalPrice > course.price ? (
-              <span className="inline-flex items-baseline font-heading text-base text-[#9CA3AF] line-through">
+          {course.price != null && Number(course.price) > 0 ? (
+            <div className="flex flex-wrap items-baseline gap-2.5 pb-1">
+              <span className="inline-flex items-baseline font-heading text-2xl font-bold text-black">
                 <span aria-hidden className="mr-0.5">
                   ₹
                 </span>
-                {course.originalPrice.toLocaleString("en-IN")}
+                {Number(course.price).toLocaleString("en-IN")}
               </span>
-            ) : null}
-          </div>
+              {course.originalPrice != null && Number(course.originalPrice) > Number(course.price) ? (
+                <span className="inline-flex items-baseline font-heading text-base text-[#9CA3AF] line-through">
+                  <span aria-hidden className="mr-0.5">
+                    ₹
+                  </span>
+                  {Number(course.originalPrice).toLocaleString("en-IN")}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
 

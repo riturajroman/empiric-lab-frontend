@@ -98,8 +98,8 @@ export type Course = {
   bonusLabel: string;
   trainingDuration: string;
   rating: number;
-  price: number;
-  originalPrice: number;
+  price?: number | null;
+  originalPrice?: number | null;
   category: string;
   /** Listing card icons + editable labels (from Identity / contentJson.listingCard). */
   listingCard?: {

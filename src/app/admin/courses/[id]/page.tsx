@@ -155,13 +155,23 @@ export default function AdminCourseEditorPage() {
 
   const [tab, setTab] = useState<TabKey>("identity");
   const [heroSection, setHeroSection] = useState<CourseHeroAdminSectionId>("left");
-  const [item, setItem] = useState<Partial<AdminCourse>>(EMPTY);
+  const draftKey = `course:${isNew ? "new" : String(params.id)}`;
+  const [item, setItem] = useState<Partial<AdminCourse>>(() => {
+    if (isNew) {
+      const modern = takeAdminDraftValue<Partial<AdminCourse>>(draftKey);
+      const legacy = !modern ? readCourseDraft("new") : null;
+      const restored = modern ?? (legacy?.item ? { value: legacy.item, updatedAt: legacy.updatedAt } : null);
+      if (restored) {
+        return { ...EMPTY, ...restored.value };
+      }
+    }
+    return EMPTY;
+  });
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [hydrated, setHydrated] = useState(isNew);
   const draftRestoreToastedRef = useRef(false);
-  const draftKey = `course:${isNew ? "new" : String(params.id)}`;
   const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<
     Partial<AdminCourse>
   >({
@@ -185,7 +195,6 @@ export default function AdminCourseEditorPage() {
       const restored = modern ?? (legacy?.item ? { value: legacy.item, updatedAt: legacy.updatedAt } : null);
       if (restored) {
         const next = { ...EMPTY, ...restored.value };
-        setItem(next);
         noteRestored(EMPTY, restored.updatedAt);
         if (!draftRestoreToastedRef.current) {
           draftRestoreToastedRef.current = true;
@@ -198,7 +207,6 @@ export default function AdminCourseEditorPage() {
       } else {
         setBaseline(EMPTY);
       }
-      setHydrated(true);
       return;
     }
     let cancelled = false;
@@ -211,8 +219,8 @@ export default function AdminCourseEditorPage() {
         const cms = parseCourseCmsPayload(data.contentJson, data.slug || "");
         const serverItem: Partial<AdminCourse> = {
           ...data,
-          price: toNum(data.price) ?? cms.offer.price,
-          originalPrice: toNum(data.originalPrice) ?? cms.offer.originalPrice,
+          price: toNum(data.price),
+          originalPrice: toNum(data.originalPrice),
           rating: snapCourseRating(toNum(data.rating)),
           contentJson: cms,
           brochurePdfs: asCoursePdfs(data.brochurePdfs),
@@ -320,8 +328,8 @@ export default function AdminCourseEditorPage() {
           ...cms,
           offer: {
             ...cms.offer,
-            price: price ?? cms.offer.price,
-            originalPrice: originalPrice ?? cms.offer.originalPrice,
+            price,
+            originalPrice,
           },
         },
       };
@@ -365,8 +373,8 @@ export default function AdminCourseEditorPage() {
         },
         offer: {
           ...cms.offer,
-          price: toNum(item.price) ?? cms.offer.price,
-          originalPrice: toNum(item.originalPrice) ?? cms.offer.originalPrice,
+          price: toNum(item.price),
+          originalPrice: toNum(item.originalPrice),
         },
         hero: {
           ...cms.hero,
@@ -427,8 +435,8 @@ export default function AdminCourseEditorPage() {
         const nextCms = parseCourseCmsPayload(updated.contentJson, updated.slug || "");
         const nextItem: Partial<AdminCourse> = {
           ...updated,
-          price: toNum(updated.price) ?? nextCms.offer.price,
-          originalPrice: toNum(updated.originalPrice) ?? nextCms.offer.originalPrice,
+          price: toNum(updated.price),
+          originalPrice: toNum(updated.originalPrice),
           rating: snapCourseRating(toNum(updated.rating)),
           contentJson: nextCms,
           brochurePdfs: asCoursePdfs(updated.brochurePdfs),
@@ -476,8 +484,8 @@ export default function AdminCourseEditorPage() {
                   const nextCms = parseCourseCmsPayload(next.contentJson, next.slug || "");
                   setItem({
                     ...next,
-                    price: toNum(next.price) ?? nextCms.offer.price,
-                    originalPrice: toNum(next.originalPrice) ?? nextCms.offer.originalPrice,
+                    price: toNum(next.price),
+                    originalPrice: toNum(next.originalPrice),
                     rating: snapCourseRating(toNum(next.rating)),
                     contentJson: nextCms,
                   });
@@ -1060,16 +1068,32 @@ export default function AdminCourseEditorPage() {
               inquiry form.
             </p>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Price (₹)">
-                <Input
-                  type="number"
-                  value={toNum(item.price) ?? cms.offer.price ?? ""}
-                  disabled={!canManage}
-                  onChange={(e) => {
-                    const price = e.target.value === "" ? null : Number(e.target.value);
-                    syncPrice(price, toNum(item.originalPrice) ?? cms.offer.originalPrice);
-                  }}
-                />
+              <Field
+                label="Price (₹)"
+                hint="Leave empty to remove pricing (informational-only course). Hides pricing from homepage cards, category cards, and course hero card."
+              >
+                <div className="flex gap-2">
+                  <Input
+                    type="number"
+                    placeholder="e.g. 24999 (or leave blank to remove)"
+                    value={item.price != null && item.price !== "" ? String(item.price) : ""}
+                    disabled={!canManage}
+                    onChange={(e) => {
+                      const price = e.target.value === "" ? null : Number(e.target.value);
+                      syncPrice(price, toNum(item.originalPrice));
+                    }}
+                  />
+                  {item.price != null && item.price !== "" && canManage ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="shrink-0 text-xs text-red-600 hover:bg-red-50 hover:text-red-700"
+                      onClick={() => syncPrice(null, null)}
+                    >
+                      Remove price
+                    </Button>
+                  ) : null}
+                </div>
               </Field>
               <Field
                 label="Compare price (₹)"
@@ -1077,11 +1101,12 @@ export default function AdminCourseEditorPage() {
               >
                 <Input
                   type="number"
-                  value={toNum(item.originalPrice) ?? cms.offer.originalPrice ?? ""}
+                  placeholder="e.g. 34999"
+                  value={item.originalPrice != null && item.originalPrice !== "" ? String(item.originalPrice) : ""}
                   disabled={!canManage}
                   onChange={(e) => {
                     const originalPrice = e.target.value === "" ? null : Number(e.target.value);
-                    syncPrice(toNum(item.price) ?? cms.offer.price, originalPrice);
+                    syncPrice(toNum(item.price), originalPrice);
                   }}
                 />
               </Field>

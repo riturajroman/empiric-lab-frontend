@@ -50,27 +50,29 @@ export default function CourseCard({ course }: { course: Course }) {
         <CourseStarRating rating={course.rating} icon={starIcon} />
 
         <div className="mt-auto flex flex-col items-start justify-between gap-2 pt-2 md:flex-row md:items-center md:gap-4">
-          <div className="flex items-baseline gap-2">
-            <span className="inline-flex items-baseline font-heading text-xl font-bold text-black 2xl:text-2xl">
-              <span aria-hidden className="mr-0.5">
-                ₹
-              </span>
-              {course.price.toLocaleString("en-IN")}
-            </span>
-            {course.originalPrice > course.price ? (
-              <span className="inline-flex items-baseline font-heading text-lg text-base-300 line-through">
+          {course.price != null && Number(course.price) > 0 ? (
+            <div className="flex items-baseline gap-2">
+              <span className="inline-flex items-baseline font-heading text-xl font-bold text-black 2xl:text-2xl">
                 <span aria-hidden className="mr-0.5">
                   ₹
                 </span>
-                {course.originalPrice.toLocaleString("en-IN")}
+                {Number(course.price).toLocaleString("en-IN")}
               </span>
-            ) : null}
-          </div>
+              {course.originalPrice != null && Number(course.originalPrice) > Number(course.price) ? (
+                <span className="inline-flex items-baseline font-heading text-lg text-base-300 line-through">
+                  <span aria-hidden className="mr-0.5">
+                    ₹
+                  </span>
+                  {Number(course.originalPrice).toLocaleString("en-IN")}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
           <Link
             href={`/${course.category}/${course.slug}`}
-            className="inline-flex items-center justify-center rounded-full bg-primary-700 px-6 py-3 font-medium text-white transition hover:bg-primary-500"
+            className={`inline-flex items-center justify-center rounded-full bg-primary-700 px-6 py-3 font-medium text-white transition hover:bg-primary-500 ${course.price == null || Number(course.price) <= 0 ? "w-full text-center" : ""}`}
           >
-            Buy Course
+            {course.price != null && Number(course.price) > 0 ? "Buy Course" : "Explore Course"}
           </Link>
         </div>
       </div>

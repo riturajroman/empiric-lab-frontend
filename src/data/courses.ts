@@ -340,8 +340,11 @@ export async function getCourseHeroData(
         hero?.pricingCard.imageAlt ?? "Professional reviewing analytics during live training",
       liveBadge: hero?.pricingCard.liveBadge ?? "LIVE, PRACTITIONER-LED TRAINING",
       feeLabel: hero?.pricingCard.feeLabel ?? "COURSE FEE",
-      price: offer.price,
-      originalPrice: offer.originalPrice,
+      price: offer.price != null && Number(offer.price) > 0 ? Number(offer.price) : null,
+      originalPrice:
+        offer.originalPrice != null && Number(offer.originalPrice) > 0
+          ? Number(offer.originalPrice)
+          : null,
       examFeeBadge: offer.examFeeBadge,
       features: content.pricingFeatures,
       ctaLabel: hero?.pricingCard.ctaLabel ?? "Check Schedule & Enroll",
