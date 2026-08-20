@@ -100,6 +100,12 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
         return;
       }
 
+      // When batches is disabled/draft: keep form sticky with zero slide offset
+      if (!showBatches) {
+        setExitOffset(0);
+        return;
+      }
+
       /*
         While #batches is still on the left, clip the sidebar to the form only.
         After the schedule has left the sticky zone, slide the upcoming-batch
@@ -157,12 +163,17 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
       window.removeEventListener("resize", update);
       mq.removeEventListener("change", update);
     };
-  }, [stickyTop, formBlockHeight, batchHeight]);
+  }, [stickyTop, formBlockHeight, batchHeight, showBatches]);
 
-  const handoffT = formBlockHeight > 0 ? Math.min(1, Math.max(0, exitOffset / formBlockHeight)) : 0;
+  const handoffT =
+    showBatches && formBlockHeight > 0
+      ? Math.min(1, Math.max(0, exitOffset / formBlockHeight))
+      : 0;
   const clippedHeight =
     isDesktop && formBlockHeight > 0
-      ? formBlockHeight * (1 - handoffT) + batchHeight * handoffT
+      ? showBatches
+        ? formBlockHeight * (1 - handoffT) + batchHeight * handoffT
+        : formBlockHeight
       : undefined;
 
   return (
@@ -249,15 +260,17 @@ export default function CourseBodyClient({ data }: CourseBodyClientProps) {
                     }}
                   />
                 </div>
-                <div ref={batchWrapRef} className="mt-5">
-                  <CourseBatchSummaryCard
-                    data={data.batchSummary}
-                    courseId={data.courseId || data.curriculum.courseId}
-                    courseSlug={data.courseSlug}
-                    categorySlug={data.categorySlug}
-                    courseTitle={data.courseTitle || data.curriculum.courseTitle}
-                  />
-                </div>
+                {showBatches && (
+                  <div ref={batchWrapRef} className="mt-5">
+                    <CourseBatchSummaryCard
+                      data={data.batchSummary}
+                      courseId={data.courseId || data.curriculum.courseId}
+                      courseSlug={data.courseSlug}
+                      categorySlug={data.categorySlug}
+                      courseTitle={data.courseTitle || data.curriculum.courseTitle}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </aside>
