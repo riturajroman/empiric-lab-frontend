@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -25,12 +25,33 @@ export default function UpcomingWebinarsSection({
   webinars: WebinarEvent[];
   initialCount: number;
 }) {
+  const sectionRef = useRef<HTMLElement>(null);
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? webinars : webinars.slice(0, initialCount);
   const canExpand = webinars.length > initialCount;
 
+  function handleToggleExpand() {
+    if (expanded) {
+      const el = sectionRef.current;
+      const SCROLL_OFFSET = 100;
+      const targetTop = el
+        ? el.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET
+        : null;
+
+      setExpanded(false);
+
+      if (targetTop !== null && window.scrollY > targetTop) {
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+        });
+      }
+      return;
+    }
+    setExpanded(true);
+  }
+
   return (
-    <section id="resources" className="scroll-mt-24 relative overflow-hidden bg-[#F8F9FB] py-12 sm:py-14 lg:py-16">
+    <section ref={sectionRef} id="resources" className="scroll-mt-24 relative overflow-hidden bg-[#F8F9FB] py-12 sm:py-14 lg:py-16">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -63,7 +84,7 @@ export default function UpcomingWebinarsSection({
           <div className="mt-8 flex justify-center sm:mt-10">
             <button
               type="button"
-              onClick={() => setExpanded((v) => !v)}
+              onClick={handleToggleExpand}
               aria-expanded={expanded}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#D7E4F4] bg-white px-5 py-2.5 text-sm font-bold text-primary-700 shadow-[0_6px_18px_rgba(15,23,42,0.05)] transition hover:border-primary-700/30 hover:bg-[#F4F8FD]"
             >

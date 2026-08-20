@@ -1,14 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Clock, Minus, Monitor, Plus, Sun, User } from "lucide-react";
+import {
+  ChevronDown,
+  Clock,
+  Minus,
+  Monitor,
+  Plus,
+  Sun,
+  User,
+} from "lucide-react";
 import type { CourseBatchesData } from "@/types/courses";
 import DownloadCurriculumButton from "@/components/shared/DownloadCurriculumButton";
 import { saveCheckoutCart } from "@/lib/checkout-cart";
 import { ORANGE_GRADIENT, SECTION_LABEL_NEUTRAL } from "./courseBodyStyles";
 
 const INITIAL_VISIBLE = 3;
+const SCROLL_OFFSET = 100;
 
 type CourseBatchesBlockProps = {
   data: CourseBatchesData;
@@ -28,6 +37,7 @@ export default function CourseBatchesBlock({
   pdfs = [],
 }: CourseBatchesBlockProps) {
   const router = useRouter();
+  const sectionRef = useRef<HTMLElement>(null);
   const [selectedId, setSelectedId] = useState(data.batches[0]?.id ?? "");
   const [expanded, setExpanded] = useState(false);
   const [quantities, setQuantities] = useState<Record<string, number>>(() =>
@@ -40,6 +50,25 @@ export default function CourseBatchesBlock({
   }, [data.batches, expanded]);
 
   const hasMore = data.batches.length > INITIAL_VISIBLE;
+
+  function handleToggleExpand() {
+    if (expanded) {
+      const el = sectionRef.current;
+      const targetTop = el
+        ? el.getBoundingClientRect().top + window.scrollY - SCROLL_OFFSET
+        : null;
+
+      setExpanded(false);
+
+      if (targetTop !== null && window.scrollY > targetTop) {
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
+        });
+      }
+      return;
+    }
+    setExpanded(true);
+  }
 
   function setQuantity(batchId: string, value: number) {
     setQuantities((prev) => ({ ...prev, [batchId]: Math.max(1, value) }));
@@ -63,7 +92,7 @@ export default function CourseBatchesBlock({
   }
 
   return (
-    <section id="batches" className="scroll-mt-24.5">
+    <section ref={sectionRef} id="batches" className="scroll-mt-24.5">
       <span className={SECTION_LABEL_NEUTRAL}>{data.badge}</span>
       <h2 className="mt-3 font-heading text-2xl font-bold tracking-tight text-black sm:text-[28px] lg:text-[32px]">
         {data.title}
@@ -94,21 +123,32 @@ export default function CourseBatchesBlock({
 
               <div className="relative z-10 mt-5 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 xl:gap-8">
                 <div className="min-w-0 shrink lg:max-w-[46%]">
-                  <p className="font-heading text-2xl font-bold text-black">{batch.dateRange}</p>
+                  <p className="font-heading text-2xl font-bold text-black">
+                    {batch.dateRange}
+                  </p>
 
                   <ul className="mt-4 flex flex-col gap-2.5">
                     <li className="flex items-center gap-2.5 text-sm font-bold text-black">
-                      <User className="size-4 shrink-0 text-secondary-700" strokeWidth={2.2} />
+                      <User
+                        className="size-4 shrink-0 text-secondary-700"
+                        strokeWidth={2.2}
+                      />
                       {batch.trainerName}
                     </li>
                     <li className="flex items-center gap-2.5 text-sm font-bold whitespace-nowrap text-black">
-                      <Monitor className="size-4 shrink-0 text-secondary-700" strokeWidth={2.2} />
+                      <Monitor
+                        className="size-4 shrink-0 text-secondary-700"
+                        strokeWidth={2.2}
+                      />
                       <span>
                         {batch.modeLabel} - {batch.batchTypeLabel}
                       </span>
                     </li>
                     <li className="flex items-center gap-2.5 text-sm font-bold text-black">
-                      <Clock className="size-4 shrink-0 text-secondary-700" strokeWidth={2.2} />
+                      <Clock
+                        className="size-4 shrink-0 text-secondary-700"
+                        strokeWidth={2.2}
+                      />
                       {batch.timeRange}
                     </li>
                     <li>
@@ -130,7 +170,9 @@ export default function CourseBatchesBlock({
                   <p className="mt-1.5 text-base font-bold text-[#575757] line-through">
                     ₹ {batch.originalPrice.toLocaleString("en-IN")}
                   </p>
-                  <p className="mt-2 text-sm font-medium text-[#575757]">{batch.emiLabel}</p>
+                  <p className="mt-2 text-sm font-medium text-[#575757]">
+                    {batch.emiLabel}
+                  </p>
 
                   <div className="mt-4 inline-flex h-8.5 items-center overflow-hidden rounded-lg border border-black bg-white sm:h-9">
                     <button
@@ -180,17 +222,21 @@ export default function CourseBatchesBlock({
       </div>
 
       {hasMore ? (
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="mt-5 inline-flex cursor-pointer items-center gap-1.5 text-sm font-bold text-primary-700 transition hover:underline"
-        >
-          {expanded ? "View less" : `View more (${data.batches.length - INITIAL_VISIBLE} more)`}
-          <ChevronDown
-            className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`}
-            strokeWidth={2.4}
-          />
-        </button>
+        <div className="mt-6 flex justify-center sm:mt-7">
+          <button
+            type="button"
+            onClick={handleToggleExpand}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-primary-700/20 bg-primary-700/5 px-4.5 py-2 text-sm font-semibold text-primary-700 transition hover:border-primary-700/35 hover:bg-primary-700/10"
+          >
+            {expanded
+              ? "View less"
+              : `View more (${data.batches.length - INITIAL_VISIBLE} more)`}
+            <ChevronDown
+              className={`size-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+              strokeWidth={2.4}
+            />
+          </button>
+        </div>
       ) : null}
     </section>
   );

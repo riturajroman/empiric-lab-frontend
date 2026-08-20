@@ -46,7 +46,7 @@ export default function CoursesGrid({ courses, categories }: CoursesGridProps) {
       flushSync(() => {
         setExpanded(false);
       });
-      window.scrollTo({ top: Math.max(0, targetTop), behavior: "auto" });
+      window.scrollTo({ top: Math.max(0, targetTop), behavior: "smooth" });
       return;
     }
     setExpanded(true);
