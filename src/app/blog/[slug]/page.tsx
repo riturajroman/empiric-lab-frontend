@@ -13,13 +13,17 @@ import { seoStructuredData, seoToMetadata } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in").replace(/\/$/, "");
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in"
+).replace(/\/$/, "");
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const data = await getInnerBlogPageData(slug);
   if (!data) return { title: "Blog | Empiric" };
@@ -45,9 +49,15 @@ export default async function InnerBlogPage({ params }: PageProps) {
     "@type": "BlogPosting",
     headline: data.article.title,
     description: data.hero.description,
-    image: data.article.featuredImage.startsWith("http") ? data.article.featuredImage : `${SITE_URL}${data.article.featuredImage}`,
+    image: data.article.featuredImage.startsWith("http")
+      ? data.article.featuredImage
+      : `${SITE_URL}${data.article.featuredImage}`,
     author: { "@type": "Person", name: data.article.authorName },
-    publisher: { "@type": "Organization", name: "Empiric Management Solutions", logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` } },
+    publisher: {
+      "@type": "Organization",
+      name: "Empiric Management Solutions",
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
+    },
     mainEntityOfPage: `${SITE_URL}/blog/${slug}`,
   };
 

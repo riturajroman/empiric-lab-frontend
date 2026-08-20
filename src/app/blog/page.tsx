@@ -13,9 +13,15 @@ type PageProps = {
   searchParams: Promise<{ topic?: string; author?: string; page?: string }>;
 };
 
-export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
+export async function generateMetadata({
+  searchParams,
+}: PageProps): Promise<Metadata> {
   const params = await searchParams;
-  const data = await getBlogPageData({ topic: params.topic, author: params.author, page: Number(params.page) || 1 });
+  const data = await getBlogPageData({
+    topic: params.topic,
+    author: params.author,
+    page: Number(params.page) || 1,
+  });
 
   return seoToMetadata(data.meta.seo, {
     title: `${data.meta.title} | Empiric Management Solutions`,
@@ -26,7 +32,11 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 
 export default async function BlogPage({ searchParams }: PageProps) {
   const params = await searchParams;
-  const data = await getBlogPageData({ topic: params.topic, author: params.author, page: Number(params.page) || 1 });
+  const data = await getBlogPageData({
+    topic: params.topic,
+    author: params.author,
+    page: Number(params.page) || 1,
+  });
 
   return (
     <>
@@ -49,7 +59,10 @@ export default async function BlogPage({ searchParams }: PageProps) {
           page={data.explorer.page}
           totalPages={data.explorer.totalPages}
         />
-        <BlogCoursesSection title={data.courses.title} subtitle={data.courses.subtitle} />
+        <BlogCoursesSection
+          title={data.courses.title}
+          subtitle={data.courses.subtitle}
+        />
         <BlogLeadSection data={data.lead} context={{ origin: "blog" }} />
       </main>
       <Footer />

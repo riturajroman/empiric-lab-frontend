@@ -27,7 +27,7 @@ export default function InnerBlogHero({ data }: { data: InnerBlogHeroData }) {
       <div className="container relative">
         <Breadcrumbs items={data.breadcrumbs} variant="light" />
 
-        <h1 className="font-heading mt-5 max-w-3xl text-[28px] leading-[1.15] font-bold text-white sm:mt-6 sm:text-[36px] lg:text-[42px]">
+        <h1 className="font-heading mt-5 text-[28px] leading-[1.15] font-bold text-white sm:mt-6 sm:text-[36px]">
           {data.title}
         </h1>
 
