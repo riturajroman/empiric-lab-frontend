@@ -18,9 +18,7 @@ export type InnerBlogHeroData = {
   description: string;
   backgroundImage: string;
   primaryCta: { label: string; href: string };
-  /** Resource title passed to the shared "Download Brochure" lead modal. */
-  brochureCtaLabel: string;
-  brochureResourceTitle: string;
+  secondaryCta: { label: string; href: string };
 };
 
 /** Post body now renders the admin rich-text HTML directly instead of a

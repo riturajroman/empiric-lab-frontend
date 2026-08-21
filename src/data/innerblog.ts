@@ -4,6 +4,7 @@
  */
 import { getBackendJson } from "@/lib/backend-content";
 import { contentJsonToHtml } from "@/lib/blog-content";
+import { toContactEnquiryHref } from "@/lib/contact-href";
 import type { PublicSeoMeta } from "@/lib/seo";
 import type { CourseInquiryFormData } from "@/types/courses";
 import type {
@@ -168,11 +169,17 @@ export async function getInnerBlogPageData(slug: string): Promise<InnerBlogPageD
       description: post.excerpt || "",
       backgroundImage: post.featuredImageUrl || "",
       primaryCta: {
-        label: strField(hero, "primaryLabel"),
-        href: strField(hero, "primaryHref"),
+        label: strField(hero, "primaryLabel", "Explore Courses"),
+        href: strField(hero, "primaryHref", "/safe"),
       },
-      brochureCtaLabel: strField(hero, "brochureLabel"),
-      brochureResourceTitle: post.title,
+      secondaryCta: {
+        label:
+          strField(hero, "secondaryLabel") ||
+          (strField(hero, "brochureLabel") && strField(hero, "brochureLabel") !== "Download Brochure"
+            ? strField(hero, "brochureLabel")
+            : "Contact Us"),
+        href: toContactEnquiryHref(strField(hero, "secondaryHref") || "/contact-us#enquiry"),
+      },
     },
     article: {
       title: post.title,

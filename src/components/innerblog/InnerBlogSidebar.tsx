@@ -17,7 +17,7 @@ export default function InnerBlogSidebar({
   blogSlug,
 }: InnerBlogSidebarProps) {
   return (
-    <aside className="flex w-full flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
+    <aside className="flex w-full flex-col gap-5 lg:sticky lg:top-2.5 lg:self-start">
       {courseCta ? <InnerBlogCourseCta data={courseCta} /> : null}
       <CourseInquiryForm
         data={inquiryForm}

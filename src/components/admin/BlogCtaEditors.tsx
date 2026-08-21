@@ -30,7 +30,9 @@ export type CourseCtaJson = {
 export type HeroCtaJson = {
   primaryLabel: string;
   primaryHref: string;
-  brochureLabel: string;
+  secondaryLabel: string;
+  secondaryHref: string;
+  brochureLabel?: string;
 };
 
 export const EMPTY_MEMBERSHIP_CTA: MembershipCtaJson = {
@@ -55,7 +57,8 @@ export const EMPTY_COURSE_CTA: CourseCtaJson = {
 export const EMPTY_HERO_CTA: HeroCtaJson = {
   primaryLabel: "Explore Courses",
   primaryHref: "/safe",
-  brochureLabel: "Download Brochure",
+  secondaryLabel: "Contact Us",
+  secondaryHref: "/contact-us#enquiry",
 };
 
 function asStringRecord(value: unknown): Record<string, string> {
@@ -74,7 +77,19 @@ export function parseCourseCta(value: unknown): CourseCtaJson {
 }
 
 export function parseHeroCta(value: unknown): HeroCtaJson {
-  return { ...EMPTY_HERO_CTA, ...asStringRecord(value) };
+  const raw = asStringRecord(value);
+  const secondaryLabel =
+    raw.secondaryLabel ||
+    (raw.brochureLabel && raw.brochureLabel !== "Download Brochure"
+      ? raw.brochureLabel
+      : "Contact Us");
+  const secondaryHref = raw.secondaryHref || "/contact-us#enquiry";
+  return {
+    ...EMPTY_HERO_CTA,
+    ...raw,
+    secondaryLabel,
+    secondaryHref,
+  };
 }
 
 export function MembershipCtaEditor({
@@ -202,8 +217,11 @@ export function HeroCtaEditor({
       <Field label="Primary CTA link">
         <Input value={data.primaryHref} disabled={disabled} onChange={(e) => set("primaryHref", e.target.value)} />
       </Field>
-      <Field label="Brochure button label" className="sm:col-span-2">
-        <Input value={data.brochureLabel} disabled={disabled} onChange={(e) => set("brochureLabel", e.target.value)} />
+      <Field label="Secondary CTA label">
+        <Input value={data.secondaryLabel} disabled={disabled} onChange={(e) => set("secondaryLabel", e.target.value)} />
+      </Field>
+      <Field label="Secondary CTA link" hint="Defaults to /contact-us#enquiry">
+        <Input value={data.secondaryHref} disabled={disabled} onChange={(e) => set("secondaryHref", e.target.value)} />
       </Field>
     </div>
   );

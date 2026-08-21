@@ -38,17 +38,32 @@ export default function AdminBlogEditorPage() {
   const { user } = useAdminAuth();
   const canManage = user?.role === "SUPER_ADMIN";
   const isNew = params.id === "new";
+  const draftKey = `blog:${isNew ? "new" : String(params.id)}`;
+
+  const initialNewDraft = useMemo(() => {
+    if (!isNew) return null;
+    return takeAdminDraftValue<BlogDraftState>(draftKey);
+  }, [isNew, draftKey]);
 
   const [tab, setTab] = useState<TabKey>("content");
-  const [item, setItem] = useState<Partial<AdminBlogPost>>(EMPTY);
-  const [content, setContent] = useState("");
+  const [item, setItem] = useState<Partial<AdminBlogPost>>(() => {
+    if (initialNewDraft) {
+      return { ...EMPTY, ...initialNewDraft.value.item };
+    }
+    return EMPTY;
+  });
+  const [content, setContent] = useState(() => {
+    if (initialNewDraft) {
+      return initialNewDraft.value.content ?? "";
+    }
+    return "";
+  });
   const [authors, setAuthors] = useState<AdminBlogAuthor[]>([]);
   const [topics, setTopics] = useState<AdminBlogTopic[]>([]);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [hydrated, setHydrated] = useState(isNew);
   const draftRestoreToastedRef = useRef(false);
-  const draftKey = `blog:${isNew ? "new" : String(params.id)}`;
   const draftValue = useMemo<BlogDraftState>(() => ({ item, content }), [item, content]);
   const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<BlogDraftState>({
     draftKey,
@@ -68,11 +83,8 @@ export default function AdminBlogEditorPage() {
 
   useEffect(() => {
     if (isNew) {
-      const restored = takeAdminDraftValue<BlogDraftState>(draftKey);
-      if (restored) {
-        setItem({ ...EMPTY, ...restored.value.item });
-        setContent(restored.value.content ?? "");
-        noteRestored({ item: EMPTY, content: "" }, restored.updatedAt);
+      if (initialNewDraft) {
+        noteRestored({ item: EMPTY, content: "" }, initialNewDraft.updatedAt);
         if (!draftRestoreToastedRef.current) {
           draftRestoreToastedRef.current = true;
           toast.success("Restored your unsaved blog draft.");
@@ -80,7 +92,6 @@ export default function AdminBlogEditorPage() {
       } else {
         setBaseline({ item: EMPTY, content: "" });
       }
-      setHydrated(true);
       return;
     }
     let cancelled = false;
@@ -340,7 +351,7 @@ export default function AdminBlogEditorPage() {
         <div className="w-full space-y-6">
           <Card>
             <h3 className="font-heading text-sm font-bold text-slate-900">Hero buttons</h3>
-            <p className="mt-1 text-xs text-slate-500">Primary explore + brochure labels on the inner blog hero.</p>
+            <p className="mt-1 text-xs text-slate-500">Primary explore + secondary contact buttons on the inner blog hero.</p>
             <div className="mt-4">
               <HeroCtaEditor
                 value={item.heroCtaJson}
