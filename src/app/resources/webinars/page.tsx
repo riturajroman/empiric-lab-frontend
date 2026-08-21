@@ -4,7 +4,6 @@ import Footer from "@/components/home/Footer";
 import Header from "@/components/home/Header";
 import PageHeroSection from "@/components/page-hero/PageHeroSection";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
-import RecordedWebinarsSection from "@/components/webinars/RecordedWebinarsSection";
 import UpcomingWebinarsSection from "@/components/webinars/UpcomingWebinarsSection";
 import WebinarWhyChooseSection from "@/components/webinars/WebinarWhyChooseSection";
 import { getWebinarsHeroData, getWebinarsListingData } from "@/data/webinars";
@@ -16,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return seoToMetadata(listing.seo, {
     title: "Webinars | Empiric Management Solutions",
     description:
-      "Live and on-demand webinars led by industry practitioners and certified trainers.",
+      "Live webinars led by industry practitioners and certified trainers.",
     canonicalPath: "/resources/webinars",
   });
 }
@@ -49,12 +48,6 @@ export default async function WebinarsPage() {
           subtext={listing.upcomingSubtext}
           webinars={listing.upcoming}
           initialCount={listing.upcomingInitialCount}
-        />
-        <RecordedWebinarsSection
-          eyebrow={listing.recordedEyebrow}
-          heading={listing.recordedHeading}
-          subtext={listing.recordedSubtext}
-          webinars={listing.recorded}
         />
         <CounsellingCtaBanner data={listing.cta} />
       </main>

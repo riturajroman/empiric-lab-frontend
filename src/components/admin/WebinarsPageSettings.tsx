@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { adminWebinars, type AdminWebinarsPage } from "@/lib/admin-api";
 import { Button, Card, Field, Input, PageHeader, Spinner, Textarea } from "@/components/admin/ui";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
@@ -15,17 +15,20 @@ import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 
-type TabKey = "hero" | "why" | "upcoming" | "recorded" | "cta" | "coming-soon" | "seo";
+type TabKey = "hero" | "why" | "upcoming" | "cta" | "coming-soon" | "seo";
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: "hero", label: "Hero" },
   { key: "why", label: "Why boxes" },
   { key: "upcoming", label: "Upcoming headings" },
-  { key: "recorded", label: "Recorded headings" },
   { key: "cta", label: "CTA" },
   { key: "coming-soon", label: "Coming soon" },
   { key: "seo", label: "SEO" },
 ];
+
+function nextId(prefix: string, len: number): string {
+  return `${prefix}-${len + 1}-${Math.floor(Math.random() * 10000)}`;
+}
 
 function asObj(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
@@ -45,7 +48,7 @@ type WhyItem = { id: string; title: string; description: string; icon: string };
 
 /**
  * Webinars page CMS — hero, why boxes, section headings, CTA, and SEO for
- * /resources/webinars. Individual webinar events (upcoming + recorded) are
+ * /resources/webinars. Individual webinar events are
  * managed as their own content items at Admin → Resources → Webinars.
  */
 export default function WebinarsPageSettings() {
@@ -84,11 +87,6 @@ export default function WebinarsPageSettings() {
       prev ? { ...prev, upcomingSectionJson: { ...asObj(prev.upcomingSectionJson), ...patch } } : prev,
     );
   }
-  function patchRecorded(patch: Record<string, unknown>) {
-    setPage((prev) =>
-      prev ? { ...prev, recordedSectionJson: { ...asObj(prev.recordedSectionJson), ...patch } } : prev,
-    );
-  }
   function patchCta(patch: Record<string, unknown>) {
     setPage((prev) => (prev ? { ...prev, ctaJson: { ...asObj(prev.ctaJson), ...patch } } : prev));
   }
@@ -104,7 +102,6 @@ export default function WebinarsPageSettings() {
         heroJson: page.heroJson ?? {},
         whyJson: page.whyJson ?? {},
         upcomingSectionJson: page.upcomingSectionJson ?? {},
-        recordedSectionJson: page.recordedSectionJson ?? {},
         ctaJson: page.ctaJson ?? {},
         comingSoonJson: page.comingSoonJson ?? {},
       });
@@ -144,7 +141,6 @@ export default function WebinarsPageSettings() {
   const hero = asObj(page.heroJson);
   const why = asObj(page.whyJson);
   const upcoming = asObj(page.upcomingSectionJson);
-  const recorded = asObj(page.recordedSectionJson);
   const cta = asObj(page.ctaJson);
   const comingSoon = asObj(page.comingSoonJson);
   const enrolled = asObj(hero.enrolled);
@@ -308,14 +304,14 @@ export default function WebinarsPageSettings() {
                     <Button
                       type="button"
                       variant="secondary"
-                      onClick={() =>
+                      onClick={() => {
                         patchHero({
                           stats: [
                             ...stats,
-                            { id: `stat-${Date.now()}`, value: "", label: "", icon: "lucide:users", tone: "green" },
+                            { id: nextId("stat", stats.length), value: "", label: "", icon: "lucide:users", tone: "green" },
                           ],
-                        })
-                      }
+                        });
+                      }}
                     >
                       <Plus className="size-3.5" /> Add stat
                     </Button>
@@ -328,34 +324,34 @@ export default function WebinarsPageSettings() {
                       {canManage ? (
                         <button
                           type="button"
-                          className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                          className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700"
                           onClick={() => patchHero({ stats: stats.filter((_, i) => i !== index) })}
                         >
-                          Remove
+                          <Trash2 className="size-3.5" /> Remove
                         </button>
                       ) : null}
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <Field label="Value">
+                      <Field label="Value" hint="e.g. 500,000+">
                         <Input
-                          value={typeof stat.value === "string" ? stat.value : ""}
-                          disabled={!canManage}
+                          value={String(stat.value ?? "")}
                           onChange={(e) => {
                             const next = [...stats];
                             next[index] = { ...stat, value: e.target.value };
                             patchHero({ stats: next });
                           }}
+                          disabled={!canManage}
                         />
                       </Field>
-                      <Field label="Label">
+                      <Field label="Label" hint="e.g. Professional Enrolled">
                         <Input
-                          value={typeof stat.label === "string" ? stat.label : ""}
-                          disabled={!canManage}
+                          value={String(stat.label ?? "")}
                           onChange={(e) => {
                             const next = [...stats];
                             next[index] = { ...stat, label: e.target.value };
                             patchHero({ stats: next });
                           }}
+                          disabled={!canManage}
                         />
                       </Field>
                       <div className="sm:col-span-2">
@@ -440,14 +436,14 @@ export default function WebinarsPageSettings() {
                   <Button
                     type="button"
                     variant="secondary"
-                    onClick={() =>
+                    onClick={() => {
                       patchWhy({
                         items: [
                           ...whyItems,
-                          { id: `why-${Date.now()}`, title: "", description: "", icon: "lucide:sparkles" },
+                          { id: nextId("why", whyItems.length), title: "", description: "", icon: "lucide:sparkles" },
                         ],
-                      })
-                    }
+                      });
+                    }}
                   >
                     <Plus className="size-3.5" /> Add box
                   </Button>
@@ -522,8 +518,8 @@ export default function WebinarsPageSettings() {
               Section headings only. Event cards come from{" "}
               <Link href="/admin/resources/webinars" className="font-semibold text-primary-700 hover:underline">
                 Webinar events
-              </Link>{" "}
-              marked <span className="font-semibold text-slate-700">not recorded</span>.
+              </Link>
+              .
             </p>
             <div className="grid grid-cols-1 gap-4">
               <Field label="Eyebrow">
@@ -577,36 +573,6 @@ export default function WebinarsPageSettings() {
           {canManage ? (
             <Button loading={saving} onClick={handleSave}>
               Save upcoming section
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
-
-      {tab === "recorded" ? (
-        <div className="space-y-6">
-          <Card>
-            <p className="mb-4 text-sm text-slate-500">
-              Section headings only. Recording cards come from{" "}
-              <Link href="/admin/resources/webinars" className="font-semibold text-primary-700 hover:underline">
-                Webinar events
-              </Link>{" "}
-              marked <span className="font-semibold text-slate-700">recorded</span>.
-            </p>
-            <div className="grid grid-cols-1 gap-4">
-              <Field label="Eyebrow">
-                <Input value={str(recorded, "eyebrow")} onChange={(e) => patchRecorded({ eyebrow: e.target.value })} disabled={!canManage} placeholder="On Demand" />
-              </Field>
-              <Field label="Heading">
-                <Input value={str(recorded, "heading")} onChange={(e) => patchRecorded({ heading: e.target.value })} disabled={!canManage} />
-              </Field>
-              <Field label="Subtext">
-                <Textarea value={str(recorded, "subtext")} onChange={(e) => patchRecorded({ subtext: e.target.value })} disabled={!canManage} />
-              </Field>
-            </div>
-          </Card>
-          {canManage ? (
-            <Button loading={saving} onClick={handleSave}>
-              Save recorded section
             </Button>
           ) : null}
         </div>

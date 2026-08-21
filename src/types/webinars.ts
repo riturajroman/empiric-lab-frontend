@@ -78,19 +78,6 @@ export type WebinarEvent = {
   seo?: PublicSeoMeta | null;
 };
 
-export type RecordedWebinar = {
-  id: string;
-  slug: string;
-  title: string;
-  topic: string;
-  speaker: WebinarSpeaker;
-  rating: string;
-  durationLabel: string;
-  image: string;
-  isFree: boolean;
-  youtubeVideoId: string;
-};
-
 export type WebinarsListingData = {
   whyEyebrow: string;
   whyHeading: string;
@@ -101,10 +88,6 @@ export type WebinarsListingData = {
   upcomingSubtext: string;
   upcomingInitialCount: number;
   upcoming: WebinarEvent[];
-  recordedEyebrow: string;
-  recordedHeading: string;
-  recordedSubtext: string;
-  recorded: RecordedWebinar[];
   relatedEyebrow: string;
   relatedHeading: string;
   relatedSubtext: string;

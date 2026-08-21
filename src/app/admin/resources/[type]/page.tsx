@@ -65,7 +65,7 @@ export default function AdminResourceTypeListPage() {
     "reference-books": "Ebooks for the public reference books page — cover, PDF, category, and SEO.",
     "interview-questions": "Interview question guides — category, icon, intro/description copy, and the Q&A bank.",
     "practice-exams": "Practice exams — category, icon, overview/format/FAQ copy, and the practice series bank.",
-    webinars: "Upcoming (live) and recorded webinar sessions shown on /resources/webinars.",
+    webinars: "Upcoming webinar sessions shown on /resources/webinars.",
   };
 
   return (
@@ -113,7 +113,6 @@ export default function AdminResourceTypeListPage() {
         <>
           <Th>Title</Th>
           {hasCategoryColumn ? <Th>Category</Th> : null}
-          {type === "webinars" ? <Th>Type</Th> : null}
           <Th>Status</Th>
           <Th>Updated</Th>
           <Th className="text-right">Actions</Th>
@@ -134,19 +133,10 @@ export default function AdminResourceTypeListPage() {
                 "—"}
             </Td>
           ) : null}
-          {type === "webinars" ? (
-            <Td className="text-slate-600">
-              {item.isRecorded
-                ? "Recorded"
-                : item.scheduledAt && new Date(String(item.scheduledAt)).getTime() < Date.now()
-                  ? "Ended"
-                  : "Upcoming"}
-            </Td>
-          ) : null}
           <Td>
             <StatusBadge
               status={
-                type === "webinars" && !item.isRecorded && item.status === "ARCHIVED"
+                type === "webinars" && item.status === "ARCHIVED"
                   ? "ENDED"
                   : item.status
               }

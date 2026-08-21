@@ -1,6 +1,6 @@
 /**
  * Webinars listing + detail data — fully backend-driven
- * (WebinarsPage singleton + Webinar rows, split by `isRecorded`).
+ * (WebinarsPage singleton + Webinar rows).
  * No marketing hardcodes: empty/minimal structural fallbacks only when the
  * API is down, matching the reference-books / meetups CMS pattern.
  */
@@ -9,7 +9,6 @@ import { resolveHeroCtaHref } from "@/lib/contact-href";
 import { isUpcomingWebinarStart, parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import type {
-  RecordedWebinar,
   WebinarDetailSectionKey,
   WebinarEvent,
   WebinarsListingData,
@@ -23,7 +22,6 @@ type BackendPage = {
   heroJson?: Record<string, unknown> | null;
   whyJson?: Record<string, unknown> | null;
   upcomingSectionJson?: Record<string, unknown> | null;
-  recordedSectionJson?: Record<string, unknown> | null;
   ctaJson?: Record<string, unknown> | null;
   comingSoonJson?: unknown;
   seo?: PublicSeoMeta | null;
@@ -34,15 +32,12 @@ type BackendWebinar = {
   slug: string;
   title: string;
   topic?: string | null;
-  isRecorded?: boolean;
   isFree?: boolean;
   heroImageUrl?: string | null;
   dateLabel?: string;
   timeLabelResolved?: string;
   startsAt?: string | null;
   durationLabel?: string | null;
-  ratingLabel?: string | null;
-  youtubeVideoId?: string | null;
   headline?: string | null;
   description?: string | null;
   bodyHeading?: string | null;
@@ -118,21 +113,6 @@ function mapUpcoming(w: BackendWebinar): WebinarEvent {
     programOutline: w.programOutline ?? [],
     breadcrumbs: breadcrumbsFor(w.title),
     seo: w.seo ?? null,
-  };
-}
-
-function mapRecorded(w: BackendWebinar): RecordedWebinar {
-  return {
-    id: w.id,
-    slug: w.slug,
-    title: w.title,
-    topic: w.topic ?? "",
-    speaker: { name: w.speaker?.name ?? "", role: w.speaker?.role ?? "" },
-    rating: w.ratingLabel ?? "",
-    durationLabel: w.durationLabel ?? "",
-    image: w.heroImageUrl || "",
-    isFree: w.isFree !== false,
-    youtubeVideoId: w.youtubeVideoId ?? "",
   };
 }
 
@@ -214,7 +194,6 @@ export async function getWebinarsListingData(): Promise<WebinarsListingData> {
 
   const why = asObj(page?.whyJson);
   const upcomingSection = asObj(page?.upcomingSectionJson);
-  const recordedSection = asObj(page?.recordedSectionJson);
   const cta = asObj(page?.ctaJson);
   const comingSoon = parseComingSoon(page?.comingSoonJson);
 
@@ -231,8 +210,7 @@ export async function getWebinarsListingData(): Promise<WebinarsListingData> {
 
   const upcoming = comingSoon.enabled
     ? []
-    : webinars.filter((w) => !w.isRecorded && isUpcomingWebinarStart(w.startsAt)).map(mapUpcoming);
-  const recorded = comingSoon.enabled ? [] : webinars.filter((w) => w.isRecorded).map(mapRecorded);
+    : webinars.filter((w) => isUpcomingWebinarStart(w.startsAt)).map(mapUpcoming);
 
   return {
     whyEyebrow: str(why, "eyebrow"),
@@ -245,10 +223,6 @@ export async function getWebinarsListingData(): Promise<WebinarsListingData> {
     upcomingInitialCount:
       typeof upcomingSection.initialCount === "number" ? upcomingSection.initialCount : 3,
     upcoming,
-    recordedEyebrow: str(recordedSection, "eyebrow"),
-    recordedHeading: str(recordedSection, "heading"),
-    recordedSubtext: str(recordedSection, "subtext"),
-    recorded,
     relatedEyebrow: str(upcomingSection, "relatedEyebrow"),
     relatedHeading: str(upcomingSection, "relatedHeading", str(upcomingSection, "heading")),
     relatedSubtext: str(upcomingSection, "relatedSubtext", str(upcomingSection, "subtext")),
@@ -275,7 +249,7 @@ export async function getUpcomingWebinarBySlug(slug: string): Promise<WebinarEve
   const listing = await getWebinarsListingData();
   if (listing.comingSoon.enabled) return null;
   const webinar = await getBackendJson<BackendWebinar>(`/resources/webinars/${slug}`);
-  if (!webinar || webinar.isRecorded || !isUpcomingWebinarStart(webinar.startsAt)) return null;
+  if (!webinar || !isUpcomingWebinarStart(webinar.startsAt)) return null;
   return mapUpcoming(webinar);
 }
 

@@ -258,7 +258,6 @@ export type AdminWebinarsPage = {
   heroJson?: unknown;
   whyJson?: unknown;
   upcomingSectionJson?: unknown;
-  recordedSectionJson?: unknown;
   ctaJson?: unknown;
   seoId?: string | null;
   seo?: unknown;
@@ -270,7 +269,6 @@ export const adminWebinars = {
     heroJson?: unknown;
     whyJson?: unknown;
     upcomingSectionJson?: unknown;
-    recordedSectionJson?: unknown;
     ctaJson?: unknown;
     comingSoonJson?: unknown;
   }) => apiPatch<AdminWebinarsPage>("/admin/resources/webinars/page", data, token()),

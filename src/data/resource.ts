@@ -157,7 +157,7 @@ const RESOURCE_HERO_OVERRIDES: Partial<
   webinars: {
     heading: "Webinars with Practitioners Who Deliver Results",
     subtext:
-      "Join live and recorded webinars covering frameworks, tools, and career-ready insights.",
+      "Join live webinars covering frameworks, tools, and career-ready insights.",
   },
   "practice-exams": {
     heading: "Practice Exams Built for Real Certification Success",

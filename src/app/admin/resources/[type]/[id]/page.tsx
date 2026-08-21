@@ -20,16 +20,32 @@ import {
   type AdminPracticeSeries,
   type AdminPracticeQuestion,
 } from "@/lib/admin-api";
-import { Button, Card, Checkbox, Field, Input, PageHeader, Select, Spinner, Textarea } from "@/components/admin/ui";
+import {
+  Button,
+  Card,
+  Checkbox,
+  Field,
+  Input,
+  PageHeader,
+  Select,
+  Spinner,
+  Textarea,
+} from "@/components/admin/ui";
 import { AdminDraftStatus } from "@/components/admin/AdminDraftStatus";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
-import { PdfMediaListField, type CoursePdfItem } from "@/components/admin/PdfMediaListField";
+import {
+  PdfMediaListField,
+  type CoursePdfItem,
+} from "@/components/admin/PdfMediaListField";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { ToneColorPicker } from "@/components/admin/ToneColorPicker";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { SeoPanel } from "@/components/admin/SeoPanel";
 import { ContentActions } from "@/components/admin/ContentActions";
-import CmsRichHtml, { looksLikeHtml, paragraphsToHtml } from "@/components/ui/CmsRichHtml";
+import CmsRichHtml, {
+  looksLikeHtml,
+  paragraphsToHtml,
+} from "@/components/ui/CmsRichHtml";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
@@ -38,15 +54,37 @@ import { ensureAdminSession } from "@/lib/auth-session";
 import { useAdminEditorDraft } from "@/hooks/useAdminEditorDraft";
 
 type FieldConfig =
-  | { key: string; label: string; kind: "text" | "number" | "datetime"; hint?: string; placeholder?: string; span?: 1 | 2 }
-  | { key: string; label: string; kind: "textarea"; hint?: string; span?: 1 | 2 }
+  | {
+      key: string;
+      label: string;
+      kind: "text" | "number" | "datetime";
+      hint?: string;
+      placeholder?: string;
+      span?: 1 | 2;
+    }
+  | {
+      key: string;
+      label: string;
+      kind: "textarea";
+      hint?: string;
+      span?: 1 | 2;
+    }
   | { key: string; label: string; kind: "checkbox" }
-  | { key: string; label: string; kind: "media"; accept?: string; pickerKind?: "image" | "document"; span?: 1 | 2; hint?: string }
+  | {
+      key: string;
+      label: string;
+      kind: "media";
+      accept?: string;
+      pickerKind?: "image" | "document";
+      span?: 1 | 2;
+      hint?: string;
+    }
   | { key: string; label: string; kind: "icon"; span?: 1 | 2 }
   | { key: string; label: string; kind: "tone"; span?: 1 | 2 };
 
 function linesFromJson(value: unknown): string {
-  if (Array.isArray(value)) return value.filter((v) => typeof v === "string").join("\n");
+  if (Array.isArray(value))
+    return value.filter((v) => typeof v === "string").join("\n");
   if (typeof value === "string") return value;
   return "";
 }
@@ -60,11 +98,17 @@ function jsonFromLines(text: unknown): string[] {
 }
 
 function asObj(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 function asArr(value: unknown): Record<string, unknown>[] {
-  return Array.isArray(value) ? (value as Record<string, unknown>[]).filter((v) => v && typeof v === "object") : [];
+  return Array.isArray(value)
+    ? (value as Record<string, unknown>[]).filter(
+        (v) => v && typeof v === "object",
+      )
+    : [];
 }
 
 function strOf(obj: Record<string, unknown>, key: string): string {
@@ -72,7 +116,9 @@ function strOf(obj: Record<string, unknown>, key: string): string {
   return typeof v === "string" ? v : "";
 }
 
-function hydrateMeetupItem(data: Partial<AdminResourceItem>): Partial<AdminResourceItem> {
+function hydrateMeetupItem(
+  data: Partial<AdminResourceItem>,
+): Partial<AdminResourceItem> {
   return {
     ...data,
     agendaText: linesFromJson(data.agenda ?? data.agendaJson),
@@ -145,64 +191,182 @@ const LABELS: Record<ResourceTypeKey, string> = {
 const FIELDS: Record<ResourceTypeKey, FieldConfig[]> = {
   "reference-books": [],
   "interview-questions": [
-    { key: "readTime", label: "Read time", kind: "text", hint: "e.g. 25 mins — shown on the card and detail hero." },
+    {
+      key: "readTime",
+      label: "Read time",
+      kind: "text",
+      hint: "e.g. 25 mins — shown on the card and detail hero.",
+    },
     {
       key: "questionCount",
       label: "Questions badge count",
       kind: "number",
-      hint: "Marketing number shown as e.g. \"48 Questions\" on the card and hero. Independent of the Q&A list below.",
+      hint: 'Marketing number shown as e.g. "48 Questions" on the card and hero. Independent of the Q&A list below.',
     },
-    { key: "description", label: "Description", kind: "textarea", span: 2, hint: "Shown under the title on the detail page hero." },
-    { key: "heroImageAlt", label: "Hero image alt text", kind: "text", span: 2 },
+    {
+      key: "description",
+      label: "Description",
+      kind: "textarea",
+      span: 2,
+      hint: "Shown under the title on the detail page hero.",
+    },
+    {
+      key: "heroImageAlt",
+      label: "Hero image alt text",
+      kind: "text",
+      span: 2,
+    },
     { key: "iconKey", label: "Card / hero icon", kind: "icon", span: 2 },
     { key: "tone", label: "Card accent color", kind: "tone", span: 2 },
-    { key: "heroMediaId", label: "Hero image", kind: "media", pickerKind: "image", span: 2, hint: "Shown on the detail page hero, next to the title." },
+    {
+      key: "heroMediaId",
+      label: "Hero image",
+      kind: "media",
+      pickerKind: "image",
+      span: 2,
+      hint: "Shown on the detail page hero, next to the title.",
+    },
   ],
   "practice-exams": [
-    { key: "durationMinutes", label: "Duration (minutes)", kind: "number", hint: "e.g. 60 — shown on the card and detail hero." },
+    {
+      key: "durationMinutes",
+      label: "Duration (minutes)",
+      kind: "number",
+      hint: "e.g. 60 — shown on the card and detail hero.",
+    },
     {
       key: "questionCount",
       label: "Questions badge count",
       kind: "number",
-      hint: "Marketing number shown as e.g. \"40 Questions\" on the card and hero. Independent of the series/question bank below.",
+      hint: 'Marketing number shown as e.g. "40 Questions" on the card and hero. Independent of the series/question bank below.',
     },
-    { key: "description", label: "Description", kind: "textarea", span: 2, hint: "Shown under the title on the detail page hero." },
-    { key: "heroImageAlt", label: "Hero image alt text", kind: "text", span: 2 },
+    {
+      key: "description",
+      label: "Description",
+      kind: "textarea",
+      span: 2,
+      hint: "Shown under the title on the detail page hero.",
+    },
+    {
+      key: "heroImageAlt",
+      label: "Hero image alt text",
+      kind: "text",
+      span: 2,
+    },
     { key: "iconKey", label: "Card / hero icon", kind: "icon", span: 2 },
     { key: "tone", label: "Card accent color", kind: "tone", span: 2 },
-    { key: "heroMediaId", label: "Hero image", kind: "media", pickerKind: "image", span: 2, hint: "Shown on the detail page hero, next to the title." },
+    {
+      key: "heroMediaId",
+      label: "Hero image",
+      kind: "media",
+      pickerKind: "image",
+      span: 2,
+      hint: "Shown on the detail page hero, next to the title.",
+    },
   ],
   webinars: [
     { key: "topic", label: "Topic", kind: "text" },
-    { key: "durationLabel", label: "Duration label", kind: "text", hint: "e.g. 60 minutes" },
-    { key: "scheduledAt", label: "Scheduled at", kind: "datetime", hint: "Upcoming events only — used for the date/time shown on cards." },
-    { key: "timeLabel", label: "Time label", kind: "text", hint: "Optional override, e.g. 06:30 pm – 08:30 pm IST" },
-    { key: "isRecorded", label: "Recorded session (shown in Recorded, not Upcoming)", kind: "checkbox" },
+    {
+      key: "durationLabel",
+      label: "Duration label",
+      kind: "text",
+      hint: "e.g. 60 minutes",
+    },
+    {
+      key: "scheduledAt",
+      label: "Scheduled at",
+      kind: "datetime",
+      hint: "Date and time shown on cards and used for the countdown.",
+    },
+    {
+      key: "timeLabel",
+      label: "Time label",
+      kind: "text",
+      hint: "Optional override, e.g. 06:30 pm – 08:30 pm IST",
+    },
     { key: "isFree", label: "Free to attend", kind: "checkbox" },
     { key: "speakerName", label: "Speaker name", kind: "text" },
     { key: "speakerRole", label: "Speaker role", kind: "text" },
-    { key: "ratingLabel", label: "Rating", kind: "text", hint: "Recorded cards only — e.g. 4.9", span: 1 },
-    { key: "youtubeVideoId", label: "YouTube video ID", kind: "text", hint: "Recorded cards only — the id from the YouTube URL, e.g. dQw4w9WgXcQ", span: 1 },
-    { key: "headline", label: "Detail page headline", kind: "textarea", span: 2, hint: "Upcoming events only — the bold hook line on the detail hero." },
-    { key: "description", label: "Short description", kind: "textarea", span: 2, hint: "Shown on the card and used as the detail meta description." },
-    { key: "heroMediaId", label: "Card / detail image", kind: "media", pickerKind: "image", span: 2, hint: "Used on listing cards and the upcoming detail hero." },
+    {
+      key: "headline",
+      label: "Detail page headline",
+      kind: "textarea",
+      span: 2,
+      hint: "The bold hook line on the detail hero.",
+    },
+    {
+      key: "description",
+      label: "Short description",
+      kind: "textarea",
+      span: 2,
+      hint: "Shown on the card and used as the detail meta description.",
+    },
+    {
+      key: "heroMediaId",
+      label: "Card / detail image",
+      kind: "media",
+      pickerKind: "image",
+      span: 2,
+      hint: "Used on listing cards and the detail hero.",
+    },
   ],
   meetups: [
     { key: "topic", label: "Topic", kind: "text" },
-    { key: "location", label: "Location", kind: "text", hint: "Venue / Zoom / address line" },
-    { key: "city", label: "City", kind: "text", hint: "Used on highlight cards" },
-    { key: "mode", label: "Mode", kind: "text", hint: "online / offline / hybrid" },
+    {
+      key: "location",
+      label: "Location",
+      kind: "text",
+      hint: "Venue / Zoom / address line",
+    },
+    {
+      key: "city",
+      label: "City",
+      kind: "text",
+      hint: "Used on highlight cards",
+    },
+    {
+      key: "mode",
+      label: "Mode",
+      kind: "text",
+      hint: "online / offline / hybrid",
+    },
     { key: "scheduledAt", label: "Scheduled at", kind: "datetime" },
-    { key: "timeLabel", label: "Time label", kind: "text", hint: "Optional override, e.g. 06:30 pm – 08:30 pm IST" },
+    {
+      key: "timeLabel",
+      label: "Time label",
+      kind: "text",
+      hint: "Optional override, e.g. 06:30 pm – 08:30 pm IST",
+    },
     { key: "durationLabel", label: "Duration label", kind: "text" },
-    { key: "seatsLabel", label: "Seats label", kind: "text", hint: "e.g. 40 seats · Limited" },
-    { key: "attendeesLabel", label: "Attendees label", kind: "text", hint: "Past meetups — e.g. 92 attendees" },
-    { key: "ratingLabel", label: "Rating label", kind: "text", hint: "e.g. 4.9 · Highly rated" },
+    {
+      key: "seatsLabel",
+      label: "Seats label",
+      kind: "text",
+      hint: "e.g. 40 seats · Limited",
+    },
+    {
+      key: "attendeesLabel",
+      label: "Attendees label",
+      kind: "text",
+      hint: "Past meetups — e.g. 92 attendees",
+    },
+    {
+      key: "ratingLabel",
+      label: "Rating label",
+      kind: "text",
+      hint: "e.g. 4.9 · Highly rated",
+    },
     { key: "hostName", label: "Host name", kind: "text" },
     { key: "hostRole", label: "Host role", kind: "text" },
     { key: "isFree", label: "Free meetup", kind: "checkbox" },
     { key: "summary", label: "Summary", kind: "textarea", span: 2 },
-    { key: "agendaText", label: "Agenda (one per line)", kind: "textarea", span: 2, hint: "Shown in the details popup" },
+    {
+      key: "agendaText",
+      label: "Agenda (one per line)",
+      kind: "textarea",
+      span: 2,
+      hint: "Shown in the details popup",
+    },
     {
       key: "whatToExpectText",
       label: "What to expect (one per line)",
@@ -219,16 +383,38 @@ const FIELDS: Record<ResourceTypeKey, FieldConfig[]> = {
     },
     { key: "iconKey", label: "Icon", kind: "icon", span: 2 },
     { key: "tone", label: "Tone / color", kind: "tone", span: 2 },
-    { key: "heroMediaId", label: "Hero / card image", kind: "media", pickerKind: "image", span: 2 },
+    {
+      key: "heroMediaId",
+      label: "Hero / card image",
+      kind: "media",
+      pickerKind: "image",
+      span: 2,
+    },
   ],
   placements: [
     { key: "company", label: "Company", kind: "text" },
     { key: "roleTitle", label: "Role title", kind: "text" },
-    { key: "packageLabel", label: "Package", kind: "text", hint: "e.g. ₹18 LPA" },
-    { key: "transitionLabel", label: "Transition", kind: "text", hint: "e.g. BA → Scrum Master" },
+    {
+      key: "packageLabel",
+      label: "Package",
+      kind: "text",
+      hint: "e.g. ₹18 LPA",
+    },
+    {
+      key: "transitionLabel",
+      label: "Transition",
+      kind: "text",
+      hint: "e.g. BA → Scrum Master",
+    },
     { key: "linkedinHref", label: "LinkedIn URL", kind: "text", span: 2 },
     { key: "quote", label: "Quote", kind: "textarea", span: 2 },
-    { key: "photoMediaId", label: "Photo", kind: "media", pickerKind: "image", span: 2 },
+    {
+      key: "photoMediaId",
+      label: "Photo",
+      kind: "media",
+      pickerKind: "image",
+      span: 2,
+    },
   ],
 };
 
@@ -236,7 +422,9 @@ function toDateTimeInputValue(iso?: string | null) {
   if (!iso) return "";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
 }
 
 type EbookTab = "content" | "seo";
@@ -281,14 +469,6 @@ export default function AdminResourceEditorPage() {
     }
   }, [type, router]);
 
-  if (type === "placements" || type === "meetups") {
-    return (
-      <p className="py-10 text-center text-sm text-slate-500">
-        Redirecting to {type === "meetups" ? "meetups" : "placements"} page settings…
-      </p>
-    );
-  }
-
   const client = adminResources(type);
   const titleKey = TITLE_KEY[type];
   const isEbook = type === "reference-books";
@@ -301,41 +481,63 @@ export default function AdminResourceEditorPage() {
     isFree: true,
   };
 
+  const draftKey = `resource:${type}:${isNew ? "new" : String(params.id)}`;
   const [tab, setTab] = useState<EbookTab>("content");
   const [iqTab, setIqTab] = useState<InterviewTab>("basics");
   const [webinarTab, setWebinarTab] = useState<WebinarTab>("basics");
   const [peTab, setPeTab] = useState<PracticeExamTab>("basics");
-  const [item, setItem] = useState<Partial<AdminResourceItem>>(emptyItem);
+  const [item, setItem] = useState<Partial<AdminResourceItem>>(() => {
+    if (isNew) {
+      const restored = takeAdminDraftValue<Partial<AdminResourceItem>>(draftKey);
+      if (restored) {
+        return { ...emptyItem, ...restored.value };
+      }
+    }
+    return emptyItem;
+  });
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [hydrated, setHydrated] = useState(isNew);
   const draftRestoreToastedRef = useRef(false);
-  const draftKey = `resource:${type}:${isNew ? "new" : String(params.id)}`;
-  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<
-    Partial<AdminResourceItem>
-  >({
+  const {
+    dirty,
+    draftSavedAt,
+    setBaseline,
+    markSaved,
+    noteRestored,
+    persistNow,
+  } = useAdminEditorDraft<Partial<AdminResourceItem>>({
     draftKey,
     value: item,
     hydrated,
     version: typeof item.version === "number" ? item.version : null,
   });
-  const [categories, setCategories] = useState<AdminReferenceBookCategory[]>([]);
-  const [iqCategories, setIqCategories] = useState<AdminInterviewQuestionCategory[]>([]);
-  const [peCategories, setPeCategories] = useState<AdminPracticeExamCategory[]>([]);
+  const [categories, setCategories] = useState<AdminReferenceBookCategory[]>(
+    [],
+  );
+  const [iqCategories, setIqCategories] = useState<
+    AdminInterviewQuestionCategory[]
+  >([]);
+  const [peCategories, setPeCategories] = useState<AdminPracticeExamCategory[]>(
+    [],
+  );
   const isInterviewQuestion = type === "interview-questions";
   const isPracticeExam = type === "practice-exams";
   const isWebinar = type === "webinars";
 
   function renderFieldConfigs(fields: FieldConfig[]) {
     return fields.map((field) => {
-      const spanClass = "span" in field && field.span === 2 ? "sm:col-span-2" : "";
+      const spanClass =
+        "span" in field && field.span === 2 ? "sm:col-span-2" : "";
       if (field.kind === "checkbox") {
         return (
           <div key={field.key} className={spanClass}>
             <Checkbox
               label={field.label}
               checked={!!item[field.key]}
-              onChange={(e) => setItem((p) => ({ ...p, [field.key]: e.target.checked }))}
+              onChange={(e) =>
+                setItem((p) => ({ ...p, [field.key]: e.target.checked }))
+              }
               disabled={!canManage}
             />
           </div>
@@ -360,12 +562,18 @@ export default function AdminResourceEditorPage() {
                 setItem((p) => ({
                   ...p,
                   [field.key]: asset?.id ?? null,
-                  ...(field.key === "heroMediaId" ? { heroImageUrl: asset?.url ?? null } : {}),
-                  ...(field.key === "photoMediaId" ? { photoUrl: asset?.url ?? null } : {}),
+                  ...(field.key === "heroMediaId"
+                    ? { heroImageUrl: asset?.url ?? null }
+                    : {}),
+                  ...(field.key === "photoMediaId"
+                    ? { photoUrl: asset?.url ?? null }
+                    : {}),
                 }))
               }
             />
-            {field.hint ? <p className="mt-1.5 text-xs text-slate-500">{field.hint}</p> : null}
+            {field.hint ? (
+              <p className="mt-1.5 text-xs text-slate-500">{field.hint}</p>
+            ) : null}
           </div>
         );
       }
@@ -376,7 +584,9 @@ export default function AdminResourceEditorPage() {
               label={field.label}
               value={(item[field.key] as string) || "lucide:users"}
               disabled={!canManage}
-              onChange={(icon) => setItem((p) => ({ ...p, [field.key]: icon || "lucide:users" }))}
+              onChange={(icon) =>
+                setItem((p) => ({ ...p, [field.key]: icon || "lucide:users" }))
+              }
             />
           </div>
         );
@@ -396,16 +606,42 @@ export default function AdminResourceEditorPage() {
       }
       if (field.kind === "textarea") {
         return (
-          <Field key={field.key} label={field.label} hint={field.hint} className={spanClass}>
-            <Textarea value={(item[field.key] as string) ?? ""} onChange={(e) => setItem((p) => ({ ...p, [field.key]: e.target.value }))} disabled={!canManage} />
+          <Field
+            key={field.key}
+            label={field.label}
+            hint={field.hint}
+            className={spanClass}
+          >
+            <Textarea
+              value={(item[field.key] as string) ?? ""}
+              onChange={(e) =>
+                setItem((p) => ({ ...p, [field.key]: e.target.value }))
+              }
+              disabled={!canManage}
+            />
           </Field>
         );
       }
       return (
-        <Field key={field.key} label={field.label} hint={field.hint} className={spanClass}>
+        <Field
+          key={field.key}
+          label={field.label}
+          hint={field.hint}
+          className={spanClass}
+        >
           <Input
-            type={field.kind === "number" ? "number" : field.kind === "datetime" ? "datetime-local" : "text"}
-            value={field.kind === "datetime" ? toDateTimeInputValue(item[field.key] as string | null) : ((item[field.key] as string | number) ?? "")}
+            type={
+              field.kind === "number"
+                ? "number"
+                : field.kind === "datetime"
+                  ? "datetime-local"
+                  : "text"
+            }
+            value={
+              field.kind === "datetime"
+                ? toDateTimeInputValue(item[field.key] as string | null)
+                : ((item[field.key] as string | number) ?? "")
+            }
             onChange={(e) =>
               setItem((p) => ({
                 ...p,
@@ -435,7 +671,11 @@ export default function AdminResourceEditorPage() {
     adminReferenceBooks
       .listCategories()
       .then((data) => !cancelled && setCategories(data))
-      .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load categories.")));
+      .catch(
+        (err) =>
+          !cancelled &&
+          toast.error(errorMessage(err, "Could not load categories.")),
+      );
     return () => {
       cancelled = true;
     };
@@ -448,7 +688,11 @@ export default function AdminResourceEditorPage() {
     adminInterviewQuestions
       .listCategories()
       .then((data) => !cancelled && setIqCategories(data))
-      .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load categories.")));
+      .catch(
+        (err) =>
+          !cancelled &&
+          toast.error(errorMessage(err, "Could not load categories.")),
+      );
     return () => {
       cancelled = true;
     };
@@ -461,7 +705,11 @@ export default function AdminResourceEditorPage() {
     adminPracticeExams
       .listCategories()
       .then((data) => !cancelled && setPeCategories(data))
-      .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load categories.")));
+      .catch(
+        (err) =>
+          !cancelled &&
+          toast.error(errorMessage(err, "Could not load categories.")),
+      );
     return () => {
       cancelled = true;
     };
@@ -470,9 +718,9 @@ export default function AdminResourceEditorPage() {
 
   useEffect(() => {
     if (isNew) {
-      const restored = takeAdminDraftValue<Partial<AdminResourceItem>>(draftKey);
+      const restored =
+        takeAdminDraftValue<Partial<AdminResourceItem>>(draftKey);
       if (restored) {
-        setItem({ ...emptyItem, ...restored.value });
         noteRestored(emptyItem, restored.updatedAt);
         if (!draftRestoreToastedRef.current) {
           draftRestoreToastedRef.current = true;
@@ -481,7 +729,6 @@ export default function AdminResourceEditorPage() {
       } else {
         setBaseline(emptyItem);
       }
-      setHydrated(true);
       return;
     }
     let cancelled = false;
@@ -499,7 +746,9 @@ export default function AdminResourceEditorPage() {
           noteRestored(serverItem, restored.updatedAt);
           if (!draftRestoreToastedRef.current) {
             draftRestoreToastedRef.current = true;
-            toast.success("Restored your unsaved resource draft — click Save when ready.");
+            toast.success(
+              "Restored your unsaved resource draft — click Save when ready.",
+            );
           }
         } else {
           setItem(serverItem);
@@ -507,7 +756,10 @@ export default function AdminResourceEditorPage() {
         }
         setHydrated(true);
       })
-      .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load item.")))
+      .catch(
+        (err) =>
+          !cancelled && toast.error(errorMessage(err, "Could not load item.")),
+      )
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -529,9 +781,15 @@ export default function AdminResourceEditorPage() {
     }
     if (isEbook) {
       const pdfIds = Array.isArray(item.ebookMediaIds)
-        ? (item.ebookMediaIds as unknown[]).filter((id) => typeof id === "string" && id.trim())
+        ? (item.ebookMediaIds as unknown[]).filter(
+            (id) => typeof id === "string" && id.trim(),
+          )
         : [];
-      if (pdfIds.length === 0 && typeof item.fileMediaId === "string" && item.fileMediaId) {
+      if (
+        pdfIds.length === 0 &&
+        typeof item.fileMediaId === "string" &&
+        item.fileMediaId
+      ) {
         // legacy single file still counts until re-saved
       } else if (pdfIds.length === 0) {
         toast.error("Add at least one ebook PDF (max 10).");
@@ -552,9 +810,13 @@ export default function AdminResourceEditorPage() {
     setSaving(true);
     try {
       await ensureAdminSession();
-      const payload = type === "meetups" ? serializeMeetupPayload(item) : { ...item };
+      const payload =
+        type === "meetups" ? serializeMeetupPayload(item) : { ...item };
       if (isNew) {
-        const created = await client.create({ ...payload, slug: item.slug || undefined });
+        const created = await client.create({
+          ...payload,
+          slug: item.slug || undefined,
+        });
         markSaved(item);
         bustCmsCache();
         toast.success(`${LABELS[type]} created.`);
@@ -590,6 +852,14 @@ export default function AdminResourceEditorPage() {
     );
   }
 
+  if (type === "placements" || type === "meetups") {
+    return (
+      <p className="py-10 text-center text-sm text-slate-500">
+        Redirecting to {type === "meetups" ? "meetups" : "placements"} page settings…
+      </p>
+    );
+  }
+
   if (loading) {
     return (
       <div className="flex justify-center py-16">
@@ -605,7 +875,11 @@ export default function AdminResourceEditorPage() {
       <div>
         <PageHeader
           title={isNew ? "New Ebook" : (item.title as string) || "Ebook"}
-          description={isNew ? "Cover, PDF, category, card icon, and SEO." : `/${item.slug}`}
+          description={
+            isNew
+              ? "Cover, PDF, category, card icon, and SEO."
+              : `/${item.slug}`
+          }
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <Link
@@ -639,7 +913,9 @@ export default function AdminResourceEditorPage() {
               type="button"
               onClick={() => setTab(t.key)}
               className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-                tab === t.key ? "bg-primary-700 text-white" : "bg-white text-slate-600 hover:bg-slate-100"
+                tab === t.key
+                  ? "bg-primary-700 text-white"
+                  : "bg-white text-slate-600 hover:bg-slate-100"
               }`}
             >
               {t.label}
@@ -654,21 +930,30 @@ export default function AdminResourceEditorPage() {
                 <Field label="Title" required className="sm:col-span-2">
                   <Input
                     value={(item.title as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, title: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, title: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
                 <Field label="Slug" hint="Leave blank to auto-generate.">
                   <Input
                     value={(item.slug as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, slug: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, slug: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
                 <Field label="Status">
                   <Select
                     value={(item.status as ContentStatus) ?? "DRAFT"}
-                    onChange={(e) => setItem((p) => ({ ...p, status: e.target.value as ContentStatus }))}
+                    onChange={(e) =>
+                      setItem((p) => ({
+                        ...p,
+                        status: e.target.value as ContentStatus,
+                      }))
+                    }
                     disabled={!canManage}
                   >
                     <option value="DRAFT">Draft</option>
@@ -687,7 +972,10 @@ export default function AdminResourceEditorPage() {
                         categoryId,
                         categoryLabel: cat?.label ?? null,
                         tone: (p.tone as string) || cat?.tone || "blue",
-                        iconKey: (p.iconKey as string) || cat?.iconKey || "lucide:book-open",
+                        iconKey:
+                          (p.iconKey as string) ||
+                          cat?.iconKey ||
+                          "lucide:book-open",
                       }));
                     }}
                     disabled={!canManage}
@@ -703,14 +991,18 @@ export default function AdminResourceEditorPage() {
                 <Field label="Author">
                   <Input
                     value={(item.author as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, author: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, author: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
                 <Field label="Format" hint="e.g. PDF, EPUB">
                   <Input
                     value={(item.format as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, format: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, format: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
@@ -721,7 +1013,8 @@ export default function AdminResourceEditorPage() {
                     onChange={(e) =>
                       setItem((p) => ({
                         ...p,
-                        pages: e.target.value === "" ? null : Number(e.target.value),
+                        pages:
+                          e.target.value === "" ? null : Number(e.target.value),
                       }))
                     }
                     disabled={!canManage}
@@ -738,7 +1031,9 @@ export default function AdminResourceEditorPage() {
                 <Field label="Description" className="sm:col-span-2">
                   <Textarea
                     value={(item.description as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, description: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, description: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
@@ -748,7 +1043,12 @@ export default function AdminResourceEditorPage() {
                     hint="Shown as the badge on the ebook card. Same Iconify picker as course categories."
                     value={(item.iconKey as string) ?? "lucide:book-open"}
                     disabled={!canManage}
-                    onChange={(icon) => setItem((p) => ({ ...p, iconKey: icon || "lucide:book-open" }))}
+                    onChange={(icon) =>
+                      setItem((p) => ({
+                        ...p,
+                        iconKey: icon || "lucide:book-open",
+                      }))
+                    }
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -783,11 +1083,16 @@ export default function AdminResourceEditorPage() {
                     folder="resources"
                     disabled={!canManage}
                     value={
-                      (Array.isArray(item.ebookPdfs) ? (item.ebookPdfs as CoursePdfItem[]) : null) ||
+                      (Array.isArray(item.ebookPdfs)
+                        ? (item.ebookPdfs as CoursePdfItem[])
+                        : null) ||
                       (Array.isArray(item.ebookMediaIds)
                         ? (item.ebookMediaIds as string[]).map((id, i) => ({
                             id,
-                            url: i === 0 && typeof item.fileUrl === "string" ? item.fileUrl : "",
+                            url:
+                              i === 0 && typeof item.fileUrl === "string"
+                                ? item.fileUrl
+                                : "",
                             label: `PDF ${i + 1}`,
                           }))
                         : item.fileMediaId
@@ -816,7 +1121,10 @@ export default function AdminResourceEditorPage() {
             {renderSaveButton(isNew ? "Create ebook" : "Save changes")}
           </div>
         ) : (
-          <SeoPanel entityType="ReferenceBook" entityId={isNew ? null : (item.id as string) ?? null} />
+          <SeoPanel
+            entityType="ReferenceBook"
+            entityId={isNew ? null : ((item.id as string) ?? null)}
+          />
         )}
       </div>
     );
@@ -827,8 +1135,16 @@ export default function AdminResourceEditorPage() {
     return (
       <div>
         <PageHeader
-          title={isNew ? "New Interview Question Guide" : (item.title as string) || "Interview Question Guide"}
-          description={isNew ? "Basics, detail copy, Q&A, and SEO — one tab at a time." : `/${item.slug}`}
+          title={
+            isNew
+              ? "New Interview Question Guide"
+              : (item.title as string) || "Interview Question Guide"
+          }
+          description={
+            isNew
+              ? "Basics, detail copy, Q&A, and SEO — one tab at a time."
+              : `/${item.slug}`
+          }
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <Link
@@ -857,10 +1173,13 @@ export default function AdminResourceEditorPage() {
               type="button"
               onClick={() => {
                 setIqTab(t.key);
-                if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+                if (typeof window !== "undefined")
+                  window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-                iqTab === t.key ? "bg-primary-700 text-white" : "bg-white text-slate-600 hover:bg-slate-100"
+                iqTab === t.key
+                  ? "bg-primary-700 text-white"
+                  : "bg-white text-slate-600 hover:bg-slate-100"
               }`}
             >
               {t.label}
@@ -878,21 +1197,30 @@ export default function AdminResourceEditorPage() {
                 <Field label="Title" required className="sm:col-span-2">
                   <Input
                     value={(item.title as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, title: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, title: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
                 <Field label="Slug" hint="Leave blank to auto-generate.">
                   <Input
                     value={(item.slug as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, slug: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, slug: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
                 <Field label="Status">
                   <Select
                     value={(item.status as ContentStatus) ?? "DRAFT"}
-                    onChange={(e) => setItem((p) => ({ ...p, status: e.target.value as ContentStatus }))}
+                    onChange={(e) =>
+                      setItem((p) => ({
+                        ...p,
+                        status: e.target.value as ContentStatus,
+                      }))
+                    }
                     disabled={!canManage}
                   >
                     <option value="DRAFT">Draft</option>
@@ -900,7 +1228,12 @@ export default function AdminResourceEditorPage() {
                     <option value="ARCHIVED">Archived</option>
                   </Select>
                 </Field>
-                <Field label="Category" required className="sm:col-span-2" hint="Determines the sidebar filter this guide appears under.">
+                <Field
+                  label="Category"
+                  required
+                  className="sm:col-span-2"
+                  hint="Determines the sidebar filter this guide appears under."
+                >
                   <Select
                     value={(item.categoryId as string) ?? ""}
                     onChange={(e) => {
@@ -911,7 +1244,10 @@ export default function AdminResourceEditorPage() {
                         categoryId,
                         categoryLabel: cat?.label ?? null,
                         tone: (p.tone as string) || cat?.tone || "blue",
-                        iconKey: (p.iconKey as string) || cat?.iconKey || "lucide:layers",
+                        iconKey:
+                          (p.iconKey as string) ||
+                          cat?.iconKey ||
+                          "lucide:layers",
                       }));
                     }}
                     disabled={!canManage}
@@ -933,7 +1269,11 @@ export default function AdminResourceEditorPage() {
 
         {iqTab === "copy" ? (
           <div className="space-y-6">
-            <InterviewContentCard item={item} canManage={canManage} onChange={setItem} />
+            <InterviewContentCard
+              item={item}
+              canManage={canManage}
+              onChange={setItem}
+            />
             {renderSaveButton(saveLabel)}
           </div>
         ) : null}
@@ -950,7 +1290,10 @@ export default function AdminResourceEditorPage() {
         ) : null}
 
         {iqTab === "seo" ? (
-          <SeoPanel entityType="InterviewGuide" entityId={isNew ? null : (item.id as string) ?? null} />
+          <SeoPanel
+            entityType="InterviewGuide"
+            entityId={isNew ? null : ((item.id as string) ?? null)}
+          />
         ) : null}
       </div>
     );
@@ -958,16 +1301,15 @@ export default function AdminResourceEditorPage() {
 
   if (isWebinar) {
     const saveLabel = isNew ? "Create webinar" : "Save changes";
-    const visibleTabs = item.isRecorded
-      ? WEBINAR_TABS.filter((t) => t.key !== "copy")
-      : WEBINAR_TABS;
-    const activeWebinarTab =
-      item.isRecorded && webinarTab === "copy" ? "basics" : webinarTab;
     return (
       <div>
         <PageHeader
           title={isNew ? "New Webinar" : (item.title as string) || "Webinar"}
-          description={isNew ? "Basics, detail copy, and SEO — one tab at a time." : `/${item.slug}`}
+          description={
+            isNew
+              ? "Basics, detail copy, and SEO — one tab at a time."
+              : `/${item.slug}`
+          }
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <Link
@@ -990,16 +1332,19 @@ export default function AdminResourceEditorPage() {
         />
 
         <div className="mb-6 flex flex-wrap gap-2">
-          {visibleTabs.map((t) => (
+          {WEBINAR_TABS.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => {
                 setWebinarTab(t.key);
-                if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+                if (typeof window !== "undefined")
+                  window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-                activeWebinarTab === t.key ? "bg-primary-700 text-white" : "bg-white text-slate-600 hover:bg-slate-100"
+                webinarTab === t.key
+                  ? "bg-primary-700 text-white"
+                  : "bg-white text-slate-600 hover:bg-slate-100"
               }`}
             >
               {t.label}
@@ -1007,31 +1352,40 @@ export default function AdminResourceEditorPage() {
           ))}
         </div>
 
-        {activeWebinarTab === "basics" ? (
+        {webinarTab === "basics" ? (
           <div className="space-y-6">
             <Card>
               <p className="mb-4 text-sm text-slate-500">
-                Card fields for listing pages. Upcoming events also use these on the detail hero.
+                Card fields for listing pages and the detail page hero.
               </p>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Title" required className="sm:col-span-2">
                   <Input
                     value={(item.title as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, title: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, title: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
                 <Field label="Slug" hint="Leave blank to auto-generate.">
                   <Input
                     value={(item.slug as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, slug: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, slug: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
                 <Field label="Status">
                   <Select
                     value={(item.status as ContentStatus) ?? "DRAFT"}
-                    onChange={(e) => setItem((p) => ({ ...p, status: e.target.value as ContentStatus }))}
+                    onChange={(e) =>
+                      setItem((p) => ({
+                        ...p,
+                        status: e.target.value as ContentStatus,
+                      }))
+                    }
                     disabled={!canManage}
                   >
                     <option value="DRAFT">Draft</option>
@@ -1039,30 +1393,29 @@ export default function AdminResourceEditorPage() {
                     <option value="ARCHIVED">Archived</option>
                   </Select>
                 </Field>
-                {renderFieldConfigs(
-                  FIELDS.webinars.filter((field) => {
-                    const recordedOnly = new Set(["ratingLabel", "youtubeVideoId"]);
-                    const upcomingOnly = new Set(["scheduledAt", "timeLabel", "headline", "description"]);
-                    if (item.isRecorded && upcomingOnly.has(field.key)) return false;
-                    if (!item.isRecorded && recordedOnly.has(field.key)) return false;
-                    return true;
-                  }),
-                )}
+                {renderFieldConfigs(FIELDS.webinars)}
               </div>
             </Card>
             {renderSaveButton(saveLabel)}
           </div>
         ) : null}
 
-        {activeWebinarTab === "copy" && !item.isRecorded ? (
+        {webinarTab === "copy" ? (
           <div className="space-y-6">
-            <WebinarContentCard item={item} canManage={canManage} onChange={setItem} />
+            <WebinarContentCard
+              item={item}
+              canManage={canManage}
+              onChange={setItem}
+            />
             {renderSaveButton(saveLabel)}
           </div>
         ) : null}
 
-        {activeWebinarTab === "seo" ? (
-          <SeoPanel entityType="Webinar" entityId={isNew ? null : (item.id as string) ?? null} />
+        {webinarTab === "seo" ? (
+          <SeoPanel
+            entityType="Webinar"
+            entityId={isNew ? null : ((item.id as string) ?? null)}
+          />
         ) : null}
       </div>
     );
@@ -1073,8 +1426,16 @@ export default function AdminResourceEditorPage() {
     return (
       <div>
         <PageHeader
-          title={isNew ? "New Practice Exam" : (item.title as string) || "Practice Exam"}
-          description={isNew ? "Basics, detail copy, series, and SEO — one tab at a time." : `/${item.slug}`}
+          title={
+            isNew
+              ? "New Practice Exam"
+              : (item.title as string) || "Practice Exam"
+          }
+          description={
+            isNew
+              ? "Basics, detail copy, series, and SEO — one tab at a time."
+              : `/${item.slug}`
+          }
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <Link
@@ -1103,10 +1464,13 @@ export default function AdminResourceEditorPage() {
               type="button"
               onClick={() => {
                 setPeTab(t.key);
-                if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+                if (typeof window !== "undefined")
+                  window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-                peTab === t.key ? "bg-primary-700 text-white" : "bg-white text-slate-600 hover:bg-slate-100"
+                peTab === t.key
+                  ? "bg-primary-700 text-white"
+                  : "bg-white text-slate-600 hover:bg-slate-100"
               }`}
             >
               {t.label}
@@ -1124,21 +1488,30 @@ export default function AdminResourceEditorPage() {
                 <Field label="Title" required className="sm:col-span-2">
                   <Input
                     value={(item.title as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, title: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, title: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
                 <Field label="Slug" hint="Leave blank to auto-generate.">
                   <Input
                     value={(item.slug as string) ?? ""}
-                    onChange={(e) => setItem((p) => ({ ...p, slug: e.target.value }))}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, slug: e.target.value }))
+                    }
                     disabled={!canManage}
                   />
                 </Field>
                 <Field label="Status">
                   <Select
                     value={(item.status as ContentStatus) ?? "DRAFT"}
-                    onChange={(e) => setItem((p) => ({ ...p, status: e.target.value as ContentStatus }))}
+                    onChange={(e) =>
+                      setItem((p) => ({
+                        ...p,
+                        status: e.target.value as ContentStatus,
+                      }))
+                    }
                     disabled={!canManage}
                   >
                     <option value="DRAFT">Draft</option>
@@ -1146,7 +1519,12 @@ export default function AdminResourceEditorPage() {
                     <option value="ARCHIVED">Archived</option>
                   </Select>
                 </Field>
-                <Field label="Category" required className="sm:col-span-2" hint="Determines the sidebar filter this exam appears under.">
+                <Field
+                  label="Category"
+                  required
+                  className="sm:col-span-2"
+                  hint="Determines the sidebar filter this exam appears under."
+                >
                   <Select
                     value={(item.categoryId as string) ?? ""}
                     onChange={(e) => {
@@ -1157,7 +1535,8 @@ export default function AdminResourceEditorPage() {
                         categoryId,
                         categoryLabel: cat?.label ?? null,
                         tone: (p.tone as string) || cat?.tone || "blue",
-                        iconKey: (p.iconKey as string) || cat?.iconKey || "lucide:zap",
+                        iconKey:
+                          (p.iconKey as string) || cat?.iconKey || "lucide:zap",
                       }));
                     }}
                     disabled={!canManage}
@@ -1179,7 +1558,11 @@ export default function AdminResourceEditorPage() {
 
         {peTab === "copy" ? (
           <div className="space-y-6">
-            <PracticeExamContentCard item={item} canManage={canManage} onChange={setItem} />
+            <PracticeExamContentCard
+              item={item}
+              canManage={canManage}
+              onChange={setItem}
+            />
             {renderSaveButton(saveLabel)}
           </div>
         ) : null}
@@ -1196,7 +1579,10 @@ export default function AdminResourceEditorPage() {
         ) : null}
 
         {peTab === "seo" ? (
-          <SeoPanel entityType="PracticeExam" entityId={isNew ? null : (item.id as string) ?? null} />
+          <SeoPanel
+            entityType="PracticeExam"
+            entityId={isNew ? null : ((item.id as string) ?? null)}
+          />
         ) : null}
       </div>
     );
@@ -1205,7 +1591,11 @@ export default function AdminResourceEditorPage() {
   return (
     <div>
       <PageHeader
-        title={isNew ? `New ${LABELS[type]}` : (item[titleKey] as string) || LABELS[type]}
+        title={
+          isNew
+            ? `New ${LABELS[type]}`
+            : (item[titleKey] as string) || LABELS[type]
+        }
         description={isNew ? undefined : `/${item.slug}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -1232,14 +1622,39 @@ export default function AdminResourceEditorPage() {
         <div className="space-y-6 lg:col-span-2">
           <Card>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label={titleKey === "name" ? "Name" : "Title"} required className="sm:col-span-2">
-                <Input value={(item[titleKey] as string) ?? ""} onChange={(e) => setItem((p) => ({ ...p, [titleKey]: e.target.value }))} disabled={!canManage} />
+              <Field
+                label={titleKey === "name" ? "Name" : "Title"}
+                required
+                className="sm:col-span-2"
+              >
+                <Input
+                  value={(item[titleKey] as string) ?? ""}
+                  onChange={(e) =>
+                    setItem((p) => ({ ...p, [titleKey]: e.target.value }))
+                  }
+                  disabled={!canManage}
+                />
               </Field>
               <Field label="Slug" hint="Leave blank to auto-generate.">
-                <Input value={(item.slug as string) ?? ""} onChange={(e) => setItem((p) => ({ ...p, slug: e.target.value }))} disabled={!canManage} />
+                <Input
+                  value={(item.slug as string) ?? ""}
+                  onChange={(e) =>
+                    setItem((p) => ({ ...p, slug: e.target.value }))
+                  }
+                  disabled={!canManage}
+                />
               </Field>
               <Field label="Status">
-                <Select value={(item.status as ContentStatus) ?? "DRAFT"} onChange={(e) => setItem((p) => ({ ...p, status: e.target.value as ContentStatus }))} disabled={!canManage}>
+                <Select
+                  value={(item.status as ContentStatus) ?? "DRAFT"}
+                  onChange={(e) =>
+                    setItem((p) => ({
+                      ...p,
+                      status: e.target.value as ContentStatus,
+                    }))
+                  }
+                  disabled={!canManage}
+                >
                   <option value="DRAFT">Draft</option>
                   <option value="PUBLISHED">Published</option>
                   <option value="ARCHIVED">Archived</option>
@@ -1254,7 +1669,10 @@ export default function AdminResourceEditorPage() {
         </div>
 
         <div className="space-y-6">
-          <SeoPanel entityType={SEO_ENTITY_TYPE[type]} entityId={isNew ? null : (item.id as string) ?? null} />
+          <SeoPanel
+            entityType={SEO_ENTITY_TYPE[type]}
+            entityId={isNew ? null : ((item.id as string) ?? null)}
+          />
         </div>
       </div>
     </div>
@@ -1276,54 +1694,94 @@ function InterviewContentCard({
   const introHtml =
     typeof intro.html === "string" && intro.html.trim()
       ? intro.html
-      : paragraphsToHtml(Array.isArray(intro.paragraphs) ? (intro.paragraphs as string[]) : []);
+      : paragraphsToHtml(
+          Array.isArray(intro.paragraphs) ? (intro.paragraphs as string[]) : [],
+        );
 
   function patchIntro(patch: Record<string, unknown>) {
-    onChange((p) => ({ ...p, introductionJson: { ...asObj(p.introductionJson), ...patch } }));
+    onChange((p) => ({
+      ...p,
+      introductionJson: { ...asObj(p.introductionJson), ...patch },
+    }));
   }
   function patchLong(patch: Record<string, unknown>) {
-    onChange((p) => ({ ...p, longDescriptionJson: { ...asObj(p.longDescriptionJson), ...patch } }));
+    onChange((p) => ({
+      ...p,
+      longDescriptionJson: { ...asObj(p.longDescriptionJson), ...patch },
+    }));
   }
 
   return (
     <Card>
-      <h3 className="mb-1 font-heading text-base font-bold text-slate-900">Detail page copy</h3>
+      <h3 className="mb-1 font-heading text-base font-bold text-slate-900">
+        Detail page copy
+      </h3>
       <p className="mb-4 text-sm text-slate-500">
-        Introduction, long description, and Beginner / Advanced section headings on the public guide page. Use the{" "}
-        <span className="font-semibold text-slate-700">Tag</span> toolbar button to mark text in theme blue + bold.
+        Introduction, long description, and Beginner / Advanced section headings
+        on the public guide page. Use the{" "}
+        <span className="font-semibold text-slate-700">Tag</span> toolbar button
+        to mark text in theme blue + bold.
       </p>
       <div className="space-y-6">
         <div>
-          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">Introduction</p>
+          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            Introduction
+          </p>
           <div className="grid grid-cols-1 gap-3">
             <Field label="Heading">
-              <Input value={strOf(intro, "heading")} disabled={!canManage} onChange={(e) => patchIntro({ heading: e.target.value })} />
+              <Input
+                value={strOf(intro, "heading")}
+                disabled={!canManage}
+                onChange={(e) => patchIntro({ heading: e.target.value })}
+              />
             </Field>
-            <Field label="Body" hint="Same editor as blog Article body — headings, lists, links, images, and brand Tag.">
+            <Field
+              label="Body"
+              hint="Same editor as blog Article body — headings, lists, links, images, and brand Tag."
+            >
               {canManage ? (
                 <RichTextEditor
                   value={introHtml}
-                  onChange={(html) => patchIntro({ html, paragraphs: undefined })}
+                  onChange={(html) =>
+                    patchIntro({ html, paragraphs: undefined })
+                  }
                   placeholder="Write the introduction…"
                   mediaFolder="resources"
                 />
               ) : (
-                <CmsRichHtml html={introHtml || "<p>—</p>"} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" />
+                <CmsRichHtml
+                  html={introHtml || "<p>—</p>"}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+                />
               )}
             </Field>
           </div>
         </div>
 
         <div>
-          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">Description (below Q&amp;A)</p>
+          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            Description (below Q&amp;A)
+          </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Heading">
-              <Input value={strOf(long, "heading")} disabled={!canManage} onChange={(e) => patchLong({ heading: e.target.value })} />
+              <Input
+                value={strOf(long, "heading")}
+                disabled={!canManage}
+                onChange={(e) => patchLong({ heading: e.target.value })}
+              />
             </Field>
             <Field label="Subheading">
-              <Input value={strOf(long, "subheading")} disabled={!canManage} onChange={(e) => patchLong({ subheading: e.target.value })} />
+              <Input
+                value={strOf(long, "subheading")}
+                disabled={!canManage}
+                onChange={(e) => patchLong({ subheading: e.target.value })}
+              />
             </Field>
-            <Field label="Preview text" className="sm:col-span-2" hint="Always visible on the public page.">
+            <Field
+              label="Preview text"
+              className="sm:col-span-2"
+              hint="Always visible on the public page."
+            >
               {canManage ? (
                 <RichTextEditor
                   value={strOf(long, "preview")}
@@ -1332,10 +1790,17 @@ function InterviewContentCard({
                   mediaFolder="resources"
                 />
               ) : (
-                <CmsRichHtml html={strOf(long, "preview") || "<p>—</p>"} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" />
+                <CmsRichHtml
+                  html={strOf(long, "preview") || "<p>—</p>"}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+                />
               )}
             </Field>
-            <Field label="More text" className="sm:col-span-2" hint="Revealed behind a &quot;Read more&quot; toggle.">
+            <Field
+              label="More text"
+              className="sm:col-span-2"
+              hint='Revealed behind a "Read more" toggle.'
+            >
               {canManage ? (
                 <RichTextEditor
                   value={strOf(long, "more")}
@@ -1344,33 +1809,46 @@ function InterviewContentCard({
                   mediaFolder="resources"
                 />
               ) : (
-                <CmsRichHtml html={strOf(long, "more") || "<p>—</p>"} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" />
+                <CmsRichHtml
+                  html={strOf(long, "more") || "<p>—</p>"}
+                  className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+                />
               )}
             </Field>
           </div>
         </div>
 
         <div>
-          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">Q&amp;A section labels</p>
+          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            Q&amp;A section labels
+          </p>
           <p className="mb-3 text-sm text-slate-500">
-            Tab labels and the heading shown under the Beginner / Advanced switcher on the public page.
+            Tab labels and the heading shown under the Beginner / Advanced
+            switcher on the public page.
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <Field label="Beginner heading" hint="e.g. Beginner">
               <Input
                 value={strOf(intro, "beginnerHeading") || "Beginner"}
                 disabled={!canManage}
-                onChange={(e) => patchIntro({ beginnerHeading: e.target.value })}
+                onChange={(e) =>
+                  patchIntro({ beginnerHeading: e.target.value })
+                }
               />
             </Field>
             <Field label="Advanced heading" hint="e.g. Advanced">
               <Input
                 value={strOf(intro, "advancedHeading") || "Advanced"}
                 disabled={!canManage}
-                onChange={(e) => patchIntro({ advancedHeading: e.target.value })}
+                onChange={(e) =>
+                  patchIntro({ advancedHeading: e.target.value })
+                }
               />
             </Field>
-            <Field label="View-more link text" hint="Opens the login modal on the public page.">
+            <Field
+              label="View-more link text"
+              hint="Opens the login modal on the public page."
+            >
               <Input
                 value={strOf(intro, "viewMoreLabel") || "View questions"}
                 disabled={!canManage}
@@ -1395,13 +1873,17 @@ function PracticeExamContentCard({
   onChange: React.Dispatch<React.SetStateAction<Partial<AdminResourceItem>>>;
 }) {
   const overview = asObj(item.overviewJson);
-  const overviewParagraphsText = Array.isArray(overview.paragraphs) ? (overview.paragraphs as string[]).join("\n\n") : "";
+  const overviewParagraphsText = Array.isArray(overview.paragraphs)
+    ? (overview.paragraphs as string[]).join("\n\n")
+    : "";
   const format = asObj(item.formatJson);
   const formatHtml =
     typeof format.html === "string" && format.html
       ? (format.html as string)
       : [
-          typeof format.heading === "string" && format.heading ? `<h2>${format.heading}</h2>` : "",
+          typeof format.heading === "string" && format.heading
+            ? `<h2>${format.heading}</h2>`
+            : "",
           typeof format.intro === "string" && format.intro
             ? /<\/?[a-z][\s\S]*>/i.test(format.intro)
               ? format.intro
@@ -1410,15 +1892,20 @@ function PracticeExamContentCard({
           typeof format.breakdownHeading === "string" && format.breakdownHeading
             ? `<h3>${format.breakdownHeading}</h3>`
             : "",
-          typeof format.breakdownIntroHtml === "string" && format.breakdownIntroHtml
+          typeof format.breakdownIntroHtml === "string" &&
+          format.breakdownIntroHtml
             ? format.breakdownIntroHtml
             : Array.isArray(format.breakdownIntro)
-              ? (format.breakdownIntro as string[]).map((p) => `<p>${p}</p>`).join("")
+              ? (format.breakdownIntro as string[])
+                  .map((p) => `<p>${p}</p>`)
+                  .join("")
               : typeof format.breakdownIntro === "string"
                 ? format.breakdownIntro
                 : "",
           Array.isArray(format.rows) && format.rows.length
-            ? `<table><thead><tr><th>Exam Section</th><th>Percentage of the Exam</th></tr></thead><tbody>${(format.rows as { section?: string; percentage?: string }[])
+            ? `<table><thead><tr><th>Exam Section</th><th>Percentage of the Exam</th></tr></thead><tbody>${(
+                format.rows as { section?: string; percentage?: string }[]
+              )
                 .map(
                   (r) =>
                     `<tr><td>${typeof r.section === "string" ? r.section : ""}</td><td>${typeof r.percentage === "string" ? r.percentage : ""}</td></tr>`,
@@ -1431,21 +1918,34 @@ function PracticeExamContentCard({
   const faqs = asArr(item.faqsJson);
 
   function patchOverview(patch: Record<string, unknown>) {
-    onChange((p) => ({ ...p, overviewJson: { ...asObj(p.overviewJson), ...patch } }));
+    onChange((p) => ({
+      ...p,
+      overviewJson: { ...asObj(p.overviewJson), ...patch },
+    }));
   }
 
   return (
     <div className="space-y-6">
       <Card>
-        <h3 className="mb-1 font-heading text-base font-bold text-slate-900">Overview</h3>
+        <h3 className="mb-1 font-heading text-base font-bold text-slate-900">
+          Overview
+        </h3>
         <p className="mb-4 text-sm text-slate-500">
-          The &quot;Overview on … Practice Test&quot; section on the detail page. Separate paragraphs with a blank line.
+          The &quot;Overview on … Practice Test&quot; section on the detail
+          page. Separate paragraphs with a blank line.
         </p>
         <div className="grid grid-cols-1 gap-3">
           <Field label="Heading">
-            <Input value={strOf(overview, "heading")} disabled={!canManage} onChange={(e) => patchOverview({ heading: e.target.value })} />
+            <Input
+              value={strOf(overview, "heading")}
+              disabled={!canManage}
+              onChange={(e) => patchOverview({ heading: e.target.value })}
+            />
           </Field>
-          <Field label="Paragraphs" hint="One paragraph per blank-line-separated block.">
+          <Field
+            label="Paragraphs"
+            hint="One paragraph per blank-line-separated block."
+          >
             <Textarea
               rows={8}
               value={overviewParagraphsText}
@@ -1464,26 +1964,36 @@ function PracticeExamContentCard({
       </Card>
 
       <Card>
-        <h3 className="mb-1 font-heading text-base font-bold text-slate-900">Exam format</h3>
+        <h3 className="mb-1 font-heading text-base font-bold text-slate-900">
+          Exam format
+        </h3>
         <p className="mb-4 text-sm text-slate-500">
-          Full section content for the public detail page — same TipTap editor as blog Article body
-          (headings, lists, links, images, tables, brand Tag).
+          Full section content for the public detail page — same TipTap editor
+          as blog Article body (headings, lists, links, images, tables, brand
+          Tag).
         </p>
         {canManage ? (
           <RichTextEditor
             value={formatHtml}
-            onChange={(html) => onChange((p) => ({ ...p, formatJson: { html } }))}
+            onChange={(html) =>
+              onChange((p) => ({ ...p, formatJson: { html } }))
+            }
             placeholder="Write the exam format section…"
             mediaFolder="resources"
           />
         ) : (
-          <CmsRichHtml html={formatHtml || "<p>—</p>"} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" />
+          <CmsRichHtml
+            html={formatHtml || "<p>—</p>"}
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+          />
         )}
       </Card>
 
       <Card>
         <div className="mb-1 flex items-center justify-between">
-          <h3 className="font-heading text-base font-bold text-slate-900">FAQs</h3>
+          <h3 className="font-heading text-base font-bold text-slate-900">
+            FAQs
+          </h3>
           {canManage ? (
             <Button
               type="button"
@@ -1491,7 +2001,10 @@ function PracticeExamContentCard({
               onClick={() =>
                 onChange((p) => ({
                   ...p,
-                  faqsJson: [...asArr(p.faqsJson), { id: `faq-${Date.now()}`, question: "", answer: "" }],
+                  faqsJson: [
+                    ...asArr(p.faqsJson),
+                    { id: `faq-${Date.now()}`, question: "", answer: "" },
+                  ],
                 }))
               }
             >
@@ -1499,10 +2012,15 @@ function PracticeExamContentCard({
             </Button>
           ) : null}
         </div>
-        <p className="mb-4 text-sm text-slate-500">Frequently asked questions shown near the bottom of the detail page.</p>
+        <p className="mb-4 text-sm text-slate-500">
+          Frequently asked questions shown near the bottom of the detail page.
+        </p>
         <div className="space-y-3">
           {faqs.map((faq, index) => (
-            <div key={String(faq.id ?? index)} className="rounded-xl border border-slate-200 p-3">
+            <div
+              key={String(faq.id ?? index)}
+              className="rounded-xl border border-slate-200 p-3"
+            >
               <div className="mb-2 flex items-start gap-2">
                 <Input
                   className="flex-1"
@@ -1520,7 +2038,12 @@ function PracticeExamContentCard({
                     type="button"
                     aria-label="Remove"
                     className="shrink-0 cursor-pointer rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                    onClick={() => onChange((p) => ({ ...p, faqsJson: faqs.filter((_, i) => i !== index) }))}
+                    onClick={() =>
+                      onChange((p) => ({
+                        ...p,
+                        faqsJson: faqs.filter((_, i) => i !== index),
+                      }))
+                    }
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -1554,35 +2077,56 @@ function WebinarContentCard({
   canManage: boolean;
   onChange: React.Dispatch<React.SetStateAction<Partial<AdminResourceItem>>>;
 }) {
-  const isRecorded = !!item.isRecorded;
   const facilitator = asObj(item.facilitatorJson);
   const descriptionJson = asObj(item.descriptionJson);
   const whoShouldAttend = asObj(item.whoShouldAttendJson);
-  const whoItemsText = Array.isArray(whoShouldAttend.items) ? (whoShouldAttend.items as string[]).join("\n") : "";
-  const whatYouGetText = Array.isArray(item.whatYouGetJson) ? (item.whatYouGetJson as string[]).join("\n") : "";
+  const whoItemsText = Array.isArray(whoShouldAttend.items)
+    ? (whoShouldAttend.items as string[]).join("\n")
+    : "";
+  const whatYouGetText = Array.isArray(item.whatYouGetJson)
+    ? (item.whatYouGetJson as string[]).join("\n")
+    : "";
   const whyJoin = asArr(item.whyJoinJson);
   const agenda = asArr(item.agendaJson);
   const outline = asArr(item.programOutlineJson);
   const SECTION_META: { key: string; label: string; hint: string }[] = [
     { key: "agenda", label: "Agenda", hint: "Session flow timeline" },
     { key: "whyJoin", label: "Why join", hint: "Benefit badges grid" },
-    { key: "details", label: "Details body", hint: "Heading, article, facilitator, who/what" },
+    {
+      key: "details",
+      label: "Details body",
+      hint: "Heading, article, facilitator, who/what",
+    },
     { key: "outline", label: "Program outline", hint: "Accordion sections" },
   ];
   const defaultOrder = SECTION_META.map((s) => s.key);
   const rawOrder = Array.isArray(descriptionJson.sectionOrder)
-    ? (descriptionJson.sectionOrder as string[]).filter((k) => defaultOrder.includes(k))
+    ? (descriptionJson.sectionOrder as string[]).filter((k) =>
+        defaultOrder.includes(k),
+      )
     : [];
-  const sectionOrder = [...rawOrder, ...defaultOrder.filter((k) => !rawOrder.includes(k))];
+  const sectionOrder = [
+    ...rawOrder,
+    ...defaultOrder.filter((k) => !rawOrder.includes(k)),
+  ];
 
   function patchFacilitator(patch: Record<string, unknown>) {
-    onChange((p) => ({ ...p, facilitatorJson: { ...asObj(p.facilitatorJson), ...patch } }));
+    onChange((p) => ({
+      ...p,
+      facilitatorJson: { ...asObj(p.facilitatorJson), ...patch },
+    }));
   }
   function patchDescriptionJson(patch: Record<string, unknown>) {
-    onChange((p) => ({ ...p, descriptionJson: { ...asObj(p.descriptionJson), ...patch } }));
+    onChange((p) => ({
+      ...p,
+      descriptionJson: { ...asObj(p.descriptionJson), ...patch },
+    }));
   }
   function patchWhoShouldAttend(patch: Record<string, unknown>) {
-    onChange((p) => ({ ...p, whoShouldAttendJson: { ...asObj(p.whoShouldAttendJson), ...patch } }));
+    onChange((p) => ({
+      ...p,
+      whoShouldAttendJson: { ...asObj(p.whoShouldAttendJson), ...patch },
+    }));
   }
   function moveSection(index: number, direction: -1 | 1) {
     const nextIndex = index + direction;
@@ -1593,33 +2137,24 @@ function WebinarContentCard({
     patchDescriptionJson({ sectionOrder: next });
   }
 
-  if (isRecorded) {
-    return (
-      <Card>
-        <h3 className="mb-1 font-heading text-base font-bold text-slate-900">Detail page copy</h3>
-        <p className="text-sm text-slate-500">
-          Recorded sessions only show the card (title, speaker, rating, duration, and the YouTube player) — there is no
-          separate detail page, so the facilitator bio, agenda, and outline below don&apos;t apply. Uncheck{" "}
-          <span className="font-semibold text-slate-700">&quot;Recorded session&quot;</span> above if this should be an
-          upcoming live event with its own detail page.
-        </p>
-      </Card>
-    );
-  }
-
   return (
     <Card>
-      <h3 className="mb-1 font-heading text-base font-bold text-slate-900">Detail page copy</h3>
+      <h3 className="mb-1 font-heading text-base font-bold text-slate-900">
+        Detail page copy
+      </h3>
       <p className="mb-4 text-sm text-slate-500">
-        Body heading, optional rich article, facilitator bio, audience, agenda, and outline for this upcoming webinar&apos;s
-        detail page.
+        Body heading, optional rich article, facilitator bio, audience, agenda,
+        and outline for this webinar&apos;s detail page.
       </p>
       <div className="space-y-6">
         <div>
-          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">Section order</p>
+          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            Section order
+          </p>
           <p className="mb-3 text-sm text-slate-500">
-            Controls how Agenda, Why join, Details body, and Program outline appear on the public detail page. Default is
-            Agenda → Why join → Details → Outline.
+            Controls how Agenda, Why join, Details body, and Program outline
+            appear on the public detail page. Default is Agenda → Why join →
+            Details → Outline.
           </p>
           <div className="space-y-2">
             {sectionOrder.map((key, index) => {
@@ -1633,7 +2168,9 @@ function WebinarContentCard({
                     {index + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-slate-900">{meta.label}</p>
+                    <p className="text-sm font-semibold text-slate-900">
+                      {meta.label}
+                    </p>
                     <p className="text-xs text-slate-500">{meta.hint}</p>
                   </div>
                   {canManage ? (
@@ -1665,7 +2202,9 @@ function WebinarContentCard({
         </div>
 
         <div>
-          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">Body section</p>
+          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            Body section
+          </p>
           <div className="grid grid-cols-1 gap-3">
             <Field
               label="Body heading"
@@ -1674,7 +2213,9 @@ function WebinarContentCard({
               <Input
                 value={strOf(descriptionJson, "heading")}
                 disabled={!canManage}
-                onChange={(e) => patchDescriptionJson({ heading: e.target.value })}
+                onChange={(e) =>
+                  patchDescriptionJson({ heading: e.target.value })
+                }
                 placeholder="e.g. Build a Cloud Career Path That Hiring Managers Actually Notice"
               />
             </Field>
@@ -1691,13 +2232,28 @@ function WebinarContentCard({
         </div>
 
         <div>
-          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">Facilitator</p>
+          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            Facilitator
+          </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Name" hint="Defaults to speaker name above if left blank.">
-              <Input value={strOf(facilitator, "name")} disabled={!canManage} onChange={(e) => patchFacilitator({ name: e.target.value })} />
+            <Field
+              label="Name"
+              hint="Defaults to speaker name above if left blank."
+            >
+              <Input
+                value={strOf(facilitator, "name")}
+                disabled={!canManage}
+                onChange={(e) => patchFacilitator({ name: e.target.value })}
+              />
             </Field>
             <Field label="Credentials" hint="e.g. MBA, PMP, CSM">
-              <Input value={strOf(facilitator, "credentials")} disabled={!canManage} onChange={(e) => patchFacilitator({ credentials: e.target.value })} />
+              <Input
+                value={strOf(facilitator, "credentials")}
+                disabled={!canManage}
+                onChange={(e) =>
+                  patchFacilitator({ credentials: e.target.value })
+                }
+              />
             </Field>
             <Field label="Bio" className="sm:col-span-2">
               <RichTextEditor
@@ -1709,17 +2265,27 @@ function WebinarContentCard({
         </div>
 
         <div>
-          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">Who should attend</p>
+          <p className="mb-3 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            Who should attend
+          </p>
           <div className="grid grid-cols-1 gap-3">
             <Field label="Intro line">
-              <Textarea value={strOf(whoShouldAttend, "intro")} disabled={!canManage} onChange={(e) => patchWhoShouldAttend({ intro: e.target.value })} />
+              <Textarea
+                value={strOf(whoShouldAttend, "intro")}
+                disabled={!canManage}
+                onChange={(e) =>
+                  patchWhoShouldAttend({ intro: e.target.value })
+                }
+              />
             </Field>
             <Field label="Bullet points (one per line)">
               <Textarea
                 rows={4}
                 value={whoItemsText}
                 disabled={!canManage}
-                onChange={(e) => patchWhoShouldAttend({ items: jsonFromLines(e.target.value) })}
+                onChange={(e) =>
+                  patchWhoShouldAttend({ items: jsonFromLines(e.target.value) })
+                }
               />
             </Field>
           </div>
@@ -1730,21 +2296,35 @@ function WebinarContentCard({
             rows={4}
             value={whatYouGetText}
             disabled={!canManage}
-            onChange={(e) => onChange((p) => ({ ...p, whatYouGetJson: jsonFromLines(e.target.value) }))}
+            onChange={(e) =>
+              onChange((p) => ({
+                ...p,
+                whatYouGetJson: jsonFromLines(e.target.value),
+              }))
+            }
           />
         </Field>
 
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Why join (badges)</p>
+            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              Why join (badges)
+            </p>
             {canManage ? (
               <Button
                 type="button"
                 variant="secondary"
                 onClick={() =>
-  onChange((p) => ({
+                  onChange((p) => ({
                     ...p,
-                    whyJoinJson: [...asArr(p.whyJoinJson), { id: `why-${Date.now()}`, label: "", icon: "lucide:sparkles" }],
+                    whyJoinJson: [
+                      ...asArr(p.whyJoinJson),
+                      {
+                        id: `why-${Date.now()}`,
+                        label: "",
+                        icon: "lucide:sparkles",
+                      },
+                    ],
                   }))
                 }
               >
@@ -1754,7 +2334,10 @@ function WebinarContentCard({
           </div>
           <div className="space-y-3">
             {whyJoin.map((wj, index) => (
-              <div key={String(wj.id ?? index)} className="flex items-center gap-2 rounded-xl border border-slate-200 p-3">
+              <div
+                key={String(wj.id ?? index)}
+                className="flex items-center gap-2 rounded-xl border border-slate-200 p-3"
+              >
                 <Input
                   className="flex-1"
                   placeholder="Label, e.g. Real-World Case Studies"
@@ -1781,7 +2364,12 @@ function WebinarContentCard({
                     type="button"
                     aria-label="Remove"
                     className="shrink-0 cursor-pointer rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                    onClick={() => onChange((p) => ({ ...p, whyJoinJson: whyJoin.filter((_, i) => i !== index) }))}
+                    onClick={() =>
+                      onChange((p) => ({
+                        ...p,
+                        whyJoinJson: whyJoin.filter((_, i) => i !== index),
+                      }))
+                    }
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -1793,12 +2381,22 @@ function WebinarContentCard({
 
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Agenda</p>
+            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              Agenda
+            </p>
             {canManage ? (
               <Button
                 type="button"
                 variant="secondary"
-                onClick={() => onChange((p) => ({ ...p, agendaJson: [...asArr(p.agendaJson), { time: "", title: "" }] }))}
+                onClick={() =>
+                  onChange((p) => ({
+                    ...p,
+                    agendaJson: [
+                      ...asArr(p.agendaJson),
+                      { time: "", title: "" },
+                    ],
+                  }))
+                }
               >
                 <Plus className="size-3.5" /> Add row
               </Button>
@@ -1806,7 +2404,10 @@ function WebinarContentCard({
           </div>
           <div className="space-y-3">
             {agenda.map((row, index) => (
-              <div key={index} className="flex items-center gap-2 rounded-xl border border-slate-200 p-3">
+              <div
+                key={index}
+                className="flex items-center gap-2 rounded-xl border border-slate-200 p-3"
+              >
                 <Input
                   className="w-40 shrink-0"
                   placeholder="0–10 min"
@@ -1834,7 +2435,12 @@ function WebinarContentCard({
                     type="button"
                     aria-label="Remove"
                     className="shrink-0 cursor-pointer rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                    onClick={() => onChange((p) => ({ ...p, agendaJson: agenda.filter((_, i) => i !== index) }))}
+                    onClick={() =>
+                      onChange((p) => ({
+                        ...p,
+                        agendaJson: agenda.filter((_, i) => i !== index),
+                      }))
+                    }
                   >
                     <Trash2 className="size-4" />
                   </button>
@@ -1846,7 +2452,9 @@ function WebinarContentCard({
 
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Program outline</p>
+            <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              Program outline
+            </p>
             {canManage ? (
               <Button
                 type="button"
@@ -1854,7 +2462,10 @@ function WebinarContentCard({
                 onClick={() =>
                   onChange((p) => ({
                     ...p,
-                    programOutlineJson: [...asArr(p.programOutlineJson), { id: `outline-${Date.now()}`, title: "", content: "" }],
+                    programOutlineJson: [
+                      ...asArr(p.programOutlineJson),
+                      { id: `outline-${Date.now()}`, title: "", content: "" },
+                    ],
                   }))
                 }
               >
@@ -1864,7 +2475,10 @@ function WebinarContentCard({
           </div>
           <div className="space-y-3">
             {outline.map((row, index) => (
-              <div key={String(row.id ?? index)} className="rounded-xl border border-slate-200 p-3">
+              <div
+                key={String(row.id ?? index)}
+                className="rounded-xl border border-slate-200 p-3"
+              >
                 <div className="mb-2 flex items-center gap-2">
                   <Input
                     className="flex-1"
@@ -1882,7 +2496,14 @@ function WebinarContentCard({
                       type="button"
                       aria-label="Remove"
                       className="shrink-0 cursor-pointer rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
-                      onClick={() => onChange((p) => ({ ...p, programOutlineJson: outline.filter((_, i) => i !== index) }))}
+                      onClick={() =>
+                        onChange((p) => ({
+                          ...p,
+                          programOutlineJson: outline.filter(
+                            (_, i) => i !== index,
+                          ),
+                        }))
+                      }
                     >
                       <Trash2 className="size-4" />
                     </button>
@@ -1924,7 +2545,9 @@ function InterviewQaCard({
   if (!guideId) {
     return (
       <Card>
-        <p className="text-sm text-slate-500">Save this guide first to add questions.</p>
+        <p className="text-sm text-slate-500">
+          Save this guide first to add questions.
+        </p>
       </Card>
     );
   }
@@ -1933,7 +2556,12 @@ function InterviewQaCard({
   async function addItem() {
     setBusy(true);
     try {
-      const qa = await adminResourceNested.addInterviewQa(gid, { question: "", answer: "", level: "beginner", order: items.length });
+      const qa = await adminResourceNested.addInterviewQa(gid, {
+        question: "",
+        answer: "",
+        level: "beginner",
+        order: items.length,
+      });
       onChange([...items, qa]);
     } catch (err) {
       toast.error(errorMessage(err));
@@ -1976,9 +2604,16 @@ function InterviewQaCard({
   return (
     <Card>
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-heading text-base font-bold text-slate-900">Q&amp;A items</h3>
+        <h3 className="font-heading text-base font-bold text-slate-900">
+          Q&amp;A items
+        </h3>
         {canManage ? (
-          <Button type="button" variant="secondary" loading={busy} onClick={addItem}>
+          <Button
+            type="button"
+            variant="secondary"
+            loading={busy}
+            onClick={addItem}
+          >
             <Plus className="size-3.5" /> Add
           </Button>
         ) : null}
@@ -1991,10 +2626,20 @@ function InterviewQaCard({
                 <Input
                   value={qa.question}
                   disabled={!canManage}
-                  onChange={(e) => onChange(items.map((i) => (i.id === qa.id ? { ...i, question: e.target.value } : i)))}
+                  onChange={(e) =>
+                    onChange(
+                      items.map((i) =>
+                        i.id === qa.id ? { ...i, question: e.target.value } : i,
+                      ),
+                    )
+                  }
                 />
               </Field>
-              <Field label="Answer" className="sm:col-span-2" hint="Same TipTap editor as Article body — use Tag for theme blue + bold.">
+              <Field
+                label="Answer"
+                className="sm:col-span-2"
+                hint="Same TipTap editor as Article body — use Tag for theme blue + bold."
+              >
                 {canManage ? (
                   <RichTextEditor
                     value={
@@ -2004,12 +2649,21 @@ function InterviewQaCard({
                           ? `<p>${qa.answer.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`
                           : ""
                     }
-                    onChange={(html) => onChange(items.map((i) => (i.id === qa.id ? { ...i, answer: html } : i)))}
+                    onChange={(html) =>
+                      onChange(
+                        items.map((i) =>
+                          i.id === qa.id ? { ...i, answer: html } : i,
+                        ),
+                      )
+                    }
                     placeholder="Write the answer…"
                     mediaFolder="resources"
                   />
                 ) : (
-                  <CmsRichHtml html={qa.answer || "<p>—</p>"} className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600" />
+                  <CmsRichHtml
+                    html={qa.answer || "<p>—</p>"}
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-600"
+                  />
                 )}
               </Field>
               <Field label="Level">
@@ -2017,7 +2671,17 @@ function InterviewQaCard({
                   value={qa.level}
                   disabled={!canManage}
                   onChange={(e) =>
-                    onChange(items.map((i) => (i.id === qa.id ? { ...i, level: e.target.value as AdminInterviewQaItem["level"] } : i)))
+                    onChange(
+                      items.map((i) =>
+                        i.id === qa.id
+                          ? {
+                              ...i,
+                              level: e.target
+                                .value as AdminInterviewQaItem["level"],
+                            }
+                          : i,
+                      ),
+                    )
                   }
                 >
                   <option value="beginner">Beginner</option>
@@ -2027,7 +2691,12 @@ function InterviewQaCard({
             </div>
             {canManage ? (
               <div className="mt-3 flex gap-2">
-                <Button type="button" variant="secondary" loading={busy} onClick={() => saveItem(qa)}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  loading={busy}
+                  onClick={() => saveItem(qa)}
+                >
                   Save
                 </Button>
                 <button
@@ -2065,7 +2734,9 @@ function PracticeSeriesCard({
   if (!examId) {
     return (
       <Card>
-        <p className="text-sm text-slate-500">Save this exam first to add series.</p>
+        <p className="text-sm text-slate-500">
+          Save this exam first to add series.
+        </p>
       </Card>
     );
   }
@@ -2074,7 +2745,10 @@ function PracticeSeriesCard({
   async function addSeries() {
     setBusy(true);
     try {
-      const created = await adminResourceNested.addPracticeSeries(eid, { title: "New series", order: series.length });
+      const created = await adminResourceNested.addPracticeSeries(eid, {
+        title: "New series",
+        order: series.length,
+      });
       onChange([...series, { ...created, questions: [] }]);
       setOpenId(created.id);
     } catch (err) {
@@ -2087,15 +2761,21 @@ function PracticeSeriesCard({
   async function saveSeries(s: AdminPracticeSeries) {
     setBusy(true);
     try {
-      const updated = await adminResourceNested.updatePracticeSeries(eid, s.id, {
-        title: s.title,
-        rating: s.rating,
-        enrolledLabel: s.enrolledLabel,
-        durationMins: s.durationMins,
-        language: s.language,
-        order: s.order,
-      });
-      onChange(series.map((row) => (row.id === s.id ? { ...row, ...updated } : row)));
+      const updated = await adminResourceNested.updatePracticeSeries(
+        eid,
+        s.id,
+        {
+          title: s.title,
+          rating: s.rating,
+          enrolledLabel: s.enrolledLabel,
+          durationMins: s.durationMins,
+          language: s.language,
+          order: s.order,
+        },
+      );
+      onChange(
+        series.map((row) => (row.id === s.id ? { ...row, ...updated } : row)),
+      );
       toast.success("Series saved.");
     } catch (err) {
       toast.error(errorMessage(err));
@@ -2105,7 +2785,12 @@ function PracticeSeriesCard({
   }
 
   async function removeSeries(seriesId: string) {
-    if (!confirm("Delete this series and all its questions? This cannot be undone.")) return;
+    if (
+      !confirm(
+        "Delete this series and all its questions? This cannot be undone.",
+      )
+    )
+      return;
     setBusy(true);
     try {
       await adminResourceNested.removePracticeSeries(eid, seriesId);
@@ -2122,16 +2807,28 @@ function PracticeSeriesCard({
     <Card>
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h3 className="font-heading text-base font-bold text-slate-900">Practice series</h3>
-          <p className="text-sm text-slate-500">Each series is a full mock test — the runner shown at /resources/practice-exams/{"{slug}"}.</p>
+          <h3 className="font-heading text-base font-bold text-slate-900">
+            Practice series
+          </h3>
+          <p className="text-sm text-slate-500">
+            Each series is a full mock test — the runner shown at
+            /resources/practice-exams/{"{slug}"}.
+          </p>
         </div>
         {canManage ? (
-          <Button type="button" variant="secondary" loading={busy} onClick={addSeries}>
+          <Button
+            type="button"
+            variant="secondary"
+            loading={busy}
+            onClick={addSeries}
+          >
             <Plus className="size-3.5" /> Add series
           </Button>
         ) : null}
       </div>
-      {series.length === 0 ? <p className="text-sm text-slate-500">No series yet.</p> : null}
+      {series.length === 0 ? (
+        <p className="text-sm text-slate-500">No series yet.</p>
+      ) : null}
       <div className="space-y-3">
         {series.map((s) => {
           const isOpen = openId === s.id;
@@ -2144,9 +2841,13 @@ function PracticeSeriesCard({
               >
                 <span className="text-sm font-semibold text-slate-800">
                   {s.title || "Untitled series"}
-                  <span className="ml-2 text-xs font-normal text-slate-400">{s.questions?.length ?? 0} questions</span>
+                  <span className="ml-2 text-xs font-normal text-slate-400">
+                    {s.questions?.length ?? 0} questions
+                  </span>
                 </span>
-                <span className="shrink-0 text-xs font-semibold text-primary-700">{isOpen ? "Collapse" : "Expand"}</span>
+                <span className="shrink-0 text-xs font-semibold text-primary-700">
+                  {isOpen ? "Collapse" : "Expand"}
+                </span>
               </button>
               {isOpen ? (
                 <div className="space-y-4 border-t border-slate-200 p-4">
@@ -2155,7 +2856,15 @@ function PracticeSeriesCard({
                       <Input
                         value={s.title ?? ""}
                         disabled={!canManage}
-                        onChange={(e) => onChange(series.map((row) => (row.id === s.id ? { ...row, title: e.target.value } : row)))}
+                        onChange={(e) =>
+                          onChange(
+                            series.map((row) =>
+                              row.id === s.id
+                                ? { ...row, title: e.target.value }
+                                : row,
+                            ),
+                          )
+                        }
                       />
                     </Field>
                     <Field label="Rating" hint="e.g. 5">
@@ -2167,7 +2876,15 @@ function PracticeSeriesCard({
                         onChange={(e) =>
                           onChange(
                             series.map((row) =>
-                              row.id === s.id ? { ...row, rating: e.target.value === "" ? null : Number(e.target.value) } : row,
+                              row.id === s.id
+                                ? {
+                                    ...row,
+                                    rating:
+                                      e.target.value === ""
+                                        ? null
+                                        : Number(e.target.value),
+                                  }
+                                : row,
                             ),
                           )
                         }
@@ -2177,18 +2894,36 @@ function PracticeSeriesCard({
                       <Input
                         value={s.enrolledLabel ?? ""}
                         disabled={!canManage}
-                        onChange={(e) => onChange(series.map((row) => (row.id === s.id ? { ...row, enrolledLabel: e.target.value } : row)))}
+                        onChange={(e) =>
+                          onChange(
+                            series.map((row) =>
+                              row.id === s.id
+                                ? { ...row, enrolledLabel: e.target.value }
+                                : row,
+                            ),
+                          )
+                        }
                       />
                     </Field>
                     <Field label="Duration (minutes)">
                       <Input
                         type="number"
-                        value={s.durationMins == null ? "" : String(s.durationMins)}
+                        value={
+                          s.durationMins == null ? "" : String(s.durationMins)
+                        }
                         disabled={!canManage}
                         onChange={(e) =>
                           onChange(
                             series.map((row) =>
-                              row.id === s.id ? { ...row, durationMins: e.target.value === "" ? null : Number(e.target.value) } : row,
+                              row.id === s.id
+                                ? {
+                                    ...row,
+                                    durationMins:
+                                      e.target.value === ""
+                                        ? null
+                                        : Number(e.target.value),
+                                  }
+                                : row,
                             ),
                           )
                         }
@@ -2198,13 +2933,26 @@ function PracticeSeriesCard({
                       <Input
                         value={s.language ?? ""}
                         disabled={!canManage}
-                        onChange={(e) => onChange(series.map((row) => (row.id === s.id ? { ...row, language: e.target.value } : row)))}
+                        onChange={(e) =>
+                          onChange(
+                            series.map((row) =>
+                              row.id === s.id
+                                ? { ...row, language: e.target.value }
+                                : row,
+                            ),
+                          )
+                        }
                       />
                     </Field>
                   </div>
                   {canManage ? (
                     <div className="flex gap-2">
-                      <Button type="button" variant="secondary" loading={busy} onClick={() => saveSeries(s)}>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        loading={busy}
+                        onClick={() => saveSeries(s)}
+                      >
                         Save series
                       </Button>
                       <button
@@ -2222,7 +2970,13 @@ function PracticeSeriesCard({
                     seriesId={s.id}
                     questions={s.questions ?? []}
                     canManage={canManage}
-                    onChange={(questions) => onChange(series.map((row) => (row.id === s.id ? { ...row, questions } : row)))}
+                    onChange={(questions) =>
+                      onChange(
+                        series.map((row) =>
+                          row.id === s.id ? { ...row, questions } : row,
+                        ),
+                      )
+                    }
                   />
                 </div>
               ) : null}
@@ -2256,13 +3010,17 @@ function PracticeQuestionsEditor({
   async function addQuestion() {
     setBusy(true);
     try {
-      const created = await adminResourceNested.addPracticeQuestion(examId, seriesId, {
-        prompt: "",
-        optionsJson: DEFAULT_OPTION_IDS.map((id) => ({ id, label: "" })),
-        correctOptionId: "a",
-        explanation: "",
-        order: questions.length,
-      });
+      const created = await adminResourceNested.addPracticeQuestion(
+        examId,
+        seriesId,
+        {
+          prompt: "",
+          optionsJson: DEFAULT_OPTION_IDS.map((id) => ({ id, label: "" })),
+          correctOptionId: "a",
+          explanation: "",
+          order: questions.length,
+        },
+      );
       onChange([...questions, created]);
     } catch (err) {
       toast.error(errorMessage(err));
@@ -2274,13 +3032,18 @@ function PracticeQuestionsEditor({
   async function saveQuestion(q: AdminPracticeQuestion) {
     setBusy(true);
     try {
-      const updated = await adminResourceNested.updatePracticeQuestion(examId, seriesId, q.id, {
-        prompt: q.prompt,
-        optionsJson: q.optionsJson,
-        correctOptionId: q.correctOptionId,
-        explanation: q.explanation,
-        order: q.order,
-      });
+      const updated = await adminResourceNested.updatePracticeQuestion(
+        examId,
+        seriesId,
+        q.id,
+        {
+          prompt: q.prompt,
+          optionsJson: q.optionsJson,
+          correctOptionId: q.correctOptionId,
+          explanation: q.explanation,
+          order: q.order,
+        },
+      );
       onChange(questions.map((row) => (row.id === q.id ? updated : row)));
       toast.success("Question saved.");
     } catch (err) {
@@ -2294,7 +3057,11 @@ function PracticeQuestionsEditor({
     if (!confirm("Delete this question?")) return;
     setBusy(true);
     try {
-      await adminResourceNested.removePracticeQuestion(examId, seriesId, questionId);
+      await adminResourceNested.removePracticeQuestion(
+        examId,
+        seriesId,
+        questionId,
+      );
       onChange(questions.filter((row) => row.id !== questionId));
     } catch (err) {
       toast.error(errorMessage(err));
@@ -2306,17 +3073,29 @@ function PracticeQuestionsEditor({
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Questions</p>
+        <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+          Questions
+        </p>
         {canManage ? (
-          <Button type="button" variant="secondary" loading={busy} onClick={addQuestion}>
+          <Button
+            type="button"
+            variant="secondary"
+            loading={busy}
+            onClick={addQuestion}
+          >
             <Plus className="size-3.5" /> Add question
           </Button>
         ) : null}
       </div>
-      {questions.length === 0 ? <p className="text-sm text-slate-500">No questions yet.</p> : null}
+      {questions.length === 0 ? (
+        <p className="text-sm text-slate-500">No questions yet.</p>
+      ) : null}
       <div className="space-y-3">
         {questions.map((q) => {
-          const options = Array.isArray(q.optionsJson) && q.optionsJson.length > 0 ? q.optionsJson : DEFAULT_OPTION_IDS.map((id) => ({ id, label: "" }));
+          const options =
+            Array.isArray(q.optionsJson) && q.optionsJson.length > 0
+              ? q.optionsJson
+              : DEFAULT_OPTION_IDS.map((id) => ({ id, label: "" }));
           return (
             <div key={q.id} className="rounded-xl border border-slate-200 p-3">
               <div className="grid grid-cols-1 gap-3">
@@ -2324,18 +3103,37 @@ function PracticeQuestionsEditor({
                   <Textarea
                     value={q.prompt ?? ""}
                     disabled={!canManage}
-                    onChange={(e) => onChange(questions.map((row) => (row.id === q.id ? { ...row, prompt: e.target.value } : row)))}
+                    onChange={(e) =>
+                      onChange(
+                        questions.map((row) =>
+                          row.id === q.id
+                            ? { ...row, prompt: e.target.value }
+                            : row,
+                        ),
+                      )
+                    }
                   />
                 </Field>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {options.map((opt, optIndex) => (
-                    <div key={opt.id ?? optIndex} className="flex items-center gap-2">
+                    <div
+                      key={opt.id ?? optIndex}
+                      className="flex items-center gap-2"
+                    >
                       <input
                         type="radio"
                         className="shrink-0 accent-primary-700"
                         checked={q.correctOptionId === opt.id}
                         disabled={!canManage}
-                        onChange={() => onChange(questions.map((row) => (row.id === q.id ? { ...row, correctOptionId: opt.id } : row)))}
+                        onChange={() =>
+                          onChange(
+                            questions.map((row) =>
+                              row.id === q.id
+                                ? { ...row, correctOptionId: opt.id }
+                                : row,
+                            ),
+                          )
+                        }
                         aria-label={`Mark option ${opt.id} correct`}
                       />
                       <Input
@@ -2344,24 +3142,50 @@ function PracticeQuestionsEditor({
                         value={opt.label ?? ""}
                         disabled={!canManage}
                         onChange={(e) => {
-                          const nextOptions = options.map((o, i) => (i === optIndex ? { ...o, label: e.target.value } : o));
-                          onChange(questions.map((row) => (row.id === q.id ? { ...row, optionsJson: nextOptions } : row)));
+                          const nextOptions = options.map((o, i) =>
+                            i === optIndex
+                              ? { ...o, label: e.target.value }
+                              : o,
+                          );
+                          onChange(
+                            questions.map((row) =>
+                              row.id === q.id
+                                ? { ...row, optionsJson: nextOptions }
+                                : row,
+                            ),
+                          );
                         }}
                       />
                     </div>
                   ))}
                 </div>
-                <Field label="Explanation" hint="Shown after the question is answered.">
+                <Field
+                  label="Explanation"
+                  hint="Shown after the question is answered."
+                >
                   <Textarea
                     value={q.explanation ?? ""}
                     disabled={!canManage}
-                    onChange={(e) => onChange(questions.map((row) => (row.id === q.id ? { ...row, explanation: e.target.value } : row)))}
+                    onChange={(e) =>
+                      onChange(
+                        questions.map((row) =>
+                          row.id === q.id
+                            ? { ...row, explanation: e.target.value }
+                            : row,
+                        ),
+                      )
+                    }
                   />
                 </Field>
               </div>
               {canManage ? (
                 <div className="mt-3 flex gap-2">
-                  <Button type="button" variant="secondary" loading={busy} onClick={() => saveQuestion(q)}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    loading={busy}
+                    onClick={() => saveQuestion(q)}
+                  >
                     Save
                   </Button>
                   <button
