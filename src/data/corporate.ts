@@ -47,7 +47,7 @@ export async function getCorporateHeroData(): Promise<CorporateHeroData> {
     secondaryCta: {
       label: "Explore Training Programs",
       href: "#programs",
-      icon: "/images/corporate/hero/icon-download.svg",
+      icon: "/images/corporate/hero/icon-arrow.svg",
     },
     audienceHeading: "BEST FIT FOR",
     audienceHeadingIcon: "/images/corporate/hero/icon-star.svg",
@@ -162,7 +162,7 @@ export async function getCorporateBuiltAroundData(): Promise<CorporateBuiltAroun
     heading: "Corporate Training Built Around",
     headingAccent: "Your Business",
     description:
-      'We don\'t do "off-the-shelf." We build customized, scalable learning pathways that solve your organization\'s unique challenges.',
+      "We don't do \"off-the-shelf.\" We build customized, scalable learning pathways that solve your organization's unique challenges.",
     advantage: {
       title: "The Empiric Advantage",
       titleIcon: "/images/corporate/advantage/icon-shield.svg",
@@ -172,22 +172,26 @@ export async function getCorporateBuiltAroundData(): Promise<CorporateBuiltAroun
         {
           id: "focus",
           title: "100% Corporate Focus",
-          description: "Dedicated exclusively to institutional training excellence.",
+          description:
+            "Dedicated exclusively to institutional training excellence.",
         },
         {
           id: "practitioner",
           title: "Practitioner-Led Delivery",
-          description: "Learn from professionals who are currently leading in the field.",
+          description:
+            "Learn from professionals who are currently leading in the field.",
         },
         {
           id: "customization",
           title: "Deep Customization",
-          description: "Content tailored to your tools, data, and industry standards.",
+          description:
+            "Content tailored to your tools, data, and industry standards.",
         },
         {
           id: "scale",
           title: "Seamless Scalability",
-          description: "Consistent quality whether training 10 or 1,000 employees.",
+          description:
+            "Consistent quality whether training 10 or 1,000 employees.",
         },
       ],
       ctaLabel: "Book a Demo Call",
@@ -255,37 +259,55 @@ export async function getCorporateProgramsData(): Promise<CorporateProgramsData>
       {
         id: "project",
         title: "Project & Program Management",
-        description: "PMP®, CAPM®, and delivery excellence for PMs, PMOs, and transformation offices.",
-        topics: ["PMP / CAPM prep", "PMO playbooks", "Risk & stakeholder mastery"],
+        description:
+          "PMP®, CAPM®, and delivery excellence for PMs, PMOs, and transformation offices.",
+        topics: [
+          "PMP / CAPM prep",
+          "PMO playbooks",
+          "Risk & stakeholder mastery",
+        ],
       },
       {
         id: "agile",
         title: "Agile & SAFe Transformation",
-        description: "Scrum, Kanban, and SAFe 6.0 enablement for ARTs, product owners, and leaders.",
+        description:
+          "Scrum, Kanban, and SAFe 6.0 enablement for ARTs, product owners, and leaders.",
         topics: ["Scrum / PSM", "SAFe for Teams", "PI Planning Labs"],
       },
       {
         id: "sap",
         title: "SAP & Digital Core Upskilling",
-        description: "Role-based SAP capability building for functional, integration, and AI-ready teams.",
-        topics: ["SAP functional tracks", "SAP Integration Suite", "Business AI readiness"],
+        description:
+          "Role-based SAP capability building for functional, integration, and AI-ready teams.",
+        topics: [
+          "SAP functional tracks",
+          "SAP Integration Suite",
+          "Business AI readiness",
+        ],
       },
       {
         id: "leadership",
         title: "Leadership & Soft Skills",
-        description: "Manager enablement, coaching, communication, and change leadership at scale.",
+        description:
+          "Manager enablement, coaching, communication, and change leadership at scale.",
         topics: ["People leadership", "Change adoption", "Executive presence"],
       },
       {
         id: "quality",
         title: "Quality & Business Analysis",
-        description: "CBAP®, testing, and analysis skills that tighten requirements-to-delivery loops.",
-        topics: ["Business Analysis", "Quality Engineering", "Requirements workshops"],
+        description:
+          "CBAP®, testing, and analysis skills that tighten requirements-to-delivery loops.",
+        topics: [
+          "Business Analysis",
+          "Quality Engineering",
+          "Requirements workshops",
+        ],
       },
       {
         id: "custom",
         title: "Bespoke Corporate Academies",
-        description: "Multi-cohort academies with assessments, certification pathways, and ROI dashboards.",
+        description:
+          "Multi-cohort academies with assessments, certification pathways, and ROI dashboards.",
         topics: ["Competency maps", "Assessments", "Manager scorecards"],
       },
     ],
@@ -303,40 +325,45 @@ export async function getCorporateProcessData(): Promise<CorporateProcessData> {
         id: "discover",
         number: "01",
         title: "Discover",
-        description: "Align on roles, outcomes, constraints, and success metrics with your stakeholders.",
+        description:
+          "Align on roles, outcomes, constraints, and success metrics with your stakeholders.",
       },
       {
         id: "design",
         number: "02",
         title: "Design",
-        description: "Co-create curriculum, delivery mode, assessments, and a rollout calendar that fits.",
+        description:
+          "Co-create curriculum, delivery mode, assessments, and a rollout calendar that fits.",
       },
       {
         id: "deliver",
         number: "03",
         title: "Deliver",
-        description: "Practitioner-led sessions — classroom, live online, or hybrid — with engagement tracking.",
+        description:
+          "Practitioner-led sessions — classroom, live online, or hybrid — with engagement tracking.",
       },
       {
         id: "measure",
         number: "04",
         title: "Measure",
-        description: "Share completion, feedback, and capability signals so you can prove learning ROI.",
+        description:
+          "Share completion, feedback, and capability signals so you can prove learning ROI.",
       },
     ],
   };
 }
 
 export async function getCorporatePageData(): Promise<CorporatePageData> {
-  const [hero, stats, whyChooseUs, trustBar, builtAround, programs, process] = await Promise.all([
-    getCorporateHeroData(),
-    getCorporateStats(),
-    getCorporateWhyChooseUsData(),
-    getCorporateTrustBar(),
-    getCorporateBuiltAroundData(),
-    getCorporateProgramsData(),
-    getCorporateProcessData(),
-  ]);
+  const [hero, stats, whyChooseUs, trustBar, builtAround, programs, process] =
+    await Promise.all([
+      getCorporateHeroData(),
+      getCorporateStats(),
+      getCorporateWhyChooseUsData(),
+      getCorporateTrustBar(),
+      getCorporateBuiltAroundData(),
+      getCorporateProgramsData(),
+      getCorporateProcessData(),
+    ]);
 
   return { hero, stats, whyChooseUs, trustBar, builtAround, programs, process };
 }
