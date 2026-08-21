@@ -239,11 +239,21 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
               <div className="mt-auto border-t border-[#E8EEF5] bg-[#F4F8FD] px-5 py-4 sm:px-7 sm:py-5">
                 <p className="text-[11px] leading-relaxed text-[#64748B]">
                   By Signing up, you agree to our{" "}
-                  <Link href="/terms-conditions" className="font-semibold text-[#0B1B33] underline">
+                  <Link
+                    href="/terms-conditions"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#0B1B33] underline"
+                  >
                     Terms & Conditions
                   </Link>{" "}
                   and our{" "}
-                  <Link href="/privacy-policy" className="font-semibold text-[#0B1B33] underline">
+                  <Link
+                    href="/privacy-policy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#0B1B33] underline"
+                  >
                     Privacy and Policy
                   </Link>
                   .

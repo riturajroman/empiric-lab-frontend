@@ -241,11 +241,21 @@ export default function PracticeTestLeadModal({
 
             <p className="text-[11px] leading-relaxed text-[#64748B]">
               By continuing, you agree to EmpiricLab&apos;s{" "}
-              <Link href="/terms-conditions" className="font-semibold text-secondary-700 underline underline-offset-2">
+              <Link
+                href="/terms-conditions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-secondary-700 underline underline-offset-2"
+              >
                 Terms & Conditions
               </Link>{" "}
               and{" "}
-              <Link href="/privacy-policy" className="font-semibold text-secondary-700 underline underline-offset-2">
+              <Link
+                href="/privacy-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-secondary-700 underline underline-offset-2"
+              >
                 Privacy Policy
               </Link>
               .

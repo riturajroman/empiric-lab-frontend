@@ -103,14 +103,18 @@ export default function AuthModal({ open, onClose, onSuccess, intent = "default"
 
   useEffect(() => {
     if (!open || step !== "signup-done") return;
-    if (loginIn <= 0) {
-      handleClose();
-      router.push("/user-dashboard/login?credentials=sent");
-      return;
-    }
-    const t = window.setTimeout(() => setLoginIn((n) => n - 1), 1000);
+    const t = window.setTimeout(() => {
+      setLoginIn((n) => {
+        if (n <= 1) {
+          handleClose();
+          router.push("/user-dashboard/login?credentials=sent");
+          return 0;
+        }
+        return n - 1;
+      });
+    }, 1000);
     return () => window.clearTimeout(t);
-  }, [open, step, loginIn, handleClose, router]);
+  }, [open, step, handleClose, router]);
 
   function startCooldown(seconds?: number) {
     setResendCooldown(seconds && seconds > 0 ? seconds : DEFAULT_RESEND_COOLDOWN);
@@ -611,11 +615,21 @@ export default function AuthModal({ open, onClose, onSuccess, intent = "default"
 
               <p className="mt-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs leading-relaxed text-[#64748B] sm:mt-6">
                 By continuing, you agree to Empiric{" "}
-                <Link href="/privacy-policy" className="font-semibold text-primary-700 underline-offset-2 hover:underline">
+                <Link
+                  href="/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-primary-700 underline-offset-2 hover:underline"
+                >
                   Privacy Policy
                 </Link>{" "}
                 and{" "}
-                <Link href="/terms-conditions" className="font-semibold text-primary-700 underline-offset-2 hover:underline">
+                <Link
+                  href="/terms-conditions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-primary-700 underline-offset-2 hover:underline"
+                >
                   Terms & Conditions
                 </Link>
                 .
