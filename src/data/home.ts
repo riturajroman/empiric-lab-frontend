@@ -473,7 +473,7 @@ export async function getFooterData(): Promise<FooterData> {
       {
         id: "linkedin",
         label: "LinkedIn",
-        href: "https://www.linkedin.com/in/empiricmanagement/",
+        href: "https://www.linkedin.com/company/empiric-management-solutions/",
         icon: "/images/footer/icon-linkedin.svg",
       },
       {

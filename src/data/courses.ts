@@ -489,7 +489,7 @@ export async function getCourseBodyData(
       ctaLabel: certificateCtaLabel,
       linkedinUrl:
         bundle?.certificateLinkedinUrl ||
-        "https://www.linkedin.com/in/empiricmanagement/",
+        "https://www.linkedin.com/company/empiric-management-solutions/",
       shareTitle: certificateShareTitle,
       shareMessage: certificateShareMessage,
     },

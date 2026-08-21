@@ -401,7 +401,7 @@ export default function AdminCourseEditorPage() {
         certificateCtaLabel: cms.certificateCtaLabel,
         certificateLinkedinUrl:
           cms.certificateLinkedinUrl ||
-          "https://www.linkedin.com/in/empiricmanagement/",
+          "https://www.linkedin.com/company/empiric-management-solutions/",
         certificateShareTitle: cms.certificateShareTitle,
         certificateShareMessage: cms.certificateShareMessage,
         seoDescription: cms.seoDescription,
@@ -1374,7 +1374,7 @@ export default function AdminCourseEditorPage() {
                 <Input
                   value={cms.certificateLinkedinUrl}
                   disabled={!canManage}
-                  placeholder="https://www.linkedin.com/in/empiricmanagement/"
+                  placeholder="https://www.linkedin.com/company/empiric-management-solutions/"
                   onChange={(e) => setCms((prev) => ({ ...prev, certificateLinkedinUrl: e.target.value }))}
                 />
               </Field>

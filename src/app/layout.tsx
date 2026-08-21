@@ -34,7 +34,7 @@ const organizationJsonLd = {
   sameAs: [
     "https://www.facebook.com/empiricmanagementsolutions/",
     "https://twitter.com/EmpiricManagem1",
-    "https://www.linkedin.com/in/empiricmanagement/",
+    "https://www.linkedin.com/company/empiric-management-solutions/",
     "https://www.youtube.com/channel/UCYWDEzwLNjZ_bWkjdQVUPOA/",
     "https://www.instagram.com/empiricmanagement/",
   ],

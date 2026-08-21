@@ -619,7 +619,7 @@ export function getStaticCourseCmsBundle(slug: string): CourseCmsPayload | null 
     certificateImage: identity.certificateImage,
     certificateImageAlt: identity.certificateImageAlt,
     certificateCtaLabel: "Connect With Us on LinkedIn",
-    certificateLinkedinUrl: "https://www.linkedin.com/in/empiricmanagement/",
+    certificateLinkedinUrl: "https://www.linkedin.com/company/empiric-management-solutions/",
     certificateShareTitle: identity.title,
     certificateShareMessage: `Proud to share my ${identity.title} credential from Empiric Management Solutions! ${offer.shareHashtags}`,
     seoDescription: identity.seoDescription,
@@ -698,7 +698,7 @@ export function emptyCourseCmsPayload(slug = "", category: CoursePageContent["ca
     certificateImage: "/images/course-detail/certificate.png",
     certificateImageAlt: "Course completion certificate preview",
     certificateCtaLabel: "Connect With Us on LinkedIn",
-    certificateLinkedinUrl: "https://www.linkedin.com/in/empiricmanagement/",
+    certificateLinkedinUrl: "https://www.linkedin.com/company/empiric-management-solutions/",
     certificateShareTitle: "",
     certificateShareMessage: "",
     seoDescription: "",
@@ -726,7 +726,7 @@ export function parseCourseCmsPayload(
       certificateCtaLabel: str(raw.certificateCtaLabel, fallback.certificateCtaLabel),
       certificateLinkedinUrl: str(
         raw.certificateLinkedinUrl,
-        fallback.certificateLinkedinUrl || "https://www.linkedin.com/in/empiricmanagement/",
+        fallback.certificateLinkedinUrl || "https://www.linkedin.com/company/empiric-management-solutions/",
       ),
       certificateShareTitle: str(raw.certificateShareTitle, fallback.certificateShareTitle || page.title),
       certificateShareMessage: str(
@@ -750,7 +750,7 @@ export function parseCourseCmsPayload(
       certificateCtaLabel: str(raw.certificateCtaLabel, fallback.certificateCtaLabel),
       certificateLinkedinUrl: str(
         raw.certificateLinkedinUrl,
-        fallback.certificateLinkedinUrl || "https://www.linkedin.com/in/empiricmanagement/",
+        fallback.certificateLinkedinUrl || "https://www.linkedin.com/company/empiric-management-solutions/",
       ),
       certificateShareTitle: str(raw.certificateShareTitle, fallback.certificateShareTitle || page.title),
       certificateShareMessage: str(

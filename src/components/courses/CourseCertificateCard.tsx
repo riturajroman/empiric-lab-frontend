@@ -10,7 +10,7 @@ function LinkedInIcon({ className }: { className?: string }) {
 }
 
 export default function CourseCertificateCard({ data }: { data: CourseCertificateSidebarData }) {
-  const linkedinUrl = data.linkedinUrl || "https://www.linkedin.com/in/empiricmanagement/";
+  const linkedinUrl = data.linkedinUrl || "https://www.linkedin.com/company/empiric-management-solutions/";
 
   return (
     <aside className="flex w-full flex-col overflow-hidden rounded-[21px] bg-linear-to-b from-[#CDE2FF]/55 via-white to-white">
