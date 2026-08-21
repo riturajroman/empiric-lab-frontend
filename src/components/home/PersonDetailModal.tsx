@@ -136,30 +136,32 @@ export default function PersonDetailModal({
                   </dl>
                 </div>
 
-                <a
-                  href={person.linkedInUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 self-center rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50 sm:self-start lg:self-center"
-                >
-                  <Image
-                    src="/images/testimonials/icon-linkedin.svg"
-                    alt=""
-                    width={20}
-                    height={20}
-                    className="size-5"
-                  />
-                  <span>LinkedIn Profile</span>
-                  <svg viewBox="0 0 16 16" className="size-3.5 text-slate-500" fill="none" aria-hidden>
-                    <path
-                      d="M6 3h7v7M13 3L6.5 9.5M3 6v7h7"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                {variant === "team" && person.linkedInUrl ? (
+                  <a
+                    href={person.linkedInUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 self-center rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition hover:bg-slate-50 sm:self-start lg:self-center"
+                  >
+                    <Image
+                      src="/images/testimonials/icon-linkedin.svg"
+                      alt=""
+                      width={20}
+                      height={20}
+                      className="size-5"
                     />
-                  </svg>
-                </a>
+                    <span>LinkedIn Profile</span>
+                    <svg viewBox="0 0 16 16" className="size-3.5 text-slate-500" fill="none" aria-hidden>
+                      <path
+                        d="M6 3h7v7M13 3L6.5 9.5M3 6v7h7"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </a>
+                ) : null}
               </div>
             </div>
           </div>

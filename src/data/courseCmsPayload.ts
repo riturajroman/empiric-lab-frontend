@@ -57,8 +57,10 @@ export type CourseCmsPayload = {
   listingCard: CourseListingCard;
   certificateImage: string;
   certificateImageAlt: string;
-  /** CourseCertificateCard CTA label (default: Shareable on LinkedIn). */
+  /** CourseCertificateCard CTA label (default: Connect With Us on LinkedIn). */
   certificateCtaLabel: string;
+  /** LinkedIn profile / company URL. */
+  certificateLinkedinUrl: string;
   /** Native share sheet / LinkedIn title. */
   certificateShareTitle: string;
   /** Prefill message for LinkedIn / native share. */
@@ -616,7 +618,8 @@ export function getStaticCourseCmsBundle(slug: string): CourseCmsPayload | null 
     listingCard: parseCourseListingCard(undefined),
     certificateImage: identity.certificateImage,
     certificateImageAlt: identity.certificateImageAlt,
-    certificateCtaLabel: "Shareable on LinkedIn",
+    certificateCtaLabel: "Connect With Us on LinkedIn",
+    certificateLinkedinUrl: "https://www.linkedin.com/in/empiricmanagement/",
     certificateShareTitle: identity.title,
     certificateShareMessage: `Proud to share my ${identity.title} credential from Empiric Management Solutions! ${offer.shareHashtags}`,
     seoDescription: identity.seoDescription,
@@ -694,7 +697,8 @@ export function emptyCourseCmsPayload(slug = "", category: CoursePageContent["ca
     },
     certificateImage: "/images/course-detail/certificate.png",
     certificateImageAlt: "Course completion certificate preview",
-    certificateCtaLabel: "Shareable on LinkedIn",
+    certificateCtaLabel: "Connect With Us on LinkedIn",
+    certificateLinkedinUrl: "https://www.linkedin.com/in/empiricmanagement/",
     certificateShareTitle: "",
     certificateShareMessage: "",
     seoDescription: "",
@@ -720,6 +724,10 @@ export function parseCourseCmsPayload(
       certificateImage: str(raw.certificateImage, fallback.certificateImage),
       certificateImageAlt: str(raw.certificateImageAlt, fallback.certificateImageAlt),
       certificateCtaLabel: str(raw.certificateCtaLabel, fallback.certificateCtaLabel),
+      certificateLinkedinUrl: str(
+        raw.certificateLinkedinUrl,
+        fallback.certificateLinkedinUrl || "https://www.linkedin.com/in/empiricmanagement/",
+      ),
       certificateShareTitle: str(raw.certificateShareTitle, fallback.certificateShareTitle || page.title),
       certificateShareMessage: str(
         raw.certificateShareMessage,
@@ -740,6 +748,10 @@ export function parseCourseCmsPayload(
       certificateImage: str(raw.certificateImage, fallback.certificateImage),
       certificateImageAlt: str(raw.certificateImageAlt, fallback.certificateImageAlt),
       certificateCtaLabel: str(raw.certificateCtaLabel, fallback.certificateCtaLabel),
+      certificateLinkedinUrl: str(
+        raw.certificateLinkedinUrl,
+        fallback.certificateLinkedinUrl || "https://www.linkedin.com/in/empiricmanagement/",
+      ),
       certificateShareTitle: str(raw.certificateShareTitle, fallback.certificateShareTitle || page.title),
       certificateShareMessage: str(
         raw.certificateShareMessage,

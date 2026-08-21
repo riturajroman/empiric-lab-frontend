@@ -275,8 +275,9 @@ export type CourseCertificateSidebarData = {
   image: string;
   imageAlt: string;
   ctaLabel: string;
-  shareTitle: string;
-  shareMessage: string;
+  linkedinUrl?: string;
+  shareTitle?: string;
+  shareMessage?: string;
 };
 
 export type CourseInquiryFormData = {

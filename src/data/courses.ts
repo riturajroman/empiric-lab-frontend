@@ -417,7 +417,8 @@ export async function getCourseBodyData(
     bundle?.certificateImage ?? "/images/course-detail/certificate.png";
   const certificateImageAlt =
     bundle?.certificateImageAlt ?? "Course completion certificate preview";
-  const certificateCtaLabel = bundle?.certificateCtaLabel || "Shareable on LinkedIn";
+  const certificateCtaLabel =
+    bundle?.certificateCtaLabel || "Connect With Us on LinkedIn";
   const certificateShareTitle = bundle?.certificateShareTitle || content.title;
   const certificateShareMessage =
     bundle?.certificateShareMessage ||
@@ -486,6 +487,9 @@ export async function getCourseBodyData(
       image: certificateImage,
       imageAlt: certificateImageAlt,
       ctaLabel: certificateCtaLabel,
+      linkedinUrl:
+        bundle?.certificateLinkedinUrl ||
+        "https://www.linkedin.com/in/empiricmanagement/",
       shareTitle: certificateShareTitle,
       shareMessage: certificateShareMessage,
     },

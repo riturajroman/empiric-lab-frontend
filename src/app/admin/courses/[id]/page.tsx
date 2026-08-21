@@ -399,6 +399,9 @@ export default function AdminCourseEditorPage() {
         certificateImage: cms.certificateImage,
         certificateImageAlt: cms.certificateImageAlt,
         certificateCtaLabel: cms.certificateCtaLabel,
+        certificateLinkedinUrl:
+          cms.certificateLinkedinUrl ||
+          "https://www.linkedin.com/in/empiricmanagement/",
         certificateShareTitle: cms.certificateShareTitle,
         certificateShareMessage: cms.certificateShareMessage,
         seoDescription: cms.seoDescription,
@@ -1367,18 +1370,12 @@ export default function AdminCourseEditorPage() {
                   onChange={(e) => setCms((prev) => ({ ...prev, certificateCtaLabel: e.target.value }))}
                 />
               </Field>
-              <Field label="Share title">
+              <Field label="LinkedIn URL" hint="Company LinkedIn profile link">
                 <Input
-                  value={cms.certificateShareTitle}
+                  value={cms.certificateLinkedinUrl}
                   disabled={!canManage}
-                  onChange={(e) => setCms((prev) => ({ ...prev, certificateShareTitle: e.target.value }))}
-                />
-              </Field>
-              <Field label="Share message" className="sm:col-span-2">
-                <Textarea
-                  value={cms.certificateShareMessage}
-                  disabled={!canManage}
-                  onChange={(e) => setCms((prev) => ({ ...prev, certificateShareMessage: e.target.value }))}
+                  placeholder="https://www.linkedin.com/in/empiricmanagement/"
+                  onChange={(e) => setCms((prev) => ({ ...prev, certificateLinkedinUrl: e.target.value }))}
                 />
               </Field>
             </div>

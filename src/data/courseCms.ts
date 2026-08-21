@@ -81,6 +81,7 @@ function overlayRowOnBundle(row: PublicCourseRow, base: CourseCmsPayload): Cours
     certificateImage: certUrl || base.certificateImage,
     certificateImageAlt: certAlt || base.certificateImageAlt,
     certificateCtaLabel: base.certificateCtaLabel,
+    certificateLinkedinUrl: base.certificateLinkedinUrl,
     certificateShareTitle: base.certificateShareTitle || str(row.title, base.page.title),
     certificateShareMessage: base.certificateShareMessage,
     seoDescription: str(row.seo?.description, base.seoDescription),

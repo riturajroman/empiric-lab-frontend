@@ -1468,7 +1468,7 @@ export function buildCourseBatchesSection(
   const sidebarId = sidebar?.id;
 
   const mapped = offer.batches
-    .filter((batch) => batch.id !== sidebarId)
+    .slice()
     .sort((a, b) => batchStartMs(a) - batchStartMs(b))
     .map((batch) => {
       const price = Number.isFinite(batch.price)

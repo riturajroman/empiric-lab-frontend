@@ -2,8 +2,23 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, Trash2, RotateCcw } from "lucide-react";
-import { adminHome, type AdminHomeHero, type AdminHomeWhoWeAre, type ContentStatus } from "@/lib/admin-api";
-import { Button, Card, Field, Input, PageHeader, Pagination, Select, Spinner, Textarea } from "@/components/admin/ui";
+import {
+  adminHome,
+  type AdminHomeHero,
+  type AdminHomeWhoWeAre,
+  type ContentStatus,
+} from "@/lib/admin-api";
+import {
+  Button,
+  Card,
+  Field,
+  Input,
+  PageHeader,
+  Pagination,
+  Select,
+  Spinner,
+  Textarea,
+} from "@/components/admin/ui";
 import { AdminDraftStatus } from "@/components/admin/AdminDraftStatus";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { IconPickerField } from "@/components/admin/IconPickerField";
@@ -65,7 +80,9 @@ export default function AdminHomePage() {
             type="button"
             onClick={() => setTab(t.key)}
             className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-              tab === t.key ? "bg-primary-700 text-white" : "bg-white text-slate-600 hover:bg-slate-100"
+              tab === t.key
+                ? "bg-primary-700 text-white"
+                : "bg-white text-slate-600 hover:bg-slate-100"
             }`}
           >
             {t.label}
@@ -77,16 +94,58 @@ export default function AdminHomePage() {
       {tab === "seo" ? <HomeSeoEditor /> : null}
       {tab === "who-we-are" ? <WhoWeAreEditor /> : null}
       {tab === "client-logos" ? (
-        <CollectionEditor key="client-logos" collection="client-logos" title="Client Logos" kind="client-logo" pageSize={2} />
+        <CollectionEditor
+          key="client-logos"
+          collection="client-logos"
+          title="Client Logos"
+          kind="client-logo"
+          pageSize={2}
+        />
       ) : null}
-      {tab === "stats" ? <CollectionEditor key="stats" collection="stats" title="Stats" kind="stat" pageSize={2} /> : null}
-      {tab === "team" ? <CollectionEditor key="team" collection="team" title="Team" kind="person" pageSize={1} /> : null}
-      {tab === "experts" ? <CollectionEditor key="experts" collection="experts" title="Experts" kind="person" pageSize={1} /> : null}
+      {tab === "stats" ? (
+        <CollectionEditor
+          key="stats"
+          collection="stats"
+          title="Stats"
+          kind="stat"
+          pageSize={2}
+        />
+      ) : null}
+      {tab === "team" ? (
+        <CollectionEditor
+          key="team"
+          collection="team"
+          title="Team"
+          kind="person"
+          pageSize={1}
+        />
+      ) : null}
+      {tab === "experts" ? (
+        <CollectionEditor
+          key="experts"
+          collection="experts"
+          title="Experts"
+          kind="person"
+          pageSize={1}
+        />
+      ) : null}
       {tab === "testimonials" ? (
-        <CollectionEditor key="testimonials" collection="testimonials" title="Testimonials" kind="testimonial" pageSize={2} />
+        <CollectionEditor
+          key="testimonials"
+          collection="testimonials"
+          title="Testimonials"
+          kind="testimonial"
+          pageSize={2}
+        />
       ) : null}
       {tab === "training-partners" ? (
-        <CollectionEditor key="training-partners" collection="training-partners" title="Training Partners" kind="partner" pageSize={4} />
+        <CollectionEditor
+          key="training-partners"
+          collection="training-partners"
+          title="Training Partners"
+          kind="partner"
+          pageSize={4}
+        />
       ) : null}
     </div>
   );
@@ -102,7 +161,14 @@ function HeroEditor() {
   const [hydrated, setHydrated] = useState(false);
   const draftRestoreToastedRef = useRef(false);
   const draftKey = "home:hero";
-  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<AdminHomeHero | null>({
+  const {
+    dirty,
+    draftSavedAt,
+    setBaseline,
+    markSaved,
+    noteRestored,
+    persistNow,
+  } = useAdminEditorDraft<AdminHomeHero | null>({
     draftKey,
     value: hero,
     hydrated,
@@ -132,7 +198,11 @@ function HeroEditor() {
         }
         setHydrated(true);
       })
-      .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load hero section.")))
+      .catch(
+        (err) =>
+          !cancelled &&
+          toast.error(errorMessage(err, "Could not load hero section.")),
+      )
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -182,32 +252,70 @@ function HeroEditor() {
       <Card>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Eyebrow">
-            <Input value={(hero.eyebrow as string) ?? ""} onChange={(e) => setHero({ ...hero, eyebrow: e.target.value })} disabled={!canManage} />
+            <Input
+              value={(hero.eyebrow as string) ?? ""}
+              onChange={(e) => setHero({ ...hero, eyebrow: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="Status">
-            <StatusSelect value={(hero.status as ContentStatus) ?? "PUBLISHED"} onChange={(v) => setHero({ ...hero, status: v })} disabled={!canManage} />
+            <StatusSelect
+              value={(hero.status as ContentStatus) ?? "PUBLISHED"}
+              onChange={(v) => setHero({ ...hero, status: v })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="Heading" className="sm:col-span-2">
-            <Input value={(hero.heading as string) ?? ""} onChange={(e) => setHero({ ...hero, heading: e.target.value })} disabled={!canManage} />
+            <Input
+              value={(hero.heading as string) ?? ""}
+              onChange={(e) => setHero({ ...hero, heading: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
-          <Field label="Subtext" className="sm:col-span-2" hint="Short supporting line under the headline">
-            <Textarea value={(hero.subtext as string) ?? ""} onChange={(e) => setHero({ ...hero, subtext: e.target.value })} disabled={!canManage} />
+          <Field
+            label="Subtext"
+            className="sm:col-span-2"
+            hint="Short supporting line under the headline"
+          >
+            <Textarea
+              value={(hero.subtext as string) ?? ""}
+              onChange={(e) => setHero({ ...hero, subtext: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="CTA label">
-            <Input value={(hero.ctaLabel as string) ?? ""} onChange={(e) => setHero({ ...hero, ctaLabel: e.target.value })} disabled={!canManage} />
+            <Input
+              value={(hero.ctaLabel as string) ?? ""}
+              onChange={(e) => setHero({ ...hero, ctaLabel: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="CTA link">
-            <Input value={(hero.ctaHref as string) ?? ""} onChange={(e) => setHero({ ...hero, ctaHref: e.target.value })} disabled={!canManage} />
+            <Input
+              value={(hero.ctaHref as string) ?? ""}
+              onChange={(e) => setHero({ ...hero, ctaHref: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="Trusted-by label" className="sm:col-span-2">
-            <Input value={(hero.trustedLabel as string) ?? ""} onChange={(e) => setHero({ ...hero, trustedLabel: e.target.value })} disabled={!canManage} />
+            <Input
+              value={(hero.trustedLabel as string) ?? ""}
+              onChange={(e) =>
+                setHero({ ...hero, trustedLabel: e.target.value })
+              }
+              disabled={!canManage}
+            />
           </Field>
           <AvatarListEditor
             value={hero.trustedAvatarsJson}
             onChange={(v) => setHero({ ...hero, trustedAvatarsJson: v })}
             disabled={!canManage}
           />
-          <HeroStatsEditor value={hero.statsJson} onChange={(v) => setHero({ ...hero, statsJson: v })} disabled={!canManage} />
+          <HeroStatsEditor
+            value={hero.statsJson}
+            onChange={(v) => setHero({ ...hero, statsJson: v })}
+            disabled={!canManage}
+          />
         </div>
       </Card>
       {canManage ? (
@@ -234,7 +342,11 @@ function HomeSeoEditor() {
       .then((data) => {
         if (!cancelled) setHeroId(data.id);
       })
-      .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load home SEO.")))
+      .catch(
+        (err) =>
+          !cancelled &&
+          toast.error(errorMessage(err, "Could not load home SEO.")),
+      )
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -271,7 +383,14 @@ function WhoWeAreEditor() {
   const [hydrated, setHydrated] = useState(false);
   const draftRestoreToastedRef = useRef(false);
   const draftKey = "home:who-we-are";
-  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<AdminHomeWhoWeAre | null>({
+  const {
+    dirty,
+    draftSavedAt,
+    setBaseline,
+    markSaved,
+    noteRestored,
+    persistNow,
+  } = useAdminEditorDraft<AdminHomeWhoWeAre | null>({
     draftKey,
     value: data,
     hydrated,
@@ -301,7 +420,11 @@ function WhoWeAreEditor() {
         }
         setHydrated(true);
       })
-      .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load section.")))
+      .catch(
+        (err) =>
+          !cancelled &&
+          toast.error(errorMessage(err, "Could not load section.")),
+      )
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -352,13 +475,25 @@ function WhoWeAreEditor() {
       <Card>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Eyebrow">
-            <Input value={(data.eyebrow as string) ?? ""} onChange={(e) => setData({ ...data, eyebrow: e.target.value })} disabled={!canManage} />
+            <Input
+              value={(data.eyebrow as string) ?? ""}
+              onChange={(e) => setData({ ...data, eyebrow: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="Status">
-            <StatusSelect value={(data.status as ContentStatus) ?? "PUBLISHED"} onChange={(v) => setData({ ...data, status: v })} disabled={!canManage} />
+            <StatusSelect
+              value={(data.status as ContentStatus) ?? "PUBLISHED"}
+              onChange={(v) => setData({ ...data, status: v })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="Heading" className="sm:col-span-2">
-            <Input value={(data.heading as string) ?? ""} onChange={(e) => setData({ ...data, heading: e.target.value })} disabled={!canManage} />
+            <Input
+              value={(data.heading as string) ?? ""}
+              onChange={(e) => setData({ ...data, heading: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <ParagraphListEditor
             label="Paragraphs"
@@ -367,7 +502,13 @@ function WhoWeAreEditor() {
             disabled={!canManage}
           />
           <Field label="Features heading" className="sm:col-span-2">
-            <Input value={(data.featuresHeading as string) ?? ""} onChange={(e) => setData({ ...data, featuresHeading: e.target.value })} disabled={!canManage} />
+            <Input
+              value={(data.featuresHeading as string) ?? ""}
+              onChange={(e) =>
+                setData({ ...data, featuresHeading: e.target.value })
+              }
+              disabled={!canManage}
+            />
           </Field>
           <FeatureListEditor
             label="Features"
@@ -376,17 +517,28 @@ function WhoWeAreEditor() {
             disabled={!canManage}
           />
           <Field label="CTA label">
-            <Input value={(data.ctaLabel as string) ?? ""} onChange={(e) => setData({ ...data, ctaLabel: e.target.value })} disabled={!canManage} />
+            <Input
+              value={(data.ctaLabel as string) ?? ""}
+              onChange={(e) => setData({ ...data, ctaLabel: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="CTA link">
-            <Input value={(data.ctaHref as string) ?? ""} onChange={(e) => setData({ ...data, ctaHref: e.target.value })} disabled={!canManage} />
+            <Input
+              value={(data.ctaHref as string) ?? ""}
+              onChange={(e) => setData({ ...data, ctaHref: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <MediaPickerField
             label="Primary image"
             disabled={!canManage}
             value={
               data.primaryImageId
-                ? { id: data.primaryImageId as string, url: (data.primaryImageUrl as string) || "" }
+                ? {
+                    id: data.primaryImageId as string,
+                    url: (data.primaryImageUrl as string) || "",
+                  }
                 : null
             }
             onChange={(asset) =>
@@ -402,7 +554,10 @@ function WhoWeAreEditor() {
             disabled={!canManage}
             value={
               data.secondaryImageId
-                ? { id: data.secondaryImageId as string, url: (data.secondaryImageUrl as string) || "" }
+                ? {
+                    id: data.secondaryImageId as string,
+                    url: (data.secondaryImageUrl as string) || "",
+                  }
                 : null
             }
             onChange={(asset) =>
@@ -429,7 +584,12 @@ function WhoWeAreEditor() {
 
 // ---- Collection editors ----
 
-type CollectionKind = "client-logo" | "stat" | "person" | "testimonial" | "partner";
+type CollectionKind =
+  | "client-logo"
+  | "stat"
+  | "person"
+  | "testimonial"
+  | "partner";
 type CollectionItem = {
   id: string;
   order?: number;
@@ -486,9 +646,14 @@ function CollectionEditor({
   const [total, setTotal] = useState(0);
   const [hydrated, setHydrated] = useState(false);
   const draftKey = `home:collection:${collection}:p${page}:trash${showTrash ? 1 : 0}`;
-  const { dirty, draftSavedAt, setBaseline, markSaved, noteRestored, persistNow } = useAdminEditorDraft<
-    Record<string, CollectionItem>
-  >({
+  const {
+    dirty,
+    draftSavedAt,
+    setBaseline,
+    markSaved,
+    noteRestored,
+    persistNow,
+  } = useAdminEditorDraft<Record<string, CollectionItem>>({
     draftKey,
     value: drafts,
     hydrated,
@@ -509,7 +674,8 @@ function CollectionEditor({
         const next: Record<string, CollectionItem> = {};
         for (const item of res.items) next[item.id] = item;
         const key = `home:collection:${collection}:p${pageNum}:trash${trashed ? 1 : 0}`;
-        const restored = takeAdminDraftValue<Record<string, CollectionItem>>(key);
+        const restored =
+          takeAdminDraftValue<Record<string, CollectionItem>>(key);
         if (restored && Object.keys(restored.value).length > 0) {
           setDrafts({ ...next, ...restored.value });
           noteRestored(next, restored.updatedAt);
@@ -550,7 +716,8 @@ function CollectionEditor({
         const next: Record<string, CollectionItem> = {};
         for (const item of res.items) next[item.id] = item;
         const key = `home:collection:${collection}:p${page}:trash${showTrash ? 1 : 0}`;
-        const restored = takeAdminDraftValue<Record<string, CollectionItem>>(key);
+        const restored =
+          takeAdminDraftValue<Record<string, CollectionItem>>(key);
         if (restored && Object.keys(restored.value).length > 0) {
           setDrafts({ ...next, ...restored.value });
           noteRestored(next, restored.updatedAt);
@@ -612,8 +779,12 @@ function CollectionEditor({
     setSavingId(id);
     try {
       await ensureAdminSession();
-      const payload = payloadForKind(kind, draft);
-      const updated = await adminHome.updateCollectionItem<CollectionItem>(collection, id, payload);
+      const payload = payloadForKind(kind, draft, collection);
+      const updated = await adminHome.updateCollectionItem<CollectionItem>(
+        collection,
+        id,
+        payload,
+      );
       setItems((prev) => prev.map((i) => (i.id === id ? updated : i)));
       setDrafts((prev) => {
         const next = { ...prev, [id]: updated };
@@ -652,9 +823,11 @@ function CollectionEditor({
   }
 
   async function handlePermanentDelete(id: string) {
+    if (!window.confirm("Permanently delete this item? This cannot be undone."))
+      return;
     try {
       await adminHome.permanentDeleteCollectionItem(collection, id);
-      toast.success("Deleted forever.");
+      toast.success("Permanently deleted.");
       await load(showTrash, page);
     } catch (err) {
       toast.error(errorMessage(err));
@@ -670,8 +843,8 @@ function CollectionEditor({
   }
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-600">
           <input
             type="checkbox"
@@ -698,29 +871,53 @@ function CollectionEditor({
       </div>
 
       <div className={`space-y-4 ${loading ? "opacity-60" : ""}`}>
-        {items.length === 0 ? <p className="text-sm text-slate-400">{showTrash ? "Trash is empty." : "Nothing here."}</p> : null}
+        {items.length === 0 ? (
+          <p className="text-sm text-slate-400">
+            {showTrash ? "Trash is empty." : "Nothing here."}
+          </p>
+        ) : null}
         {items.map((item) => {
           const draft = drafts[item.id] ?? item;
           return (
             <Card key={item.id}>
-              <CollectionItemFields kind={kind} draft={draft} canManage={canManage && !showTrash} onChange={(patch) => patchDraft(item.id, patch)} />
+              <CollectionItemFields
+                kind={kind}
+                collection={collection}
+                draft={draft}
+                canManage={canManage && !showTrash}
+                onChange={(patch) => patchDraft(item.id, patch)}
+              />
               {canManage ? (
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
                   {showTrash ? (
                     <>
-                      <Button variant="ghost" onClick={() => handleRestore(item.id)}>
+                      <Button
+                        variant="ghost"
+                        onClick={() => handleRestore(item.id)}
+                      >
                         <RotateCcw className="size-3.5" /> Restore
                       </Button>
-                      <Button variant="ghost" className="text-red-600 hover:bg-red-50" onClick={() => handlePermanentDelete(item.id)}>
+                      <Button
+                        variant="ghost"
+                        className="text-red-600 hover:bg-red-50"
+                        onClick={() => handlePermanentDelete(item.id)}
+                      >
                         <Trash2 className="size-3.5" /> Delete forever
                       </Button>
                     </>
                   ) : (
                     <>
-                      <Button loading={savingId === item.id} onClick={() => handleSaveItem(item.id)}>
+                      <Button
+                        loading={savingId === item.id}
+                        onClick={() => handleSaveItem(item.id)}
+                      >
                         Save
                       </Button>
-                      <Button variant="ghost" className="text-red-600 hover:bg-red-50" onClick={() => handleDelete(item.id)}>
+                      <Button
+                        variant="ghost"
+                        className="text-red-600 hover:bg-red-50"
+                        onClick={() => handleDelete(item.id)}
+                      >
                         <Trash2 className="size-3.5" /> Delete
                       </Button>
                     </>
@@ -732,16 +929,32 @@ function CollectionEditor({
         })}
       </div>
 
-      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
+      <Pagination
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPageChange={setPage}
+      />
     </div>
   );
 }
 
-function payloadForKind(kind: CollectionKind, draft: CollectionItem): Partial<CollectionItem> {
-  const base = { order: Number(draft.order ?? 0), status: draft.status ?? "PUBLISHED" };
+function payloadForKind(
+  kind: CollectionKind,
+  draft: CollectionItem,
+  collection?: string,
+): Partial<CollectionItem> {
+  const base = {
+    order: Number(draft.order ?? 0),
+    status: draft.status ?? "PUBLISHED",
+  };
   switch (kind) {
     case "client-logo":
-      return { ...base, name: draft.name ?? "", mediaId: draft.mediaId ?? null };
+      return {
+        ...base,
+        name: draft.name ?? "",
+        mediaId: draft.mediaId ?? null,
+      };
     case "stat":
       return {
         ...base,
@@ -758,7 +971,9 @@ function payloadForKind(kind: CollectionKind, draft: CollectionItem): Partial<Co
         currentRole: draft.currentRole ?? "",
         qualification: draft.qualification ?? "",
         experience: draft.experience ?? "",
-        linkedInUrl: draft.linkedInUrl ?? "",
+        ...(collection === "experts"
+          ? {}
+          : { linkedInUrl: draft.linkedInUrl ?? "" }),
         about: draft.about ?? "",
         expertiseJson: draft.expertiseJson ?? [],
         workedWithLabel: draft.workedWithLabel ?? "",
@@ -780,17 +995,23 @@ function payloadForKind(kind: CollectionKind, draft: CollectionItem): Partial<Co
         avatarMediaId: draft.avatarMediaId ?? null,
       };
     case "partner":
-      return { ...base, name: draft.name ?? "", logoMediaId: draft.logoMediaId ?? null };
+      return {
+        ...base,
+        name: draft.name ?? "",
+        logoMediaId: draft.logoMediaId ?? null,
+      };
   }
 }
 
 function CollectionItemFields({
   kind,
+  collection,
   draft,
   canManage,
   onChange,
 }: {
   kind: CollectionKind;
+  collection?: string;
   draft: CollectionItem;
   canManage: boolean;
   onChange: (patch: Partial<CollectionItem>) => void;
@@ -799,7 +1020,11 @@ function CollectionItemFields({
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Field label={kind === "stat" ? "Label" : "Name"} required className="sm:col-span-2">
+      <Field
+        label={kind === "stat" ? "Label" : "Name"}
+        required
+        className="sm:col-span-2"
+      >
         <Input
           value={(draft[titleKey] as string) ?? ""}
           onChange={(e) => onChange({ [titleKey]: e.target.value })}
@@ -807,10 +1032,21 @@ function CollectionItemFields({
         />
       </Field>
       <Field label="Order">
-        <Input type="number" value={draft.order ?? 0} onChange={(e) => onChange({ order: Number(e.target.value) })} disabled={!canManage} />
+        <Input
+          type="number"
+          value={draft.order ?? 0}
+          onChange={(e) => onChange({ order: Number(e.target.value) })}
+          disabled={!canManage}
+        />
       </Field>
       <Field label="Status">
-        <Select value={draft.status ?? "PUBLISHED"} onChange={(e) => onChange({ status: e.target.value as ContentStatus })} disabled={!canManage}>
+        <Select
+          value={draft.status ?? "PUBLISHED"}
+          onChange={(e) =>
+            onChange({ status: e.target.value as ContentStatus })
+          }
+          disabled={!canManage}
+        >
           <option value="DRAFT">Draft</option>
           <option value="PUBLISHED">Published</option>
           <option value="ARCHIVED">Archived</option>
@@ -821,8 +1057,12 @@ function CollectionItemFields({
         <div className="sm:col-span-2">
           <MediaPickerField
             label="Logo"
-            value={draft.mediaId ? { id: draft.mediaId, url: draft.url || "" } : null}
-            onChange={(asset) => onChange({ mediaId: asset?.id ?? null, url: asset?.url ?? null })}
+            value={
+              draft.mediaId ? { id: draft.mediaId, url: draft.url || "" } : null
+            }
+            onChange={(asset) =>
+              onChange({ mediaId: asset?.id ?? null, url: asset?.url ?? null })
+            }
           />
         </div>
       ) : null}
@@ -830,7 +1070,11 @@ function CollectionItemFields({
       {kind === "stat" ? (
         <>
           <Field label="Value">
-            <Input value={draft.value ?? ""} onChange={(e) => onChange({ value: e.target.value })} disabled={!canManage} />
+            <Input
+              value={draft.value ?? ""}
+              onChange={(e) => onChange({ value: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <div className="sm:col-span-2">
             <IconPickerField
@@ -838,7 +1082,9 @@ function CollectionItemFields({
               hint="Iconify icons always use the orange tile + white glyph on the homepage."
               value={draft.icon || null}
               disabled={!canManage}
-              onChange={(icon) => onChange({ icon: icon ?? "", variant: "solid" })}
+              onChange={(icon) =>
+                onChange({ icon: icon ?? "", variant: "solid" })
+              }
             />
           </div>
         </>
@@ -849,22 +1095,49 @@ function CollectionItemFields({
           <div className="sm:col-span-2">
             <MediaPickerField
               label="Photo"
-              value={draft.photoMediaId ? { id: draft.photoMediaId, url: draft.photoUrl || "" } : null}
-              onChange={(asset) => onChange({ photoMediaId: asset?.id ?? null, photoUrl: asset?.url ?? null })}
+              value={
+                draft.photoMediaId
+                  ? { id: draft.photoMediaId, url: draft.photoUrl || "" }
+                  : null
+              }
+              onChange={(asset) =>
+                onChange({
+                  photoMediaId: asset?.id ?? null,
+                  photoUrl: asset?.url ?? null,
+                })
+              }
             />
           </div>
           <Field label="Current role">
-            <Input value={draft.currentRole ?? ""} onChange={(e) => onChange({ currentRole: e.target.value })} disabled={!canManage} />
+            <Input
+              value={draft.currentRole ?? ""}
+              onChange={(e) => onChange({ currentRole: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="Qualification">
-            <Input value={draft.qualification ?? ""} onChange={(e) => onChange({ qualification: e.target.value })} disabled={!canManage} />
+            <Input
+              value={draft.qualification ?? ""}
+              onChange={(e) => onChange({ qualification: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="Experience">
-            <Input value={draft.experience ?? ""} onChange={(e) => onChange({ experience: e.target.value })} disabled={!canManage} />
+            <Input
+              value={draft.experience ?? ""}
+              onChange={(e) => onChange({ experience: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
-          <Field label="LinkedIn URL">
-            <Input value={draft.linkedInUrl ?? ""} onChange={(e) => onChange({ linkedInUrl: e.target.value })} disabled={!canManage} />
-          </Field>
+          {collection !== "experts" ? (
+            <Field label="LinkedIn URL">
+              <Input
+                value={draft.linkedInUrl ?? ""}
+                onChange={(e) => onChange({ linkedInUrl: e.target.value })}
+                disabled={!canManage}
+              />
+            </Field>
+          ) : null}
           <Field label="Card section label" className="sm:col-span-2">
             <Input
               value={draft.workedWithLabel ?? ""}
@@ -879,9 +1152,14 @@ function CollectionItemFields({
             disabled={!canManage}
           />
           <div className="sm:col-span-2">
-            <span className="mb-1.5 block text-sm font-semibold text-slate-800">About</span>
+            <span className="mb-1.5 block text-sm font-semibold text-slate-800">
+              About
+            </span>
             {canManage ? (
-              <RichTextEditor value={draft.about ?? ""} onChange={(html) => onChange({ about: html })} />
+              <RichTextEditor
+                value={draft.about ?? ""}
+                onChange={(html) => onChange({ about: html })}
+              />
             ) : (
               <CmsRichHtml
                 html={draft.about || "<p>—</p>"}
@@ -902,19 +1180,40 @@ function CollectionItemFields({
       {kind === "testimonial" ? (
         <>
           <Field label="Quote" className="sm:col-span-2">
-            <Textarea value={draft.quote ?? ""} onChange={(e) => onChange({ quote: e.target.value })} disabled={!canManage} />
+            <Textarea
+              value={draft.quote ?? ""}
+              onChange={(e) => onChange({ quote: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="Role">
-            <Input value={draft.role ?? ""} onChange={(e) => onChange({ role: e.target.value })} disabled={!canManage} />
+            <Input
+              value={draft.role ?? ""}
+              onChange={(e) => onChange({ role: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <Field label="LinkedIn URL">
-            <Input value={draft.linkedinHref ?? ""} onChange={(e) => onChange({ linkedinHref: e.target.value })} disabled={!canManage} />
+            <Input
+              value={draft.linkedinHref ?? ""}
+              onChange={(e) => onChange({ linkedinHref: e.target.value })}
+              disabled={!canManage}
+            />
           </Field>
           <div className="sm:col-span-2">
             <MediaPickerField
               label="Avatar"
-              value={draft.avatarMediaId ? { id: draft.avatarMediaId, url: draft.avatarUrl || "" } : null}
-              onChange={(asset) => onChange({ avatarMediaId: asset?.id ?? null, avatarUrl: asset?.url ?? null })}
+              value={
+                draft.avatarMediaId
+                  ? { id: draft.avatarMediaId, url: draft.avatarUrl || "" }
+                  : null
+              }
+              onChange={(asset) =>
+                onChange({
+                  avatarMediaId: asset?.id ?? null,
+                  avatarUrl: asset?.url ?? null,
+                })
+              }
             />
           </div>
         </>
@@ -924,8 +1223,17 @@ function CollectionItemFields({
         <div className="sm:col-span-2">
           <MediaPickerField
             label="Logo"
-            value={draft.logoMediaId ? { id: draft.logoMediaId, url: draft.logoUrl || "" } : null}
-            onChange={(asset) => onChange({ logoMediaId: asset?.id ?? null, logoUrl: asset?.url ?? null })}
+            value={
+              draft.logoMediaId
+                ? { id: draft.logoMediaId, url: draft.logoUrl || "" }
+                : null
+            }
+            onChange={(asset) =>
+              onChange({
+                logoMediaId: asset?.id ?? null,
+                logoUrl: asset?.url ?? null,
+              })
+            }
           />
         </div>
       ) : null}

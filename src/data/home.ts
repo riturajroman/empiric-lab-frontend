@@ -121,7 +121,7 @@ function mapPerson(backend: BackendPerson, index: number, kind: "team" | "expert
     currentRole: backend.currentRole ?? "",
     qualification: backend.qualification ?? "",
     experience: backend.experience ?? "",
-    linkedInUrl: backend.linkedInUrl ?? "",
+    linkedInUrl: kind === "expert" ? "" : (backend.linkedInUrl ?? ""),
     about: backend.about ?? "",
     expertise: strArray(backend.expertiseJson, []),
     workedWithLabel: backend.workedWithLabel ?? "",
