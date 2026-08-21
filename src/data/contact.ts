@@ -19,7 +19,7 @@ export async function getContactPageData(): Promise<ContactPageData> {
       imageAlt: "Learning advisor speaking with a learner on a call",
       floatingCard: {
         title: "Fast, human guidance",
-        description: "Our team will respond within 1 hour.",
+        description: "Our team will respond within 1 business day.",
       },
     },
     enquiry: {
