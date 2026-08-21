@@ -1,8 +1,73 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getFooterData } from "@/data/home";
+import {
+  FaFacebookF,
+  FaXTwitter,
+  FaLinkedinIn,
+  FaYoutube,
+  FaInstagram,
+} from "react-icons/fa6";
 import FooterLinkColumn from "./FooterLinkColumn";
 import FooterPaymentStrip from "./FooterPaymentStrip";
+
+function renderSocialIcon(id: string, label: string, fallbackIcon?: string) {
+  const key = `${id} ${label}`.toLowerCase();
+  if (key.includes("facebook") || key.includes("fb")) {
+    return (
+      <FaFacebookF
+        className="size-4.5 text-[#1877F2] transition-transform duration-200 group-hover:scale-110 sm:size-5"
+        aria-hidden
+      />
+    );
+  }
+  if (key.includes("twitter") || key.includes("x")) {
+    return (
+      <FaXTwitter
+        className="size-4 text-black transition-transform duration-200 group-hover:scale-110 sm:size-4.5"
+        aria-hidden
+      />
+    );
+  }
+  if (key.includes("linkedin")) {
+    return (
+      <FaLinkedinIn
+        className="size-4.5 text-[#0A66C2] transition-transform duration-200 group-hover:scale-110 sm:size-5"
+        aria-hidden
+      />
+    );
+  }
+  if (key.includes("youtube")) {
+    return (
+      <FaYoutube
+        className="size-5 text-[#FF0000] transition-transform duration-200 group-hover:scale-110 sm:size-5.5"
+        aria-hidden
+      />
+    );
+  }
+  if (key.includes("instagram") || key.includes("insta")) {
+    return (
+      <FaInstagram
+        className="size-4.5 text-[#E4405F] transition-transform duration-200 group-hover:scale-110 sm:size-5"
+        aria-hidden
+      />
+    );
+  }
+  if (fallbackIcon) {
+    return (
+      <span className="relative block size-5 sm:size-6">
+        <Image
+          src={fallbackIcon}
+          alt=""
+          fill
+          sizes="24px"
+          className="object-contain"
+        />
+      </span>
+    );
+  }
+  return null;
+}
 
 function distributeIntoColumns<T extends { links: unknown[] }>(
   items: T[],
@@ -102,17 +167,9 @@ export default async function Footer() {
                   aria-label={social.label}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex size-10 items-center justify-center rounded-xl bg-[#E7E8E9] transition hover:bg-secondary-300/40 hover:scale-105 sm:size-11"
+                  className="group flex size-10 items-center justify-center rounded-xl bg-[#E7E8E9] shadow-xs transition-all duration-200 hover:bg-white hover:shadow-md hover:scale-105 sm:size-11"
                 >
-                  <span className="relative block size-5 sm:size-6">
-                    <Image
-                      src={social.icon}
-                      alt=""
-                      fill
-                      sizes="24px"
-                      className="object-contain"
-                    />
-                  </span>
+                  {renderSocialIcon(social.id, social.label, social.icon)}
                 </a>
               ))}
             </div>
