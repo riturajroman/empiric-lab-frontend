@@ -146,7 +146,7 @@ export default function MeetupModal({
       window.setTimeout(() => {
         resetForm();
         onClose();
-      }, 2500);
+      }, 3000);
     } catch (err) {
       setSubmitStatus("error");
       const msg =
@@ -155,6 +155,17 @@ export default function MeetupModal({
           : "Something went wrong. Please try again.";
       setSubmitError(msg);
       toast.error(msg);
+
+      if (
+        msg.includes("captured your details") ||
+        msg.includes("already registered") ||
+        msg.includes("priority waitlist")
+      ) {
+        window.setTimeout(() => {
+          resetForm();
+          onClose();
+        }, 3800);
+      }
     }
   }
 
