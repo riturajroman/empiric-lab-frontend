@@ -467,7 +467,7 @@ export async function getFooterData(): Promise<FooterData> {
       {
         id: "x",
         label: "X (Twitter)",
-        href: "https://twitter.com/EmpiricManagem1",
+        href: "https://x.com/EmpiricManagem1",
         icon: "/images/footer/icon-x.svg",
       },
       {
