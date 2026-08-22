@@ -125,11 +125,21 @@ export default function InterviewAdvisorSidebar({
 
           <p className="text-[11px] leading-relaxed text-[#64748B]">
             By Signing up, you agree to our{" "}
-            <Link href="/terms-conditions" className="font-semibold text-primary-700 hover:underline">
+            <Link
+              href="/terms-conditions"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-primary-700 hover:underline"
+            >
               Terms & Conditions
             </Link>{" "}
             and our{" "}
-            <Link href="/privacy-policy" className="font-semibold text-primary-700 hover:underline">
+            <Link
+              href="/privacy-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-primary-700 hover:underline"
+            >
               Privacy and Policy
             </Link>
             .

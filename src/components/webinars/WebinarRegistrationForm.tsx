@@ -160,11 +160,21 @@ export default function WebinarRegistrationForm({
             />
             <span>
               By providing your contact details you agreed to our{" "}
-              <Link href="/privacy-policy" className="font-semibold text-[#0B1B33] hover:underline">
+              <Link
+                href="/privacy-policy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#0B1B33] hover:underline"
+              >
                 Privacy Policy
               </Link>{" "}
               &{" "}
-              <Link href="/terms-conditions" className="font-semibold text-[#0B1B33] hover:underline">
+              <Link
+                href="/terms-conditions"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#0B1B33] hover:underline"
+              >
                 Terms and Conditions
               </Link>
               .
