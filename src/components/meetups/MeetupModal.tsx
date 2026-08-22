@@ -130,13 +130,19 @@ export default function MeetupModal({
 
   async function handleRegister() {
     if (!meetup || submitStatus === "submitting") return;
+    const cleanDigits = form.phone.replace(/\D/g, "");
+    if (!cleanDigits || cleanDigits.length < 7 || cleanDigits.length > 15) {
+      toast.error("Please enter a valid phone number (7 to 15 digits)");
+      setSubmitError("Please enter a valid phone number (7 to 15 digits)");
+      return;
+    }
     setSubmitStatus("submitting");
     setSubmitError("");
     try {
       await registerForMeetup(meetup.id, {
         name: form.fullName,
         email: form.email,
-        phone: form.phone ? `${dialCode}${form.phone}` : undefined,
+        phone: `${dialCode}${cleanDigits}`,
         company: form.company || undefined,
         jobTitle: form.jobTitle || undefined,
       });
@@ -525,11 +531,14 @@ function RegisterView({
           <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
           <input
             type="tel"
-            inputMode="tel"
+            inputMode="numeric"
             required
             autoComplete="tel-national"
+            pattern="[0-9]{7,15}"
+            minLength={7}
+            maxLength={15}
             value={form.phone}
-            onChange={(e) => onUpdate("phone", e.target.value)}
+            onChange={(e) => onUpdate("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
             placeholder="Phone Number*"
             className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
           />

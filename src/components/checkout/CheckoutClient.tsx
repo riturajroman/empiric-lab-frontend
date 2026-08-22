@@ -385,9 +385,13 @@ export default function CheckoutClient() {
                       />
                       <input
                         type="tel"
+                        inputMode="numeric"
+                        pattern="[0-9]{7,15}"
+                        minLength={7}
+                        maxLength={15}
                         value={guest.phone}
                         onChange={(e) =>
-                          setGuest((p) => ({ ...p, phone: e.target.value }))
+                          setGuest((p) => ({ ...p, phone: e.target.value.replace(/\D/g, "").slice(0, 15) }))
                         }
                         placeholder="Phone"
                         className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700"

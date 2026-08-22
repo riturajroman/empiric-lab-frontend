@@ -58,7 +58,11 @@ export default function ContactEnquiryForm({
     if (!form.lastName.trim()) errors.lastName = "Last name is required";
     if (!form.email.trim()) errors.email = "Email is required";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = "Enter a valid email";
-    if (!form.phone.trim()) errors.phone = "Phone number is required";
+    const cleanDigits = form.phone.replace(/\D/g, "");
+    if (!cleanDigits) errors.phone = "Phone number is required";
+    else if (cleanDigits.length < 7 || cleanDigits.length > 15) {
+      errors.phone = "Enter 7 to 15 digits";
+    }
     if (!form.reason) errors.reason = "Please select a reason";
     if (!form.message.trim() || form.message.trim().length < 10) {
       errors.message = "Please share a short message (at least 10 characters)";
@@ -161,11 +165,14 @@ export default function ContactEnquiryForm({
             <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
             <input
               type="tel"
-              inputMode="tel"
+              inputMode="numeric"
               autoComplete="tel-national"
               required
+              pattern="[0-9]{7,15}"
+              minLength={7}
+              maxLength={15}
               value={form.phone}
-              onChange={(e) => update("phone", e.target.value)}
+              onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
               placeholder={data.phonePlaceholder || data.phoneLabel || "Phone number"}
               className="min-w-0 flex-1 bg-transparent text-sm text-[#121826] outline-none placeholder:text-[#9AA3B2]"
             />

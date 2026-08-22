@@ -101,6 +101,14 @@ export default function PracticeTestLeadModal({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
+    const cleanDigits = form.phone.replace(/\D/g, "");
+    if (form.phone && (cleanDigits.length < 7 || cleanDigits.length > 15)) {
+      const msg = "Please enter a valid phone number (7 to 15 digits)";
+      setStatus("error");
+      setErrorMessage(msg);
+      toast.error(msg);
+      return;
+    }
     setStatus("submitting");
     setErrorMessage("");
     setSuccessMessage("");
@@ -109,7 +117,7 @@ export default function PracticeTestLeadModal({
         source: "INTERVIEW_ADVISOR",
         name: form.name || undefined,
         email: form.email || undefined,
-        phone: form.phone ? `${dialCode}${form.phone}` : undefined,
+        phone: cleanDigits ? `${dialCode}${cleanDigits}` : undefined,
         relatedEntityType: courseId ? "Course" : undefined,
         relatedEntityId: courseId,
         payload: {
@@ -227,11 +235,14 @@ export default function PracticeTestLeadModal({
                 <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
                 <input
                   type="tel"
-                  inputMode="tel"
+                  inputMode="numeric"
                   required
+                  pattern="[0-9]{7,15}"
+                  minLength={7}
+                  maxLength={15}
                   autoComplete="tel-national"
                   value={form.phone}
-                  onChange={(e) => update("phone", e.target.value)}
+                  onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
                   placeholder="+91 98765 43210"
                   className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
                 />

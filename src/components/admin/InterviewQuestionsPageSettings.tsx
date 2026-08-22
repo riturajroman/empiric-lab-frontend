@@ -38,6 +38,12 @@ function ctaObj(obj: Record<string, unknown>, key: string): { label: string; hre
   return { label: str(raw, "label"), href: str(raw, "href") };
 }
 
+let idSeq = 0;
+function nextUniqueId(prefix: string): string {
+  idSeq += 1;
+  return `${prefix}-${idSeq}`;
+}
+
 /**
  * Interview Questions page CMS — hero, CTA, and SEO for
  * /resources/interview-questions. Categories (sidebar filters) live at
@@ -286,7 +292,7 @@ export default function InterviewQuestionsPageSettings() {
                         patchHero({
                           stats: [
                             ...stats,
-                            { id: `stat-${Date.now()}`, value: "", label: "", icon: "lucide:users", tone: "green" },
+                            { id: nextUniqueId("stat"), value: "", label: "", icon: "lucide:users", tone: "green" },
                           ],
                         })
                       }

@@ -27,6 +27,7 @@ import {
 } from "@/lib/auth-client";
 import { ApiRequestError } from "@/lib/api";
 import { useOptionalSiteAuth } from "@/contexts/SiteAuthContext";
+import { useToast } from "@/components/admin/Toast";
 
 type AuthModalProps = {
   open: boolean;
@@ -76,6 +77,7 @@ export default function AuthModal({
   const router = useRouter();
   const siteAuth = useOptionalSiteAuth();
   const titleId = useId();
+  const toast = useToast();
   const closeRef = useRef<HTMLButtonElement>(null);
   const isClient = useIsClient();
   const [step, setStep] = useState<Step>("login");
@@ -139,20 +141,18 @@ export default function AuthModal({
 
   useEffect(() => {
     if (!open || step !== "signup-done") return;
-    const t = window.setTimeout(() => {
-      setLoginIn((n) => {
-        if (n <= 1) {
-          handleClose();
-          if (redirectToDashboard) {
-            router.push("/user-dashboard/login?credentials=sent");
-          }
-          return 0;
+    if (loginIn <= 0) {
+      const t = window.setTimeout(() => {
+        handleClose();
+        if (redirectToDashboard) {
+          router.push("/user-dashboard/login?credentials=sent");
         }
-        return n - 1;
-      });
-    }, 1000);
+      }, 0);
+      return () => window.clearTimeout(t);
+    }
+    const t = window.setTimeout(() => setLoginIn((n) => n - 1), 1000);
     return () => window.clearTimeout(t);
-  }, [open, step, handleClose, router, redirectToDashboard]);
+  }, [open, step, loginIn, handleClose, router, redirectToDashboard]);
 
   function startCooldown(seconds?: number) {
     setResendCooldown(
@@ -231,18 +231,20 @@ export default function AuthModal({
     setStatus("submitting");
     setStatusMessage("");
     try {
+      const isCheckout = intent === "checkout";
       const data = await verifySignupOtp({
         email: form.email,
         code,
         name: form.name,
         phone: form.phone,
-        issueSession: true,
-        guestCheckout: intent === "checkout",
+        issueSession: isCheckout,
+        guestCheckout: isCheckout,
       });
-      if (data.user) {
-        goAfterAuth(data.user, { guestCheckout: intent === "checkout" });
+      if (isCheckout && data.user) {
+        goAfterAuth(data.user, { guestCheckout: true });
         return;
       }
+      toast.success("Account created! We've emailed your temporary password.");
       setLoginIn(5);
       setStep("signup-done");
       setStatus("idle");
@@ -536,13 +538,17 @@ export default function AuthModal({
                   <Field label="Phone" required>
                     <input
                       type="tel"
+                      inputMode="numeric"
                       autoComplete="tel"
                       required
+                      pattern="[0-9]{7,15}"
+                      minLength={7}
+                      maxLength={15}
                       value={form.phone}
                       onChange={(e) =>
-                        setForm((p) => ({ ...p, phone: e.target.value }))
+                        setForm((p) => ({ ...p, phone: e.target.value.replace(/\D/g, "").slice(0, 15) }))
                       }
-                      placeholder="98765 43210"
+                      placeholder="9876543210"
                       className={fieldClass}
                     />
                   </Field>

@@ -87,7 +87,7 @@ export function syncDurationCredentialIntoInfoItems(
   credential: string,
 ): CourseInfoItem[] {
   const catalog = defaultCourseHeroCms(duration, credential).infoItems;
-  let next = infoItems.map((item) => ({ ...item }));
+  const next = infoItems.map((item) => ({ ...item }));
 
   for (const kind of ["duration", "credential"] as const) {
     const template = catalog.find((item) => item.id === kind)!;

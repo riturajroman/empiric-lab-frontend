@@ -7,7 +7,15 @@ import { Lock } from "lucide-react";
 import { useUserAuth } from "@/contexts/UserAuthContext";
 import { ApiRequestError } from "@/lib/api";
 import { Button, Field, Input } from "@/components/admin/ui";
-import { EXISTING_ACCOUNT_LOGIN_MESSAGE, isExistingAccountError } from "@/lib/auth-client";
+import { useToast } from "@/components/admin/Toast";
+import {
+  EXISTING_ACCOUNT_LOGIN_MESSAGE,
+  isExistingAccountError,
+  requestSignupOtp,
+  resendSignupOtp,
+  requestPasswordResetOtp,
+  resendPasswordResetOtp,
+} from "@/lib/auth-client";
 
 export default function UserDashboardLoginPage() {
   return (
@@ -22,12 +30,16 @@ type Step = "login" | "signup" | "signup-otp" | "signup-done" | "forgot" | "forg
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, loading, isUser, login, requestSignupOtp, verifySignup, requestPasswordReset, resetPassword, logout } =
+  const toast = useToast();
+  const { user, loading, isUser, login, verifySignup, resetPassword, logout } =
     useUserAuth();
 
   const [step, setStep] = useState<Step>("login");
-  const [inboxNotice, setInboxNotice] = useState(searchParams.get("credentials") === "sent");
+  const [manualNotice, setManualNotice] = useState(false);
+  const inboxNotice = manualNotice || searchParams.get("credentials") === "sent";
   const [loginIn, setLoginIn] = useState(5);
+  const [resending, setResending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -41,17 +53,25 @@ function LoginForm() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (searchParams.get("credentials") === "sent") setInboxNotice(true);
-  }, [searchParams]);
+    if (resendCooldown <= 0) return;
+    const id = window.setInterval(
+      () => setResendCooldown((s) => Math.max(0, s - 1)),
+      1000,
+    );
+    return () => window.clearInterval(id);
+  }, [resendCooldown]);
 
   useEffect(() => {
     if (step !== "signup-done") return;
     if (loginIn <= 0) {
-      setInboxNotice(true);
-      setStep("login");
-      setCode("");
-      setStatus("idle");
-      return;
+      const t = window.setTimeout(() => {
+        setManualNotice(true);
+        setStep("login");
+        setCode("");
+        setMessage("");
+        setStatus("idle");
+      }, 0);
+      return () => window.clearTimeout(t);
     }
     const t = window.setTimeout(() => setLoginIn((n) => n - 1), 1000);
     return () => window.clearTimeout(t);
@@ -96,9 +116,11 @@ function LoginForm() {
     setStatus("submitting");
     setMessage("");
     try {
-      await requestSignupOtp({ name: form.name, email: form.email, phone: form.phone });
+      const result = await requestSignupOtp({ name: form.name, email: form.email, phone: form.phone });
+      setResendCooldown(result?.resendCooldownSeconds ?? 30);
       setStep("signup-otp");
       setStatus("idle");
+      toast.success("Verification code sent to your email!");
     } catch (err) {
       if (isExistingAccountError(err)) {
         setStep("login");
@@ -116,6 +138,7 @@ function LoginForm() {
     setMessage("");
     try {
       await verifySignup({ email: form.email, code, name: form.name, phone: form.phone, issueSession: false });
+      toast.success("Account created! We've emailed your temporary password.");
       setLoginIn(5);
       setStep("signup-done");
       setStatus("idle");
@@ -135,11 +158,38 @@ function LoginForm() {
     setStatus("submitting");
     setMessage("");
     try {
-      await requestPasswordReset(form.email);
+      const result = await requestPasswordResetOtp({ email: form.email });
+      setResendCooldown(result?.resendCooldownSeconds ?? 30);
       setStep("forgot-otp");
       setStatus("idle");
+      toast.success("Verification code sent to your email!");
     } catch (err) {
       fail(err, "Could not send the verification code.");
+    }
+  }
+
+  async function handleResend() {
+    if (resending || resendCooldown > 0) return;
+    setResending(true);
+    setMessage("");
+    try {
+      const result =
+        step === "forgot-otp"
+          ? await resendPasswordResetOtp({ email: form.email })
+          : await resendSignupOtp({ email: form.email });
+      setResendCooldown(result?.resendCooldownSeconds ?? 30);
+      setStatus("idle");
+      toast.success("Verification code resent! Check your inbox.");
+    } catch (err) {
+      if (isExistingAccountError(err)) {
+        setStep("login");
+        setStatus("error");
+        setMessage(err.message || EXISTING_ACCOUNT_LOGIN_MESSAGE);
+        return;
+      }
+      fail(err, "Could not resend the code.");
+    } finally {
+      setResending(false);
     }
   }
 
@@ -273,10 +323,14 @@ function LoginForm() {
             <Field label="Phone" required>
               <Input
                 type="tel"
+                inputMode="numeric"
                 required
+                pattern="[0-9]{7,15}"
+                minLength={7}
+                maxLength={15}
                 value={form.phone}
-                onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-                placeholder="98765 43210"
+                onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value.replace(/\D/g, "").slice(0, 15) }))}
+                placeholder="9876543210"
               />
             </Field>
             <Button type="submit" className="w-full" loading={status === "submitting"}>
@@ -317,6 +371,32 @@ function LoginForm() {
               Verify email
             </Button>
             {status === "error" ? <p className="text-xs text-red-600">{message}</p> : null}
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setStep("signup");
+                  setCode("");
+                  setStatus("idle");
+                  setMessage("");
+                }}
+                className="cursor-pointer font-semibold text-slate-700 hover:underline"
+              >
+                Change email
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleResend()}
+                disabled={resending || resendCooldown > 0}
+                className="cursor-pointer font-semibold text-primary-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {resending
+                  ? "Resending…"
+                  : resendCooldown > 0
+                    ? `Resend in ${resendCooldown}s`
+                    : "Resend code"}
+              </button>
+            </div>
           </form>
         ) : null}
 
@@ -332,7 +412,7 @@ function LoginForm() {
               type="button"
               className="mt-4 w-full"
               onClick={() => {
-                setInboxNotice(true);
+                setManualNotice(true);
                 setStep("login");
                 setCode("");
                 setMessage("");
@@ -426,6 +506,32 @@ function LoginForm() {
               Set new password
             </Button>
             {status === "error" ? <p className="text-xs text-red-600">{message}</p> : null}
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setStep("forgot");
+                  setCode("");
+                  setStatus("idle");
+                  setMessage("");
+                }}
+                className="cursor-pointer font-semibold text-slate-700 hover:underline"
+              >
+                Change email
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleResend()}
+                disabled={resending || resendCooldown > 0}
+                className="cursor-pointer font-semibold text-primary-700 hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {resending
+                  ? "Resending…"
+                  : resendCooldown > 0
+                    ? `Resend in ${resendCooldown}s`
+                    : "Resend code"}
+              </button>
+            </div>
           </form>
         ) : null}
 

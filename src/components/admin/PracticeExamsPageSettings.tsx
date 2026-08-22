@@ -43,6 +43,12 @@ function ctaObj(obj: Record<string, unknown>, key: string): { label: string; hre
   return { label: str(raw, "label"), href: str(raw, "href") };
 }
 
+let idSeq = 0;
+function nextUniqueId(prefix: string): string {
+  idSeq += 1;
+  return `${prefix}-${idSeq}`;
+}
+
 /**
  * Practice Exams page CMS — hero, benefits, CTA, and SEO for
  * /resources/practice-exams. Categories (sidebar filters) live at
@@ -297,7 +303,7 @@ export default function PracticeExamsPageSettings() {
                         patchHero({
                           stats: [
                             ...stats,
-                            { id: `stat-${Date.now()}`, value: "", label: "", icon: "lucide:users", tone: "green" },
+                            { id: nextUniqueId("stat"), value: "", label: "", icon: "lucide:users", tone: "green" },
                           ],
                         })
                       }
@@ -407,7 +413,7 @@ export default function PracticeExamsPageSettings() {
         <div className="space-y-6">
           <Card>
             <p className="mb-4 text-sm text-slate-500">
-              "Benefits of Using Practice Tests" section shown between the hero and the exam explorer on{" "}
+              &ldquo;Benefits of Using Practice Tests&rdquo; section shown between the hero and the exam explorer on{" "}
               <a href="/resources/practice-exams" target="_blank" rel="noreferrer" className="font-semibold text-primary-700 hover:underline">
                 /resources/practice-exams
               </a>
@@ -434,7 +440,7 @@ export default function PracticeExamsPageSettings() {
                     patchBenefits({
                       items: [
                         ...benefitItems,
-                        { id: `benefit-${Date.now()}`, title: "", description: "", icon: "lucide:sparkles" },
+                        { id: nextUniqueId("benefit"), title: "", description: "", icon: "lucide:sparkles" },
                       ],
                     })
                   }

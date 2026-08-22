@@ -51,6 +51,12 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "seo", label: "SEO" },
 ];
 
+let idSeq = 0;
+function nextUniqueId(prefix: string): string {
+  idSeq += 1;
+  return `${prefix}-${idSeq}`;
+}
+
 function asObj(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -631,7 +637,7 @@ export default function MeetupsPageSettings() {
                         items: [
                           ...whyItems,
                           {
-                            id: `why-${Date.now()}`,
+                            id: nextUniqueId("why"),
                             title: "",
                             description: "",
                             icon: "lucide:sparkles",

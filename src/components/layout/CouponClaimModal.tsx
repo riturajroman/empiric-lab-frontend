@@ -45,8 +45,9 @@ export default function CouponClaimModal({
   }, [open, onClose]);
 
   useEffect(() => {
-    if (!open) setCopied(false);
-    else saveClaimedCouponCode(coupon.code);
+    if (open) {
+      saveClaimedCouponCode(coupon.code);
+    }
   }, [open, coupon.code]);
 
   if (!open || !isClient) return null;

@@ -156,7 +156,11 @@ function ConsultingWorkshopModalContent({
     if (!form.lastName.trim()) errors.lastName = "Required";
     if (!form.email.trim()) errors.email = "Required";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = "Invalid email";
-    if (!form.phone.trim()) errors.phone = "Required";
+    const cleanDigits = form.phone.replace(/\D/g, "");
+    if (!cleanDigits) errors.phone = "Required";
+    else if (cleanDigits.length < 7 || cleanDigits.length > 15) {
+      errors.phone = "Enter 7 to 15 digits";
+    }
     if (!form.company.trim()) errors.company = "Required";
     if (!form.message.trim() || form.message.trim().length < 10) {
       errors.message = "Please share at least 10 characters";
@@ -289,11 +293,14 @@ function ConsultingWorkshopModalContent({
                   <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
                   <input
                     type="tel"
-                    inputMode="tel"
+                    inputMode="numeric"
                     autoComplete="tel-national"
                     required
+                    pattern="[0-9]{7,15}"
+                    minLength={7}
+                    maxLength={15}
                     value={form.phone}
-                    onChange={(e) => update("phone", e.target.value)}
+                    onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
                     placeholder="Phone number"
                     className="min-w-0 flex-1 bg-transparent text-sm text-[#121826] outline-none placeholder:text-[#9AA3B2]"
                   />

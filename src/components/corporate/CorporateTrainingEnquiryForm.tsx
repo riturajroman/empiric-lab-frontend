@@ -100,7 +100,11 @@ export default function CorporateTrainingEnquiryForm() {
     if (!form.lastName.trim()) errors.lastName = "Last name is required";
     if (!form.email.trim()) errors.email = "Email is required";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = "Enter a valid email";
-    if (!form.phone.trim()) errors.phone = "Phone number is required";
+    const cleanDigits = form.phone.replace(/\D/g, "");
+    if (!cleanDigits) errors.phone = "Phone number is required";
+    else if (cleanDigits.length < 7 || cleanDigits.length > 15) {
+      errors.phone = "Enter 7 to 15 digits";
+    }
     if (!form.company.trim()) errors.company = "Company name is required";
     if (!form.requirement.trim() || form.requirement.trim().length < 10) {
       errors.requirement = "Please describe your training needs (at least 10 characters)";
@@ -228,11 +232,14 @@ export default function CorporateTrainingEnquiryForm() {
             <span className="h-5 w-px shrink-0 bg-[#DCE5F0]" aria-hidden />
             <input
               type="tel"
-              inputMode="tel"
+              inputMode="numeric"
               required
+              pattern="[0-9]{7,15}"
+              minLength={7}
+              maxLength={15}
               autoComplete="tel-national"
               value={form.phone}
-              onChange={(e) => update("phone", e.target.value)}
+              onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
               className="min-w-0 flex-1 bg-transparent text-sm font-medium text-[#0B1B33] outline-none placeholder:text-[#64748B]"
               placeholder="Phone number"
             />

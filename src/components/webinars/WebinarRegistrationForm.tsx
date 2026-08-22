@@ -42,9 +42,17 @@ export default function WebinarRegistrationForm({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
+    const cleanDigits = form.phone.replace(/\D/g, "");
+    if (!cleanDigits || cleanDigits.length < 7 || cleanDigits.length > 15) {
+      const msg = "Please enter a valid phone number (7 to 15 digits)";
+      setStatus("error");
+      setStatusMessage(msg);
+      toast.error(msg);
+      return;
+    }
     setStatus("submitting");
     setStatusMessage("");
-    const phone = form.phone ? `${dialCode}${form.phone}` : undefined;
+    const phone = `${dialCode}${cleanDigits}`;
     try {
       if (webinarId) {
         await registerForWebinar(webinarId, { name: form.fullName, email: form.email, phone });
@@ -110,11 +118,14 @@ export default function WebinarRegistrationForm({
               <input
                 id="webinar-phone"
                 type="tel"
-                inputMode="tel"
+                inputMode="numeric"
                 autoComplete="tel-national"
                 required
+                pattern="[0-9]{7,15}"
+                minLength={7}
+                maxLength={15}
                 value={form.phone}
-                onChange={(e) => update("phone", e.target.value)}
+                onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
                 placeholder="Phone Number*"
                 className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
               />
