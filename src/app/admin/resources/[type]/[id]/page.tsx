@@ -192,18 +192,6 @@ const FIELDS: Record<ResourceTypeKey, FieldConfig[]> = {
   "reference-books": [],
   "interview-questions": [
     {
-      key: "readTime",
-      label: "Read time",
-      kind: "text",
-      hint: "e.g. 25 mins — shown on the card and detail hero.",
-    },
-    {
-      key: "questionCount",
-      label: "Questions badge count",
-      kind: "number",
-      hint: 'Marketing number shown as e.g. "48 Questions" on the card and hero. Independent of the Q&A list below.',
-    },
-    {
       key: "description",
       label: "Description",
       kind: "textarea",

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Clock } from "lucide-react";
+import { ArrowLeft, BookOpen } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import CmsIcon from "@/components/ui/CmsIcon";
 import { getToneClasses } from "@/data/interview-questions";
@@ -59,12 +59,8 @@ export default function InterviewDetailHero({
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#D7E4F4] bg-white/80 px-3.5 py-2 text-sm font-medium text-[#475569] shadow-[0_4px_14px_rgba(15,23,42,0.04)] backdrop-blur-sm">
-                <Clock className="size-4 text-primary-700" strokeWidth={2} />
-                {data.readTime}
-              </span>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#D7E4F4] bg-white/80 px-3.5 py-2 text-sm font-medium text-[#475569] shadow-[0_4px_14px_rgba(15,23,42,0.04)] backdrop-blur-sm">
                 <BookOpen className="size-4 text-primary-700" strokeWidth={2} />
-                {data.questionCount} Questions
+                {data.questionCount} {data.questionCount === 1 ? "Question" : "Questions"}
               </span>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ChevronRight, Clock } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import CmsIcon from "@/components/ui/CmsIcon";
 import { getToneClasses } from "@/data/interview-questions";
 import type { InterviewQuestionCard } from "@/types/interview-questions";
@@ -42,13 +42,9 @@ export default function InterviewQuestionCard({
 
       <div className="relative mt-auto flex items-center justify-between gap-3 pt-6">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#64748B] sm:text-[13px]">
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="size-3.5 shrink-0" strokeWidth={2} />
-            {card.readTime}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <BookOpen className="size-3.5 shrink-0" strokeWidth={2} />
-            {card.questionCount} Questions
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <BookOpen className="size-3.5 shrink-0 text-primary-700" strokeWidth={2} />
+            {card.questionCount} {card.questionCount === 1 ? "Question" : "Questions"}
           </span>
         </div>
 

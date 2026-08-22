@@ -147,35 +147,40 @@ body {
 .tiptap-editor ul,
 .cms-rich-html ul {
   margin: 0.75rem 0;
-  padding-left: 0.25rem;
+  padding-left: 1.25rem;
   list-style-type: disc;
-  list-style-position: inside;
+  list-style-position: outside;
 }
 
 .tiptap-editor ol,
 .cms-rich-html ol {
   margin: 0.75rem 0;
-  padding-left: 0.25rem;
+  padding-left: 1.25rem;
   list-style-type: decimal;
-  list-style-position: inside;
+  list-style-position: outside;
 }
 
 .tiptap-editor ul ul,
 .cms-rich-html ul ul {
   list-style-type: circle;
-  margin: 0.25rem 0 0.25rem 0.75rem;
+  margin: 0.25rem 0 0.25rem 0.5rem;
+  padding-left: 1.25rem;
+  list-style-position: outside;
 }
 
 .tiptap-editor ol ol,
 .cms-rich-html ol ol {
   list-style-type: lower-alpha;
-  margin: 0.25rem 0 0.25rem 0.75rem;
+  margin: 0.25rem 0 0.25rem 0.5rem;
+  padding-left: 1.25rem;
+  list-style-position: outside;
 }
 
 .tiptap-editor li,
 .cms-rich-html li {
   margin: 0.35rem 0;
   display: list-item;
+  padding-left: 0.25rem;
 }
 
 .tiptap-editor li p,

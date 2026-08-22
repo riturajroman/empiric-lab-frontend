@@ -79,6 +79,10 @@ function str(obj: Record<string, unknown>, key: string, fallback = ""): string {
 
 function mapCard(guide: BackendGuide): InterviewQuestionCard {
   const category = guide.category;
+  const qaCount =
+    Array.isArray(guide.beginner) || Array.isArray(guide.advanced)
+      ? (guide.beginner?.length ?? 0) + (guide.advanced?.length ?? 0)
+      : (guide.questionCount ?? 0);
   return {
     id: guide.id,
     slug: guide.slug,
@@ -86,7 +90,7 @@ function mapCard(guide: BackendGuide): InterviewQuestionCard {
     categoryId: category?.id ?? guide.categoryId ?? "uncategorized",
     categoryLabel: category?.label ?? guide.categoryLabel ?? "",
     readTime: guide.readTime ?? "",
-    questionCount: guide.questionCount ?? 0,
+    questionCount: qaCount,
     href: `/resources/interview-questions/${guide.slug}`,
     icon: guide.iconKey || category?.iconKey || "lucide:layers",
     tone: guide.tone || category?.tone || "blue",
@@ -234,8 +238,13 @@ export async function getInterviewQuestionBySlug(
       ? intro.html
       : paragraphsToHtml(Array.isArray(intro.paragraphs) ? intro.paragraphs : []);
 
+  const beginner = (guide.beginner ?? []).map((q) => ({ id: q.id, question: q.question, answer: q.answer }));
+  const advanced = (guide.advanced ?? []).map((q) => ({ id: q.id, question: q.question, answer: q.answer }));
+  const totalCount = beginner.length + advanced.length > 0 ? beginner.length + advanced.length : card.questionCount;
+
   return {
     ...card,
+    questionCount: totalCount,
     description: guide.description ?? "",
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
@@ -265,8 +274,8 @@ export async function getInterviewQuestionBySlug(
       advancedHeading: intro.advancedHeading?.trim() || "Advanced",
       viewMoreLabel: intro.viewMoreLabel?.trim() || "View questions",
     },
-    beginner: (guide.beginner ?? []).map((q) => ({ id: q.id, question: q.question, answer: q.answer })),
-    advanced: (guide.advanced ?? []).map((q) => ({ id: q.id, question: q.question, answer: q.answer })),
+    beginner,
+    advanced,
     cta: {
       eyebrow: str(cta, "eyebrow"),
       heading: str(cta, "heading"),

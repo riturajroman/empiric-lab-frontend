@@ -8,10 +8,10 @@ const RICH_HTML_CLASSES = [
   "[&_h2]:font-heading [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-[#0B1B33] sm:[&_h2]:text-[22px]",
   "[&_h3]:font-heading [&_h3]:mt-5 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-[#0B1B33]",
   "[&_p]:my-3",
-  /* list-inside so bullets survive accordion/card overflow-hidden ancestors */
-  "[&_ul]:my-4 [&_ul]:list-disc [&_ul]:list-inside [&_ul]:pl-0",
-  "[&_ol]:my-4 [&_ol]:list-decimal [&_ol]:list-inside [&_ol]:pl-0",
-  "[&_li]:my-1.5 [&_li]:list-item [&_li]:leading-relaxed",
+  /* list-outside with left padding so subsequent wrapped lines align with text after bullet */
+  "[&_ul]:my-4 [&_ul]:list-disc [&_ul]:list-outside [&_ul]:pl-5",
+  "[&_ol]:my-4 [&_ol]:list-decimal [&_ol]:list-outside [&_ol]:pl-5",
+  "[&_li]:my-1.5 [&_li]:list-item [&_li]:leading-relaxed [&_li]:pl-0.5",
   "[&_li>p]:inline [&_li>p]:my-0",
   "[&_blockquote]:my-4 [&_blockquote]:border-l-4 [&_blockquote]:border-primary-700 [&_blockquote]:pl-4 [&_blockquote]:italic",
   "[&_a]:font-bold [&_a]:text-primary-700 [&_a]:underline",
@@ -72,22 +72,31 @@ export function plainTextToListHtml(text: string): string {
   const first = lines[0]!;
   const rest = lines.slice(1);
   const titleThenItems = /[:：]\s*$/.test(first) && rest.length >= 2;
-  const allShortItems = lines.length >= 3 && lines.every((line) => line.length <= 120);
+  const allShortItems =
+    lines.length >= 3 && lines.every((line) => line.length <= 120);
 
   if (titleThenItems) {
-    const items = rest.map((line) => `<li><p>${escapeHtml(line)}</p></li>`).join("");
+    const items = rest
+      .map((line) => `<li><p>${escapeHtml(line)}</p></li>`)
+      .join("");
     return `<p>${escapeHtml(first)}</p><ul>${items}</ul>`;
   }
   if (allShortItems) {
-    const items = lines.map((line) => `<li><p>${escapeHtml(line)}</p></li>`).join("");
+    const items = lines
+      .map((line) => `<li><p>${escapeHtml(line)}</p></li>`)
+      .join("");
     return `<ul>${items}</ul>`;
   }
   return lines.map((line) => `<p>${escapeHtml(line)}</p>`).join("");
 }
 
 /** True when clipboard/editor HTML has no real list but looks like a line list. */
-export function shouldConvertPasteToList(htmlClip: string, textClip: string): boolean {
-  if (/<[uo]l[\s>]/i.test(htmlClip) || /<[uo]l[\s>]/i.test(textClip)) return false;
+export function shouldConvertPasteToList(
+  htmlClip: string,
+  textClip: string,
+): boolean {
+  if (/<[uo]l[\s>]/i.test(htmlClip) || /<[uo]l[\s>]/i.test(textClip))
+    return false;
   const lines = htmlOrTextToLines(textClip || htmlClip);
   if (lines.length < 2) return false;
   const first = lines[0]!;
