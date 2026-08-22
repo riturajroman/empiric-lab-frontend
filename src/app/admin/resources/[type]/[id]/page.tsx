@@ -220,13 +220,7 @@ const FIELDS: Record<ResourceTypeKey, FieldConfig[]> = {
       key: "durationMinutes",
       label: "Duration (minutes)",
       kind: "number",
-      hint: "e.g. 60 — shown on the card and detail hero.",
-    },
-    {
-      key: "questionCount",
-      label: "Questions badge count",
-      kind: "number",
-      hint: 'Marketing number shown as e.g. "40 Questions" on the card and hero. Independent of the series/question bank below.',
+      hint: "e.g. 60 — applied to the card, detail hero, and live test timer.",
     },
     {
       key: "description",

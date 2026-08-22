@@ -170,7 +170,7 @@ function mapOptions(raw: unknown): { id: string; label: string }[] {
     .filter((o) => o.label);
 }
 
-function mapSeries(series: BackendSeries[]): PracticeTestSeries[] {
+function mapSeries(series: BackendSeries[], fallbackDuration?: number | null): PracticeTestSeries[] {
   return series.map((s) => {
     const questions: PracticeTestQuestion[] = (s.questions ?? []).map((q) => ({
       id: q.id,
@@ -191,7 +191,7 @@ function mapSeries(series: BackendSeries[]): PracticeTestSeries[] {
       rating,
       enrolled: s.enrolledLabel ?? "",
       questionCount: questions.length,
-      durationMins: s.durationMins ?? Math.max(questions.length, 1),
+      durationMins: s.durationMins && s.durationMins > 0 ? s.durationMins : (fallbackDuration && fallbackDuration > 0 ? fallbackDuration : Math.max(questions.length, 1)),
       language: s.language ?? "",
       questions,
     };
@@ -200,6 +200,12 @@ function mapSeries(series: BackendSeries[]): PracticeTestSeries[] {
 
 function mapCard(exam: BackendExam): PracticeExamCard {
   const category = exam.category;
+  const series = Array.isArray(exam.series) ? exam.series : [];
+  const seriesQuestionCount = series.reduce(
+    (acc, s) => acc + (Array.isArray(s.questions) ? s.questions.length : 0),
+    0,
+  );
+  const questionCount = seriesQuestionCount > 0 ? seriesQuestionCount : (exam.questionCount ?? 0);
   return {
     id: exam.id,
     slug: exam.slug,
@@ -207,7 +213,7 @@ function mapCard(exam: BackendExam): PracticeExamCard {
     categoryId: category?.id ?? exam.categoryId ?? "uncategorized",
     categoryLabel: category?.label ?? exam.categoryLabel ?? "",
     duration: durationLabel(exam.durationMinutes),
-    questionCount: exam.questionCount ?? 0,
+    questionCount,
     href: `/resources/practice-exams/${exam.slug}`,
     icon: exam.iconKey || category?.iconKey || "lucide:layers",
     tone: exam.tone || category?.tone || "blue",
@@ -383,7 +389,7 @@ export async function getPracticeExamBySlug(slug: string): Promise<PracticeExamD
       heading: overview.heading ?? "",
       paragraphs: Array.isArray(overview.paragraphs) ? overview.paragraphs.filter((p) => typeof p === "string") : [],
     },
-    series: mapSeries(exam.series ?? []),
+    series: mapSeries(exam.series ?? [], exam.durationMinutes),
     format: {
       html: formatJsonToHtml(exam.formatJson),
     },

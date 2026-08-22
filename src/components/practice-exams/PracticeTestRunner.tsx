@@ -1,17 +1,28 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import {
+  Award,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  HelpCircle,
   Lock,
+  Pause,
+  RotateCcw,
   Timer,
   X,
   XCircle,
 } from "lucide-react";
-import type { PracticeTestSeries } from "@/types/practice-exams";
+import { useOptionalSiteAuth } from "@/contexts/SiteAuthContext";
+import {
+  clearQuizProgress,
+  getQuizProgress,
+  saveQuizProgress,
+  saveQuizResult,
+} from "@/lib/practice-quiz-storage";
+import type { PracticeTestQuestion, PracticeTestSeries } from "@/types/practice-exams";
 
 function useIsClient() {
   return useSyncExternalStore(
@@ -23,58 +34,209 @@ function useIsClient() {
 
 type Answers = Record<string, string>;
 
-/**
- * Mount with a stable `key={series.id}` so each run starts fresh
- * without resetting state inside an effect.
- */
 export default function PracticeTestRunner({
   series,
+  examSlug,
+  examTitle,
   onClose,
 }: {
   series: PracticeTestSeries;
+  examSlug?: string;
+  examTitle?: string;
   onClose: () => void;
 }) {
   const isClient = useIsClient();
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Answers>({});
-  const [secondsLeft, setSecondsLeft] = useState(() => series.durationMins * 60);
-  const [finished, setFinished] = useState(false);
+  const siteAuth = useOptionalSiteAuth();
+  const userId = siteAuth?.user?.id ?? null;
 
   const questions = series.questions;
   const total = questions.length;
-  const current = questions[index];
+  const initialDurationSeconds = (series.durationMins && series.durationMins > 0 ? series.durationMins : 60) * 60;
 
+  // Check for saved in-progress progress
+  const savedProgress = useMemo(() => {
+    if (typeof window === "undefined") return null;
+    return getQuizProgress(series.id, userId);
+  }, [series.id, userId]);
+
+  const [index, setIndex] = useState(() => {
+    if (savedProgress && savedProgress.index >= 0 && savedProgress.index < total) {
+      return savedProgress.index;
+    }
+    return 0;
+  });
+
+  const [answers, setAnswers] = useState<Answers>(() => {
+    if (savedProgress?.answers && typeof savedProgress.answers === "object") {
+      return savedProgress.answers;
+    }
+    return {};
+  });
+
+  const [secondsLeft, setSecondsLeft] = useState(() => {
+    if (savedProgress && typeof savedProgress.secondsLeft === "number" && savedProgress.secondsLeft > 0) {
+      return savedProgress.secondsLeft;
+    }
+    return initialDurationSeconds;
+  });
+
+  const [isResumed] = useState(() => Boolean(savedProgress && (savedProgress.index > 0 || Object.keys(savedProgress.answers || {}).length > 0)));
+  const [finished, setFinished] = useState(false);
+
+  // Refs for saving state on unmount / close
+  const stateRef = useRef({ index, answers, secondsLeft, finished });
+  useEffect(() => {
+    stateRef.current = { index, answers, secondsLeft, finished };
+  }, [index, answers, secondsLeft, finished]);
+
+  const handleClose = useCallback(() => {
+    const current = stateRef.current;
+    if (!current.finished && current.secondsLeft > 0) {
+      saveQuizProgress(
+        {
+          seriesId: series.id,
+          examSlug,
+          examTitle,
+          seriesTitle: series.title,
+          index: current.index,
+          answers: current.answers,
+          secondsLeft: current.secondsLeft,
+          totalQuestions: total,
+          updatedAt: Date.now(),
+        },
+        userId,
+      );
+    }
+    onClose();
+  }, [series.id, examSlug, examTitle, series.title, total, userId, onClose]);
+
+  const handleFinish = useCallback((finalAnswers: Answers = answers) => {
+    const computedScore = series.questions.reduce((acc, q) => {
+      return acc + (finalAnswers[q.id] === q.correctOptionId ? 1 : 0);
+    }, 0);
+    const percentage = Math.round((computedScore / total) * 100);
+    const allCorrect = computedScore === total;
+
+    saveQuizResult(
+      {
+        seriesId: series.id,
+        examSlug,
+        examTitle,
+        seriesTitle: series.title,
+        score: computedScore,
+        total,
+        percentage,
+        allCorrect,
+        completedAt: Date.now(),
+        answers: finalAnswers,
+      },
+      userId,
+    );
+
+    setFinished(true);
+  }, [series.id, series.questions, examSlug, examTitle, series.title, total, userId, answers]);
+
+  // Handle modal escape and body lock
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        handleClose();
+      }
     };
     window.addEventListener("keydown", onKey);
 
     return () => {
       document.body.style.overflow = previous;
       window.removeEventListener("keydown", onKey);
+      // Auto-save progress on unmount if not finished
+      const current = stateRef.current;
+      if (!current.finished && current.secondsLeft > 0) {
+        saveQuizProgress(
+          {
+            seriesId: series.id,
+            examSlug,
+            examTitle,
+            seriesTitle: series.title,
+            index: current.index,
+            answers: current.answers,
+            secondsLeft: current.secondsLeft,
+            totalQuestions: total,
+            updatedAt: Date.now(),
+          },
+          userId,
+        );
+      }
     };
-  }, [onClose]);
+  }, [series.id, examSlug, examTitle, series.title, total, userId, handleClose]);
 
+  // Countdown timer & auto-save progress
   useEffect(() => {
     if (finished) return;
 
     const id = window.setTimeout(() => {
       if (secondsLeft <= 1) {
         setSecondsLeft(0);
-        setFinished(true);
+        handleFinish(answers);
         return;
       }
-      setSecondsLeft(secondsLeft - 1);
+      const nextSeconds = secondsLeft - 1;
+      setSecondsLeft(nextSeconds);
+
+      // Periodically sync progress every 5 seconds
+      if (nextSeconds % 5 === 0) {
+        saveQuizProgress(
+          {
+            seriesId: series.id,
+            examSlug,
+            examTitle,
+            seriesTitle: series.title,
+            index,
+            answers,
+            secondsLeft: nextSeconds,
+            totalQuestions: total,
+            updatedAt: Date.now(),
+          },
+          userId,
+        );
+      }
     }, 1000);
 
     return () => window.clearTimeout(id);
-  }, [finished, secondsLeft]);
+  }, [finished, secondsLeft, index, answers, series.id, examSlug, examTitle, series.title, total, userId, handleFinish]);
+
+  function handleSelectOption(questionId: string, optionId: string) {
+    if (answers[questionId]) return;
+    const nextAnswers = { ...answers, [questionId]: optionId };
+    setAnswers(nextAnswers);
+    saveQuizProgress(
+      {
+        seriesId: series.id,
+        examSlug,
+        examTitle,
+        seriesTitle: series.title,
+        index,
+        answers: nextAnswers,
+        secondsLeft,
+        totalQuestions: total,
+        updatedAt: Date.now(),
+      },
+      userId,
+    );
+  }
+
+  function handleRetake() {
+    clearQuizProgress(series.id, userId);
+    setAnswers({});
+    setIndex(0);
+    setSecondsLeft(initialDurationSeconds);
+    setFinished(false);
+  }
 
   const answeredCount = Object.keys(answers).length;
+  const current = questions[index];
   const score = useMemo(() => {
     if (!finished) return 0;
     return series.questions.reduce((acc, q) => {
@@ -93,21 +255,24 @@ export default function PracticeTestRunner({
       <button
         type="button"
         aria-label="Close test backdrop"
-        className="absolute inset-0 bg-[#040B16]/72 backdrop-blur-[3px]"
-        onClick={onClose}
+        className="absolute inset-0 bg-[#040B16]/75 backdrop-blur-xs"
+        onClick={handleClose}
       />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-label={series.title}
-        className="relative z-10 flex h-dvh w-full max-w-3xl flex-col overflow-hidden bg-white shadow-[0_40px_100px_rgba(4,11,22,0.45)] sm:h-auto sm:max-h-[min(720px,90dvh)] sm:rounded-3xl"
+        className="relative z-10 flex h-dvh w-full max-w-3xl flex-col overflow-hidden bg-white shadow-[0_40px_100px_rgba(4,11,22,0.45)] sm:h-auto sm:max-h-[min(760px,92dvh)] sm:rounded-3xl"
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E8EEF5] bg-[#F8FAFC] px-4 py-3 sm:px-6">
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold tracking-wide text-primary-700 uppercase">
-              Live Practice Test
-            </p>
+            <div className="flex items-center gap-2">
+              <span className="inline-block size-2 rounded-full bg-primary-700 animate-pulse" />
+              <p className="truncate text-xs font-semibold tracking-wide text-primary-700 uppercase">
+                Timed Practice Exam
+              </p>
+            </div>
             <h2 className="truncate font-heading text-sm font-bold text-[#0B1B33] sm:text-base">
               {series.title}
             </h2>
@@ -116,11 +281,12 @@ export default function PracticeTestRunner({
           <div className="flex items-center gap-2 sm:gap-3">
             {!finished && (
               <div
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold tabular-nums ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-bold tabular-nums shadow-sm ${
                   urgent
-                    ? "bg-[#FEE2E2] text-[#B91C1C]"
-                    : "bg-[#EEF5FF] text-primary-700"
+                    ? "bg-[#FEE2E2] text-[#B91C1C] border border-[#FCA5A5]"
+                    : "bg-[#EEF5FF] text-primary-700 border border-[#D7E4F4]"
                 }`}
+                title="Remaining exam time"
               >
                 <Timer className="size-4" strokeWidth={2.25} />
                 {mm}:{ss}
@@ -128,8 +294,9 @@ export default function PracticeTestRunner({
             )}
             <button
               type="button"
-              onClick={onClose}
-              aria-label="Close test"
+              onClick={handleClose}
+              aria-label="Save and close test"
+              title="Save progress and close"
               className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-[#0B1B33] transition hover:bg-[#F1F5F9]"
             >
               <X className="size-4.5" strokeWidth={2.4} />
@@ -137,12 +304,23 @@ export default function PracticeTestRunner({
           </div>
         </header>
 
+        {isResumed && !finished && (
+          <div className="flex items-center justify-between border-b border-primary-700/15 bg-[#EEF5FF] px-4 py-2 text-xs font-medium text-primary-700 sm:px-6">
+            <span className="inline-flex items-center gap-1.5">
+              <Pause className="size-3.5" />
+              Resumed from your saved session (Q{index + 1} of {total})
+            </span>
+            <span className="text-[#64748B]">Your timer and answers were preserved</span>
+          </div>
+        )}
+
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6 sm:py-6">
           {finished ? (
             <ResultsView
               series={series}
               answers={answers}
               score={score}
+              onRetake={handleRetake}
               onClose={onClose}
             />
           ) : current ? (
@@ -154,12 +332,7 @@ export default function PracticeTestRunner({
               options={current.options}
               selected={answers[current.id]}
               locked={Boolean(answers[current.id])}
-              onSelect={(optionId) => {
-                setAnswers((prev) => {
-                  if (prev[current.id]) return prev;
-                  return { ...prev, [current.id]: optionId };
-                });
-              }}
+              onSelect={(optionId) => handleSelectOption(current.id, optionId)}
             />
           ) : null}
         </div>
@@ -176,15 +349,17 @@ export default function PracticeTestRunner({
               Prev
             </button>
 
-            <p className="text-xs font-medium text-[#64748B] sm:text-sm">
-              {answeredCount}/{total} answered
-            </p>
+            <div className="flex items-center gap-2">
+              <p className="text-xs font-medium text-[#64748B] sm:text-sm">
+                <span className="font-bold text-[#0B1B33]">{answeredCount}</span> of {total} Answered
+              </p>
+            </div>
 
             {index < total - 1 ? (
               <button
                 type="button"
                 onClick={() => setIndex((i) => Math.min(total - 1, i + 1))}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#F4F8FD] px-3 py-2 text-sm font-bold text-primary-700 transition hover:bg-[#EEF5FF]"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#F4F8FD] px-3.5 py-2 text-sm font-bold text-primary-700 transition hover:bg-[#EEF5FF]"
               >
                 Next
                 <ChevronRight className="size-4" strokeWidth={2.25} />
@@ -192,8 +367,8 @@ export default function PracticeTestRunner({
             ) : (
               <button
                 type="button"
-                onClick={() => setFinished(true)}
-                className="brand-gradient inline-flex cursor-pointer items-center rounded-lg px-4 py-2 text-sm font-bold text-white shadow-[0_8px_18px_rgba(253,51,31,0.28)]"
+                onClick={() => handleFinish()}
+                className="brand-gradient inline-flex cursor-pointer items-center rounded-lg px-4 py-2 text-sm font-bold text-white shadow-[0_8px_18px_rgba(253,51,31,0.28)] transition hover:brightness-105"
               >
                 Submit Test
               </button>
@@ -237,7 +412,7 @@ function QuestionView({
             Answer locked
           </span>
         )}
-        <span className="text-xs text-[#94A3B8]">{answeredCount} saved</span>
+        <span className="text-xs text-[#94A3B8]">{answeredCount} of {total} completed</span>
       </div>
 
       <h3 className="font-heading text-lg leading-snug font-bold text-[#0B1B33] sm:text-xl">
@@ -280,7 +455,7 @@ function QuestionView({
       </ul>
 
       <p className="mt-5 text-xs leading-relaxed text-[#64748B]">
-        Once you select an answer it cannot be changed. Manage your time carefully.
+        Select your best answer to lock it in. You can navigate between questions and close anytime — your timer and answers are automatically saved.
       </p>
     </div>
   );
@@ -290,61 +465,145 @@ function ResultsView({
   series,
   answers,
   score,
+  onRetake,
   onClose,
 }: {
   series: PracticeTestSeries;
   answers: Answers;
   score: number;
+  onRetake: () => void;
   onClose: () => void;
 }) {
   const total = series.questions.length;
   const pct = Math.round((score / total) * 100);
+  const allCorrect = score === total;
+  const [showExplanations, setShowExplanations] = useState(true);
 
   return (
-    <div className="mx-auto max-w-lg text-center">
-      <div className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-[#EEF5FF] text-primary-700">
-        <CheckCircle2 className="size-8" strokeWidth={2} />
-      </div>
-      <h3 className="mt-4 font-heading text-2xl font-bold text-[#0B1B33]">
-        Test complete
-      </h3>
-      <p className="mt-2 text-sm text-[#64748B]">
-        You scored <span className="font-bold text-primary-700">{score}/{total}</span>{" "}
-        ({pct}%).
-      </p>
+    <div className="mx-auto max-w-xl text-center">
+      {allCorrect ? (
+        <div className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-[#ECFDF5] text-[#059669] shadow-[0_8px_20px_rgba(5,150,105,0.18)]">
+          <Award className="size-9" strokeWidth={2} />
+        </div>
+      ) : (
+        <div className="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-[#EEF5FF] text-primary-700 shadow-[0_8px_20px_rgba(29,89,171,0.14)]">
+          <CheckCircle2 className="size-9" strokeWidth={2} />
+        </div>
+      )}
 
-      <ul className="mt-6 max-h-56 space-y-2 overflow-y-auto text-left">
-        {series.questions.map((q, i) => {
+      {allCorrect ? (
+        <div className="mt-4">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#D1FAE5] px-3.5 py-1 text-xs font-bold tracking-wide text-[#065F46] uppercase">
+            ★ Perfect Score
+          </span>
+          <h3 className="mt-2 font-heading text-2xl font-bold text-[#0B1B33] sm:text-3xl">
+            All Questions Correct!
+          </h3>
+          <p className="mt-2 text-sm text-[#475569] sm:text-base">
+            Outstanding! You scored <span className="font-bold text-[#059669]">{score}/{total}</span> (100%). Your mastery is saved for your profile.
+          </p>
+        </div>
+      ) : (
+        <div className="mt-4">
+          <h3 className="font-heading text-2xl font-bold text-[#0B1B33] sm:text-3xl">
+            Test Complete
+          </h3>
+          <p className="mt-2 text-sm text-[#64748B] sm:text-base">
+            You scored <span className="font-bold text-primary-700">{score}/{total}</span> ({pct}%).
+          </p>
+        </div>
+      )}
+
+      <div className="mt-6 flex items-center justify-between border-b border-[#E8EEF5] pb-2 text-left">
+        <h4 className="font-heading text-sm font-bold text-[#0B1B33]">
+          Question Review & Explanations
+        </h4>
+        <button
+          type="button"
+          onClick={() => setShowExplanations((prev) => !prev)}
+          className="text-xs font-semibold text-primary-700 hover:underline"
+        >
+          {showExplanations ? "Hide Explanations" : "Show Explanations"}
+        </button>
+      </div>
+
+      <ul className="mt-3 max-h-72 space-y-3 overflow-y-auto pr-1 text-left">
+        {series.questions.map((q: PracticeTestQuestion, i: number) => {
           const picked = answers[q.id];
           const ok = picked === q.correctOptionId;
+          const correctOpt = q.options.find((o) => o.id === q.correctOptionId);
+          const pickedOpt = q.options.find((o) => o.id === picked);
+
           return (
             <li
               key={q.id}
-              className="flex items-center gap-2 rounded-xl border border-[#E8EEF5] bg-[#F8FAFC] px-3 py-2.5 text-sm"
+              className={`rounded-2xl border p-3.5 text-sm transition ${
+                ok
+                  ? "border-[#D1FAE5] bg-[#F0FDF4]"
+                  : "border-[#FEE2E2] bg-[#FEF2F2]"
+              }`}
             >
-              {ok ? (
-                <CheckCircle2 className="size-4 shrink-0 text-[#16A34A]" strokeWidth={2.25} />
-              ) : (
-                <XCircle className="size-4 shrink-0 text-[#DC2626]" strokeWidth={2.25} />
-              )}
-              <span className="min-w-0 flex-1 font-medium text-[#0F172A]">
-                Q{i + 1}
-                {!picked ? (
-                  <span className="ml-2 text-xs font-normal text-[#94A3B8]">Unanswered</span>
-                ) : null}
-              </span>
+              <div className="flex items-start gap-2.5">
+                {ok ? (
+                  <CheckCircle2 className="mt-0.5 size-4.5 shrink-0 text-[#16A34A]" strokeWidth={2.25} />
+                ) : (
+                  <XCircle className="mt-0.5 size-4.5 shrink-0 text-[#DC2626]" strokeWidth={2.25} />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="font-heading text-xs font-bold tracking-wide uppercase text-[#64748B]">
+                    Question {i + 1}
+                  </p>
+                  <p className="mt-1 font-semibold text-[#0F172A] leading-snug">
+                    {q.prompt}
+                  </p>
+
+                  <div className="mt-2 space-y-1 text-xs">
+                    {!ok && (
+                      <p className="text-[#B91C1C]">
+                        <span className="font-bold">Your answer:</span>{" "}
+                        {pickedOpt ? `${pickedOpt.id.toUpperCase()}) ${pickedOpt.label}` : "Unanswered"}
+                      </p>
+                    )}
+                    <p className="text-[#15803D]">
+                      <span className="font-bold">Correct answer:</span>{" "}
+                      {correctOpt ? `${correctOpt.id.toUpperCase()}) ${correctOpt.label}` : q.correctOptionId.toUpperCase()}
+                    </p>
+                  </div>
+
+                  {showExplanations && q.explanation && (
+                    <div className="mt-2.5 rounded-xl border border-black/5 bg-white/80 p-2.5 text-xs text-[#334155]">
+                      <p className="inline-flex items-center gap-1 font-bold text-[#0F172A]">
+                        <HelpCircle className="size-3.5 text-primary-700" />
+                        Explanation:
+                      </p>{" "}
+                      {q.explanation}
+                    </div>
+                  )}
+                </div>
+              </div>
             </li>
           );
         })}
       </ul>
 
-      <button
-        type="button"
-        onClick={onClose}
-        className="brand-gradient mt-6 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl text-sm font-bold text-white sm:w-auto sm:px-8"
-      >
-        Back to series
-      </button>
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={onRetake}
+          className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D7E4F4] bg-[#F4F8FD] px-5 text-sm font-bold text-primary-700 transition hover:bg-[#EEF5FF]"
+        >
+          <RotateCcw className="size-4" />
+          Retake Test
+        </button>
+        <button
+          type="button"
+          onClick={onClose}
+          className="brand-gradient inline-flex h-11 cursor-pointer items-center justify-center rounded-xl px-7 text-sm font-bold text-white shadow-[0_8px_18px_rgba(253,51,31,0.28)]"
+        >
+          Finish & Return
+        </button>
+      </div>
     </div>
   );
 }
+
