@@ -13,7 +13,7 @@ export default function CorporateFaqAccordion({
   headingAccent: string;
   faqs: CorporateFaqItem[];
 }) {
-  const [openId, setOpenId] = useState(faqs[0]?.id ?? "");
+  const [openId, setOpenId] = useState<string>(() => faqs[0]?.id ?? "");
 
   return (
     <div className="w-full">
@@ -36,13 +36,13 @@ export default function CorporateFaqAccordion({
                 className="flex w-full cursor-pointer items-center justify-between gap-4 p-5 text-left sm:p-6"
               >
                 <span className="flex min-w-0 flex-1 items-center gap-4 sm:gap-6">
-                  <span className="inline-flex size-9 shrink-0 items-center justify-center overflow-hidden">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg">
                     <Image
                       src={faq.icon}
                       alt=""
                       width={36}
                       height={36}
-                      className="size-full object-contain"
+                      className="size-9 shrink-0 object-contain"
                     />
                   </span>
                   <span className="block text-sm font-semibold text-[#1C1B1B] sm:text-base sm:leading-6">
@@ -54,7 +54,7 @@ export default function CorporateFaqAccordion({
                   alt=""
                   width={12}
                   height={8}
-                  className={`mt-0.5 h-1.75 w-3 shrink-0 object-contain transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  className={`mt-0.5 h-auto w-3 shrink-0 object-contain transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     isOpen ? "rotate-180" : "rotate-0"
                   }`}
                 />

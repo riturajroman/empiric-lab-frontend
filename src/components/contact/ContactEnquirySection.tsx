@@ -1,6 +1,29 @@
 import Link from "next/link";
+import { Mail, MapPin, MessageSquare, Phone } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa6";
 import type { ContactEnquiryData } from "@/types/contact";
 import ContactEnquiryForm from "./ContactEnquiryForm";
+
+function renderChannelIcon(id: string) {
+  switch (id.toLowerCase()) {
+    case "call":
+    case "phone":
+    case "tel":
+      return <Phone className="size-4.5 text-white sm:size-5" strokeWidth={2} />;
+    case "email":
+    case "mail":
+      return <Mail className="size-4.5 text-white sm:size-5" strokeWidth={2} />;
+    case "whatsapp":
+      return <FaWhatsapp className="size-5 text-white sm:size-5.5" />;
+    case "address":
+    case "visit":
+    case "location":
+    case "map":
+      return <MapPin className="size-4.5 text-white sm:size-5" strokeWidth={2} />;
+    default:
+      return <MessageSquare className="size-4.5 text-white sm:size-5" strokeWidth={2} />;
+  }
+}
 
 export default function ContactEnquirySection({
   data,
@@ -54,8 +77,8 @@ export default function ContactEnquirySection({
                     }
                     className="flex items-start gap-3.5 rounded-xl border border-[#E2E8F0] px-3.5 py-3.5 transition hover:border-[#CBD5E1] hover:bg-[#F8FAFC] sm:gap-4 sm:px-4 sm:py-4"
                   >
-                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#0B1B33] font-heading text-xs font-bold text-white sm:size-11 sm:text-sm">
-                      {channel.index}
+                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#0B1B33] text-white sm:size-11">
+                      {renderChannelIcon(channel.id)}
                     </span>
                     <span className="min-w-0 pt-0.5">
                       <span className="block text-sm text-[#64748B]">

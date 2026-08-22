@@ -243,7 +243,7 @@ export async function getCorporateBuiltAroundData(): Promise<CorporateBuiltAroun
         question: "Classroom, live online, or hybrid?",
         answer:
           "All three. We deliver on-site workshops, instructor-led virtual cohorts, and hybrid rollouts with recorded reinforcement. Your L&D team chooses the blend that fits geography and calendar constraints.",
-        icon: "/images/corporate/trust/icon-hybrid.svg",
+        icon: "/images/corporate/faq/icon-modes.svg",
       },
     ],
   };
