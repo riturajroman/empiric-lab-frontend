@@ -25,6 +25,11 @@ export type MeetupHighlight = {
   iconKey?: string;
   /** Accent color (named tone or #hex) for icon / takeaway checks */
   tone?: string;
+  venueName?: string;
+  address?: string;
+  googleMapsUrl?: string;
+  meetingUrl?: string;
+  isCancelled?: boolean;
 };
 
 /** Meetup event with detail payload for the modal. */
@@ -35,6 +40,13 @@ export type MeetupEvent = ResourceEventItem & {
   hostRole: string;
   seatsLabel: string;
   whatToExpect: string[];
+  city?: string;
+  venueName?: string;
+  address?: string;
+  googleMapsUrl?: string;
+  meetingUrl?: string;
+  scheduledAt?: string;
+  isCancelled?: boolean;
 };
 
 export type MeetupsListingData = {

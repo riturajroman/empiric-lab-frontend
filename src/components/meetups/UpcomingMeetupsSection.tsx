@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Clock3,
   MapPin,
+  Video,
 } from "lucide-react";
 import MeetupModal, {
   type MeetupModalMode,
@@ -215,11 +216,20 @@ function MeetupCard({
             </span>
           </li>
           <li className="flex items-center gap-2">
-            <MapPin className="size-4 shrink-0 text-[#64748B]" strokeWidth={2.1} />
-            <span>
-              {event.locationLabel}
-              <span className="text-[#94A3B8]"> · {MODE_LABEL[event.mode]}</span>
-            </span>
+            {event.mode === "online" ? (
+              <>
+                <Video className="size-4 shrink-0 text-primary-700" strokeWidth={2.1} />
+                <span>Online Session</span>
+              </>
+            ) : (
+              <>
+                <MapPin className="size-4 shrink-0 text-[#64748B]" strokeWidth={2.1} />
+                <span>
+                  {event.city || event.locationLabel || "On-site"}
+                  <span className="text-[#94A3B8]"> · {MODE_LABEL[event.mode]}</span>
+                </span>
+              </>
+            )}
           </li>
         </ul>
 

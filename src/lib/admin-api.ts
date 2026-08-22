@@ -139,6 +139,12 @@ export function adminResources(type: ResourceTypeKey) {
         undefined,
         token(),
       ),
+    cancelMeetup: (id: string) =>
+      apiPost<{ cancelled: boolean; notifiedCount: number }>(
+        `/admin/resources/meetups/${id}/cancel`,
+        undefined,
+        token(),
+      ),
   };
 }
 

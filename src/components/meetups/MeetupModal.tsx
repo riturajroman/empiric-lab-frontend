@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   ArrowLeft,
@@ -14,6 +20,7 @@ import {
   Phone,
   UserRound,
   Users,
+  Video,
   X,
 } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
@@ -68,15 +75,12 @@ export default function MeetupModal({
     jobTitle: "",
   });
   const [submitted, setSubmitted] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<"idle" | "submitting" | "error">("idle");
+  const [submitStatus, setSubmitStatus] = useState<
+    "idle" | "submitting" | "error"
+  >("idle");
   const [submitError, setSubmitError] = useState("");
-  const {
-    countries,
-    selectedCountry,
-    setSelectedCountry,
-    loading,
-    dialCode,
-  } = useCountryDialCodes();
+  const { countries, selectedCountry, setSelectedCountry, loading, dialCode } =
+    useCountryDialCodes();
 
   useEffect(() => {
     if (!meetup) {
@@ -145,7 +149,10 @@ export default function MeetupModal({
       }, 2500);
     } catch (err) {
       setSubmitStatus("error");
-      const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
+      const msg =
+        err instanceof ApiRequestError
+          ? err.message
+          : "Something went wrong. Please try again.";
       setSubmitError(msg);
       toast.error(msg);
     }
@@ -245,7 +252,9 @@ export default function MeetupModal({
                 onUpdate={update}
                 onSubmit={handleRegister}
                 submitting={submitStatus === "submitting"}
-                errorMessage={submitStatus === "error" ? submitError : undefined}
+                errorMessage={
+                  submitStatus === "error" ? submitError : undefined
+                }
               />
             )}
           </div>
@@ -296,7 +305,9 @@ function DetailsView({
       </div>
 
       <div className="px-5 py-5 sm:px-7 sm:py-6">
-        <p className="text-sm leading-relaxed text-[#475569]">{meetup.summary}</p>
+        <p className="text-sm leading-relaxed text-[#475569]">
+          {meetup.summary}
+        </p>
 
         <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <MetaRow
@@ -312,19 +323,68 @@ function DetailsView({
             tone="secondary"
           />
           <MetaRow
-            icon={MapPin}
-            label="Location"
-            value={`${meetup.locationLabel} · ${MODE_LABEL[meetup.mode]}`}
+            icon={meetup.mode === "online" ? Video : MapPin}
+            label={meetup.mode === "online" ? "Format" : "Location"}
+            value={
+              meetup.mode === "online"
+                ? "Online Virtual Session"
+                : `${meetup.city || meetup.locationLabel || "On-site"} · ${MODE_LABEL[meetup.mode]}`
+            }
           />
-          <MetaRow icon={Users} label="Seats" value={meetup.seatsLabel} />
+          <MetaRow
+            icon={Users}
+            label="Seats"
+            value={meetup.seatsLabel || "Limited Seats"}
+          />
         </ul>
 
-        <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#E8EEF5] bg-[#F8F9FB] px-4 py-3.5">
+        {meetup.mode === "online" ? (
+          <div className="mt-5 rounded-2xl border border-primary-100 bg-[#EEF5FF]/70 p-4">
+            <div className="flex items-start gap-3">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-700 text-white shadow-sm">
+                <Video className="size-4" />
+              </span>
+              <div>
+                <p className="text-sm font-bold text-[#0B1B33]">
+                  Live Interactive Online Session
+                </p>
+                <p className="mt-0.5 text-xs text-[#64748B]">
+                  Live session with Q&A. The meeting link and joining details
+                  will be sent directly to your registered email address before
+                  the event starts.
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-5 rounded-2xl border border-[#E8EEF5] bg-[#F8F9FB] p-4">
+            <div className="flex items-start gap-3">
+              <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-700 text-white shadow-sm">
+                <MapPin className="size-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold text-[#0B1B33]">
+                  {meetup.city || meetup.locationLabel || "In-Person Venue"} ·
+                  On-site Masterclass
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
+                  Exact venue name, full street address, and Google Maps
+                  directions will be sent directly to your registered email
+                  address upon confirmation.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#E8EEF5] bg-white px-4 py-3.5 shadow-xs">
           <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-primary-700">
             <UserRound className="size-5" strokeWidth={2.1} />
           </span>
           <div className="min-w-0">
-            <p className="text-sm font-bold text-[#0B1B33]">{meetup.hostName}</p>
+            <p className="text-sm font-bold text-[#0B1B33]">
+              {meetup.hostName}
+            </p>
             <p className="text-xs text-[#64748B]">{meetup.hostRole}</p>
           </div>
         </div>
@@ -335,7 +395,10 @@ function DetailsView({
           </h3>
           <ol className="mt-3 space-y-2.5">
             {meetup.agenda.map((item, index) => (
-              <li key={item} className="flex items-start gap-3 text-sm text-[#475569]">
+              <li
+                key={item}
+                className="flex items-start gap-3 text-sm text-[#475569]"
+              >
                 <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-[#EEF5FF] text-[11px] font-bold text-primary-700">
                   {index + 1}
                 </span>
@@ -510,7 +573,9 @@ function RegisterView({
           {submitting ? "Submitting…" : "Confirm Registration"}
         </button>
         {errorMessage ? (
-          <p className="mt-2 text-xs text-red-600">{errorMessage}</p>
+          <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed font-medium text-amber-900 shadow-xs">
+            {errorMessage}
+          </div>
         ) : null}
       </div>
     </form>
@@ -536,8 +601,8 @@ function SuccessView({
       </h3>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-[#64748B] sm:text-base">
         We’ve reserved your seat for{" "}
-        <span className="font-semibold text-[#0B1B33]">{meetupTitle}</span>. Check
-        your email for confirmation and joining details.
+        <span className="font-semibold text-[#0B1B33]">{meetupTitle}</span>.
+        Check your email for confirmation and joining details.
       </p>
       <div className="mt-8 flex w-full max-w-sm flex-col gap-3 sm:flex-row">
         <button
@@ -579,7 +644,10 @@ function MetaRow({
 
   return (
     <li className="flex items-start gap-2.5 rounded-xl border border-[#E8EEF5] bg-white px-3.5 py-3">
-      <Icon className={`mt-0.5 size-4 shrink-0 ${toneClass}`} strokeWidth={2.1} />
+      <Icon
+        className={`mt-0.5 size-4 shrink-0 ${toneClass}`}
+        strokeWidth={2.1}
+      />
       <div className="min-w-0">
         <p className="text-[11px] font-bold tracking-wide text-[#94A3B8] uppercase">
           {label}

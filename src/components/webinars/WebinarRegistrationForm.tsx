@@ -148,9 +148,15 @@ export default function WebinarRegistrationForm({
             {status === "submitting" ? "Registering…" : "Register Now"}
           </button>
           {statusMessage ? (
-            <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>
+            <div
+              className={`rounded-xl p-3 text-xs leading-relaxed font-medium shadow-xs ${
+                status === "error"
+                  ? "border border-amber-300 bg-amber-50 text-amber-900"
+                  : "border border-emerald-300 bg-emerald-50 text-emerald-900"
+              }`}
+            >
               {statusMessage}
-            </p>
+            </div>
           ) : null}
 
           <p className="flex items-start gap-2 text-[11px] leading-relaxed text-[#64748B]">

@@ -19,8 +19,6 @@ import {
   Textarea,
 } from "@/components/admin/ui";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
-import { IconPickerField } from "@/components/admin/IconPickerField";
-import { ToneColorPicker } from "@/components/admin/ToneColorPicker";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 
@@ -33,6 +31,12 @@ type MeetupDraft = {
   location: string;
   city: string;
   mode: string;
+  meetingUrl: string;
+  venueName: string;
+  address: string;
+  googleMapsUrl: string;
+  isCancelled: boolean;
+  cancelledAt: string | null;
   scheduledAt: string;
   timeLabel: string;
   durationLabel: string;
@@ -85,6 +89,12 @@ function emptyMeetup(): MeetupDraft {
     location: "",
     city: "",
     mode: "offline",
+    meetingUrl: "",
+    venueName: "",
+    address: "",
+    googleMapsUrl: "",
+    isCancelled: false,
+    cancelledAt: null,
     scheduledAt: "",
     timeLabel: "",
     durationLabel: "",
@@ -117,6 +127,12 @@ function fromApi(item: AdminResourceItem): MeetupDraft {
     location: (item.location as string) ?? "",
     city: (item.city as string) ?? "",
     mode: (item.mode as string) ?? "offline",
+    meetingUrl: (item.meetingUrl as string) ?? "",
+    venueName: (item.venueName as string) ?? (item.location as string) ?? "",
+    address: (item.address as string) ?? "",
+    googleMapsUrl: (item.googleMapsUrl as string) ?? "",
+    isCancelled: Boolean(item.isCancelled),
+    cancelledAt: (item.cancelledAt as string | null) ?? null,
     scheduledAt: toDateTimeLocal(item.scheduledAt as string | null),
     timeLabel: (item.timeLabel as string) ?? "",
     durationLabel: (item.durationLabel as string) ?? "",
@@ -140,13 +156,20 @@ function fromApi(item: AdminResourceItem): MeetupDraft {
 }
 
 function toPayload(draft: MeetupDraft) {
+  const isOnline = draft.mode === "online";
   return {
     title: draft.title,
     slug: draft.slug || undefined,
     topic: draft.topic || null,
-    location: draft.location || null,
-    city: draft.city || null,
+    location: isOnline ? "Online" : (draft.venueName || draft.location || null),
+    city: isOnline ? "Online" : (draft.city || null),
     mode: draft.mode || null,
+    meetingUrl: isOnline ? (draft.meetingUrl || null) : null,
+    venueName: !isOnline ? (draft.venueName || draft.location || null) : null,
+    address: !isOnline ? (draft.address || null) : null,
+    googleMapsUrl: !isOnline ? (draft.googleMapsUrl || null) : null,
+    isCancelled: draft.status === "PUBLISHED" ? false : draft.isCancelled,
+    cancelledAt: draft.status === "PUBLISHED" ? null : draft.cancelledAt,
     scheduledAt: draft.scheduledAt
       ? new Date(draft.scheduledAt).toISOString()
       : null,
@@ -195,6 +218,8 @@ export default function MeetupsEventsEditor({
   const [draft, setDraft] = useState<MeetupDraft | null>(null);
   const [saving, setSaving] = useState(false);
   const [now] = useState(() => Date.now());
+  const [cancelModalItem, setCancelModalItem] = useState<MeetupDraft | null>(null);
+  const [cancelling, setCancelling] = useState(false);
 
   async function reload() {
     const res = await client.list({ pageSize: 100 });
@@ -310,6 +335,9 @@ export default function MeetupsEventsEditor({
       await client.publish(item.id);
       bustCmsCache();
       toast.success("Published — live on the public page.");
+      if (draft && draft.id === item.id) {
+        setDraft({ ...draft, status: "PUBLISHED", isCancelled: false, cancelledAt: null });
+      }
       await reload();
     } catch (err) {
       toast.error(errorMessage(err));
@@ -332,6 +360,26 @@ export default function MeetupsEventsEditor({
     }
   }
 
+  async function handleConfirmCancel() {
+    if (!cancelModalItem?.id) return;
+    setCancelling(true);
+    try {
+      await client.cancelMeetup(cancelModalItem.id);
+      bustCmsCache();
+      toast.success("Meetup cancelled and cancellation notification sent.");
+      setCancelModalItem(null);
+      if (openId === cancelModalItem.id) {
+        setOpenId(null);
+        setDraft(null);
+      }
+      await reload();
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to cancel meetup."));
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex justify-center py-10">
@@ -343,12 +391,13 @@ export default function MeetupsEventsEditor({
   const upcomingCount = items.filter(
     (i) =>
       i.status === "PUBLISHED" &&
+      !i.isCancelled &&
       i.scheduledAt &&
       new Date(i.scheduledAt).getTime() >= now,
   ).length;
   const pastCount = items.filter(
     (i) =>
-      i.status === "PUBLISHED" &&
+      !i.isCancelled &&
       i.scheduledAt &&
       new Date(i.scheduledAt).getTime() < now,
   ).length;
@@ -421,11 +470,15 @@ export default function MeetupsEventsEditor({
                       {item.title}
                     </p>
                     <p className="truncate text-xs text-slate-500">
-                      {item.topic || "No topic"} · {item.mode || "—"} ·{" "}
-                      {item.status}
+                      {item.topic || "No topic"} · {item.mode === "online" ? "Online" : "On-site"} ·{" "}
+                      {item.isCancelled ? "Cancelled" : item.status}
                       {when ? ` · ${when.toLocaleDateString()}` : ""}
                     </p>
-                    {item.status === "PUBLISHED" ? (
+                    {item.isCancelled ? (
+                      <span className="mt-1 inline-flex rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold tracking-wide text-rose-700 uppercase">
+                        Cancelled · Notified
+                      </span>
+                    ) : item.status === "PUBLISHED" ? (
                       <span
                         className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase ${
                           isPast
@@ -462,6 +515,7 @@ export default function MeetupsEventsEditor({
                     onSave={handleSave}
                     onPublish={() => handlePublish(item)}
                     onDelete={() => handleDelete(item)}
+                    onCancelMeetup={() => setCancelModalItem(item)}
                     onCancel={() => {
                       setOpenId(null);
                       setDraft(null);
@@ -493,6 +547,40 @@ export default function MeetupsEventsEditor({
           </div>
         ) : null}
       </Card>
+
+      {cancelModalItem ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <h3 className="font-heading text-lg font-bold text-slate-900">
+              Cancel Meetup
+            </h3>
+            <p className="mt-2 text-sm text-slate-600">
+              Are you sure you want to cancel <strong className="text-slate-900">“{cancelModalItem.title}”</strong>?
+            </p>
+            <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
+              An automated cancellation email will be immediately dispatched to all registered attendees, and the meetup status will be set to Archived.
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={cancelling}
+                onClick={() => setCancelModalItem(null)}
+              >
+                Never mind
+              </Button>
+              <Button
+                type="button"
+                loading={cancelling}
+                className="bg-rose-600 text-white hover:bg-rose-700"
+                onClick={handleConfirmCancel}
+              >
+                Confirm & Send Cancellation Emails
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -515,6 +603,7 @@ function MeetupForm({
   onSave,
   onPublish,
   onDelete,
+  onCancelMeetup,
   onCancel,
 }: {
   draft: MeetupDraft;
@@ -525,6 +614,7 @@ function MeetupForm({
   onSave: () => void;
   onPublish?: () => void;
   onDelete?: () => void;
+  onCancelMeetup?: () => void;
   onCancel: () => void;
 }) {
   function patch(p: Partial<MeetupDraft>) {
@@ -532,10 +622,30 @@ function MeetupForm({
   }
 
   const placement = placementFor(draft, now);
+  const isOnline = draft.mode === "online";
 
   return (
     <div className="space-y-4 border-t border-slate-100 bg-slate-50/60 p-4">
-      {placement !== "unset" ? (
+      {draft.isCancelled ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-800">
+          <div>
+            <span className="font-bold">Meetup Cancelled:</span> This meetup was cancelled and an email was sent to all registered participants.
+          </div>
+          {canManage ? (
+            <Button
+              type="button"
+              variant="secondary"
+              className="bg-white text-slate-800 shadow-xs hover:bg-slate-50"
+              onClick={() => {
+                patch({ isCancelled: false, cancelledAt: null, status: "PUBLISHED" });
+                if (onPublish) onPublish();
+              }}
+            >
+              Un-cancel & Re-publish
+            </Button>
+          ) : null}
+        </div>
+      ) : placement !== "unset" ? (
         <div
           className={`rounded-xl border px-3.5 py-2.5 text-sm ${
             placement === "highlight"
@@ -546,18 +656,14 @@ function MeetupForm({
           {placement === "highlight" ? (
             <>
               <span className="font-semibold">Past date</span> — this meetup
-              appears under{" "}
-              <span className="font-semibold">Recent Highlights</span>. Fill
-              takeaways, attendees, rating, icon, and color below — those show
-              on that card.
+              automatically appears under{" "}
+              <span className="font-semibold">Recent Highlights</span> on the public page. Takeaways, attendance count, and ratings are generated dynamically by the backend from the meetup content.
             </>
           ) : (
             <>
               <span className="font-semibold">Future date</span> — this meetup
               appears under{" "}
-              <span className="font-semibold">Upcoming Meetups</span>. Agenda
-              and “what to expect” show in the popup when visitors click View
-              Details. Takeaways only show after the event date.
+              <span className="font-semibold">Upcoming Meetups</span> with full registration enabled. Once the scheduled time ends, it will automatically transition into Recent Highlights.
             </>
           )}
         </div>
@@ -571,7 +677,7 @@ function MeetupForm({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <SectionTitle
           title="Basics"
-          help="Title, topic, and schedule visitors see on the public page."
+          help="Title, topic, mode, and venue/link schedule visitors see on the public page."
         />
         <Field label="Meetup title" required className="sm:col-span-2">
           <Input
@@ -593,29 +699,75 @@ function MeetupForm({
             disabled={!canManage}
             onChange={(e) => patch({ mode: e.target.value })}
           >
-            <option value="offline">On-site (in person)</option>
-            <option value="online">Online</option>
+            <option value="offline">On-site (In person)</option>
+            <option value="online">Online (Virtual meeting)</option>
             <option value="hybrid">Hybrid</option>
           </Select>
         </Field>
-        <Field
-          label="Venue / location"
-          hint="e.g. Koramangala, Bangalore or Zoom"
-        >
-          <Input
-            value={draft.location}
-            disabled={!canManage}
-            onChange={(e) => patch({ location: e.target.value })}
-          />
-        </Field>
-        <Field label="City" hint="Used on highlight cards">
-          <Input
-            value={draft.city}
-            disabled={!canManage}
-            placeholder="Bangalore"
-            onChange={(e) => patch({ city: e.target.value })}
-          />
-        </Field>
+
+        {isOnline ? (
+          <Field
+            label="Online Meeting Link (optional)"
+            hint="Zoom, Google Meet, MS Teams, etc. (emails say 'meeting link will be sent soon' if left empty)"
+            className="sm:col-span-2"
+          >
+            <Input
+              value={draft.meetingUrl}
+              disabled={!canManage}
+              placeholder="https://meet.google.com/abc-defg-hij or https://zoom.us/j/..."
+              onChange={(e) => patch({ meetingUrl: e.target.value })}
+            />
+          </Field>
+        ) : (
+          <>
+            <Field
+              label="Venue / Landmark name"
+              hint="e.g. Empiric Learning Hub, Koramangala"
+            >
+              <Input
+                value={draft.venueName || draft.location}
+                disabled={!canManage}
+                placeholder="Empiric Learning Hub"
+                onChange={(e) =>
+                  patch({ venueName: e.target.value, location: e.target.value })
+                }
+              />
+            </Field>
+            <Field label="City" hint="e.g. Bangalore">
+              <Input
+                value={draft.city}
+                disabled={!canManage}
+                placeholder="Bangalore"
+                onChange={(e) => patch({ city: e.target.value })}
+              />
+            </Field>
+            <Field
+              label="Street address / Venue directions"
+              hint="Full street address with floor / building details"
+              className="sm:col-span-2"
+            >
+              <Input
+                value={draft.address}
+                disabled={!canManage}
+                placeholder="4th Floor, 80 Feet Road, 4th Block, Koramangala"
+                onChange={(e) => patch({ address: e.target.value })}
+              />
+            </Field>
+            <Field
+              label="Google Maps Link (optional)"
+              hint="Location link on Google Maps (emails say 'location link will be shared soon' if left empty)"
+              className="sm:col-span-2"
+            >
+              <Input
+                value={draft.googleMapsUrl}
+                disabled={!canManage}
+                placeholder="https://maps.app.goo.gl/..."
+                onChange={(e) => patch({ googleMapsUrl: e.target.value })}
+              />
+            </Field>
+          </>
+        )}
+
         <Field
           label="Date & time"
           hint="Future → Upcoming · Past → Highlights"
@@ -771,68 +923,6 @@ function MeetupForm({
             onChange={(e) => patch({ whatToExpectText: e.target.value })}
           />
         </Field>
-
-        <SectionTitle
-          title="Recent Highlights (past meetups only)"
-          help="These fields appear on the “Recent Meetup Highlights” cards when the date is in the past. They do not show on Upcoming cards."
-        />
-        {placement === "upcoming" ? (
-          <p className="sm:col-span-2 rounded-lg border border-dashed border-slate-300 bg-white px-3 py-2 text-xs text-slate-500">
-            This meetup’s date is still in the future, so takeaways / attendees
-            / rating / icon / color won’t appear on the public page yet. Change
-            the date to the past to preview them under Recent Highlights.
-          </p>
-        ) : null}
-        <Field label="How many attended?" hint="e.g. 92 attendees">
-          <Input
-            value={draft.attendeesLabel}
-            disabled={!canManage}
-            placeholder="92 attendees"
-            onChange={(e) => patch({ attendeesLabel: e.target.value })}
-          />
-        </Field>
-        <Field label="Rating shown on card" hint="e.g. 4.9 · Highly rated">
-          <Input
-            value={draft.ratingLabel}
-            disabled={!canManage}
-            placeholder="4.9 · Highly rated"
-            onChange={(e) => patch({ ratingLabel: e.target.value })}
-          />
-        </Field>
-        <Field
-          label="Key takeaways"
-          hint="One per line — up to 3 show as checkmarks on the highlight card"
-          className="sm:col-span-2"
-        >
-          <Textarea
-            value={draft.takeawaysText}
-            disabled={!canManage}
-            placeholder={
-              "3 facilitation moves for quiet rooms\nRetro formats that drive action\nPeer networking"
-            }
-            onChange={(e) => patch({ takeawaysText: e.target.value })}
-          />
-        </Field>
-        <div className="sm:col-span-2">
-          <IconPickerField
-            label="Card icon"
-            hint="Small icon on the highlight photo — pick any icon you like"
-            value={draft.iconKey}
-            disabled={!canManage}
-            friendlyLabel
-            onChange={(icon) => patch({ iconKey: icon || "lucide:users" })}
-          />
-        </div>
-        <div className="sm:col-span-2">
-          <ToneColorPicker
-            label="Accent color"
-            hint="Colors the icon and takeaway checkmarks on the highlight card"
-            value={draft.tone}
-            disabled={!canManage}
-            onChange={(tone) => patch({ tone })}
-            allowCustom
-          />
-        </div>
       </div>
 
       {canManage ? (
@@ -840,9 +930,26 @@ function MeetupForm({
           <Button loading={saving} onClick={onSave}>
             {draft.id ? "Save meetup" : "Create meetup"}
           </Button>
-          {draft.id && draft.status !== "PUBLISHED" && onPublish ? (
-            <Button type="button" variant="secondary" onClick={onPublish}>
-              Publish
+          {draft.id && (draft.status !== "PUBLISHED" || draft.isCancelled) && onPublish ? (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                patch({ isCancelled: false, cancelledAt: null, status: "PUBLISHED" });
+                onPublish();
+              }}
+            >
+              {draft.isCancelled ? "Un-cancel & Publish" : "Publish"}
+            </Button>
+          ) : null}
+          {draft.id && !draft.isCancelled && onCancelMeetup ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className="border border-rose-200 text-rose-600 hover:bg-rose-50"
+              onClick={onCancelMeetup}
+            >
+              Cancel Meetup
             </Button>
           ) : null}
           <Button type="button" variant="ghost" onClick={onCancel}>

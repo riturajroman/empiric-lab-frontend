@@ -594,13 +594,16 @@ export default function AdminLeadsPage() {
   }
 
   function confirmDelete(lead: AdminLead) {
-    const permanent = Boolean(lead.deletedAt);
+    const permanent = Boolean(lead.deletedAt) || showTrash;
     setConfirmKind(permanent ? "permanent" : "trash");
     confirmDialog.ask(async () => {
       setActingId(lead.id);
       try {
-        if (permanent) await adminLeads.permanentDelete(lead.id);
-        else await adminLeads.remove(lead.id);
+        if (permanent) {
+          await adminLeads.permanentDelete(lead.id);
+        } else {
+          await adminLeads.remove(lead.id);
+        }
         setItems((prev) => prev.filter((l) => l.id !== lead.id));
         setTotal((t) => Math.max(0, t - 1));
         setSelectedIds((prev) => {
@@ -612,7 +615,12 @@ export default function AdminLeadsPage() {
         setSelected(null);
         toast.success(permanent ? "Lead permanently deleted." : "Moved to trash.");
       } catch (err) {
-        toast.error(errorMessage(err, permanent ? "Could not permanently delete lead." : "Could not move lead to trash."));
+        toast.error(
+          errorMessage(
+            err,
+            permanent ? "Could not permanently delete lead." : "Could not move lead to trash.",
+          ),
+        );
       } finally {
         setActingId(null);
       }
@@ -677,7 +685,9 @@ export default function AdminLeadsPage() {
     confirmDialog.ask(async () => {
       setBulkActing(true);
       try {
-        await Promise.all(ids.map((id) => (permanent ? adminLeads.permanentDelete(id) : adminLeads.remove(id))));
+        await Promise.all(
+          ids.map((id) => (permanent ? adminLeads.permanentDelete(id) : adminLeads.remove(id))),
+        );
         setItems((prev) => prev.filter((l) => !selectedIds.has(l.id)));
         setTotal((t) => Math.max(0, t - ids.length));
         setSelectedIds(new Set());
@@ -687,7 +697,12 @@ export default function AdminLeadsPage() {
             : `Moved ${ids.length} lead${ids.length === 1 ? "" : "s"} to trash.`,
         );
       } catch (err) {
-        toast.error(errorMessage(err, permanent ? "Bulk permanent delete failed." : "Bulk delete failed."));
+        toast.error(
+          errorMessage(
+            err,
+            permanent ? "Bulk permanent delete failed." : "Bulk delete failed.",
+          ),
+        );
       } finally {
         setBulkActing(false);
       }
@@ -952,8 +967,8 @@ export default function AdminLeadsPage() {
         title={confirmKind === "permanent" ? "Permanently delete lead(s)?" : "Move lead(s) to trash?"}
         description={
           confirmKind === "permanent"
-            ? "This removes the lead from the database. Super Admins only — this cannot be undone."
-            : "The lead will be hidden from the list and can be restored later from trash."
+            ? "This will permanently delete the lead from the database. This action cannot be undone."
+            : "The lead will be moved to trash and its session registration will be released."
         }
         confirmLabel={confirmKind === "permanent" ? "Delete forever" : "Move to trash"}
         destructive

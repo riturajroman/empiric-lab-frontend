@@ -11,6 +11,7 @@ import {
   Star,
   UserRound,
   Users,
+  Video,
 } from "lucide-react";
 import CmsIcon from "@/components/ui/CmsIcon";
 import type { MeetupHighlight } from "@/types/meetups";
@@ -214,8 +215,17 @@ function HighlightCard({ highlight }: { highlight: MeetupHighlight }) {
       <div className="flex flex-1 flex-col px-5 pt-5 pb-5">
         <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs font-medium text-[#64748B]">
           <span className="inline-flex items-center gap-1">
-            <MapPin className="size-3.5 text-primary-700" strokeWidth={2.2} />
-            {highlight.city}
+            {highlight.mode === "online" ? (
+              <>
+                <Video className="size-3.5 text-primary-700" strokeWidth={2.2} />
+                Online
+              </>
+            ) : (
+              <>
+                <MapPin className="size-3.5 text-primary-700" strokeWidth={2.2} />
+                {highlight.city}
+              </>
+            )}
           </span>
           <span className="inline-flex items-center gap-1">
             <CalendarDays className="size-3.5 text-secondary-700" strokeWidth={2.2} />

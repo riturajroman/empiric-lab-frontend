@@ -50,6 +50,12 @@ type BackendMeetup = {
   isPast?: boolean;
   iconKey?: string | null;
   tone?: string | null;
+  meetingUrl?: string | null;
+  venueName?: string | null;
+  address?: string | null;
+  googleMapsUrl?: string | null;
+  isCancelled?: boolean;
+  cancelledAt?: string | null;
 };
 
 function asObj(value: unknown): Record<string, unknown> {
@@ -158,27 +164,62 @@ function toMeetupEvent(m: BackendMeetup): MeetupEvent {
     hostRole: m.hostRole ?? "",
     seatsLabel: m.seatsLabel ?? "",
     whatToExpect: Array.isArray(m.whatToExpect) ? m.whatToExpect : [],
+    city: m.city ?? (mode === "online" ? "Online" : m.locationLabel?.split(",")[0]?.trim() || ""),
+    venueName: m.venueName ?? (mode !== "online" ? m.location || undefined : undefined),
+    address: m.address ?? undefined,
+    googleMapsUrl: m.googleMapsUrl ?? undefined,
+    meetingUrl: m.meetingUrl ?? undefined,
+    scheduledAt: m.scheduledAt ?? undefined,
+    isCancelled: Boolean(m.isCancelled),
   };
 }
 
 function toHighlight(m: BackendMeetup): MeetupHighlight {
   const mode = m.modeNormalized ?? normalizeMode(m.mode);
+
+  // Auto-generate takeaways from whatToExpect/agenda/summary if not explicitly provided
+  let takeaways = Array.isArray(m.takeaways) ? m.takeaways.filter(Boolean) : [];
+  if (takeaways.length === 0) {
+    if (Array.isArray(m.whatToExpect) && m.whatToExpect.length > 0) {
+      takeaways = m.whatToExpect.slice(0, 3);
+    } else if (Array.isArray(m.agenda) && m.agenda.length > 0) {
+      takeaways = m.agenda.slice(0, 3);
+    } else if (m.summary) {
+      takeaways = [m.summary];
+    } else {
+      takeaways = [
+        "Practical agile and product delivery patterns discussed",
+        "Hands-on case studies and interactive problem-solving",
+        "Peer networking with senior agile practitioners",
+      ];
+    }
+  }
+
+  const attendeesLabel =
+    m.attendeesLabel ||
+    (m.seatsLabel ? `${m.seatsLabel.replace(/seats?/i, "").trim()} community attendees` : "50+ attendees");
+
   return {
     id: m.id,
     title: m.title,
-    topic: m.topic ?? "",
-    city: m.city ?? (mode === "online" ? "Online" : m.locationLabel?.split(",")[0]?.trim() || ""),
-    dateLabel: m.dateLabel ?? "",
-    attendeesLabel: m.attendeesLabel ?? "",
+    topic: m.topic ?? "Agile Community",
+    city: m.city ?? (mode === "online" ? "Online" : m.locationLabel?.split(",")[0]?.trim() || "Online"),
+    dateLabel: m.dateLabel ?? "Recent Meetup",
+    attendeesLabel,
     mode,
     image: m.heroImageUrl ?? "",
-    summary: m.summary ?? "",
-    hostName: m.hostName ?? "",
-    hostRole: m.hostRole ?? "",
-    takeaways: Array.isArray(m.takeaways) ? m.takeaways : [],
-    ratingLabel: m.ratingLabel ?? undefined,
-    iconKey: m.iconKey ?? undefined,
-    tone: m.tone ?? undefined,
+    summary: m.summary ?? "Interactive session with hands-on practice, community networking, and real-world takeaways.",
+    hostName: m.hostName ?? "Empiric Lead Coach",
+    hostRole: m.hostRole ?? "Agile Practitioner",
+    takeaways,
+    ratingLabel: m.ratingLabel || "4.9 · Highly rated",
+    iconKey: m.iconKey || "lucide:users",
+    tone: m.tone || "blue",
+    venueName: m.venueName ?? undefined,
+    address: m.address ?? undefined,
+    googleMapsUrl: m.googleMapsUrl ?? undefined,
+    meetingUrl: m.meetingUrl ?? undefined,
+    isCancelled: Boolean(m.isCancelled),
   };
 }
 
@@ -206,17 +247,30 @@ export async function getMeetupsListingData(): Promise<MeetupsListingData> {
         }))
     : [];
 
-  const all = meetupsRes?.items ?? [];
+  const now = Date.now();
+  const all = (meetupsRes?.items ?? []).filter((m) => !m.isCancelled);
+
+  // Upcoming: scheduled in the future and not past
   const upcoming = all
-    .filter((m) => !m.isPast)
+    .filter((m) => {
+      if (m.isPast) return false;
+      if (!m.scheduledAt) return true;
+      return new Date(m.scheduledAt).getTime() >= now;
+    })
     .sort((a, b) => {
       const ta = a.scheduledAt ? new Date(a.scheduledAt).getTime() : Number.MAX_SAFE_INTEGER;
       const tb = b.scheduledAt ? new Date(b.scheduledAt).getTime() : Number.MAX_SAFE_INTEGER;
       return ta - tb;
     })
     .map(toMeetupEvent);
+
+  // Highlights: automatically generated from all meetups that have ended (past date)
   const highlights = all
-    .filter((m) => m.isPast)
+    .filter((m) => {
+      if (m.isPast) return true;
+      if (!m.scheduledAt) return false;
+      return new Date(m.scheduledAt).getTime() < now;
+    })
     .sort((a, b) => {
       const ta = a.scheduledAt ? new Date(a.scheduledAt).getTime() : 0;
       const tb = b.scheduledAt ? new Date(b.scheduledAt).getTime() : 0;
