@@ -69,6 +69,7 @@ export type InterviewQuestionDetail = InterviewQuestionCard & {
   beginner: InterviewQaItem[];
   advanced: InterviewQaItem[];
   cta?: Partial<CounsellingCtaData> | null;
+  seo?: PublicSeoMeta | null;
 };
 
 export type InterviewQuestionsListingData = {

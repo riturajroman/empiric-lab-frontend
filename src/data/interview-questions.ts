@@ -272,7 +272,7 @@ export async function getInterviewQuestionBySlug(
     qaSection: {
       beginnerHeading: intro.beginnerHeading?.trim() || "Beginner",
       advancedHeading: intro.advancedHeading?.trim() || "Advanced",
-      viewMoreLabel: intro.viewMoreLabel?.trim() || "View questions",
+      viewMoreLabel: intro.viewMoreLabel?.trim() || "View all questions",
     },
     beginner,
     advanced,
@@ -284,6 +284,7 @@ export async function getInterviewQuestionBySlug(
       image: str(cta, "image"),
       imageAlt: str(cta, "imageAlt"),
     },
+    seo: (guide as unknown as { seo?: PublicSeoMeta | null }).seo ?? null,
   };
 }
 

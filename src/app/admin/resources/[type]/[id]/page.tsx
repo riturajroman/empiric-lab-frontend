@@ -1832,7 +1832,7 @@ function InterviewContentCard({
               hint="Opens the login modal on the public page."
             >
               <Input
-                value={strOf(intro, "viewMoreLabel") || "View questions"}
+                value={strOf(intro, "viewMoreLabel") || "View all questions"}
                 disabled={!canManage}
                 onChange={(e) => patchIntro({ viewMoreLabel: e.target.value })}
               />

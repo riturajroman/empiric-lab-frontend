@@ -15,6 +15,8 @@ import {
   getInterviewQuestionsListingData,
 } from "@/data/interview-questions";
 
+import { seoToMetadata, seoStructuredData } from "@/lib/seo";
+
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -29,10 +31,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const data = await getInterviewQuestionBySlug(slug);
   if (!data) return { title: "Interview Questions | Empiric" };
 
-  return {
+  return seoToMetadata(data.seo, {
     title: `${data.title} | Empiric Management Solutions`,
     description: data.description,
-  };
+    canonicalPath: `/resources/interview-questions/${slug}`,
+    imageUrl: data.heroImage,
+  });
 }
 
 export default async function InterviewQuestionDetailPage({ params }: PageProps) {
@@ -45,8 +49,16 @@ export default async function InterviewQuestionDetailPage({ params }: PageProps)
   ]);
   if (!data) notFound();
 
+  const customJsonLd = seoStructuredData(data.seo);
+
   return (
     <>
+      {customJsonLd ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(customJsonLd) }}
+        />
+      ) : null}
       <Header />
       <main className="flex-1 bg-[#F8F9FB]">
         <InterviewDetailHero data={data} />

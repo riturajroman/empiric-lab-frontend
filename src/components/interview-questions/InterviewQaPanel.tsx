@@ -17,7 +17,7 @@ export default function InterviewQaPanel({
   advanced,
   beginnerHeading = "Beginner",
   advancedHeading = "Advanced",
-  viewMoreLabel = "View questions",
+  viewMoreLabel = "View all questions",
 }: {
   title: string;
   beginner: InterviewQaItem[];
@@ -37,7 +37,7 @@ export default function InterviewQaPanel({
   // Empty CMS strings must not wipe defaults (`""` is not `undefined`).
   const beginnerLabel = beginnerHeading.trim() || "Beginner";
   const advancedLabel = advancedHeading.trim() || "Advanced";
-  const moreLabel = viewMoreLabel.trim() || "View questions";
+  const moreLabel = viewMoreLabel.trim() || "View all questions";
 
   const items = level === "beginner" ? beginner : advanced;
   const visible = useMemo(
