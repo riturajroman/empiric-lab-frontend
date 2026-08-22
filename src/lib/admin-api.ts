@@ -131,7 +131,15 @@ export type ResourceTypeKey =
   | "placements";
 
 export function adminResources(type: ResourceTypeKey) {
-  return makeContentClient<AdminResourceItem>(`/admin/resources/${type}`);
+  return {
+    ...makeContentClient<AdminResourceItem>(`/admin/resources/${type}`),
+    cancelWebinar: (id: string) =>
+      apiPost<{ cancelled: boolean; notifiedCount: number }>(
+        `/admin/resources/webinars/${id}/cancel`,
+        undefined,
+        token(),
+      ),
+  };
 }
 
 export type AdminReferenceBooksPage = {

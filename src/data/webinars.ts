@@ -92,6 +92,7 @@ function mapUpcoming(w: BackendWebinar): WebinarEvent {
     speaker: { name: w.speaker?.name ?? "", role: w.speaker?.role ?? "" },
     image: w.heroImageUrl || "",
     isFree: w.isFree !== false,
+    meetingUrl: (w as unknown as { meetingUrl?: string | null }).meetingUrl ?? "",
     href: `/resources/webinars/${w.slug}`,
     description: w.description ?? "",
     headline: w.headline ?? "",

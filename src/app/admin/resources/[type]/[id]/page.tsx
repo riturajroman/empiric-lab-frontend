@@ -270,6 +270,13 @@ const FIELDS: Record<ResourceTypeKey, FieldConfig[]> = {
     { key: "speakerName", label: "Speaker name", kind: "text" },
     { key: "speakerRole", label: "Speaker role", kind: "text" },
     {
+      key: "meetingUrl",
+      label: "Webinar meeting link (optional)",
+      kind: "text",
+      span: 2,
+      hint: "e.g. Zoom, Google Meet, MS Teams URL. Sent to registered attendees upon registration and included in the 30-min reminder email.",
+    },
+    {
       key: "headline",
       label: "Detail page headline",
       kind: "textarea",
@@ -506,6 +513,24 @@ export default function AdminResourceEditorPage() {
   const isInterviewQuestion = type === "interview-questions";
   const isPracticeExam = type === "practice-exams";
   const isWebinar = type === "webinars";
+  const [cancelling, setCancelling] = useState(false);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+
+  async function handleCancelWebinar() {
+    if (!item.id) return;
+    setCancelling(true);
+    try {
+      await adminResources("webinars").cancelWebinar(item.id);
+      setItem((p) => ({ ...p, status: "ARCHIVED" }));
+      bustCmsCache();
+      toast.success("Webinar cancelled and cancellation notification sent.");
+      setShowCancelConfirm(false);
+    } catch (err) {
+      toast.error(errorMessage(err));
+    } finally {
+      setCancelling(false);
+    }
+  }
 
   function renderFieldConfigs(fields: FieldConfig[]) {
     return fields.map((field) => {
@@ -1587,6 +1612,15 @@ export default function AdminResourceEditorPage() {
             >
               <ArrowLeft className="size-4" strokeWidth={2} /> Back
             </Link>
+            {isWebinar && !isNew && item.id && item.status !== "ARCHIVED" && canManage ? (
+              <Button
+                variant="danger"
+                onClick={() => setShowCancelConfirm(true)}
+                disabled={cancelling}
+              >
+                Cancel Webinar
+              </Button>
+            ) : null}
             {!isNew && item.id ? (
               <ContentActions
                 item={item as AdminResourceItem}
@@ -1639,7 +1673,7 @@ export default function AdminResourceEditorPage() {
                 >
                   <option value="DRAFT">Draft</option>
                   <option value="PUBLISHED">Published</option>
-                  <option value="ARCHIVED">Archived</option>
+                  <option value="ARCHIVED">Archived / Cancelled</option>
                 </Select>
               </Field>
 
@@ -1657,6 +1691,35 @@ export default function AdminResourceEditorPage() {
           />
         </div>
       </div>
+
+      {showCancelConfirm ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <h3 className="font-heading text-lg font-bold text-slate-900">
+              Cancel Webinar?
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              Are you sure you want to cancel this webinar? An automatic email notification will be immediately sent to all registered participants informing them that the webinar is cancelled due to unforeseen circumstances and will be rescheduled.
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <Button
+                variant="secondary"
+                onClick={() => setShowCancelConfirm(false)}
+                disabled={cancelling}
+              >
+                Never mind
+              </Button>
+              <Button
+                variant="danger"
+                loading={cancelling}
+                onClick={handleCancelWebinar}
+              >
+                Confirm & Cancel Webinar
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

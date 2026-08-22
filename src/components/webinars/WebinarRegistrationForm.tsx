@@ -145,7 +145,7 @@ export default function WebinarRegistrationForm({
             disabled={status === "submitting"}
             className="brand-gradient mt-1 inline-flex h-12 w-full cursor-pointer items-center justify-center rounded-lg text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(253,51,31,0.28)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {status === "submitting" ? "Submitting…" : "Enquire Now"}
+            {status === "submitting" ? "Registering…" : "Register Now"}
           </button>
           {statusMessage ? (
             <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>

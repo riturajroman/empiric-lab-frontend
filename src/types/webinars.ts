@@ -50,6 +50,7 @@ export type WebinarEvent = {
   speaker: WebinarSpeaker;
   image: string;
   isFree: boolean;
+  meetingUrl?: string | null;
   href: string;
   /** Short card/meta description */
   description: string;
