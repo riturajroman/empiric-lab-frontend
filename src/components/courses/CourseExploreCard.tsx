@@ -8,6 +8,7 @@ import type { Course } from "@/types/home";
 import CmsIcon from "@/components/ui/CmsIcon";
 import CourseStarRating from "@/components/courses/CourseStarRating";
 import { DEFAULT_COURSE_LISTING_CARD } from "@/data/courseListingCard";
+import { cleanDurationText } from "@/data/courseDuration";
 
 const BLUE = "#1D59AB";
 
@@ -139,7 +140,10 @@ export default function CourseExploreCard({
           <MetaRow icon={assuredIcon} label={assuredLabel} />
           <MetaRow icon={dateIcon} label={course.date} />
           <MetaRow icon={bonusIcon} label={course.bonusLabel} />
-          <MetaRow icon={durationIcon} label={course.trainingDuration} />
+          <MetaRow
+            icon={durationIcon}
+            label={cleanDurationText(course.trainingDuration) || course.trainingDuration}
+          />
         </div>
 
         <CourseStarRating rating={course.rating} icon={starIcon} className="mt-4" />

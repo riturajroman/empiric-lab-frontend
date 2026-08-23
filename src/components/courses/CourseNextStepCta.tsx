@@ -4,7 +4,11 @@ import HashScrollLink from "@/components/ui/HashScrollLink";
 import { CONTACT_FORM_HREF } from "@/lib/contact-href";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
 
-export default function CourseNextStepCta({ data }: { data: CourseNextStepCtaData }) {
+export default function CourseNextStepCta({
+  data,
+}: {
+  data: CourseNextStepCtaData;
+}) {
   const primaryLabel = data.primaryCta?.label || "View Upcoming Batch";
   const primaryHref = data.primaryCta?.href || "#batches";
   const secondaryLabel = "Talk to Advisor";
@@ -25,7 +29,7 @@ export default function CourseNextStepCta({ data }: { data: CourseNextStepCtaDat
               <p className="font-heading text-sm font-bold tracking-[0.06em] text-[#FF8A56] uppercase sm:text-base">
                 {data.eyebrow}
               </p>
-              <h2 className="mt-1.5 font-heading text-[26px] leading-[1.12] font-bold text-white sm:text-[30px] lg:text-[32px] xl:text-[34px]">
+              <h2 className="mt-1.5 font-heading text-[26px] leading-[1.12] font-semibold text-white sm:text-[25px] lg:text-[30px]">
                 {data.titleBefore}
                 <span className="text-[#FF6C38]">{data.titleHighlight}</span>
                 {data.titleAfter}

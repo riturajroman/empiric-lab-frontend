@@ -4,6 +4,7 @@ import type { Course } from "@/types/home";
 import CmsIcon from "@/components/ui/CmsIcon";
 import CourseStarRating from "@/components/courses/CourseStarRating";
 import { DEFAULT_COURSE_LISTING_CARD } from "@/data/courseListingCard";
+import { cleanDurationText } from "@/data/courseDuration";
 
 export default function CourseCard({ course }: { course: Course }) {
   const meta = course.listingCard;
@@ -42,7 +43,7 @@ export default function CourseCard({ course }: { course: Course }) {
             
             <span className="flex items-center gap-1.5 font-medium">
               <CmsIcon icon={durationIcon} className="size-4 shrink-0 text-primary-700" imageSize={16} />
-              {course.trainingDuration}
+              {cleanDurationText(course.trainingDuration) || course.trainingDuration}
             </span>
           </div>
         </div>

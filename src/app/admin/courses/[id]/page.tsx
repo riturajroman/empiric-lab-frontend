@@ -58,6 +58,7 @@ import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 import { COURSE_RATING_OPTIONS, snapCourseRating } from "@/lib/course-rating";
+import { cleanDurationText, findGlanceDuration } from "@/data/courseDuration";
 import { takeAdminDraftValue, writeAdminDraft } from "@/lib/admin-editor-draft";
 import { readCourseDraft, clearCourseDraft } from "@/lib/admin-course-draft";
 import { ensureAdminSession } from "@/lib/auth-session";
@@ -809,8 +810,8 @@ export default function AdminCourseEditorPage() {
                 >
                   <Input
                     value={
-                      cms.page.glanceRows.find((r) => r.id === "duration")?.value ||
-                      (item.trainingDuration as string) ||
+                      findGlanceDuration(cms.page.glanceRows) ||
+                      cleanDurationText(item.trainingDuration as string) ||
                       ""
                     }
                     disabled

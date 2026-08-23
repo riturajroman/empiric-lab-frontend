@@ -20,6 +20,7 @@ import {
   parseCourseListingCard,
 } from "@/data/courseListingCard";
 import { parseCourseCmsPayload } from "@/data/courseCmsPayload";
+import { cleanDurationText, resolveCourseDuration } from "@/data/courseDuration";
 
 /**
  * Legacy static fallbacks used only when the categories API is unreachable.
@@ -350,20 +351,12 @@ function formatBatchDate(value: string | Date | null | undefined): string | null
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
 }
 
-function glanceDurationFromContentJson(contentJson: unknown): string | null {
-  const cms = parseCourseCmsPayload(contentJson, "");
-  const row = cms.page.glanceRows?.find((r) => r.id === "duration");
-  const value = row?.value?.trim();
-  return value || null;
-}
-
 function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
   const cms = parseCourseCmsPayload(course.contentJson, course.slug);
   const listing = parseCourseListingCard(cms.listingCard);
   // Static offer is a last-resort fallback; CMS / course row prices win first.
   const offer = getCourseOffer(course.slug);
   const batchDate = formatBatchDate(course.batches?.[0]?.startDate);
-  const glanceDuration = glanceDurationFromContentJson(course.contentJson);
 
   // If price is explicitly in CMS / DB, respect it (including null/empty).
   const hasCmsPrice = Boolean(cms.offer && "price" in cms.offer && cms.offer.price !== undefined);
@@ -391,11 +384,12 @@ function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
     listing.date.label.trim() ||
     batchDate ||
     (offer ? getCourseListingDate(course.slug) : "Upcoming");
-  const durationLabel =
-    glanceDuration ||
-    listing.duration.label.trim() ||
-    course.trainingDuration?.trim() ||
-    DEFAULT_COURSE_META.trainingDuration;
+  const durationLabel = resolveCourseDuration({
+    contentJson: course.contentJson,
+    listingCardDuration: listing.duration.label,
+    dbDuration: course.trainingDuration,
+    slug: course.slug,
+  });
 
   return {
     id: course.slug,
@@ -453,7 +447,7 @@ export async function getCategoryCourses(category: string): Promise<Course[]> {
       image: DEFAULT_COURSE_META.image,
       date: getCourseListingDate(c.slug),
       bonusLabel: offer.bonusLabel || DEFAULT_COURSE_LISTING_CARD.bonus.label,
-      trainingDuration: c.trainingDuration ?? DEFAULT_COURSE_META.trainingDuration,
+      trainingDuration: cleanDurationText(c.trainingDuration) || DEFAULT_COURSE_META.trainingDuration,
       rating: DEFAULT_COURSE_META.rating,
       price: offer.price,
       originalPrice: offer.originalPrice,

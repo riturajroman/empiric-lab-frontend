@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { CoursesMegaMenuData, MegaMenuCategory } from "@/types/category";
+import { cleanDurationText } from "@/data/courseDuration";
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
   safe: Rocket,
@@ -293,7 +294,7 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                                       {course.title}
                                     </span>
                                     <span className="mt-0.5 block text-[11px] text-slate-500 xl:text-xs">
-                                      {course.duration}
+                                      {cleanDurationText(course.duration) || course.duration}
                                     </span>
                                   </span>
                                 </Link>
