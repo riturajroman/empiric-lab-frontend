@@ -1,6 +1,5 @@
-import Image from "next/image";
-import Link from "next/link";
 import HeaderContactLink from "@/components/home/HeaderContactLink";
+import HeaderLogo from "@/components/home/HeaderLogo";
 import { getCoursesMegaMenuData } from "@/data/category";
 import { getNavItems } from "@/data/home";
 import PromoTopBar from "@/components/layout/PromoTopBar";
@@ -25,19 +24,7 @@ export default async function Header() {
       <PromoTopBar />
       <nav className="container flex h-24 items-center justify-between gap-4 sm:h-28 sm:gap-6">
         <div className="flex min-w-0 items-center gap-3 lg:gap-4 xl:gap-8">
-          <Link href="/" className="shrink-0">
-            <Image
-              src="/logo.png"
-              alt="Empiric Management Solutions"
-              width={2752}
-              height={1536}
-              sizes="(max-width: 640px) 275px, 300px"
-              className="h-20 w-auto sm:h-19 min-[1024px]:max-[1120px]:h-10 xl:h-22"
-              style={{ width: "auto" }}
-              priority
-            />
-          </Link>
-
+          <HeaderLogo />
           <CoursesMegaMenu data={coursesMegaMenu} />
         </div>
 

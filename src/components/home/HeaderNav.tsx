@@ -32,6 +32,14 @@ export default function HeaderNav({ navItems }: HeaderNavProps) {
             <Link
               key={item.id}
               href={item.href}
+              onClick={() => {
+                if (item.href === "/" && pathname === "/" && typeof window !== "undefined") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  if (window.location.hash) {
+                    window.history.replaceState(null, "", "/");
+                  }
+                }
+              }}
               className={`${isActive(item.href) ? ACTIVE : IDLE} ${
                 item.id === "home" ? "min-[1024px]:max-[1120px]:hidden" : ""
               }`}

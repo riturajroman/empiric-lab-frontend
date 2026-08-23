@@ -44,14 +44,6 @@ function stickyTopOffset() {
   return header.getBoundingClientRect().height;
 }
 
-/** Update the fragment only — never rewrite Next.js history state. */
-function setLocationHash(id: string) {
-  const next = `${window.location.pathname}${window.location.search}#${id}`;
-  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (current === next) return;
-  window.history.replaceState(window.history.state, "", next);
-}
-
 /**
  * Smooth-scroll so the section sits flush below the sticky header.
  * Re-runs on every click (native hash navigation no-ops when the hash is
@@ -66,11 +58,6 @@ export function scrollToHashId(hash: string, behavior: ScrollBehavior = "smooth"
   const headerOffset = stickyTopOffset();
   const nextTop = window.scrollY + el.getBoundingClientRect().top - headerOffset - 16;
   window.scrollTo({ top: Math.max(0, nextTop), behavior });
-  
-  // Defer location hash replacement so WebKit (Safari) doesn't interrupt the smooth scroll
-  setTimeout(() => {
-    setLocationHash(id);
-  }, 400);
 }
 
 type HashScrollLinkProps = Omit<ComponentProps<typeof Link>, "href"> & {
