@@ -10,15 +10,29 @@
 import { cache } from "react";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
-const TIMEOUT_MS = 2500;
+const TIMEOUT_MS = 8000;
+
+async function doFetch(url: string): Promise<Response | null> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        cache: "no-store",
+      });
+      return res;
+    } catch {
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, 200));
+      }
+    }
+  }
+  return null;
+}
 
 async function fetchBackendJson<T>(path: string): Promise<T | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
+    const res = await doFetch(`${API_BASE_URL}${path}`);
+    if (!res || !res.ok) return null;
     const json = (await res.json()) as { success: boolean; data?: T };
     if (!json.success || json.data === undefined) return null;
     return json.data;
@@ -36,11 +50,8 @@ export type BackendListMeta = { page: number; pageSize: number; total: number };
 
 async function fetchBackendJsonList<T>(path: string): Promise<{ items: T[]; meta: BackendListMeta } | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}${path}`, {
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
+    const res = await doFetch(`${API_BASE_URL}${path}`);
+    if (!res || !res.ok) return null;
     const json = (await res.json()) as { success: boolean; data?: T[]; meta?: BackendListMeta };
     if (!json.success || json.data === undefined) return null;
     return { items: json.data, meta: json.meta ?? { page: 1, pageSize: json.data.length, total: json.data.length } };

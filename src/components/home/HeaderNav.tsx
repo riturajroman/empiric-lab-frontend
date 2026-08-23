@@ -2,21 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { NavDropdown, NavLink } from "@/types/home";
+import type { NavItem } from "@/types/home";
 import NavDropdownMenu from "./NavDropdownMenu";
 
 type HeaderNavProps = {
-  navLinks: NavLink[];
-  resourcesDropdown?: NavDropdown;
+  navItems: NavItem[];
 };
 
 const ACTIVE = "border-b-2 border-secondary-700 pb-1.5 font-medium text-secondary-700";
 const IDLE = "pb-1.5 font-medium text-black transition hover:text-secondary-700";
 
-export default function HeaderNav({
-  navLinks,
-  resourcesDropdown,
-}: HeaderNavProps) {
+export default function HeaderNav({ navItems }: HeaderNavProps) {
   const pathname = usePathname();
 
   function isActive(href: string) {
@@ -24,43 +20,35 @@ export default function HeaderNav({
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  const home = navLinks.find((l) => l.id === "home");
-  const midLinks = navLinks.filter(
-    (l) => l.id === "corporate-training" || l.id === "consulting",
-  );
-  const endLinks = navLinks.filter(
-    (l) => l.id !== "home" && l.id !== "corporate-training" && l.id !== "consulting",
-  );
+  function isDropdownActive(items: { href: string }[]) {
+    return items.some((item) => isActive(item.href));
+  }
 
   return (
-    <div className="hidden items-center gap-6 lg:flex">
-      {home && (
-        <Link href={home.href} className={isActive(home.href) ? ACTIVE : IDLE}>
-          {home.label}
-        </Link>
-      )}
+    <div className="hidden items-center gap-4 lg:flex xl:gap-6 text-sm xl:text-base">
+      {navItems.map((item) => {
+        if (item.type === "link") {
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              className={`${isActive(item.href) ? ACTIVE : IDLE} ${
+                item.id === "home" ? "min-[1024px]:max-[1120px]:hidden" : ""
+              }`}
+            >
+              {item.label}
+            </Link>
+          );
+        }
 
-      {midLinks.map((link) => (
-        <Link
-          key={link.id}
-          href={link.href}
-          className={isActive(link.href) ? ACTIVE : IDLE}
-        >
-          {link.label}
-        </Link>
-      ))}
-
-      {resourcesDropdown && <NavDropdownMenu dropdown={resourcesDropdown} />}
-
-      {endLinks.map((link) => (
-        <Link
-          key={link.id}
-          href={link.href}
-          className={isActive(link.href) ? ACTIVE : IDLE}
-        >
-          {link.label}
-        </Link>
-      ))}
+        return (
+          <NavDropdownMenu
+            key={item.id}
+            dropdown={item}
+            isActive={isDropdownActive(item.items)}
+          />
+        );
+      })}
     </div>
   );
 }

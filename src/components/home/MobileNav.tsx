@@ -8,8 +8,7 @@ import HeaderContactLink from "@/components/home/HeaderContactLink";
 import type { MobileNavProps } from "@/types/home";
 
 export default function MobileNav({
-  navLinks,
-  navDropdowns,
+  navItems,
   coursesMegaMenu,
 }: MobileNavProps) {
   const pathname = usePathname();
@@ -113,7 +112,7 @@ export default function MobileNav({
 
           <div className="max-h-[min(70vh,560px)] overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
             <nav className="flex flex-col gap-1">
-              {/* Match desktop order: All Courses first, then nav links + Resources */}
+              {/* All Courses on top */}
               <div className="rounded-2xl">
                 <button
                   type="button"
@@ -199,14 +198,14 @@ export default function MobileNav({
                 </div>
               </div>
 
-              {navLinks
-                .filter((link) => link.id === "home")
-                .map((link) => {
-                  const active = isActive(link.href);
+              {/* Exact ordered items: Home -> Company -> Corporate Training -> Consulting -> Knowledge Center -> Resources */}
+              {navItems.map((item) => {
+                if (item.type === "link") {
+                  const active = isActive(item.href);
                   return (
                     <Link
-                      key={link.id}
-                      href={link.href}
+                      key={item.id}
+                      href={item.href}
                       onClick={close}
                       className={`rounded-2xl px-4 py-3.5 font-medium transition ${
                         active
@@ -214,46 +213,21 @@ export default function MobileNav({
                           : "text-slate-900 hover:bg-secondary-700/8 hover:text-secondary-700"
                       }`}
                     >
-                      {link.label}
+                      {item.label}
                     </Link>
                   );
-                })}
+                }
 
-              {navLinks
-                .filter(
-                  (link) =>
-                    link.id === "corporate-training" || link.id === "consulting",
-                )
-                .map((link) => {
-                  const active = isActive(link.href);
-                  return (
-                    <Link
-                      key={link.id}
-                      href={link.href}
-                      onClick={close}
-                      className={`rounded-2xl px-4 py-3.5 font-medium transition ${
-                        active
-                          ? "bg-secondary-700/10 text-secondary-700"
-                          : "text-slate-900 hover:bg-secondary-700/8 hover:text-secondary-700"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  );
-                })}
-
-              {navDropdowns.map((dropdown) => {
-                const isOpen = expanded === dropdown.id;
-
+                const isOpen = expanded === item.id;
                 return (
-                  <div key={dropdown.id} className="rounded-2xl">
+                  <div key={item.id} className="rounded-2xl">
                     <button
                       type="button"
                       aria-expanded={isOpen}
-                      onClick={() => toggleSection(dropdown.id)}
+                      onClick={() => toggleSection(item.id)}
                       className="flex w-full cursor-pointer items-center justify-between rounded-2xl px-4 py-3.5 text-left font-medium text-slate-900 transition hover:bg-secondary-700/8 hover:text-secondary-700"
                     >
-                      {dropdown.label}
+                      {item.label}
                       <ChevronDown
                         className={`size-4 text-slate-500 transition-transform duration-300 ${
                           isOpen ? "rotate-180 text-secondary-700" : ""
@@ -269,14 +243,14 @@ export default function MobileNav({
                     >
                       <div className="overflow-hidden">
                         <div className="flex flex-col gap-0.5 pb-2 pl-2">
-                          {dropdown.items.map((item) => (
+                          {item.items.map((subItem) => (
                             <Link
-                              key={item.id}
-                              href={item.href}
+                              key={subItem.id}
+                              href={subItem.href}
                               onClick={close}
                               className="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-primary-700/6 hover:text-primary-700"
                             >
-                              {item.label}
+                              {subItem.label}
                             </Link>
                           ))}
                         </div>
@@ -285,31 +259,6 @@ export default function MobileNav({
                   </div>
                 );
               })}
-
-              {navLinks
-                .filter(
-                  (link) =>
-                    link.id !== "home" &&
-                    link.id !== "corporate-training" &&
-                    link.id !== "consulting",
-                )
-                .map((link) => {
-                  const active = isActive(link.href);
-                  return (
-                    <Link
-                      key={link.id}
-                      href={link.href}
-                      onClick={close}
-                      className={`rounded-2xl px-4 py-3.5 font-medium transition ${
-                        active
-                          ? "bg-secondary-700/10 text-secondary-700"
-                          : "text-slate-900 hover:bg-secondary-700/8 hover:text-secondary-700"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  );
-                })}
             </nav>
           </div>
 

@@ -11,6 +11,7 @@ import type {
   HeroBadgeStat,
   HeroData,
   NavDropdown,
+  NavItem,
   NavLink,
   StatItem,
   TestimonialsData,
@@ -235,32 +236,67 @@ export async function getHomeSeo() {
 
 // ---- Header / footer (static site links; courses mega menu + footer paths come from categories) ----
 
-export async function getNavLinks(): Promise<NavLink[]> {
+export async function getNavItems(): Promise<NavItem[]> {
   return [
-    { id: "home", label: "Home", href: "/" },
-    { id: "corporate-training", label: "Corporate Training", href: "/corporate-training" },
-    { id: "consulting", label: "Consulting", href: "/consulting" },
-    { id: "blog", label: "Blog", href: "/blog" },
-  ];
-}
-
-export async function getNavDropdowns(): Promise<NavDropdown[]> {
-  return [
+    { type: "link", id: "home", label: "Home", href: "/" },
     {
+      type: "dropdown",
+      id: "company",
+      label: "Company",
+      items: [
+        { id: "about-us", label: "About Us", href: "/about-us" },
+        { id: "about-founder", label: "About Founder", href: "/about-founder" },
+        { id: "why-empiric", label: "Why Empiric", href: "/why-empiric" },
+        { id: "our-experts", label: "Our Experts", href: "/our-experts" },
+        { id: "our-community", label: "Our Community", href: "/our-community" },
+        { id: "careers", label: "Careers at Empiric", href: "/careers" },
+        { id: "events-gallery", label: "Events Gallery", href: "/events-gallery" },
+      ],
+    },
+    {
+      type: "dropdown",
+      id: "services",
+      label: "Services",
+      items: [
+        { id: "corporate-training", label: "Corporate Training", href: "/corporate-training" },
+        { id: "consulting", label: "Consulting", href: "/consulting" },
+      ],
+    },
+    {
+      type: "dropdown",
+      id: "knowledge-center",
+      label: "Knowledge Center",
+      items: [
+        { id: "blogs", label: "Blogs", href: "/blog" },
+        { id: "webinars", label: "Webinars", href: "/webinars" },
+        { id: "meetups", label: "Meetups", href: "/meetups" },
+        { id: "podcasts", label: "Podcasts", href: "/podcasts" },
+        { id: "conferences", label: "Conferences", href: "/conferences" },
+      ],
+    },
+    {
+      type: "dropdown",
       id: "resources",
       label: "Resources",
       items: [
+        { id: "placements", label: "Placements", href: "/resources/placements" },
+        { id: "practice-exams", label: "Practice Exams", href: "/resources/practice-exams" },
         { id: "reference-books", label: "Reference Books", href: "/resources/reference-books" },
         { id: "interview-questions", label: "Interview Questions", href: "/resources/interview-questions" },
-        { id: "webinars", label: "Webinars", href: "/resources/webinars" },
-        { id: "practice-exams", label: "Practice Exams", href: "/resources/practice-exams" },
-        { id: "placements", label: "Placements", href: "/resources/placements" },
-        { id: "meetups", label: "Meetups", href: "/resources/meetups" },
-        { id: "about-us", label: "About Us", href: "/about-us" },
-        { id: "about-founder", label: "About Our Founder", href: "/about-founder" },
+        { id: "faqs", label: "FAQs", href: "/faqs" },
       ],
     },
   ];
+}
+
+export async function getNavLinks(): Promise<NavLink[]> {
+  const items = await getNavItems();
+  return items.filter((i): i is { type: "link" } & NavLink => i.type === "link");
+}
+
+export async function getNavDropdowns(): Promise<NavDropdown[]> {
+  const items = await getNavItems();
+  return items.filter((i): i is { type: "dropdown" } & NavDropdown => i.type === "dropdown");
 }
 
 // ---- CMS sections (backend only — no static marketing fallbacks) ----
@@ -428,9 +464,10 @@ export async function getFooterData(): Promise<FooterData> {
         links: [
           { id: "about-us", label: "About Us", href: "/about-us" },
           { id: "about-founder", label: "About Our Founder", href: "/about-founder" },
+          { id: "why-empiric", label: "Why Empiric", href: "/why-empiric" },
+          { id: "careers", label: "Careers", href: "/careers" },
           { id: "corporate-training", label: "Corporate Training", href: "/corporate-training" },
           { id: "consulting", label: "Consulting", href: "/consulting" },
-          { id: "blogs", label: "Blogs", href: "/blog" },
           { id: "contact-us", label: "Contact Us", href: "/contact-us" },
         ],
       },
@@ -438,12 +475,11 @@ export async function getFooterData(): Promise<FooterData> {
         id: "resources",
         heading: "Resources",
         links: [
+          { id: "placements", label: "Placements", href: "/resources/placements" },
+          { id: "practice-exams", label: "Practice Exams", href: "/resources/practice-exams" },
           { id: "reference-books", label: "Reference Books", href: "/resources/reference-books" },
           { id: "interview-questions", label: "Interview Questions", href: "/resources/interview-questions" },
-          { id: "webinars", label: "Webinars", href: "/resources/webinars" },
-          { id: "practice-exams", label: "Practice Exams", href: "/resources/practice-exams" },
-          { id: "placements", label: "Placements", href: "/resources/placements" },
-          { id: "meetups", label: "Meetups", href: "/resources/meetups" },
+          { id: "faqs", label: "FAQs", href: "/faqs" },
         ],
       },
       {

@@ -18,9 +18,12 @@ export type NavDropdown = {
   items: NavDropdownItem[];
 };
 
+export type NavItem =
+  | ({ type: "link" } & NavLink)
+  | ({ type: "dropdown" } & NavDropdown);
+
 export type MobileNavProps = {
-  navLinks: NavLink[];
-  navDropdowns: NavDropdown[];
+  navItems: NavItem[];
   coursesMegaMenu: CoursesMegaMenuData;
 };
 

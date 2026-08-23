@@ -29,7 +29,6 @@ export default async function ReferenceBooksPage() {
     getReferenceBooksListingData(),
   ]);
 
-  if (!hero) return null;
   if (listing.comingSoon.enabled) {
     return <ResourceComingSoonView comingSoon={listing.comingSoon} />;
   }

@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useState, useRef } from "react";
 import type { NavDropdown } from "@/types/home";
 
-export default function NavDropdownMenu({ dropdown }: { dropdown: NavDropdown }) {
+export default function NavDropdownMenu({
+  dropdown,
+  isActive = false,
+}: {
+  dropdown: NavDropdown;
+  isActive?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -23,28 +29,31 @@ export default function NavDropdownMenu({ dropdown }: { dropdown: NavDropdown })
         type="button"
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
-        className="flex cursor-pointer items-center gap-1.5 pb-1.5 font-medium text-black transition hover:text-secondary-700"
+        className={`flex cursor-pointer items-center gap-1.5 pb-1.5 font-medium transition hover:text-secondary-700 ${
+          isActive ? "border-b-2 border-secondary-700 text-secondary-700" : "text-black"
+        }`}
       >
         {dropdown.label}
         <svg
-          width="13"
+          width="12"
           height="7"
           viewBox="0 0 13 7"
           fill="none"
-          className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`transition-transform duration-200 ${open ? "rotate-180 text-secondary-700" : ""}`}
         >
           <path d="M1 1L6.5 6L12 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 min-w-55 rounded-2xl border border-black/5 bg-white p-3 shadow-xl">
-          <ul className="flex flex-col gap-1">
+        <div className="absolute left-0 top-full z-50 min-w-56 rounded-2xl border border-black/5 bg-white p-2.5 shadow-xl">
+          <ul className="flex flex-col gap-0.5">
             {dropdown.items.map((item) => (
               <li key={item.id}>
                 <Link
                   href={item.href}
-                  className="block rounded-lg px-3 py-2 text-sm font-medium text-black hover:bg-secondary-700/10 hover:text-secondary-700"
+                  onClick={() => setOpen(false)}
+                  className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-800 transition hover:bg-secondary-700/10 hover:text-secondary-700"
                 >
                   {item.label}
                 </Link>

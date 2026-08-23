@@ -224,20 +224,61 @@ export async function getPracticeExamsPage(): Promise<BackendPage | null> {
   return getBackendJson<BackendPage>("/resources/practice-exams/page");
 }
 
-export async function getPracticeExamsHeroData(): Promise<ResourcePageData | null> {
+const DEFAULT_PRACTICE_EXAMS_HERO: ResourcePageData = {
+  resource: {
+    id: "practice-exams",
+    slug: "practice-exams",
+    label: "Practice Exams",
+    description: "Prepare for your certification exams with practice tests and timed simulations.",
+  },
+  breadcrumbs: [
+    { id: "home", label: "Home", href: "/", isHome: true },
+    { id: "resources", label: "Resources", href: "/resources" },
+    { id: "current", label: "Practice Exams" },
+  ],
+  heading: "Certification Practice Exams & Mock Tests",
+  subtext: "Prepare for your certification exams with practice questions, simulated time limits, and explanations.",
+  enrolled: {
+    avatars: ["/user1.jpg", "/user2.jpg", "/user3.jpg", "/user4.jpg", "/user5.jpg"],
+    label: "144,000+ Learners",
+  },
+  features: [
+    { id: "simulated", label: "Simulated exam conditions with real time limits." },
+    { id: "explanations", label: "Detailed question breakdowns and rationale." },
+    { id: "updated", label: "Updated regularly to align with latest exam versions." },
+  ],
+  primaryCta: {
+    label: "Explore Exams",
+    href: "#resources",
+  },
+  secondaryCta: {
+    label: "Contact Learning Advisor",
+    href: "/contact-us",
+  },
+  heroImage: "/images/course-detail/hero-course-inner.webp",
+  heroImageAlt: "Practice Exams at Empiric",
+  stats: [
+    { id: "stat-0", value: "500K+", label: "Professional Enrolled", icon: "lucide:user", tone: "green" },
+    { id: "stat-1", value: "150+", label: "Global Trainers", icon: "lucide:users", tone: "amber" },
+    { id: "stat-2", value: "300+", label: "Workshops/Month", icon: "lucide:building-2", tone: "pink" },
+    { id: "stat-3", value: "130+", label: "Countries", icon: "lucide:globe", tone: "blue" },
+  ],
+};
+
+export async function getPracticeExamsHeroData(): Promise<ResourcePageData> {
   const page = await getPracticeExamsPage();
-  if (!page) return null;
+  if (!page) return DEFAULT_PRACTICE_EXAMS_HERO;
 
   const hero = asObj(page.heroJson);
   const enrolled = asObj(hero.enrolled);
   const avatars = Array.isArray(enrolled.avatars)
     ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
-    : [];
+    : DEFAULT_PRACTICE_EXAMS_HERO.enrolled.avatars;
   const features = Array.isArray(hero.features)
     ? (hero.features as { id?: string; label?: string }[])
         .filter((f) => f && typeof f.label === "string")
         .map((f, i) => ({ id: f.id || `feature-${i}`, label: f.label as string }))
-    : [];
+    : DEFAULT_PRACTICE_EXAMS_HERO.features;
   const stats = Array.isArray(hero.stats)
     ? (hero.stats as Record<string, unknown>[])
         .filter((s) => s && typeof s === "object")
@@ -250,7 +291,7 @@ export async function getPracticeExamsHeroData(): Promise<ResourcePageData | nul
             tone: (["green", "amber", "pink", "blue"].includes(String(s.tone)) ? s.tone : "blue") as PageHeroStat["tone"],
           }),
         )
-    : [];
+    : DEFAULT_PRACTICE_EXAMS_HERO.stats;
 
   const primary = asObj(hero.primaryCta);
   const secondary = asObj(hero.secondaryCta);
@@ -260,31 +301,31 @@ export async function getPracticeExamsHeroData(): Promise<ResourcePageData | nul
       id: "practice-exams",
       slug: "practice-exams",
       label: "Practice Exams",
-      description: str(hero, "subtext"),
+      description: str(hero, "subtext", DEFAULT_PRACTICE_EXAMS_HERO.resource.description),
     },
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
       { id: "resources", label: "Resources", href: "/resources" },
       { id: "current", label: "Practice Exams" },
     ],
-    heading: str(hero, "heading"),
-    subtext: str(hero, "subtext"),
+    heading: str(hero, "heading", DEFAULT_PRACTICE_EXAMS_HERO.heading),
+    subtext: str(hero, "subtext", DEFAULT_PRACTICE_EXAMS_HERO.subtext),
     enrolled: {
       avatars,
-      label: str(enrolled, "label"),
+      label: str(enrolled, "label", DEFAULT_PRACTICE_EXAMS_HERO.enrolled.label),
     },
-    features,
+    features: features.length > 0 ? features : DEFAULT_PRACTICE_EXAMS_HERO.features,
     primaryCta: {
-      label: str(primary, "label"),
+      label: str(primary, "label", DEFAULT_PRACTICE_EXAMS_HERO.primaryCta.label),
       href: resolveHeroCtaHref(str(primary, "href"), str(primary, "label"), "#resources"),
     },
     secondaryCta: {
-      label: str(secondary, "label"),
+      label: str(secondary, "label", DEFAULT_PRACTICE_EXAMS_HERO.secondaryCta?.label ?? "Contact Learning Advisor"),
       href: resolveHeroCtaHref(str(secondary, "href"), str(secondary, "label"), "#resources"),
     },
-    heroImage: str(hero, "heroImage"),
-    heroImageAlt: str(hero, "heroImageAlt"),
-    stats,
+    heroImage: str(hero, "heroImage", DEFAULT_PRACTICE_EXAMS_HERO.heroImage),
+    heroImageAlt: str(hero, "heroImageAlt", DEFAULT_PRACTICE_EXAMS_HERO.heroImageAlt),
+    stats: stats.length > 0 ? stats : DEFAULT_PRACTICE_EXAMS_HERO.stats,
   };
 }
 

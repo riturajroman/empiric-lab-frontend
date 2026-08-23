@@ -101,20 +101,61 @@ export async function getInterviewQuestionsPage(): Promise<BackendPage | null> {
   return getBackendJson<BackendPage>("/resources/interview-questions/page");
 }
 
-export async function getInterviewQuestionsHeroData(): Promise<ResourcePageData | null> {
+const DEFAULT_INTERVIEW_QUESTIONS_HERO: ResourcePageData = {
+  resource: {
+    id: "interview-questions",
+    slug: "interview-questions",
+    label: "Interview Questions",
+    description: "Curated role-specific interview guides with real-world scenarios and sample answers.",
+  },
+  breadcrumbs: [
+    { id: "home", label: "Home", href: "/", isHome: true },
+    { id: "resources", label: "Resources", href: "/resources" },
+    { id: "current", label: "Interview Questions" },
+  ],
+  heading: "Curated Interview Questions & Answers",
+  subtext: "Master role-specific questions, scenario-based prompts, and expert frameworks for your next interview.",
+  enrolled: {
+    avatars: ["/user1.jpg", "/user2.jpg", "/user3.jpg", "/user4.jpg", "/user5.jpg"],
+    label: "144,000+ Learners",
+  },
+  features: [
+    { id: "scenario", label: "Scenario-based questions reflecting real program challenges." },
+    { id: "frameworks", label: "Structured answering frameworks (STAR, Agile mindset)." },
+    { id: "curated", label: "Curated by hiring managers and enterprise coaches." },
+  ],
+  primaryCta: {
+    label: "Browse Questions",
+    href: "#resources",
+  },
+  secondaryCta: {
+    label: "Contact Learning Advisor",
+    href: "/contact-us",
+  },
+  heroImage: "/images/course-detail/hero-course-inner.webp",
+  heroImageAlt: "Interview Questions at Empiric",
+  stats: [
+    { id: "stat-0", value: "500K+", label: "Professional Enrolled", icon: "lucide:user", tone: "green" },
+    { id: "stat-1", value: "150+", label: "Global Trainers", icon: "lucide:users", tone: "amber" },
+    { id: "stat-2", value: "300+", label: "Workshops/Month", icon: "lucide:building-2", tone: "pink" },
+    { id: "stat-3", value: "130+", label: "Countries", icon: "lucide:globe", tone: "blue" },
+  ],
+};
+
+export async function getInterviewQuestionsHeroData(): Promise<ResourcePageData> {
   const page = await getInterviewQuestionsPage();
-  if (!page) return null;
+  if (!page) return DEFAULT_INTERVIEW_QUESTIONS_HERO;
 
   const hero = asObj(page.heroJson);
   const enrolled = asObj(hero.enrolled);
   const avatars = Array.isArray(enrolled.avatars)
     ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
-    : [];
+    : DEFAULT_INTERVIEW_QUESTIONS_HERO.enrolled.avatars;
   const features = Array.isArray(hero.features)
     ? (hero.features as { id?: string; label?: string }[])
         .filter((f) => f && typeof f.label === "string")
         .map((f, i) => ({ id: f.id || `feature-${i}`, label: f.label as string }))
-    : [];
+    : DEFAULT_INTERVIEW_QUESTIONS_HERO.features;
   const stats = Array.isArray(hero.stats)
     ? (hero.stats as Record<string, unknown>[])
         .filter((s) => s && typeof s === "object")
@@ -127,7 +168,7 @@ export async function getInterviewQuestionsHeroData(): Promise<ResourcePageData 
             tone: (["green", "amber", "pink", "blue"].includes(String(s.tone)) ? s.tone : "blue") as PageHeroStat["tone"],
           }),
         )
-    : [];
+    : DEFAULT_INTERVIEW_QUESTIONS_HERO.stats;
 
   const primary = asObj(hero.primaryCta);
   const secondary = asObj(hero.secondaryCta);
@@ -137,31 +178,31 @@ export async function getInterviewQuestionsHeroData(): Promise<ResourcePageData 
       id: "interview-questions",
       slug: "interview-questions",
       label: "Interview Questions",
-      description: str(hero, "subtext"),
+      description: str(hero, "subtext", DEFAULT_INTERVIEW_QUESTIONS_HERO.resource.description),
     },
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
       { id: "resources", label: "Resources", href: "/resources" },
       { id: "current", label: "Interview Questions" },
     ],
-    heading: str(hero, "heading"),
-    subtext: str(hero, "subtext"),
+    heading: str(hero, "heading", DEFAULT_INTERVIEW_QUESTIONS_HERO.heading),
+    subtext: str(hero, "subtext", DEFAULT_INTERVIEW_QUESTIONS_HERO.subtext),
     enrolled: {
       avatars,
-      label: str(enrolled, "label"),
+      label: str(enrolled, "label", DEFAULT_INTERVIEW_QUESTIONS_HERO.enrolled.label),
     },
-    features,
+    features: features.length > 0 ? features : DEFAULT_INTERVIEW_QUESTIONS_HERO.features,
     primaryCta: {
-      label: str(primary, "label"),
+      label: str(primary, "label", DEFAULT_INTERVIEW_QUESTIONS_HERO.primaryCta.label),
       href: resolveHeroCtaHref(str(primary, "href"), str(primary, "label"), "#resources"),
     },
     secondaryCta: {
-      label: str(secondary, "label"),
+      label: str(secondary, "label", DEFAULT_INTERVIEW_QUESTIONS_HERO.secondaryCta?.label ?? "Contact Learning Advisor"),
       href: resolveHeroCtaHref(str(secondary, "href"), str(secondary, "label"), "#resources"),
     },
-    heroImage: str(hero, "heroImage"),
-    heroImageAlt: str(hero, "heroImageAlt"),
-    stats,
+    heroImage: str(hero, "heroImage", DEFAULT_INTERVIEW_QUESTIONS_HERO.heroImage),
+    heroImageAlt: str(hero, "heroImageAlt", DEFAULT_INTERVIEW_QUESTIONS_HERO.heroImageAlt),
+    stats: stats.length > 0 ? stats : DEFAULT_INTERVIEW_QUESTIONS_HERO.stats,
   };
 }
 

@@ -23,7 +23,7 @@ export default function WebinarDetailHero({ data }: { data: WebinarEvent }) {
         <div className="mt-6 grid grid-cols-1 items-center gap-10 lg:mt-8 lg:grid-cols-[1.25fr_0.75fr] lg:gap-12 xl:gap-16">
           <div className="min-w-0">
             <HashScrollLink
-              href="/resources/webinars"
+              href="/webinars"
               className="inline-flex items-center gap-2 text-sm font-semibold text-primary-700 transition hover:text-[#00438E]"
             >
               <ArrowLeft className="size-4" strokeWidth={2.25} />

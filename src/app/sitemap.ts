@@ -45,11 +45,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url("/contact-us", { changeFrequency: "monthly", priority: 0.5 }),
     url("/consulting", { changeFrequency: "monthly", priority: 0.4 }),
     url("/corporate-training", { changeFrequency: "monthly", priority: 0.4 }),
+    url("/why-empiric", { changeFrequency: "monthly", priority: 0.6 }),
+    url("/our-experts", { changeFrequency: "monthly", priority: 0.6 }),
+    url("/our-community", { changeFrequency: "monthly", priority: 0.5 }),
+    url("/careers", { changeFrequency: "monthly", priority: 0.4 }),
+    url("/events-gallery", { changeFrequency: "monthly", priority: 0.4 }),
+    url("/webinars", { priority: 0.6 }),
+    url("/meetups", { priority: 0.5 }),
+    url("/podcasts", { priority: 0.5 }),
+    url("/conferences", { priority: 0.5 }),
+    url("/faqs", { priority: 0.5 }),
     url("/resources/reference-books", { priority: 0.5 }),
     url("/resources/interview-questions", { priority: 0.6 }),
     url("/resources/practice-exams", { priority: 0.6 }),
-    url("/resources/webinars", { priority: 0.6 }),
-    url("/resources/meetups", { priority: 0.5 }),
     url("/resources/placements", { priority: 0.5 }),
     url("/privacy-policy", { changeFrequency: "yearly", priority: 0.1 }),
     url("/terms-conditions", { changeFrequency: "yearly", priority: 0.1 }),
@@ -62,7 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogPosts = blogSlugs.map((slug) => url(`/blog/${slug}`, { changeFrequency: "monthly", priority: 0.6 }));
   const interviewPages = interviewSlugs.map((slug) => url(`/resources/interview-questions/${slug}`, { priority: 0.5 }));
   const practiceExamPages = practiceExamSlugs.map((slug) => url(`/resources/practice-exams/${slug}`, { priority: 0.5 }));
-  const webinarPages = webinarSlugs.map((slug) => url(`/resources/webinars/${slug}`, { priority: 0.5 }));
+  const webinarPages = webinarSlugs.map((slug) => url(`/webinars/${slug}`, { priority: 0.5 }));
 
   return [...staticPages, ...categoryPages, ...coursePages, ...blogPosts, ...interviewPages, ...practiceExamPages, ...webinarPages];
 }

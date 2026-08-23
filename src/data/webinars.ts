@@ -65,8 +65,7 @@ function str(obj: Record<string, unknown>, key: string, fallback = ""): string {
 function breadcrumbsFor(title: string) {
   return [
     { id: "home", label: "Home", href: "/", isHome: true },
-    { id: "resources", label: "Resources", href: "/resources" },
-    { id: "webinars", label: "Webinars", href: "/resources/webinars" },
+    { id: "webinars", label: "Webinars", href: "/webinars" },
     { id: "current", label: title },
   ];
 }
@@ -93,7 +92,7 @@ function mapUpcoming(w: BackendWebinar): WebinarEvent {
     image: w.heroImageUrl || "",
     isFree: w.isFree !== false,
     meetingUrl: (w as unknown as { meetingUrl?: string | null }).meetingUrl ?? "",
-    href: `/resources/webinars/${w.slug}`,
+    href: `/webinars/${w.slug}`,
     description: w.description ?? "",
     headline: w.headline ?? "",
     bodyHeading: w.bodyHeading ?? "",
@@ -121,20 +120,60 @@ export async function getWebinarsPage(): Promise<BackendPage | null> {
   return getBackendJson<BackendPage>("/resources/webinars/page");
 }
 
-export async function getWebinarsHeroData(): Promise<ResourcePageData | null> {
+const DEFAULT_WEBINARS_HERO: ResourcePageData = {
+  resource: {
+    id: "webinars",
+    slug: "webinars",
+    label: "Webinars",
+    description: "Live webinars led by industry practitioners and certified trainers.",
+  },
+  breadcrumbs: [
+    { id: "home", label: "Home", href: "/", isHome: true },
+    { id: "current", label: "Webinars" },
+  ],
+  heading: "Webinars with Practitioners Who Deliver Results",
+  subtext: "Join live interactive webinars covering Agile frameworks, DevOps, and career-ready leadership insights.",
+  enrolled: {
+    avatars: ["/user1.jpg", "/user2.jpg", "/user3.jpg", "/user4.jpg", "/user5.jpg"],
+    label: "144,000+ Learners",
+  },
+  features: [
+    { id: "curated", label: "Access carefully curated webinars from industry experts." },
+    { id: "practical", label: "Learn with practical, career-focused content you can apply immediately." },
+    { id: "trusted", label: "Trusted by professionals across 130+ countries worldwide." },
+  ],
+  primaryCta: {
+    label: "Explore Webinars",
+    href: "#upcoming-webinars",
+  },
+  secondaryCta: {
+    label: "Contact Learning Advisor",
+    href: "/contact-us",
+  },
+  heroImage: "/images/course-detail/hero-course-inner.webp",
+  heroImageAlt: "Webinars at Empiric",
+  stats: [
+    { id: "stat-0", value: "500K+", label: "Professional Enrolled", icon: "lucide:user", tone: "green" },
+    { id: "stat-1", value: "150+", label: "Global Trainers", icon: "lucide:users", tone: "amber" },
+    { id: "stat-2", value: "300+", label: "Workshops/Month", icon: "lucide:building-2", tone: "pink" },
+    { id: "stat-3", value: "130+", label: "Countries", icon: "lucide:globe", tone: "blue" },
+  ],
+};
+
+export async function getWebinarsHeroData(): Promise<ResourcePageData> {
   const page = await getWebinarsPage();
-  if (!page) return null;
+  if (!page) return DEFAULT_WEBINARS_HERO;
 
   const hero = asObj(page.heroJson);
   const enrolled = asObj(hero.enrolled);
   const avatars = Array.isArray(enrolled.avatars)
     ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
-    : [];
+    : DEFAULT_WEBINARS_HERO.enrolled.avatars;
   const features = Array.isArray(hero.features)
     ? (hero.features as { id?: string; label?: string }[])
         .filter((f) => f && typeof f.label === "string")
         .map((f, i) => ({ id: f.id || `feature-${i}`, label: f.label as string }))
-    : [];
+    : DEFAULT_WEBINARS_HERO.features;
   const stats = Array.isArray(hero.stats)
     ? (hero.stats as Record<string, unknown>[])
         .filter((s) => s && typeof s === "object")
@@ -147,7 +186,7 @@ export async function getWebinarsHeroData(): Promise<ResourcePageData | null> {
             tone: (["green", "amber", "pink", "blue"].includes(String(s.tone)) ? s.tone : "blue") as PageHeroStat["tone"],
           }),
         )
-    : [];
+    : DEFAULT_WEBINARS_HERO.stats;
 
   const primary = asObj(hero.primaryCta);
   const secondary = asObj(hero.secondaryCta);
@@ -157,31 +196,30 @@ export async function getWebinarsHeroData(): Promise<ResourcePageData | null> {
       id: "webinars",
       slug: "webinars",
       label: "Webinars",
-      description: str(hero, "subtext"),
+      description: str(hero, "subtext", DEFAULT_WEBINARS_HERO.resource.description),
     },
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
-      { id: "resources", label: "Resources", href: "/resources" },
       { id: "current", label: "Webinars" },
     ],
-    heading: str(hero, "heading"),
-    subtext: str(hero, "subtext"),
+    heading: str(hero, "heading", DEFAULT_WEBINARS_HERO.heading),
+    subtext: str(hero, "subtext", DEFAULT_WEBINARS_HERO.subtext),
     enrolled: {
       avatars,
-      label: str(enrolled, "label"),
+      label: str(enrolled, "label", DEFAULT_WEBINARS_HERO.enrolled.label),
     },
-    features,
+    features: features.length > 0 ? features : DEFAULT_WEBINARS_HERO.features,
     primaryCta: {
-      label: str(primary, "label"),
+      label: str(primary, "label", DEFAULT_WEBINARS_HERO.primaryCta.label),
       href: resolveHeroCtaHref(str(primary, "href"), str(primary, "label"), "#resources"),
     },
     secondaryCta: {
-      label: str(secondary, "label"),
+      label: str(secondary, "label", DEFAULT_WEBINARS_HERO.secondaryCta?.label ?? "Contact Learning Advisor"),
       href: resolveHeroCtaHref(str(secondary, "href"), str(secondary, "label"), "#resources"),
     },
-    heroImage: str(hero, "heroImage"),
-    heroImageAlt: str(hero, "heroImageAlt"),
-    stats,
+    heroImage: str(hero, "heroImage", DEFAULT_WEBINARS_HERO.heroImage),
+    heroImageAlt: str(hero, "heroImageAlt", DEFAULT_WEBINARS_HERO.heroImageAlt),
+    stats: stats.length > 0 ? stats : DEFAULT_WEBINARS_HERO.stats,
   };
 }
 

@@ -45,7 +45,7 @@ export default function MyWebinarsPage() {
           <div>
             <EmptyState message="You don't have any registered webinars yet." />
             <div className="pb-4 text-center">
-              <Link href="/resources/webinars" className="text-sm font-semibold text-primary-700 hover:underline">
+              <Link href="/webinars" className="text-sm font-semibold text-primary-700 hover:underline">
                 Browse upcoming webinars →
               </Link>
             </div>

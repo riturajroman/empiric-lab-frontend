@@ -93,20 +93,61 @@ export async function getReferenceBooksPage(): Promise<BackendPage | null> {
   return getBackendJson<BackendPage>("/resources/reference-books/page");
 }
 
-export async function getReferenceBooksHeroData(): Promise<ResourcePageData | null> {
+const DEFAULT_REFERENCE_BOOKS_HERO: ResourcePageData = {
+  resource: {
+    id: "reference-books",
+    slug: "reference-books",
+    label: "Reference Books",
+    description: "Recommended reading, study guides, and practitioner handbooks.",
+  },
+  breadcrumbs: [
+    { id: "home", label: "Home", href: "/", isHome: true },
+    { id: "resources", label: "Resources", href: "/resources" },
+    { id: "current", label: "Reference Books" },
+  ],
+  heading: "Essential Reference Books & Reading Guides",
+  subtext: "Deepen your understanding with hand-picked books and guides covering Agile, SAFe, and modern project leadership.",
+  enrolled: {
+    avatars: ["/user1.jpg", "/user2.jpg", "/user3.jpg", "/user4.jpg", "/user5.jpg"],
+    label: "144,000+ Learners",
+  },
+  features: [
+    { id: "curated", label: "Curated by experienced coaches and certified practitioners." },
+    { id: "handbooks", label: "Practical frameworks, templates, and reference guides." },
+    { id: "foundational", label: "Foundational and advanced material for every stage." },
+  ],
+  primaryCta: {
+    label: "Browse Books",
+    href: "#resources",
+  },
+  secondaryCta: {
+    label: "Contact Learning Advisor",
+    href: "/contact-us",
+  },
+  heroImage: "/images/course-detail/hero-course-inner.webp",
+  heroImageAlt: "Reference Books at Empiric",
+  stats: [
+    { id: "stat-0", value: "500K+", label: "Professional Enrolled", icon: "lucide:user", tone: "green" },
+    { id: "stat-1", value: "150+", label: "Global Trainers", icon: "lucide:users", tone: "amber" },
+    { id: "stat-2", value: "300+", label: "Workshops/Month", icon: "lucide:building-2", tone: "pink" },
+    { id: "stat-3", value: "130+", label: "Countries", icon: "lucide:globe", tone: "blue" },
+  ],
+};
+
+export async function getReferenceBooksHeroData(): Promise<ResourcePageData> {
   const page = await getReferenceBooksPage();
-  if (!page) return null;
+  if (!page) return DEFAULT_REFERENCE_BOOKS_HERO;
 
   const hero = asObj(page.heroJson);
   const enrolled = asObj(hero.enrolled);
   const avatars = Array.isArray(enrolled.avatars)
     ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
-    : [];
+    : DEFAULT_REFERENCE_BOOKS_HERO.enrolled.avatars;
   const features = Array.isArray(hero.features)
     ? (hero.features as { id?: string; label?: string }[])
         .filter((f) => f && typeof f.label === "string")
         .map((f, i) => ({ id: f.id || `feature-${i}`, label: f.label as string }))
-    : [];
+    : DEFAULT_REFERENCE_BOOKS_HERO.features;
   const stats = Array.isArray(hero.stats)
     ? (hero.stats as Record<string, unknown>[])
         .filter((s) => s && typeof s === "object")
@@ -119,7 +160,7 @@ export async function getReferenceBooksHeroData(): Promise<ResourcePageData | nu
             ? s.tone
             : "blue") as PageHeroStat["tone"],
         }))
-    : [];
+    : DEFAULT_REFERENCE_BOOKS_HERO.stats;
 
   const primary = asObj(hero.primaryCta);
   const secondary = asObj(hero.secondaryCta);
@@ -129,31 +170,31 @@ export async function getReferenceBooksHeroData(): Promise<ResourcePageData | nu
       id: "reference-books",
       slug: "reference-books",
       label: "Reference Books",
-      description: str(hero, "subtext"),
+      description: str(hero, "subtext", DEFAULT_REFERENCE_BOOKS_HERO.resource.description),
     },
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
       { id: "resources", label: "Resources", href: "/resources" },
       { id: "current", label: "Reference Books" },
     ],
-    heading: str(hero, "heading"),
-    subtext: str(hero, "subtext"),
+    heading: str(hero, "heading", DEFAULT_REFERENCE_BOOKS_HERO.heading),
+    subtext: str(hero, "subtext", DEFAULT_REFERENCE_BOOKS_HERO.subtext),
     enrolled: {
       avatars,
-      label: str(enrolled, "label"),
+      label: str(enrolled, "label", DEFAULT_REFERENCE_BOOKS_HERO.enrolled.label),
     },
-    features,
+    features: features.length > 0 ? features : DEFAULT_REFERENCE_BOOKS_HERO.features,
     primaryCta: {
-      label: str(primary, "label"),
+      label: str(primary, "label", DEFAULT_REFERENCE_BOOKS_HERO.primaryCta.label),
       href: resolveHeroCtaHref(str(primary, "href"), str(primary, "label"), "#resources"),
     },
     secondaryCta: {
-      label: str(secondary, "label"),
+      label: str(secondary, "label", DEFAULT_REFERENCE_BOOKS_HERO.secondaryCta?.label ?? "Contact Learning Advisor"),
       href: resolveHeroCtaHref(str(secondary, "href"), str(secondary, "label"), "#resources"),
     },
-    heroImage: str(hero, "heroImage"),
-    heroImageAlt: str(hero, "heroImageAlt"),
-    stats,
+    heroImage: str(hero, "heroImage", DEFAULT_REFERENCE_BOOKS_HERO.heroImage),
+    heroImageAlt: str(hero, "heroImageAlt", DEFAULT_REFERENCE_BOOKS_HERO.heroImageAlt),
+    stats: stats.length > 0 ? stats : DEFAULT_REFERENCE_BOOKS_HERO.stats,
   };
 }
 

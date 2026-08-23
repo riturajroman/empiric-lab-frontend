@@ -47,20 +47,61 @@ export async function getPlacementsPage(): Promise<BackendPage | null> {
   return getBackendJson<BackendPage>("/resources/placements/page");
 }
 
-export async function getPlacementsHeroData(): Promise<ResourcePageData | null> {
+const DEFAULT_PLACEMENTS_HERO: ResourcePageData = {
+  resource: {
+    id: "placements",
+    slug: "placements",
+    label: "Placements",
+    description: "Career outcomes, hiring partners, and alumni transformations.",
+  },
+  breadcrumbs: [
+    { id: "home", label: "Home", href: "/", isHome: true },
+    { id: "resources", label: "Resources", href: "/resources" },
+    { id: "current", label: "Placements" },
+  ],
+  heading: "Career Outcomes & Placement Support",
+  subtext: "Discover how Empiric certified learners transform their careers and secure roles across global enterprise teams.",
+  enrolled: {
+    avatars: ["/user1.jpg", "/user2.jpg", "/user3.jpg", "/user4.jpg", "/user5.jpg"],
+    label: "144,000+ Learners",
+  },
+  features: [
+    { id: "mentorship", label: "Dedicated resume and interview coaching support." },
+    { id: "partners", label: "Hiring connections with Fortune 500 tech enterprises." },
+    { id: "growth", label: "Average 40%+ salary hike reported by placed alumni." },
+  ],
+  primaryCta: {
+    label: "View Success Stories",
+    href: "#success-stories",
+  },
+  secondaryCta: {
+    label: "Contact Placement Team",
+    href: "/contact-us",
+  },
+  heroImage: "/images/course-detail/hero-course-inner.webp",
+  heroImageAlt: "Placement outcomes at Empiric",
+  stats: [
+    { id: "stat-0", value: "500K+", label: "Professional Enrolled", icon: "lucide:user", tone: "green" },
+    { id: "stat-1", value: "150+", label: "Global Trainers", icon: "lucide:users", tone: "amber" },
+    { id: "stat-2", value: "300+", label: "Workshops/Month", icon: "lucide:building-2", tone: "pink" },
+    { id: "stat-3", value: "130+", label: "Countries", icon: "lucide:globe", tone: "blue" },
+  ],
+};
+
+export async function getPlacementsHeroData(): Promise<ResourcePageData> {
   const page = await getPlacementsPage();
-  if (!page) return null;
+  if (!page) return DEFAULT_PLACEMENTS_HERO;
 
   const hero = asObj(page.heroJson);
   const enrolled = asObj(hero.enrolled);
   const avatars = Array.isArray(enrolled.avatars)
     ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
-    : [];
+    : DEFAULT_PLACEMENTS_HERO.enrolled.avatars;
   const features = Array.isArray(hero.features)
     ? (hero.features as { id?: string; label?: string }[])
         .filter((f) => f && typeof f.label === "string")
         .map((f, i) => ({ id: f.id || `feature-${i}`, label: f.label as string }))
-    : [];
+    : DEFAULT_PLACEMENTS_HERO.features;
   const stats = Array.isArray(hero.stats)
     ? (hero.stats as Record<string, unknown>[])
         .filter((s) => s && typeof s === "object")
@@ -73,7 +114,7 @@ export async function getPlacementsHeroData(): Promise<ResourcePageData | null> 
             tone: typeof s.tone === "string" ? s.tone : "blue",
           }),
         )
-    : [];
+    : DEFAULT_PLACEMENTS_HERO.stats;
 
   const primary = asObj(hero.primaryCta);
   const secondary = asObj(hero.secondaryCta);
@@ -83,31 +124,31 @@ export async function getPlacementsHeroData(): Promise<ResourcePageData | null> 
       id: "placements",
       slug: "placements",
       label: "Placements",
-      description: str(hero, "subtext"),
+      description: str(hero, "subtext", DEFAULT_PLACEMENTS_HERO.resource.description),
     },
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
       { id: "resources", label: "Resources", href: "/resources" },
       { id: "current", label: "Placements" },
     ],
-    heading: str(hero, "heading"),
-    subtext: str(hero, "subtext"),
+    heading: str(hero, "heading", DEFAULT_PLACEMENTS_HERO.heading),
+    subtext: str(hero, "subtext", DEFAULT_PLACEMENTS_HERO.subtext),
     enrolled: {
       avatars,
-      label: str(enrolled, "label"),
+      label: str(enrolled, "label", DEFAULT_PLACEMENTS_HERO.enrolled.label),
     },
-    features,
+    features: features.length > 0 ? features : DEFAULT_PLACEMENTS_HERO.features,
     primaryCta: {
-      label: str(primary, "label"),
+      label: str(primary, "label", DEFAULT_PLACEMENTS_HERO.primaryCta.label),
       href: resolveHeroCtaHref(str(primary, "href"), str(primary, "label"), "#success-stories"),
     },
     secondaryCta: {
-      label: str(secondary, "label"),
+      label: str(secondary, "label", DEFAULT_PLACEMENTS_HERO.secondaryCta?.label ?? "Contact Placement Team"),
       href: resolveHeroCtaHref(str(secondary, "href"), str(secondary, "label"), "#success-stories"),
     },
-    heroImage: str(hero, "heroImage"),
-    heroImageAlt: str(hero, "heroImageAlt"),
-    stats,
+    heroImage: str(hero, "heroImage", DEFAULT_PLACEMENTS_HERO.heroImage),
+    heroImageAlt: str(hero, "heroImageAlt", DEFAULT_PLACEMENTS_HERO.heroImageAlt),
+    stats: stats.length > 0 ? stats : DEFAULT_PLACEMENTS_HERO.stats,
   };
 }
 

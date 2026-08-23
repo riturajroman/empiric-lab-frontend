@@ -31,7 +31,6 @@ export default async function PracticeExamsPage() {
     getCourses(),
   ]);
 
-  if (!hero) return null;
   if (listing.comingSoon.enabled) {
     return <ResourceComingSoonView comingSoon={listing.comingSoon} />;
   }

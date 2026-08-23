@@ -78,21 +78,61 @@ export async function getMeetupsPage(): Promise<BackendPage | null> {
   return getBackendJson<BackendPage>("/resources/meetups/page");
 }
 
-export async function getMeetupsHeroData(): Promise<ResourcePageData | null> {
+const DEFAULT_MEETUPS_HERO: ResourcePageData = {
+  resource: {
+    id: "meetups",
+    slug: "meetups",
+    label: "Meetups",
+    description: "Connect with practitioners and leaders in interactive local and online meetups.",
+  },
+  breadcrumbs: [
+    { id: "home", label: "Home", href: "/", isHome: true },
+    { id: "current", label: "Meetups" },
+  ],
+  heading: "Empiric Community Meetups",
+  subtext: "Connect with practitioners, Agile coaches, and industry leaders in interactive local and online meetups.",
+  enrolled: {
+    avatars: ["/user1.jpg", "/user2.jpg", "/user3.jpg", "/user4.jpg", "/user5.jpg"],
+    label: "144,000+ Learners",
+  },
+  features: [
+    { id: "interactive", label: "Interactive roundtables with real program leaders." },
+    { id: "practical", label: "Practical discussion topics and live Q&A." },
+    { id: "network", label: "Network with peers across top global enterprises." },
+  ],
+  primaryCta: {
+    label: "Explore Meetups",
+    href: "#upcoming-meetups",
+  },
+  secondaryCta: {
+    label: "Join Community",
+    href: "#upcoming-meetups",
+  },
+  heroImage: "/images/course-detail/hero-course-inner.webp",
+  heroImageAlt: "Empiric Meetups",
+  stats: [
+    { id: "stat-0", value: "500K+", label: "Professionals", icon: "lucide:users", tone: "green" },
+    { id: "stat-1", value: "150+", label: "Global Trainers", icon: "lucide:award", tone: "amber" },
+    { id: "stat-2", value: "300+", label: "Workshops/Mo", icon: "lucide:building-2", tone: "pink" },
+    { id: "stat-3", value: "130+", label: "Countries", icon: "lucide:globe", tone: "blue" },
+  ],
+};
+
+export async function getMeetupsHeroData(): Promise<ResourcePageData> {
   const page = await getMeetupsPage();
-  if (!page) return null;
+  if (!page) return DEFAULT_MEETUPS_HERO;
 
   const hero = asObj(page.heroJson);
 
   const enrolled = asObj(hero.enrolled);
   const avatars = Array.isArray(enrolled.avatars)
     ? (enrolled.avatars as string[]).filter((a) => typeof a === "string" && a)
-    : [];
+    : DEFAULT_MEETUPS_HERO.enrolled.avatars;
   const features = Array.isArray(hero.features)
     ? (hero.features as { id?: string; label?: string }[])
         .filter((f) => f && typeof f.label === "string")
         .map((f, i) => ({ id: f.id || `feature-${i}`, label: f.label as string }))
-    : [];
+    : DEFAULT_MEETUPS_HERO.features;
   const stats = Array.isArray(hero.stats)
     ? (hero.stats as Record<string, unknown>[])
         .filter((s) => s && typeof s === "object")
@@ -105,7 +145,7 @@ export async function getMeetupsHeroData(): Promise<ResourcePageData | null> {
             tone: typeof s.tone === "string" ? s.tone : "blue",
           }),
         )
-    : [];
+    : DEFAULT_MEETUPS_HERO.stats;
 
   const primary = asObj(hero.primaryCta);
   const secondary = asObj(hero.secondaryCta);
@@ -115,31 +155,30 @@ export async function getMeetupsHeroData(): Promise<ResourcePageData | null> {
       id: "meetups",
       slug: "meetups",
       label: "Meetups",
-      description: str(hero, "subtext"),
+      description: str(hero, "subtext", DEFAULT_MEETUPS_HERO.resource.description),
     },
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
-      { id: "resources", label: "Resources", href: "/resources" },
       { id: "current", label: "Meetups" },
     ],
-    heading: str(hero, "heading"),
-    subtext: str(hero, "subtext"),
+    heading: str(hero, "heading", DEFAULT_MEETUPS_HERO.heading),
+    subtext: str(hero, "subtext", DEFAULT_MEETUPS_HERO.subtext),
     enrolled: {
       avatars,
-      label: str(enrolled, "label"),
+      label: str(enrolled, "label", DEFAULT_MEETUPS_HERO.enrolled.label),
     },
-    features,
+    features: features.length > 0 ? features : DEFAULT_MEETUPS_HERO.features,
     primaryCta: {
-      label: str(primary, "label"),
+      label: str(primary, "label", DEFAULT_MEETUPS_HERO.primaryCta.label),
       href: resolveHeroCtaHref(str(primary, "href"), str(primary, "label"), "#upcoming-meetups"),
     },
     secondaryCta: {
-      label: str(secondary, "label"),
+      label: str(secondary, "label", DEFAULT_MEETUPS_HERO.secondaryCta?.label ?? "Join Community"),
       href: resolveHeroCtaHref(str(secondary, "href"), str(secondary, "label"), "#upcoming-meetups"),
     },
-    heroImage: str(hero, "heroImage"),
-    heroImageAlt: str(hero, "heroImageAlt"),
-    stats,
+    heroImage: str(hero, "heroImage", DEFAULT_MEETUPS_HERO.heroImage),
+    heroImageAlt: str(hero, "heroImageAlt", DEFAULT_MEETUPS_HERO.heroImageAlt),
+    stats: stats.length > 0 ? stats : DEFAULT_MEETUPS_HERO.stats,
   };
 }
 
@@ -156,7 +195,7 @@ function toMeetupEvent(m: BackendMeetup): MeetupEvent {
     durationLabel: m.durationLabel ?? undefined,
     image: m.heroImageUrl ?? "",
     isFree: m.isFree !== false,
-    href: `/resources/meetups#${m.slug}`,
+    href: `/meetups#${m.slug}`,
     mode,
     summary: m.summary ?? "",
     agenda: Array.isArray(m.agenda) ? m.agenda : [],
