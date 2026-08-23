@@ -276,11 +276,15 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
                 >
                   {status === "submitting" ? "Submitting…" : "Email Me the Coupon"}
                 </button>
-                {status === "error" ? (
-                  <p className="mt-2 text-xs text-red-600">{errorMessage}</p>
+                {status === "error" && errorMessage ? (
+                  <div className="mt-2.5 rounded-lg border border-red-200 bg-red-50 p-2.5 text-center text-xs font-medium text-red-700">
+                    {errorMessage}
+                  </div>
                 ) : null}
                 {status === "success" && successMessage ? (
-                  <p className="mt-2 text-xs text-green-700">{successMessage}</p>
+                  <div className="mt-2.5 rounded-lg border border-green-200 bg-green-50 p-2.5 text-center text-xs font-medium text-green-700">
+                    {successMessage}
+                  </div>
                 ) : null}
               </div>
             </form>

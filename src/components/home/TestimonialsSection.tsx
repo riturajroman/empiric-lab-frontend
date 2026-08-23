@@ -1,87 +1,6 @@
 import Image from "next/image";
 import { getTestimonialsData } from "@/data/home";
-import type { Testimonial } from "@/types/home";
-
-/** Fixed card height so the viewport can show exactly ~2 cards */
-const CARD =
-  "flex h-[200px] shrink-0 flex-col justify-between rounded-[24px] bg-white p-5 shadow-[0px_4px_7.5px_rgba(124,93,250,0.08)] sm:h-[220px] sm:rounded-[28px] sm:p-6";
-
-const GAP = "gap-5";
-
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
-  return (
-    <article className={CARD}>
-      <p className="line-clamp-4 text-sm leading-relaxed text-[#484555] sm:text-[15px]">
-        {testimonial.quote}
-      </p>
-
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="relative size-11 shrink-0 overflow-hidden rounded-full bg-slate-200 sm:size-12">
-            {testimonial.avatar ? (
-              <Image
-                src={testimonial.avatar}
-                alt={testimonial.name}
-                fill
-                sizes="48px"
-                className="object-cover"
-              />
-            ) : null}
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold tracking-wide text-[#181445]">
-              {testimonial.name}
-            </p>
-            <p className="text-xs font-medium text-[#797586]">{testimonial.role}</p>
-          </div>
-        </div>
-
-        <a
-          href={testimonial.linkedinHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${testimonial.name} on LinkedIn`}
-          className="relative size-8 shrink-0 transition-opacity hover:opacity-80 sm:size-9"
-        >
-          <Image
-            src="/images/testimonials/icon-linkedin.svg"
-            alt=""
-            fill
-            sizes="36px"
-            className="object-contain"
-          />
-        </a>
-      </div>
-    </article>
-  );
-}
-
-function MarqueeColumn({
-  items,
-  direction,
-}: {
-  items: Testimonial[];
-  direction: "up" | "down";
-}) {
-  const track = [...items, ...items];
-  const animation =
-    direction === "up" ? "animate-testimonial-up" : "animate-testimonial-down";
-
-  return (
-    <div className="group/col h-full overflow-hidden">
-      <div
-        className={`flex flex-col ${GAP} ${animation} group-hover/col:[animation-play-state:paused] motion-reduce:animate-none`}
-      >
-        {track.map((testimonial, index) => (
-          <TestimonialCard
-            key={`${testimonial.id}-${direction}-${index}`}
-            testimonial={testimonial}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
+import TestimonialsInteractiveMarquee from "./TestimonialsInteractiveMarquee";
 
 export default async function TestimonialsSection() {
   const data = await getTestimonialsData();
@@ -89,10 +8,6 @@ export default async function TestimonialsSection() {
 
   const [headingFirst, ...headingRest] = data.heading.split(" ");
   const headingSecond = headingRest.join(" ");
-
-  // Two columns — left scrolls up, right scrolls down
-  const leftColumn = data.testimonials.filter((_, i) => i % 2 === 0);
-  const rightColumn = data.testimonials.filter((_, i) => i % 2 === 1);
 
   return (
     <section className="bg-white pb-16 sm:pb-24">
@@ -149,24 +64,8 @@ export default async function TestimonialsSection() {
               ) : null}
             </div>
 
-            {/*
-              ~2 cards visible per column.
-              Left: autoscroll up, pause on hover (Figma stagger via pt offset).
-              Right: autoscroll down, pause on hover.
-            */}
-            <div className="relative hidden h-115 overflow-hidden sm:block lg:h-125">
-              <div className="grid h-full grid-cols-2 gap-4 sm:gap-5 lg:gap-6">
-                <div className="h-full overflow-hidden">
-                  <MarqueeColumn items={leftColumn} direction="up" />
-                </div>
-                <MarqueeColumn items={rightColumn} direction="down" />
-              </div>
-            </div>
-
-            {/* Mobile: one column, scroll up, ~2 cards visible */}
-            <div className="h-105 overflow-hidden sm:hidden">
-              <MarqueeColumn items={data.testimonials} direction="up" />
-            </div>
+            {/* Interactive Testimonial Cards & Modal */}
+            <TestimonialsInteractiveMarquee testimonials={data.testimonials} />
           </div>
         </div>
       </div>
