@@ -1,0 +1,674 @@
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
+import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
+import { ApiRequestError } from "@/lib/api";
+import { submitCareerApplication } from "@/lib/leads";
+import { useToast } from "@/components/admin/Toast";
+import SectionBadge from "@/components/ui/SectionBadge";
+
+const TRAINER_AREAS = [
+  "Scrum",
+  "DevOps",
+  "SAFe",
+  "Kanban",
+  "Product Owner",
+  "AI",
+  "Others",
+];
+
+const OTHER_ROLES = [
+  "Business Development Manager",
+  "Executive Assistant",
+  "Digital Marketing",
+  "Agile Product Manager",
+  "AI Practitioner",
+];
+
+const ALLOWED_RESUME_TYPES = [
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+];
+
+function isAllowedResume(file: File) {
+  if (ALLOWED_RESUME_TYPES.includes(file.type)) return true;
+  const name = file.name.toLowerCase();
+  return name.endsWith(".pdf") || name.endsWith(".doc") || name.endsWith(".docx");
+}
+
+export default function CareerApplicationForms() {
+  const toast = useToast();
+  const pathname = usePathname();
+  const [activeTab, setActiveTab] = useState<"TRAINER" | "OTHER">("TRAINER");
+
+  // Country Dial Code Hooks for both forms
+  const trainerCountry = useCountryDialCodes("IN");
+  const otherCountry = useCountryDialCodes("IN");
+
+  // Form 1: Trainer State
+  const [trainerName, setTrainerName] = useState("");
+  const [trainerPhone, setTrainerPhone] = useState("");
+  const [trainerEmail, setTrainerEmail] = useState("");
+  const [trainerArea, setTrainerArea] = useState("");
+  const [trainerAspirations, setTrainerAspirations] = useState("");
+  const [trainerFile, setTrainerFile] = useState<File | null>(null);
+  const [trainerStatus, setTrainerStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+  const [trainerError, setTrainerError] = useState("");
+  const trainerFileInputRef = useRef<HTMLInputElement>(null);
+
+  // Form 2: Other Roles State
+  const [otherName, setOtherName] = useState("");
+  const [otherPhone, setOtherPhone] = useState("");
+  const [otherEmail, setOtherEmail] = useState("");
+  const [otherRole, setOtherRole] = useState("");
+  const [otherAspirations, setOtherAspirations] = useState("");
+  const [otherFile, setOtherFile] = useState<File | null>(null);
+  const [otherStatus, setOtherStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+  const [otherError, setOtherError] = useState("");
+  const otherFileInputRef = useRef<HTMLInputElement>(null);
+
+  // Listen for tab switch events dispatched from Hero or other CTAs
+  useEffect(() => {
+    function handleSelectTab(e: Event) {
+      const customEvent = e as CustomEvent<"TRAINER" | "OTHER">;
+      if (customEvent.detail === "TRAINER" || customEvent.detail === "OTHER") {
+        setActiveTab(customEvent.detail);
+      }
+    }
+    window.addEventListener("select-career-tab", handleSelectTab);
+    return () => {
+      window.removeEventListener("select-career-tab", handleSelectTab);
+    };
+  }, []);
+
+  // Handler for Trainer Form
+  async function handleTrainerSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (trainerStatus === "submitting") return;
+
+    if (!trainerName.trim() || !trainerPhone.trim() || !trainerEmail.trim() || !trainerArea || !trainerFile) {
+      setTrainerStatus("error");
+      setTrainerError("Please fill in all required fields (*) and upload your profile.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trainerEmail.trim())) {
+      setTrainerStatus("error");
+      setTrainerError("Please enter a valid email address.");
+      return;
+    }
+    if (!isAllowedResume(trainerFile)) {
+      setTrainerStatus("error");
+      setTrainerError("Please upload a PDF, DOC, or DOCX profile document.");
+      return;
+    }
+
+    setTrainerStatus("submitting");
+    setTrainerError("");
+
+    try {
+      const phoneNational = trainerPhone.trim().replace(/^\+/, "");
+      const fullPhone = `${trainerCountry.dialCode}${phoneNational}`;
+
+      await submitCareerApplication({
+        name: trainerName.trim(),
+        phone: fullPhone,
+        email: trainerEmail.trim(),
+        roleType: "TRAINER",
+        areaOfInterest: trainerArea,
+        aspirations: trainerAspirations.trim() || undefined,
+        file: trainerFile,
+        page: pathname || "/careers",
+      });
+
+      setTrainerStatus("success");
+      toast.success("Trainer application submitted successfully.");
+    } catch (err) {
+      const msg =
+        err instanceof ApiRequestError
+          ? err.message
+          : "Could not submit your application. Please try again.";
+      setTrainerStatus("error");
+      setTrainerError(msg);
+      toast.error(msg);
+    }
+  }
+
+  // Handler for Other Roles Form
+  async function handleOtherSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (otherStatus === "submitting") return;
+
+    if (!otherName.trim() || !otherPhone.trim() || !otherEmail.trim() || !otherRole || !otherFile) {
+      setOtherStatus("error");
+      setOtherError("Please fill in all required fields (*) and upload your profile.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(otherEmail.trim())) {
+      setOtherStatus("error");
+      setOtherError("Please enter a valid email address.");
+      return;
+    }
+    if (!isAllowedResume(otherFile)) {
+      setOtherStatus("error");
+      setOtherError("Please upload a PDF, DOC, or DOCX profile document.");
+      return;
+    }
+
+    setOtherStatus("submitting");
+    setOtherError("");
+
+    try {
+      const phoneNational = otherPhone.trim().replace(/^\+/, "");
+      const fullPhone = `${otherCountry.dialCode}${phoneNational}`;
+
+      await submitCareerApplication({
+        name: otherName.trim(),
+        phone: fullPhone,
+        email: otherEmail.trim(),
+        roleType: "OTHER",
+        applyingFor: otherRole,
+        aspirations: otherAspirations.trim() || undefined,
+        file: otherFile,
+        page: pathname || "/careers",
+      });
+
+      setOtherStatus("success");
+      toast.success("Application submitted successfully.");
+    } catch (err) {
+      const msg =
+        err instanceof ApiRequestError
+          ? err.message
+          : "Could not submit your application. Please try again.";
+      setOtherStatus("error");
+      setOtherError(msg);
+      toast.error(msg);
+    }
+  }
+
+  function resetTrainerForm() {
+    setTrainerName("");
+    setTrainerPhone("");
+    setTrainerEmail("");
+    setTrainerArea("");
+    setTrainerAspirations("");
+    setTrainerFile(null);
+    setTrainerStatus("idle");
+    setTrainerError("");
+    if (trainerFileInputRef.current) trainerFileInputRef.current.value = "";
+  }
+
+  function resetOtherForm() {
+    setOtherName("");
+    setOtherPhone("");
+    setOtherEmail("");
+    setOtherRole("");
+    setOtherAspirations("");
+    setOtherFile(null);
+    setOtherStatus("idle");
+    setOtherError("");
+    if (otherFileInputRef.current) otherFileInputRef.current.value = "";
+  }
+
+  return (
+    <section id="application-forms" className="scroll-mt-14 bg-[#F8F9FB] py-10 sm:py-14 lg:py-16">
+      <div className="container max-w-4xl">
+        {/* Section Header & Tab Switcher */}
+        <div className="text-center">
+          <SectionBadge variant="outline" className="border-secondary-700/30 bg-white text-secondary-700">
+            Career Applications
+          </SectionBadge>
+          <h2 className="mt-2 font-heading text-2xl font-extrabold tracking-tight text-[#0B1B33] sm:text-3xl lg:text-4xl">
+            Join the <span className="text-secondary-700">Empiric Team</span>
+          </h2>
+
+          {/* Interactive Tab Switcher with cursor-pointer */}
+          <div className="mt-6 inline-flex rounded-full border border-slate-200 bg-white p-1 shadow-xs">
+            <button
+              type="button"
+              onClick={() => setActiveTab("TRAINER")}
+              className={`cursor-pointer flex items-center gap-2 rounded-full px-5 py-2 font-heading text-xs sm:text-sm font-bold transition-all ${
+                activeTab === "TRAINER"
+                  ? "bg-secondary-700 text-white shadow-md shadow-secondary-700/25"
+                  : "text-slate-600 hover:text-secondary-700"
+              }`}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                <path d="M6 12v5c3 3 9 3 12 0v-5" />
+              </svg>
+              <span>Apply as Trainer</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("OTHER")}
+              className={`cursor-pointer flex items-center gap-2 rounded-full px-5 py-2 font-heading text-xs sm:text-sm font-bold transition-all ${
+                activeTab === "OTHER"
+                  ? "bg-primary-700 text-white shadow-md shadow-primary-700/25"
+                  : "text-slate-600 hover:text-primary-700"
+              }`}
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+              </svg>
+              <span>Other Roles</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Compact Form Card */}
+        <div className="mt-6 mx-auto max-w-2xl">
+          {/* TAB 1: Trainer Form */}
+          {activeTab === "TRAINER" && (
+            <div
+              id="trainer-form"
+              className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-lg transition-all"
+            >
+              <div className="border-b border-slate-100 pb-3 text-center sm:text-left">
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-[#0B1B33]">
+                  Apply for On-boarding as a Trainer
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Deliver high-impact TBR and NLP-based Agile learning programs.
+                </p>
+              </div>
+
+              {trainerStatus === "success" ? (
+                <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-6 text-center">
+                  <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                  <h4 className="mt-3 font-heading text-lg font-bold text-emerald-950">
+                    Application Submitted!
+                  </h4>
+                  <p className="mx-auto mt-1 max-w-md text-xs text-emerald-800 leading-relaxed">
+                    We have sent a confirmation email to <strong className="font-semibold">{trainerEmail}</strong>. Our faculty team will review your profile and reach out within 1 business day.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={resetTrainerForm}
+                    className="cursor-pointer mt-4 inline-flex items-center justify-center rounded-full bg-emerald-700 px-5 py-2 font-heading text-xs font-bold text-white shadow-xs transition hover:bg-emerald-800"
+                  >
+                    Submit Another Application
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleTrainerSubmit} className="mt-4 space-y-3 sm:space-y-3.5">
+                  {trainerStatus === "error" && trainerError && (
+                    <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 flex items-start gap-2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="shrink-0 mt-0.5">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                      </svg>
+                      <span>{trainerError}</span>
+                    </div>
+                  )}
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {/* Name */}
+                    <input
+                      type="text"
+                      name="name"
+                      required
+                      value={trainerName}
+                      onChange={(e) => setTrainerName(e.target.value)}
+                      placeholder="Name *"
+                      className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20"
+                    />
+
+                    {/* Contact Number with Country Code */}
+                    <div className="flex h-10.5 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 transition focus-within:border-secondary-700 focus-within:bg-white focus-within:ring-1 focus-within:ring-secondary-700/20 sm:px-3">
+                      <CountryCodeSelect
+                        countries={trainerCountry.countries}
+                        selectedCode={trainerCountry.selectedCountry}
+                        loading={trainerCountry.loading}
+                        onSelect={trainerCountry.setSelectedCountry}
+                      />
+                      <span className="h-5 w-px shrink-0 bg-slate-200" aria-hidden />
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        autoComplete="tel-national"
+                        required
+                        pattern="[0-9]{7,15}"
+                        minLength={7}
+                        maxLength={15}
+                        value={trainerPhone}
+                        onChange={(e) => setTrainerPhone(e.target.value.replace(/\D/g, "").slice(0, 15))}
+                        placeholder="Contact Number *"
+                        className="min-w-0 flex-1 bg-transparent text-sm text-[#0B1B33] outline-none placeholder:text-slate-400"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {/* Email */}
+                    <input
+                      type="email"
+                      name="email"
+                      required
+                      value={trainerEmail}
+                      onChange={(e) => setTrainerEmail(e.target.value)}
+                      placeholder="Email *"
+                      className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20"
+                    />
+
+                    {/* Area of Interest */}
+                    <select
+                      required
+                      value={trainerArea}
+                      onChange={(e) => setTrainerArea(e.target.value)}
+                      className={`cursor-pointer h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm outline-none transition focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20 ${
+                        !trainerArea ? "text-slate-400" : "text-[#0B1B33]"
+                      }`}
+                    >
+                      <option value="" disabled>Your Area of Interest *</option>
+                      {TRAINER_AREAS.map((area) => (
+                        <option key={area} value={area} className="text-[#0B1B33]">
+                          {area}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Aspirations & Expectations */}
+                  <textarea
+                    rows={3}
+                    value={trainerAspirations}
+                    onChange={(e) => setTrainerAspirations(e.target.value)}
+                    placeholder="Mention Your Aspirations and Expectations"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 p-3 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20"
+                  />
+
+                  {/* Upload Profile (Seamless & Compact) */}
+                  <div className="relative cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 p-3.5 text-center transition hover:border-secondary-700 hover:bg-secondary-700/5">
+                    <input
+                      ref={trainerFileInputRef}
+                      type="file"
+                      id="trainer-file-input"
+                      required
+                      accept=".pdf,.doc,.docx"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) setTrainerFile(f);
+                      }}
+                      className="cursor-pointer absolute inset-0 opacity-0"
+                    />
+                    <div className="flex items-center justify-center gap-3">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary-700/10 text-secondary-700">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="17 8 12 3 7 8" />
+                          <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                      </div>
+                      <div className="text-left">
+                        {trainerFile ? (
+                          <div>
+                            <p className="text-xs font-bold text-[#0B1B33] line-clamp-1">
+                              {trainerFile.name}
+                            </p>
+                            <p className="text-[11px] text-slate-500">
+                              {(trainerFile.size / (1024 * 1024)).toFixed(2)} MB • Click to change
+                            </p>
+                          </div>
+                        ) : (
+                          <div>
+                            <p className="text-xs font-bold text-[#0B1B33]">
+                              Upload Your Profile * <span className="text-secondary-700 font-normal underline">(PDF, DOC, DOCX)</span>
+                            </p>
+                            <p className="text-[11px] text-slate-400">
+                              Max file size: 1 GB
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Submit Button */}
+                  <div className="pt-1">
+                    <button
+                      type="submit"
+                      disabled={trainerStatus === "submitting"}
+                      className="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-full bg-secondary-700 py-3 font-heading text-sm font-bold text-white shadow-md shadow-secondary-700/25 transition duration-300 hover:bg-[#d84313] hover:shadow-lg active:scale-[0.99] disabled:opacity-70"
+                    >
+                      {trainerStatus === "submitting" ? (
+                        <>
+                          <svg className="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                          </svg>
+                          <span>Submitting...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Submit Application</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                          </svg>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
+
+          {/* TAB 2: Other Roles Form */}
+          {activeTab === "OTHER" && (
+            <div
+              id="other-roles-form"
+              className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-7 shadow-lg transition-all"
+            >
+              <div className="border-b border-slate-100 pb-3 text-center sm:text-left">
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-[#0B1B33]">
+                  Upload Your Profile for Other Roles
+                </h3>
+                <p className="text-xs text-[#64748B] mt-0.5">
+                  Explore positions across business development, marketing, product, and AI.
+                </p>
+              </div>
+
+              {otherStatus === "success" ? (
+                <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-6 text-center">
+                  <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  </div>
+                  <h4 className="mt-3 font-heading text-lg font-bold text-emerald-950">
+                    Profile Submitted!
+                  </h4>
+                  <p className="mx-auto mt-1 max-w-md text-xs text-emerald-800 leading-relaxed">
+                    We have sent a confirmation email to <strong className="font-semibold">{otherEmail}</strong>. Our talent team will review your application and reach out within 1 business day.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={resetOtherForm}
+                    className="cursor-pointer mt-4 inline-flex items-center justify-center rounded-full bg-emerald-700 px-5 py-2 font-heading text-xs font-bold text-white shadow-xs transition hover:bg-emerald-800"
+                  >
+                    Submit Another Profile
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleOtherSubmit} className="mt-4 space-y-3 sm:space-y-3.5">
+                  {otherStatus === "error" && otherError && (
+                    <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 flex items-start gap-2">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="shrink-0 mt-0.5">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                      </svg>
+                      <span>{otherError}</span>
+                    </div>
+                  )}
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {/* Name */}
+                    <input
+                      type="text"
+                      name="name"
+                      required
+                      value={otherName}
+                      onChange={(e) => setOtherName(e.target.value)}
+                      placeholder="Name *"
+                      className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-primary-700 focus:bg-white focus:ring-1 focus:ring-primary-700/20"
+                    />
+
+                    {/* Contact Number with Country Code */}
+                    <div className="flex h-10.5 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 transition focus-within:border-primary-700 focus-within:bg-white focus-within:ring-1 focus-within:ring-primary-700/20 sm:px-3">
+                      <CountryCodeSelect
+                        countries={otherCountry.countries}
+                        selectedCode={otherCountry.selectedCountry}
+                        loading={otherCountry.loading}
+                        onSelect={otherCountry.setSelectedCountry}
+                      />
+                      <span className="h-5 w-px shrink-0 bg-slate-200" aria-hidden />
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        autoComplete="tel-national"
+                        required
+                        pattern="[0-9]{7,15}"
+                        minLength={7}
+                        maxLength={15}
+                        value={otherPhone}
+                        onChange={(e) => setOtherPhone(e.target.value.replace(/\D/g, "").slice(0, 15))}
+                        placeholder="Contact Number *"
+                        className="min-w-0 flex-1 bg-transparent text-sm text-[#0B1B33] outline-none placeholder:text-slate-400"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {/* Email */}
+                    <input
+                      type="email"
+                      name="email"
+                      required
+                      value={otherEmail}
+                      onChange={(e) => setOtherEmail(e.target.value)}
+                      placeholder="Email *"
+                      className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-primary-700 focus:bg-white focus:ring-1 focus:ring-primary-700/20"
+                    />
+
+                    {/* Applying For */}
+                    <select
+                      required
+                      value={otherRole}
+                      onChange={(e) => setOtherRole(e.target.value)}
+                      className={`cursor-pointer h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm outline-none transition focus:border-primary-700 focus:bg-white focus:ring-1 focus:ring-primary-700/20 ${
+                        !otherRole ? "text-slate-400" : "text-[#0B1B33]"
+                      }`}
+                    >
+                      <option value="" disabled>Applying For *</option>
+                      {OTHER_ROLES.map((role) => (
+                        <option key={role} value={role} className="text-[#0B1B33]">
+                          {role}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Aspirations & Expectations */}
+                  <textarea
+                    rows={3}
+                    value={otherAspirations}
+                    onChange={(e) => setOtherAspirations(e.target.value)}
+                    placeholder="Mention Your Aspirations and Expectations"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 p-3 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-primary-700 focus:bg-white focus:ring-1 focus:ring-primary-700/20"
+                  />
+
+                  {/* Upload Profile (Seamless & Compact) */}
+                  <div className="relative cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 p-3.5 text-center transition hover:border-primary-700 hover:bg-primary-700/5">
+                    <input
+                      ref={otherFileInputRef}
+                      type="file"
+                      id="other-file-input"
+                      required
+                      accept=".pdf,.doc,.docx"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) setOtherFile(f);
+                      }}
+                      className="cursor-pointer absolute inset-0 opacity-0"
+                    />
+                    <div className="flex items-center justify-center gap-3">
+                      <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-700/10 text-primary-700">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="17 8 12 3 7 8" />
+                          <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                      </div>
+                      <div className="text-left">
+                        {otherFile ? (
+                          <div>
+                            <p className="text-xs font-bold text-[#0B1B33] line-clamp-1">
+                              {otherFile.name}
+                            </p>
+                            <p className="text-[11px] text-slate-500">
+                              {(otherFile.size / (1024 * 1024)).toFixed(2)} MB • Click to change
+                            </p>
+                          </div>
+                        ) : (
+                          <div>
+                            <p className="text-xs font-bold text-[#0B1B33]">
+                              Upload Your Profile * <span className="text-primary-700 font-normal underline">(PDF, DOC, DOCX)</span>
+                            </p>
+                            <p className="text-[11px] text-slate-400">
+                              Max file size: 1 GB
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Submit Button */}
+                  <div className="pt-1">
+                    <button
+                      type="submit"
+                      disabled={otherStatus === "submitting"}
+                      className="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary-700 py-3 font-heading text-sm font-bold text-white shadow-md shadow-primary-700/25 transition duration-300 hover:bg-primary-800 hover:shadow-lg active:scale-[0.99] disabled:opacity-70"
+                    >
+                      {otherStatus === "submitting" ? (
+                        <>
+                          <svg className="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                          </svg>
+                          <span>Submitting...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Submit Profile</span>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                          </svg>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

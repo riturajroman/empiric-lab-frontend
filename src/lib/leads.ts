@@ -69,3 +69,28 @@ export function submitPlacementApplication(input: {
   if (input.page) form.append("page", input.page);
   return apiPostForm<{ id: string }>("/leads/placement", form);
 }
+
+/** POST /api/v1/leads/career — multipart profile upload for /careers. */
+export function submitCareerApplication(input: {
+  name: string;
+  phone: string;
+  email: string;
+  roleType: "TRAINER" | "OTHER";
+  areaOfInterest?: string;
+  applyingFor?: string;
+  aspirations?: string;
+  file: File;
+  page?: string;
+}) {
+  const form = new FormData();
+  form.append("name", input.name);
+  form.append("phone", input.phone);
+  form.append("email", input.email);
+  form.append("roleType", input.roleType);
+  if (input.areaOfInterest) form.append("areaOfInterest", input.areaOfInterest);
+  if (input.applyingFor) form.append("applyingFor", input.applyingFor);
+  if (input.aspirations) form.append("aspirations", input.aspirations);
+  form.append("file", input.file);
+  if (input.page) form.append("page", input.page);
+  return apiPostForm<{ id: string }>("/leads/career", form);
+}

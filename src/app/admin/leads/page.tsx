@@ -28,6 +28,7 @@ const SOURCES: { value: string; label: string }[] = [
   { value: "CORPORATE_TRAINING", label: "Corporate training" },
   { value: "CONSULTING_WORKSHOP", label: "Consulting workshop" },
   { value: "PLACEMENT_APPLICATION", label: "Placement application" },
+  { value: "CAREER_APPLICATION", label: "Career application" },
 ];
 
 type DatePreset = "all" | "day" | "week" | "month" | "3month" | "6month" | "year";
@@ -86,7 +87,11 @@ const PAYLOAD_LABELS: Record<string, string> = {
   mode: "Mode",
   requirement: "Requirement",
   applyingFor: "Applying for",
-  resumeUrl: "Resume",
+  areaOfInterest: "Area of interest",
+  aspirations: "Aspirations & expectations",
+  careerType: "Application track",
+  roleTitle: "Position / Specialization",
+  resumeUrl: "Profile / Resume",
   resumeFileName: "Resume file",
 };
 
@@ -98,15 +103,14 @@ function useIsClient() {
   );
 }
 
-function asPayload(value: unknown): Record<string, unknown> | null {
+function asPayload(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
-    : null;
+    : {};
 }
 
-function str(payload: Record<string, unknown> | null, key: string) {
-  const v = payload?.[key];
-  return typeof v === "string" && v.trim() ? v.trim() : "";
+function str(payload: Record<string, unknown>, key: string) {
+  return typeof payload[key] === "string" ? payload[key].trim() : "";
 }
 
 function createdAfterForPreset(preset: DatePreset): string | undefined {
@@ -126,6 +130,14 @@ function createdAfterForPreset(preset: DatePreset): string | undefined {
 
 function formatSource(source: string, payloadJson?: unknown) {
   const payload = asPayload(payloadJson);
+
+  if (str(payload, "origin") === "career" || Boolean(str(payload, "careerType"))) {
+    const isTrainer = str(payload, "careerType") === "TRAINER";
+    const role = str(payload, "areaOfInterest") || str(payload, "applyingFor") || str(payload, "roleTitle");
+    return isTrainer
+      ? `Trainer application · ${role || "General"}`
+      : `Career application · ${role || "Other Roles"}`;
+  }
 
   if (str(payload, "origin") === "placement" || source === "PLACEMENT_APPLICATION") {
     const role = str(payload, "applyingFor");
