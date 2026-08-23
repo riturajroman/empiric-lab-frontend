@@ -189,6 +189,11 @@ function formatSource(source: string, payloadJson?: unknown) {
     }
   }
 
+  if (source === "CONTACT") {
+    const reason = str(payload, "reasonLabel") || str(payload, "reason");
+    return reason ? `Contact · ${reason}` : "Contact form";
+  }
+
   const known = SOURCES.find((s) => s.value === source);
   return known?.label || String(source).replaceAll("_", " ");
 }

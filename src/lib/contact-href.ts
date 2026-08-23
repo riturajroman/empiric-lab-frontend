@@ -1,5 +1,6 @@
 /** CTA links to the contact page should land on the enquiry form (not the hero). */
 export const CONTACT_FORM_HREF = "/contact-us#enquiry";
+export const ADVISOR_FORM_HREF = "/contact-us?reason=talk-to-advisor#enquiry";
 
 /**
  * First real section id from a hash (`#enquiry`, `/contact-us#enquiry#enquiry`).

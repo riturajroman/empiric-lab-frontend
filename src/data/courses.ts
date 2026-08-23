@@ -15,7 +15,7 @@ import {
   getCourseOffer,
 } from "@/data/courseOffers";
 import { resolveCourseSlug } from "@/data/courseIdentity";
-import { CONTACT_FORM_HREF } from "@/lib/contact-href";
+import { ADVISOR_FORM_HREF } from "@/lib/contact-href";
 import type {
   CourseBodyData,
   CourseHeroData,
@@ -528,7 +528,7 @@ export async function getCourseNextStepCtaData(
     },
     secondaryCta: {
       label: "Talk to Advisor",
-      href: CONTACT_FORM_HREF,
+      href: ADVISOR_FORM_HREF,
     },
     image:
       content.nextStepImage ||

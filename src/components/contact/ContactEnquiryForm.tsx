@@ -13,6 +13,7 @@ const inputClass =
   "h-11.5 w-full rounded-lg border border-[#D2D5DA] bg-white px-3.5 text-sm text-[#121826] outline-none transition placeholder:text-[#9AA3B2] focus:border-primary-700";
 
 const REASONS = [
+  { value: "talk-to-advisor", label: "Talk to advisor" },
   { value: "course-guidance", label: "Course guidance" },
   { value: "batch-information", label: "Batch information" },
   { value: "corporate-training", label: "Corporate / team training" },
@@ -21,20 +22,29 @@ const REASONS = [
   { value: "general", label: "General enquiry" },
 ] as const;
 
+function getInitialReason() {
+  if (typeof window === "undefined") return "";
+  const params = new URLSearchParams(window.location.search);
+  const reasonParam = params.get("reason") || params.get("intent");
+  return reasonParam === "talk-to-advisor" || reasonParam === "advisor"
+    ? "talk-to-advisor"
+    : "";
+}
+
 export default function ContactEnquiryForm({
   data,
 }: {
   data: ContactEnquiryData["form"];
 }) {
   const toast = useToast();
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => ({
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
-    reason: "",
+    reason: getInitialReason(),
     message: "",
-  });
+  }));
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const {
     countries,

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { CourseNextStepCtaData } from "@/types/courses";
 import HashScrollLink from "@/components/ui/HashScrollLink";
-import { CONTACT_FORM_HREF } from "@/lib/contact-href";
+import { ADVISOR_FORM_HREF } from "@/lib/contact-href";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
 
 export default function CourseNextStepCta({
@@ -12,7 +12,7 @@ export default function CourseNextStepCta({
   const primaryLabel = data.primaryCta?.label || "View Upcoming Batch";
   const primaryHref = data.primaryCta?.href || "#batches";
   const secondaryLabel = "Talk to Advisor";
-  const secondaryHref = CONTACT_FORM_HREF;
+  const secondaryHref = ADVISOR_FORM_HREF;
 
   return (
     <section className="relative overflow-visible bg-gray-50 py-10">
