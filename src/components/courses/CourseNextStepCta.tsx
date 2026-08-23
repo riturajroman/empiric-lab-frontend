@@ -1,9 +1,15 @@
 import Image from "next/image";
 import type { CourseNextStepCtaData } from "@/types/courses";
 import HashScrollLink from "@/components/ui/HashScrollLink";
+import { CONTACT_FORM_HREF } from "@/lib/contact-href";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
 
 export default function CourseNextStepCta({ data }: { data: CourseNextStepCtaData }) {
+  const primaryLabel = data.primaryCta?.label || "View Upcoming Batch";
+  const primaryHref = data.primaryCta?.href || "#batches";
+  const secondaryLabel = "Talk to Advisor";
+  const secondaryHref = CONTACT_FORM_HREF;
+
   return (
     <section className="relative overflow-visible bg-gray-50 py-10">
       <div className="container overflow-visible">
@@ -36,16 +42,16 @@ export default function CourseNextStepCta({ data }: { data: CourseNextStepCtaDat
               />
               <div className="flex w-full max-w-58 flex-col gap-3 sm:max-w-none sm:flex-row lg:w-58 lg:max-w-58 lg:flex-col">
                 <HashScrollLink
-                  href={data.primaryCta.href}
+                  href={primaryHref}
                   className={`inline-flex h-12.5 items-center justify-center rounded-[10px] px-5 text-center text-[15px] font-bold sm:text-base ${ORANGE_GRADIENT}`}
                 >
-                  {data.primaryCta.label}
+                  {primaryLabel}
                 </HashScrollLink>
                 <HashScrollLink
-                  href={data.secondaryCta.href}
+                  href={secondaryHref}
                   className="inline-flex h-12.5 items-center justify-center rounded-[10px] border border-secondary-700 bg-white px-5 text-center text-[15px] font-bold text-secondary-700 transition hover:bg-secondary-700/5 sm:text-base"
                 >
-                  {data.secondaryCta.label}
+                  {secondaryLabel}
                 </HashScrollLink>
               </div>
             </div>

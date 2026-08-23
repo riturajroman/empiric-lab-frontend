@@ -1303,6 +1303,13 @@ export function OfferBatchesEditor({
         : typeof v.originalPrice === "string" && v.originalPrice.trim() !== ""
           ? Number(v.originalPrice) || defaultOriginalPrice
           : defaultOriginalPrice,
+    earlyBirdEndDate: typeof v.earlyBirdEndDate === "string" && v.earlyBirdEndDate ? v.earlyBirdEndDate : null,
+    earlyBirdMaxUsers:
+      typeof v.earlyBirdMaxUsers === "number" && v.earlyBirdMaxUsers > 0
+        ? v.earlyBirdMaxUsers
+        : typeof v.earlyBirdMaxUsers === "string" && v.earlyBirdMaxUsers.trim() !== ""
+          ? Number(v.earlyBirdMaxUsers) || null
+          : null,
     emiLabel: typeof v.emiLabel === "string" ? v.emiLabel : "",
     downloadLabel:
       typeof v.downloadLabel === "string" && v.downloadLabel.trim()
@@ -1336,6 +1343,8 @@ export function OfferBatchesEditor({
                   startDate: todayIso,
                   price: items[items.length - 1]?.price ?? defaultPrice,
                   originalPrice: items[items.length - 1]?.originalPrice ?? defaultOriginalPrice,
+                  earlyBirdEndDate: null,
+                  earlyBirdMaxUsers: null,
                   emiLabel: "",
                   downloadLabel: "Download Curriculum",
                   enrollLabel: "Enroll Now",
@@ -1348,181 +1357,336 @@ export function OfferBatchesEditor({
         ) : null}
       </div>
       <p className="text-xs text-slate-500">
-        Start date picks the public sidebar (nearest future). Discount % is from prices. Leave EMI
-        blank to auto-generate (÷6).
+        <strong>Price</strong> = Early Bird Price · <strong>Original Price</strong> = Full Course Price.
+        Set an end date and/or max users — whichever condition is met first, the early bird offer disappears.
+        Leave EMI blank to auto-generate (÷6).
       </p>
       {items.length === 0 ? <p className="text-xs text-slate-400">No batches yet.</p> : null}
-      {items.map((item, index) => (
-        <div key={item.id} className="space-y-3 rounded-xl border border-slate-200 p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Batch {index + 1}
-            </span>
-            {!disabled ? (
-              <button
-                type="button"
-                className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
-                onClick={() => onChange(items.filter((_, i) => i !== index))}
-              >
-                Remove
-              </button>
-            ) : null}
+      {items.map((item, index) => {
+        const hasEarlyBird =
+          (item.earlyBirdEndDate !== null && item.earlyBirdEndDate !== undefined && item.earlyBirdEndDate !== "") ||
+          (item.earlyBirdMaxUsers !== null && item.earlyBirdMaxUsers !== undefined) ||
+          item.price < item.originalPrice;
+        const ebActive =
+          item.price < item.originalPrice &&
+          (!item.earlyBirdEndDate || item.earlyBirdEndDate >= todayIso) &&
+          (item.earlyBirdMaxUsers === null || item.earlyBirdMaxUsers === undefined || item.earlyBirdMaxUsers > 0);
+        return (
+          <div key={item.id} className="space-y-3 rounded-xl border border-slate-200 p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Batch {index + 1}
+              </span>
+              {!disabled ? (
+                <button
+                  type="button"
+                  className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                  onClick={() => onChange(items.filter((_, i) => i !== index))}
+                >
+                  Remove
+                </button>
+              ) : null}
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field label="Timing badge">
+                <Select
+                  value={item.timingBadge}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[index] = {
+                      ...item,
+                      timingBadge: e.target.value as CourseBatchOffer["timingBadge"],
+                    };
+                    onChange(next);
+                  }}
+                >
+                  <option value="Weekday">Weekday</option>
+                  <option value="Weekend">Weekend</option>
+                </Select>
+              </Field>
+              <Field label="Start date" hint="Used for sidebar nearest-batch sorting.">
+                <Input
+                  type="date"
+                  value={item.startDate || ""}
+                  min={item.startDate && item.startDate < todayIso ? undefined : todayIso}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[index] = { ...item, startDate: e.target.value };
+                    onChange(next);
+                  }}
+                />
+              </Field>
+              <Field label="Date range (display)">
+                <Input
+                  value={item.dateRange}
+                  disabled={disabled}
+                  placeholder="Aug 18 – Aug 20"
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[index] = { ...item, dateRange: e.target.value };
+                    onChange(next);
+                  }}
+                />
+              </Field>
+              <Field label="Trainer" className="sm:col-span-2">
+                <Input
+                  value={item.trainerName}
+                  disabled={disabled}
+                  placeholder="Trainer name"
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[index] = { ...item, trainerName: e.target.value };
+                    onChange(next);
+                  }}
+                />
+              </Field>
+              <Field label="Mode">
+                <Input
+                  value={item.modeLabel}
+                  disabled={disabled}
+                  placeholder="Online Classroom"
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[index] = { ...item, modeLabel: e.target.value };
+                    onChange(next);
+                  }}
+                />
+              </Field>
+              <Field label="Batch type">
+                <Input
+                  value={item.batchTypeLabel}
+                  disabled={disabled}
+                  placeholder="Weekday Batch"
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[index] = { ...item, batchTypeLabel: e.target.value };
+                    onChange(next);
+                  }}
+                />
+              </Field>
+              <Field label="Time range" className="sm:col-span-2">
+                <Input
+                  value={item.timeRange}
+                  disabled={disabled}
+                  placeholder="IST 10:00 AM – 06:00 PM"
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[index] = { ...item, timeRange: e.target.value };
+                    onChange(next);
+                  }}
+                />
+              </Field>
+
+              {/* ─── Pricing Section ─────────────────────────────────────────── */}
+              {hasEarlyBird ? (
+                <div className="sm:col-span-2 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[11px] font-bold uppercase tracking-wide text-slate-700">
+                      🔥 Early Bird Pricing
+                    </p>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                        ebActive
+                          ? "bg-emerald-100 text-emerald-700"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {ebActive ? "🔥 Active on Frontend" : "⚠️ Expired / Inactive"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Field label="Early Bird Price (₹)" hint="Discounted price charged while offer is active.">
+                      <Input
+                        type="number"
+                        value={item.price || ""}
+                        disabled={disabled}
+                        placeholder="e.g. 27000"
+                        onChange={(e) => {
+                          const next = [...items];
+                          next[index] = { ...item, price: e.target.value === "" ? 0 : Number(e.target.value) };
+                          onChange(next);
+                        }}
+                      />
+                    </Field>
+                    <Field label="Course Price (₹)" hint="Original course fee — active when early bird ends.">
+                      <Input
+                        type="number"
+                        value={item.originalPrice || ""}
+                        disabled={disabled}
+                        placeholder="e.g. 38999"
+                        onChange={(e) => {
+                          const next = [...items];
+                          next[index] = {
+                            ...item,
+                            originalPrice: e.target.value === "" ? 0 : Number(e.target.value),
+                          };
+                          onChange(next);
+                        }}
+                      />
+                    </Field>
+                    <Field
+                      label="Early Bird End Date"
+                      hint="Past dates disabled. Offer expires at end of this date."
+                    >
+                      <Input
+                        type="date"
+                        value={item.earlyBirdEndDate || ""}
+                        min={todayIso}
+                        disabled={disabled}
+                        onChange={(e) => {
+                          const next = [...items];
+                          next[index] = { ...item, earlyBirdEndDate: e.target.value || null };
+                          onChange(next);
+                        }}
+                      />
+                    </Field>
+                    <Field
+                      label="Max Early Bird Seats (Remaining)"
+                      hint="Live count. Automatically decrements on purchase; when 0, offer expires."
+                    >
+                      <Input
+                        type="number"
+                        value={item.earlyBirdMaxUsers ?? ""}
+                        disabled={disabled}
+                        placeholder="e.g. 15"
+                        min={0}
+                        onChange={(e) => {
+                          const next = [...items];
+                          next[index] = {
+                            ...item,
+                            earlyBirdMaxUsers: e.target.value === "" ? null : Number(e.target.value),
+                          };
+                          onChange(next);
+                        }}
+                      />
+                    </Field>
+                  </div>
+                  {!disabled ? (
+                    <div className="flex items-center justify-between pt-1 border-t border-amber-200/60">
+                      <p className="text-[11px] text-slate-500">
+                        {item.price && item.originalPrice && item.price < item.originalPrice
+                          ? `Discount: ${Math.round((1 - item.price / item.originalPrice) * 100)}% OFF`
+                          : "Enter early bird price lower than course price to activate discount"}
+                      </p>
+                      <button
+                        type="button"
+                        className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                        onClick={() => {
+                          const orig = item.originalPrice || item.price || defaultOriginalPrice || 0;
+                          const next = [...items];
+                          next[index] = {
+                            ...item,
+                            price: orig,
+                            originalPrice: orig,
+                            earlyBirdEndDate: null,
+                            earlyBirdMaxUsers: null,
+                          };
+                          onChange(next);
+                        }}
+                      >
+                        ✕ Remove early bird offer
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wide text-slate-600">
+                      Pricing
+                    </span>
+                    <span className="rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-600 uppercase">
+                      Standard Price (No Early Bird)
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Field label="Course Price (₹)" hint="Standard fee for this batch.">
+                      <Input
+                        type="number"
+                        value={item.originalPrice || item.price || ""}
+                        disabled={disabled}
+                        placeholder="e.g. 38999"
+                        onChange={(e) => {
+                          const val = e.target.value === "" ? 0 : Number(e.target.value);
+                          const next = [...items];
+                          next[index] = {
+                            ...item,
+                            price: val,
+                            originalPrice: val,
+                            earlyBirdEndDate: null,
+                            earlyBirdMaxUsers: null,
+                          };
+                          onChange(next);
+                        }}
+                      />
+                    </Field>
+                    <div className="flex flex-col justify-end">
+                      {!disabled ? (
+                        <button
+                          type="button"
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-primary-700/30 bg-primary-700/10 px-4 text-xs font-bold text-primary-700 hover:bg-primary-700/20 cursor-pointer transition"
+                          onClick={() => {
+                            const orig = item.originalPrice || item.price || defaultOriginalPrice || 38999;
+                            const discounted = Math.max(1, Math.round(orig * 0.7));
+                            const next = [...items];
+                            next[index] = {
+                              ...item,
+                              originalPrice: orig,
+                              price: discounted,
+                              earlyBirdEndDate: "2026-11-30",
+                              earlyBirdMaxUsers: 15,
+                            };
+                            onChange(next);
+                          }}
+                        >
+                          🔥 + Add Early Bird Offer
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <Field label="EMI label" className="sm:col-span-2" hint="Leave blank to auto-generate from price.">
+                <Input
+                  value={item.emiLabel || ""}
+                  disabled={disabled}
+                  placeholder="EMI from ₹6,500/month"
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[index] = { ...item, emiLabel: e.target.value };
+                    onChange(next);
+                  }}
+                />
+              </Field>
+              <Field label="Download curriculum label">
+                <Input
+                  value={item.downloadLabel || "Download Curriculum"}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[index] = { ...item, downloadLabel: e.target.value };
+                    onChange(next);
+                  }}
+                />
+              </Field>
+              <Field label="Enroll button label">
+                <Input
+                  value={item.enrollLabel || "Enroll Now"}
+                  disabled={disabled}
+                  onChange={(e) => {
+                    const next = [...items];
+                    next[index] = { ...item, enrollLabel: e.target.value };
+                    onChange(next);
+                  }}
+                />
+              </Field>
+            </div>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Field label="Timing badge">
-              <Select
-                value={item.timingBadge}
-                disabled={disabled}
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = {
-                    ...item,
-                    timingBadge: e.target.value as CourseBatchOffer["timingBadge"],
-                  };
-                  onChange(next);
-                }}
-              >
-                <option value="Weekday">Weekday</option>
-                <option value="Weekend">Weekend</option>
-              </Select>
-            </Field>
-            <Field label="Start date" hint="Used for sidebar nearest-batch sorting.">
-              <Input
-                type="date"
-                value={item.startDate || ""}
-                min={item.startDate && item.startDate < todayIso ? undefined : todayIso}
-                disabled={disabled}
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, startDate: e.target.value };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <Field label="Date range (display)">
-              <Input
-                value={item.dateRange}
-                disabled={disabled}
-                placeholder="Aug 18 – Aug 20"
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, dateRange: e.target.value };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <Field label="Trainer" className="sm:col-span-2">
-              <Input
-                value={item.trainerName}
-                disabled={disabled}
-                placeholder="Trainer name"
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, trainerName: e.target.value };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <Field label="Mode">
-              <Input
-                value={item.modeLabel}
-                disabled={disabled}
-                placeholder="Online Classroom"
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, modeLabel: e.target.value };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <Field label="Batch type">
-              <Input
-                value={item.batchTypeLabel}
-                disabled={disabled}
-                placeholder="Weekday Batch"
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, batchTypeLabel: e.target.value };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <Field label="Time range" className="sm:col-span-2">
-              <Input
-                value={item.timeRange}
-                disabled={disabled}
-                placeholder="IST 10:00 AM – 06:00 PM"
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, timeRange: e.target.value };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <Field label="Price (₹)">
-              <Input
-                type="number"
-                value={item.price || ""}
-                disabled={disabled}
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, price: e.target.value === "" ? 0 : Number(e.target.value) };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <Field label="Original price (₹)">
-              <Input
-                type="number"
-                value={item.originalPrice || ""}
-                disabled={disabled}
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = {
-                    ...item,
-                    originalPrice: e.target.value === "" ? 0 : Number(e.target.value),
-                  };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <Field label="EMI label" className="sm:col-span-2" hint="Leave blank to auto-generate from price.">
-              <Input
-                value={item.emiLabel || ""}
-                disabled={disabled}
-                placeholder="EMI from ₹6,500/month"
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, emiLabel: e.target.value };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <Field label="Download curriculum label">
-              <Input
-                value={item.downloadLabel || "Download Curriculum"}
-                disabled={disabled}
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, downloadLabel: e.target.value };
-                  onChange(next);
-                }}
-              />
-            </Field>
-            <Field label="Enroll button label">
-              <Input
-                value={item.enrollLabel || "Enroll Now"}
-                disabled={disabled}
-                onChange={(e) => {
-                  const next = [...items];
-                  next[index] = { ...item, enrollLabel: e.target.value };
-                  onChange(next);
-                }}
-              />
-            </Field>
-          </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

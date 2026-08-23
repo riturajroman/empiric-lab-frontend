@@ -682,6 +682,10 @@ export type AdminOrder = {
   createdAt: string;
   quantity?: number;
   unitPrice?: number | null;
+  originalUnitPrice?: number | null;
+  originalSubtotal?: number | null;
+  earlyBirdActive?: boolean | null;
+  earlyBirdDiscount?: number | null;
   subtotal?: number | null;
   taxableAmount?: number | null;
   taxAmount?: number | null;

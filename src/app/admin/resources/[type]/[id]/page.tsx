@@ -1579,6 +1579,7 @@ export default function AdminResourceEditorPage() {
             <PracticeSeriesCard
               examId={item.id as string | undefined}
               series={(item.series as AdminPracticeSeries[]) ?? []}
+              defaultDuration={typeof item.durationMinutes === "number" ? item.durationMinutes : undefined}
               canManage={canManage}
               onChange={(series) => setItem((p) => ({ ...p, series }))}
             />
@@ -2764,11 +2765,13 @@ function InterviewQaCard({
 function PracticeSeriesCard({
   examId,
   series,
+  defaultDuration,
   canManage,
   onChange,
 }: {
   examId?: string;
   series: AdminPracticeSeries[];
+  defaultDuration?: number;
   canManage: boolean;
   onChange: (series: AdminPracticeSeries[]) => void;
 }) {
@@ -2950,9 +2953,21 @@ function PracticeSeriesCard({
                         }
                       />
                     </Field>
-                    <Field label="Duration (minutes)">
+                    <Field
+                      label="Duration (minutes)"
+                      hint={
+                        defaultDuration
+                          ? `Leave blank to inherit exam duration (${defaultDuration} mins), or set a custom duration for this series.`
+                          : "Applied to this test series."
+                      }
+                    >
                       <Input
                         type="number"
+                        placeholder={
+                          defaultDuration
+                            ? `Inherit: ${defaultDuration} mins`
+                            : "e.g. 60"
+                        }
                         value={
                           s.durationMins == null ? "" : String(s.durationMins)
                         }

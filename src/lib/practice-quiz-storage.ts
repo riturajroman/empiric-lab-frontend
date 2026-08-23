@@ -8,6 +8,7 @@ export type QuizAttemptProgress = {
   index: number;
   answers: Record<string, string>;
   secondsLeft: number;
+  durationMins?: number;
   totalQuestions: number;
   updatedAt: number;
 };

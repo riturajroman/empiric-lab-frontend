@@ -15,6 +15,7 @@ import {
   getCourseOffer,
 } from "@/data/courseOffers";
 import { resolveCourseSlug } from "@/data/courseIdentity";
+import { CONTACT_FORM_HREF } from "@/lib/contact-href";
 import type {
   CourseBodyData,
   CourseHeroData,
@@ -522,12 +523,12 @@ export async function getCourseNextStepCtaData(
     titleAfter: content.nextStepTitleAfter ?? " Certification?",
     description: content.nextStepDescription || offer.nextStepDescription,
     primaryCta: {
-      label: content.nextStepPrimaryLabel || "View Upcoming Batch",
-      href: content.nextStepPrimaryHref || "#batches",
+      label: "View Upcoming Batch",
+      href: "#batches",
     },
     secondaryCta: {
-      label: content.nextStepSecondaryLabel || "View all Schedules",
-      href: content.nextStepSecondaryHref || "#batches",
+      label: "Talk to Advisor",
+      href: CONTACT_FORM_HREF,
     },
     image:
       content.nextStepImage ||

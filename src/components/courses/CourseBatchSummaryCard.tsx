@@ -64,9 +64,11 @@ export default function CourseBatchSummaryCard({
               <Sun className="size-3" strokeWidth={2.4} />
               {data.timingBadge}
             </span>
-            <span className="rounded-full bg-[#5995e7] px-2.5 py-1 text-[11px] font-bold text-white">
-              {data.discountBadge}
-            </span>
+            {data.discountBadge ? (
+              <span className="rounded-full bg-[#5995e7] px-2.5 py-1 text-[11px] font-bold text-white">
+                {data.discountBadge}
+              </span>
+            ) : null}
           </div>
         </div>
 
@@ -95,9 +97,11 @@ export default function CourseBatchSummaryCard({
                   <span className="text-lg sm:text-xl">₹</span>
                   {data.price.toLocaleString("en-IN")}
                 </p>
-                <p className="text-sm font-semibold text-[#575757] line-through sm:text-base">
-                  ₹{data.originalPrice.toLocaleString("en-IN")}
-                </p>
+                {data.earlyBirdActive && data.price < data.originalPrice ? (
+                  <p className="text-sm font-semibold text-[#575757] line-through sm:text-base">
+                    ₹{data.originalPrice.toLocaleString("en-IN")}
+                  </p>
+                ) : null}
               </div>
               <p className="mt-1.5 text-xs font-medium text-[#575757]">{data.emiLabel}</p>
             </div>

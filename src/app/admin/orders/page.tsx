@@ -574,14 +574,42 @@ export default function AdminOrdersPage() {
                             <DetailRow label="Mode" value={order.modeLabel} />
                             <DetailRow label="Trainer" value={order.trainerName} />
                             <DetailRow label="Quantity" value={order.quantity} />
-                            <DetailRow label="Unit price" value={money(order.currency, order.unitPrice)} />
+                            {order.earlyBirdActive && order.earlyBirdDiscount && Number(order.earlyBirdDiscount) > 0 ? (
+                              <>
+                                <DetailRow
+                                  label="Course fee (Standard)"
+                                  value={money(
+                                    order.currency,
+                                    order.originalSubtotal ??
+                                      Number(order.originalUnitPrice || order.unitPrice || 0) * (order.quantity || 1),
+                                  )}
+                                />
+                                <DetailRow
+                                  label="🔥 Early bird discount"
+                                  value={`-${money(order.currency, order.earlyBirdDiscount)}`}
+                                />
+                                <DetailRow
+                                  label="Course fee (Subtotal)"
+                                  value={
+                                    order.unitPrice
+                                      ? money(order.currency, Number(order.unitPrice) * (order.quantity || 1))
+                                      : null
+                                  }
+                                />
+                              </>
+                            ) : (
+                              <DetailRow
+                                label="Course fee"
+                                value={
+                                  order.unitPrice
+                                    ? money(order.currency, Number(order.unitPrice) * (order.quantity || 1))
+                                    : null
+                                }
+                              />
+                            )}
                             <DetailRow
-                              label="Course fee"
-                              value={order.unitPrice ? money(order.currency, Number(order.unitPrice) * (order.quantity || 1)) : null}
-                            />
-                            <DetailRow
-                              label="Discount"
-                              value={order.discountAmount ? money(order.currency, order.discountAmount) : null}
+                              label="Coupon discount"
+                              value={order.discountAmount ? `-${money(order.currency, order.discountAmount)}` : null}
                             />
                             <DetailRow label="Coupon" value={order.couponCode} />
                             <DetailRow

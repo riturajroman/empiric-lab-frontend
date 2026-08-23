@@ -51,7 +51,8 @@ export default function PracticeTestRunner({
 
   const questions = series.questions;
   const total = questions.length;
-  const initialDurationSeconds = (series.durationMins && series.durationMins > 0 ? series.durationMins : 60) * 60;
+  const currentDurationMins = series.durationMins && series.durationMins > 0 ? series.durationMins : 60;
+  const initialDurationSeconds = currentDurationMins * 60;
 
   // Check for saved in-progress progress
   const savedProgress = useMemo(() => {
@@ -75,7 +76,11 @@ export default function PracticeTestRunner({
 
   const [secondsLeft, setSecondsLeft] = useState(() => {
     if (savedProgress && typeof savedProgress.secondsLeft === "number" && savedProgress.secondsLeft > 0) {
-      return savedProgress.secondsLeft;
+      if (savedProgress.durationMins && savedProgress.durationMins !== currentDurationMins) {
+        const elapsed = Math.max(0, savedProgress.durationMins * 60 - savedProgress.secondsLeft);
+        return Math.max(1, initialDurationSeconds - elapsed);
+      }
+      return Math.min(savedProgress.secondsLeft, initialDurationSeconds);
     }
     return initialDurationSeconds;
   });
@@ -101,6 +106,7 @@ export default function PracticeTestRunner({
           index: current.index,
           answers: current.answers,
           secondsLeft: current.secondsLeft,
+          durationMins: currentDurationMins,
           totalQuestions: total,
           updatedAt: Date.now(),
         },
@@ -108,7 +114,7 @@ export default function PracticeTestRunner({
       );
     }
     onClose();
-  }, [series.id, examSlug, examTitle, series.title, total, userId, onClose]);
+  }, [series.id, examSlug, examTitle, series.title, total, userId, currentDurationMins, onClose]);
 
   const handleFinish = useCallback((finalAnswers: Answers = answers) => {
     const computedScore = series.questions.reduce((acc, q) => {
@@ -196,6 +202,7 @@ export default function PracticeTestRunner({
             index,
             answers,
             secondsLeft: nextSeconds,
+            durationMins: currentDurationMins,
             totalQuestions: total,
             updatedAt: Date.now(),
           },
@@ -205,7 +212,7 @@ export default function PracticeTestRunner({
     }, 1000);
 
     return () => window.clearTimeout(id);
-  }, [finished, secondsLeft, index, answers, series.id, examSlug, examTitle, series.title, total, userId, handleFinish]);
+  }, [finished, secondsLeft, index, answers, series.id, examSlug, examTitle, series.title, total, userId, currentDurationMins, handleFinish]);
 
   function handleSelectOption(questionId: string, optionId: string) {
     if (answers[questionId]) return;
@@ -220,6 +227,7 @@ export default function PracticeTestRunner({
         index,
         answers: nextAnswers,
         secondsLeft,
+        durationMins: currentDurationMins,
         totalQuestions: total,
         updatedAt: Date.now(),
       },

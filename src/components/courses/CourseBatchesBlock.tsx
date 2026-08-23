@@ -116,9 +116,11 @@ export default function CourseBatchesBlock({
                   <Sun className="size-4" strokeWidth={2.4} />
                   {batch.timingBadge}
                 </span>
-                <span className="rounded-full bg-[#5995e7] px-3.5 py-1.5 text-sm font-bold text-white">
-                  {batch.discountBadge}
-                </span>
+                {batch.discountBadge ? (
+                  <span className="rounded-full bg-[#5995e7] px-3.5 py-1.5 text-sm font-bold text-white">
+                    {batch.discountBadge}
+                  </span>
+                ) : null}
               </div>
 
               <div className="relative z-10 mt-5 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6 xl:gap-8">
@@ -167,9 +169,11 @@ export default function CourseBatchesBlock({
                   <p className="font-heading text-[28px] leading-none font-bold text-black sm:text-[32px]">
                     ₹ {batch.price.toLocaleString("en-IN")}
                   </p>
-                  <p className="mt-1.5 text-base font-bold text-[#575757] line-through">
-                    ₹ {batch.originalPrice.toLocaleString("en-IN")}
-                  </p>
+                  {batch.earlyBirdActive && batch.price < batch.originalPrice ? (
+                    <p className="mt-1.5 text-base font-bold text-[#575757] line-through">
+                      ₹ {batch.originalPrice.toLocaleString("en-IN")}
+                    </p>
+                  ) : null}
                   <p className="mt-2 text-sm font-medium text-[#575757]">
                     {batch.emiLabel}
                   </p>

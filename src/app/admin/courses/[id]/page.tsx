@@ -1588,7 +1588,7 @@ export default function AdminCourseEditorPage() {
           <h3 className="font-heading text-sm font-bold text-slate-900">Next Step CTA</h3>
           <p className="mt-1 text-xs text-slate-500">
             Matches <code className="rounded bg-slate-100 px-1">CourseNextStepCta</code> — eyebrow, title parts,
-            description, CTAs, and person image.
+            description, and advisor image. (CTAs are automatically set to &ldquo;View Upcoming Batch&rdquo; and &ldquo;Talk to Advisor&rdquo;).
           </p>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Eyebrow" className="sm:col-span-2">
@@ -1628,34 +1628,6 @@ export default function AdminCourseEditorPage() {
                   patchPage({ nextStepDescription });
                   patchOffer({ nextStepDescription });
                 }}
-              />
-            </Field>
-            <Field label="Primary CTA label">
-              <Input
-                value={cms.page.nextStepPrimaryLabel}
-                disabled={!canManage}
-                onChange={(e) => patchPage({ nextStepPrimaryLabel: e.target.value })}
-              />
-            </Field>
-            <Field label="Primary CTA href">
-              <Input
-                value={cms.page.nextStepPrimaryHref}
-                disabled={!canManage}
-                onChange={(e) => patchPage({ nextStepPrimaryHref: e.target.value })}
-              />
-            </Field>
-            <Field label="Secondary CTA label">
-              <Input
-                value={cms.page.nextStepSecondaryLabel}
-                disabled={!canManage}
-                onChange={(e) => patchPage({ nextStepSecondaryLabel: e.target.value })}
-              />
-            </Field>
-            <Field label="Secondary CTA href">
-              <Input
-                value={cms.page.nextStepSecondaryHref}
-                disabled={!canManage}
-                onChange={(e) => patchPage({ nextStepSecondaryHref: e.target.value })}
               />
             </Field>
             <div className="sm:col-span-2">

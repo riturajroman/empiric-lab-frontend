@@ -188,6 +188,18 @@ function asOffer(value: unknown, fallback: CourseOffer): CourseOffer {
       ...(startDateRaw || startDateFb ? { startDate: startDateRaw || startDateFb } : {}),
       price: asNumber(v.price, fb?.price ?? batchDefaultPrice),
       originalPrice: asNumber(v.originalPrice, fb?.originalPrice ?? batchDefaultOrig),
+      earlyBirdEndDate:
+        "earlyBirdEndDate" in v
+          ? (typeof v.earlyBirdEndDate === "string" && v.earlyBirdEndDate.trim() ? v.earlyBirdEndDate.trim() : null)
+          : (typeof fb?.earlyBirdEndDate === "string" && fb.earlyBirdEndDate ? fb.earlyBirdEndDate : null),
+      earlyBirdMaxUsers:
+        "earlyBirdMaxUsers" in v
+          ? (typeof v.earlyBirdMaxUsers === "number" && Number.isFinite(v.earlyBirdMaxUsers)
+              ? v.earlyBirdMaxUsers
+              : typeof v.earlyBirdMaxUsers === "string" && v.earlyBirdMaxUsers.trim() !== ""
+                ? Number(v.earlyBirdMaxUsers) || null
+                : null)
+          : (typeof fb?.earlyBirdMaxUsers === "number" ? fb.earlyBirdMaxUsers : null),
       ...(typeof v.emiLabel === "string" && v.emiLabel.trim()
         ? { emiLabel: v.emiLabel.trim() }
         : fb?.emiLabel
@@ -547,11 +559,11 @@ function asPage(value: unknown, fallback: CoursePageContent): CoursePageContent 
     nextStepPrimaryHref: str(value.nextStepPrimaryHref, fallback.nextStepPrimaryHref || "#batches"),
     nextStepSecondaryLabel: str(
       value.nextStepSecondaryLabel,
-      fallback.nextStepSecondaryLabel || "View all Schedules",
+      fallback.nextStepSecondaryLabel || "Talk to Advisor",
     ),
     nextStepSecondaryHref: str(
       value.nextStepSecondaryHref,
-      fallback.nextStepSecondaryHref || "#batches",
+      fallback.nextStepSecondaryHref || "/contact-us#enquiry",
     ),
     nextStepImage: str(
       value.nextStepImage,
@@ -603,8 +615,8 @@ export function getStaticCourseCmsBundle(slug: string): CourseCmsPayload | null 
     nextStepDescription: pageRaw.nextStepDescription || offer.nextStepDescription,
     nextStepPrimaryLabel: pageRaw.nextStepPrimaryLabel || "View Upcoming Batch",
     nextStepPrimaryHref: pageRaw.nextStepPrimaryHref || "#batches",
-    nextStepSecondaryLabel: pageRaw.nextStepSecondaryLabel || "View all Schedules",
-    nextStepSecondaryHref: pageRaw.nextStepSecondaryHref || "#batches",
+    nextStepSecondaryLabel: pageRaw.nextStepSecondaryLabel || "Talk to Advisor",
+    nextStepSecondaryHref: pageRaw.nextStepSecondaryHref || "/contact-us#enquiry",
     nextStepImage:
       pageRaw.nextStepImage ||
       "https://d8woh22woc6bf.cloudfront.net/courses/9a0c964c-2369-4fe2-8cf5-e776d3f4de41-original.webp",
@@ -677,8 +689,8 @@ export function emptyCourseCmsPayload(slug = "", category: CoursePageContent["ca
     nextStepDescription: "",
     nextStepPrimaryLabel: "View Upcoming Batch",
     nextStepPrimaryHref: "#batches",
-    nextStepSecondaryLabel: "View all Schedules",
-    nextStepSecondaryHref: "#batches",
+    nextStepSecondaryLabel: "Talk to Advisor",
+    nextStepSecondaryHref: "/contact-us#enquiry",
     nextStepImage:
       "https://d8woh22woc6bf.cloudfront.net/courses/9a0c964c-2369-4fe2-8cf5-e776d3f4de41-original.webp",
     nextStepImageAlt: "Course advisor ready to help you enroll",

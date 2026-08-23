@@ -148,7 +148,28 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 </dd>
               </div>
             ) : null}
-            {order.subtotal || order.unitPrice ? (
+            {order.earlyBirdActive && order.earlyBirdDiscount && Number(order.earlyBirdDiscount) > 0 ? (
+              <>
+                <div>
+                  <dt className="text-slate-500">Course fee (Standard)</dt>
+                  <dd className="mt-0.5 font-semibold text-slate-900">
+                    ₹ {Number(order.originalSubtotal ?? (Number(order.originalUnitPrice || order.unitPrice || 0) * (order.quantity || 1))).toLocaleString("en-IN")}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">🔥 Early Bird Discount</dt>
+                  <dd className="mt-0.5 font-semibold text-emerald-600">
+                    −₹ {Number(order.earlyBirdDiscount).toLocaleString("en-IN")}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Subtotal</dt>
+                  <dd className="mt-0.5 font-semibold text-slate-900">
+                    ₹ {Number(order.subtotal ?? (Number(order.unitPrice || 0) * (order.quantity || 1))).toLocaleString("en-IN")}
+                  </dd>
+                </div>
+              </>
+            ) : order.subtotal || order.unitPrice ? (
               <div>
                 <dt className="text-slate-500">Course fee (Subtotal)</dt>
                 <dd className="mt-0.5 font-semibold text-slate-900">

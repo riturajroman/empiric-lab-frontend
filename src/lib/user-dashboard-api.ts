@@ -70,6 +70,10 @@ export type DashboardOrder = {
   gatewayRefId?: string | null;
   quantity?: number;
   unitPrice?: string | number | null;
+  originalUnitPrice?: string | number | null;
+  originalSubtotal?: string | number | null;
+  earlyBirdActive?: boolean | null;
+  earlyBirdDiscount?: string | number | null;
   subtotal?: string | number | null;
   taxableAmount?: string | number | null;
   taxAmount?: string | number | null;

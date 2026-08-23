@@ -14,10 +14,20 @@ export type CourseBatchOffer = {
   trainerName: string;
   /** ISO date (YYYY-MM-DD) — drives nearest-batch sidebar pick + sorting. */
   startDate?: string;
-  /** Per-batch sale price (₹). Independent of course listing price. */
+  /** Per-batch early bird sale price (₹). When active, shown as discounted price. */
   price: number;
-  /** Per-batch struck-through original price (₹). */
+  /** Per-batch original / actual course price (₹) — shown when early bird expires. */
   originalPrice: number;
+  /**
+   * ISO date (YYYY-MM-DD) — last day the early bird price is valid.
+   * After this date the early bird offer is removed.
+   */
+  earlyBirdEndDate?: string | null;
+  /**
+   * Maximum number of seats at the early bird price.
+   * When this many enrolments are reached the early bird price is removed.
+   */
+  earlyBirdMaxUsers?: number | null;
   /** Optional override — defaults to “EMI from ₹…/month” from price. */
   emiLabel?: string;
   /** Optional override — defaults to “Download Curriculum”. */
@@ -57,9 +67,39 @@ export type CourseOffer = {
   nextStepDescription: string;
 };
 
+/**
+ * Returns true when the early bird offer is currently active.
+ * Active when: price < originalPrice AND (no end date OR today <= end date) AND (no max users OR max users > 0).
+ */
+export function isEarlyBirdActive(
+  price: number,
+  originalPrice: number,
+  earlyBirdEndDate?: string | null,
+  earlyBirdMaxUsers?: number | null,
+): boolean {
+  if (!Number.isFinite(price) || !Number.isFinite(originalPrice)) return false;
+  if (price >= originalPrice) return false;
+  // If max users is set and has reached 0 or less, early bird is exhausted
+  if (earlyBirdMaxUsers !== undefined && earlyBirdMaxUsers !== null && earlyBirdMaxUsers <= 0) {
+    return false;
+  }
+  // Check date: end date is inclusive (valid through end of that day)
+  if (earlyBirdEndDate) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const parts = earlyBirdEndDate.split("-").map(Number);
+    if (parts.length === 3) {
+      const end = new Date(parts[0], parts[1] - 1, parts[2]);
+      end.setHours(23, 59, 59, 999);
+      if (today.getTime() > end.getTime()) return false;
+    }
+  }
+  return true;
+}
+
 function discountBadge(price: number, originalPrice: number): string {
   const pct = Math.round((1 - price / originalPrice) * 100);
-  return `${pct}% OFF`;
+  return `${pct}% OFF · Early Bird Offer`;
 }
 
 function emiLabel(price: number): string {
@@ -1471,19 +1511,26 @@ export function buildCourseBatchesSection(
     .slice()
     .sort((a, b) => batchStartMs(a) - batchStartMs(b))
     .map((batch) => {
-      const price = Number.isFinite(batch.price)
-        ? batch.price
-        : (offer.price ?? 0);
+      const earlyPrice = Number.isFinite(batch.price) ? batch.price : (offer.price ?? 0);
       const originalPrice = Number.isFinite(batch.originalPrice)
         ? batch.originalPrice
         : (offer.originalPrice ?? 0);
+      const earlyActive = isEarlyBirdActive(
+        earlyPrice,
+        originalPrice,
+        batch.earlyBirdEndDate,
+        batch.earlyBirdMaxUsers,
+      );
+      // When early bird is inactive, show only the original price
+      const activePrice = earlyActive ? earlyPrice : originalPrice;
       return {
         ...batch,
         startDate: batch.startDate || "",
-        discountBadge: discountBadge(price, originalPrice),
-        price,
+        discountBadge: earlyActive ? discountBadge(earlyPrice, originalPrice) : "",
+        price: activePrice,
         originalPrice,
-        emiLabel: batch.emiLabel?.trim() || emiLabel(price),
+        earlyBirdActive: earlyActive,
+        emiLabel: batch.emiLabel?.trim() || emiLabel(activePrice),
         downloadLabel: batch.downloadLabel?.trim() || "Download Curriculum",
         downloadHref: "#curriculum-download",
         enrollLabel: batch.enrollLabel?.trim() || "Enroll Now",
@@ -1511,27 +1558,35 @@ export function buildCourseBatchSummary(slug: string, offerOverride?: CourseOffe
   const sidebar = pickSidebarBatch(offer.batches);
   const first = offer.batches[0];
   const source = sidebar ?? first;
-  const price =
+  const earlyPrice =
     (typeof source?.price === "number" && Number.isFinite(source.price) ? source.price : undefined) ??
     (offer.price ?? 0);
   const originalPrice =
     (typeof source?.originalPrice === "number" && Number.isFinite(source.originalPrice)
       ? source.originalPrice
       : undefined) ?? (offer.originalPrice ?? 0);
+  const earlyActive = isEarlyBirdActive(
+    earlyPrice,
+    originalPrice,
+    source?.earlyBirdEndDate,
+    source?.earlyBirdMaxUsers,
+  );
+  const activePrice = earlyActive ? earlyPrice : originalPrice;
 
   return {
     id: source?.id || "",
     title: "Upcoming batch",
     timingBadge: source?.timingBadge || "Weekday",
-    discountBadge: discountBadge(price, originalPrice),
+    discountBadge: earlyActive ? discountBadge(earlyPrice, originalPrice) : "",
     dateRange: source?.dateRange || "Upcoming",
     timeRange: toSummaryTimeRange(source?.timeRange || "IST 10:00 AM – 06:00 PM"),
     modeLabel: source?.modeLabel || "Online Classroom",
     batchTypeLabel: source?.batchTypeLabel || "Weekday Batch",
     instructorName: source?.trainerName || offer.weekdayTrainer,
-    price,
+    price: activePrice,
     originalPrice,
-    emiLabel: source?.emiLabel?.trim() || emiLabel(price),
+    earlyBirdActive: earlyActive,
+    emiLabel: source?.emiLabel?.trim() || emiLabel(activePrice),
     enrollLabel: source?.enrollLabel?.trim() || "Enroll Now",
     enrollHref: "/checkout",
     viewDatesLabel: "View all Schedules",

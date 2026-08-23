@@ -10,7 +10,6 @@ import { useSiteAuth } from "@/contexts/SiteAuthContext";
 import {
   clearCheckoutCart,
   loadCheckoutCart,
-  loadClaimedCouponCode,
   saveCheckoutCart,
   updateCheckoutCart,
   type CheckoutCartItem,
@@ -40,7 +39,7 @@ export default function CheckoutClient() {
     loadCheckoutCart(),
   );
   const [authOpen, setAuthOpen] = useState(false);
-  const [couponInput, setCouponInput] = useState(() => loadClaimedCouponCode());
+  const [couponInput, setCouponInput] = useState("");
   const [couponResult, setCouponResult] = useState<CouponValidateResult | null>(
     null,
   );
@@ -301,10 +300,27 @@ export default function CheckoutClient() {
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6">
                 <div>
-                  <p className="text-sm text-slate-500">Unit price</p>
+                  <p className="text-sm text-slate-500">
+                    {cart.originalPrice && cart.originalPrice > cart.unitPrice
+                      ? "Early Bird Price"
+                      : "Unit price"}
+                  </p>
                   <p className="font-heading text-2xl font-bold text-[#0B1B33]">
                     ₹{cart.unitPrice.toLocaleString("en-IN")}
                   </p>
+                  {cart.originalPrice && cart.originalPrice > cart.unitPrice ? (
+                    <div className="mt-1 flex items-center gap-2">
+                      <p className="text-sm font-semibold text-slate-400 line-through">
+                        ₹{cart.originalPrice.toLocaleString("en-IN")}
+                      </p>
+                      <span className="rounded-full bg-[#5995e7] px-2 py-0.5 text-[11px] font-bold text-white">
+                        {Math.round(
+                          (1 - cart.unitPrice / cart.originalPrice) * 100,
+                        )}
+                        % OFF · Early Bird
+                      </span>
+                    </div>
+                  ) : null}
                 </div>
                 <div className="inline-flex h-11 items-center overflow-hidden rounded-xl border border-slate-300 bg-white">
                   <button
@@ -339,21 +355,39 @@ export default function CheckoutClient() {
                 <div className="mt-2 flex gap-2">
                   <input
                     value={couponInput}
-                    disabled={busy}
+                    disabled={busy || Boolean(couponResult?.valid)}
                     onChange={(e) =>
                       setCouponInput(e.target.value.toUpperCase())
                     }
                     placeholder="Enter code"
                     className="h-11 flex-1 rounded-xl border border-slate-300 px-3 text-sm uppercase outline-none focus:border-primary-700 disabled:opacity-60"
                   />
-                  <button
-                    type="button"
-                    disabled={applying || busy}
-                    onClick={() => void applyCoupon()}
-                    className="h-11 cursor-pointer rounded-xl bg-primary-700 px-4 text-sm font-bold text-white hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
-                  >
-                    {applying ? "…" : "Apply"}
-                  </button>
+                  {couponResult?.valid ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => {
+                        setCouponResult(null);
+                        setCouponInput("");
+                        updateCheckoutCart({ couponCode: undefined });
+                        setCart((c) =>
+                          c ? { ...c, couponCode: undefined } : c,
+                        );
+                      }}
+                      className="h-11 cursor-pointer rounded-xl border border-red-300 px-4 text-sm font-bold text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      Remove
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={applying || busy || !couponInput.trim()}
+                      onClick={() => void applyCoupon()}
+                      className="h-11 cursor-pointer rounded-xl bg-primary-700 px-4 text-sm font-bold text-white hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {applying ? "…" : "Apply"}
+                    </button>
+                  )}
                 </div>
                 {couponResult ? (
                   <p
@@ -391,7 +425,12 @@ export default function CheckoutClient() {
                         maxLength={15}
                         value={guest.phone}
                         onChange={(e) =>
-                          setGuest((p) => ({ ...p, phone: e.target.value.replace(/\D/g, "").slice(0, 15) }))
+                          setGuest((p) => ({
+                            ...p,
+                            phone: e.target.value
+                              .replace(/\D/g, "")
+                              .slice(0, 15),
+                          }))
                         }
                         placeholder="Phone"
                         className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700"
@@ -474,20 +513,58 @@ export default function CheckoutClient() {
                 Order summary
               </h3>
               <dl className="mt-4 space-y-2.5 text-sm">
-                <div className="flex justify-between text-slate-600">
-                  <dt>Course fee (Subtotal)</dt>
-                  <dd className="font-medium text-[#0B1B33]">₹{subtotal.toLocaleString("en-IN")}</dd>
-                </div>
+                {cart.originalPrice && cart.originalPrice > cart.unitPrice ? (
+                  <>
+                    <div className="flex justify-between text-slate-600">
+                      <dt>Course Price</dt>
+                      <dd className="font-medium text-[#0B1B33]">
+                        ₹
+                        {(cart.originalPrice * cart.quantity).toLocaleString(
+                          "en-IN",
+                        )}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between text-[#5995e7]">
+                      <dt className="flex items-center gap-1">
+                        🔥 Early Bird Discount
+                      </dt>
+                      <dd className="font-medium">
+                        -₹
+                        {(
+                          (cart.originalPrice - cart.unitPrice) *
+                          cart.quantity
+                        ).toLocaleString("en-IN")}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between text-slate-600 border-t border-slate-100/60 pt-1">
+                      <dt>Subtotal</dt>
+                      <dd className="font-medium text-[#0B1B33]">
+                        ₹{subtotal.toLocaleString("en-IN")}
+                      </dd>
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex justify-between text-slate-600">
+                    <dt>Course fee (Subtotal)</dt>
+                    <dd className="font-medium text-[#0B1B33]">
+                      ₹{subtotal.toLocaleString("en-IN")}
+                    </dd>
+                  </div>
+                )}
                 {discount > 0 ? (
                   <div className="flex justify-between text-green-700">
                     <dt>Coupon discount</dt>
-                    <dd className="font-medium">-₹{discount.toLocaleString("en-IN")}</dd>
+                    <dd className="font-medium">
+                      -₹{discount.toLocaleString("en-IN")}
+                    </dd>
                   </div>
                 ) : null}
                 {discount > 0 ? (
                   <div className="flex justify-between text-slate-600 border-t border-slate-100/60 pt-1">
                     <dt>Taxable amount</dt>
-                    <dd className="font-medium text-[#0B1B33]">₹{taxableAmount.toLocaleString("en-IN")}</dd>
+                    <dd className="font-medium text-[#0B1B33]">
+                      ₹{taxableAmount.toLocaleString("en-IN")}
+                    </dd>
                   </div>
                 ) : null}
                 <div className="flex justify-between text-slate-600">
@@ -497,7 +574,9 @@ export default function CheckoutClient() {
                       SAC 9992
                     </span>
                   </dt>
-                  <dd className="font-medium text-[#0B1B33]">+₹{gstAmount.toLocaleString("en-IN")}</dd>
+                  <dd className="font-medium text-[#0B1B33]">
+                    +₹{gstAmount.toLocaleString("en-IN")}
+                  </dd>
                 </div>
                 <div className="flex justify-between border-t border-slate-200 pt-3 font-heading text-lg font-bold text-[#0B1B33]">
                   <dt>Total payable</dt>
@@ -505,7 +584,9 @@ export default function CheckoutClient() {
                 </div>
               </dl>
               <div className="mt-3.5 rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">
-                18% GST applicable under Indian tax laws (SAC 999293 — Commercial Training &amp; Coaching). Tax invoice is generated upon payment.
+                18% GST applicable under Indian tax laws (SAC 999293 —
+                Commercial Training &amp; Coaching). Tax invoice is generated
+                upon payment.
               </div>
 
               {error ? (

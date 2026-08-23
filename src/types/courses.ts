@@ -200,6 +200,7 @@ export type CourseObjectivesData = {
 export type CourseBatch = {
   id: string;
   timingBadge: string;
+  /** Empty string when early bird is not active. */
   discountBadge: string;
   dateRange: string;
   timeRange: string;
@@ -209,6 +210,8 @@ export type CourseBatch = {
   startDate?: string;
   price: number;
   originalPrice: number;
+  /** True when the early bird offer is currently active. */
+  earlyBirdActive?: boolean;
   emiLabel: string;
   downloadLabel: string;
   downloadHref: string;
@@ -320,6 +323,7 @@ export type CourseBatchSummaryData = {
   /** Sidebar card heading, e.g. “Upcoming batch”. */
   title: string;
   timingBadge: string;
+  /** Empty string when early bird is not active. */
   discountBadge: string;
   dateRange: string;
   timeRange: string;
@@ -329,6 +333,8 @@ export type CourseBatchSummaryData = {
   startDate?: string;
   price: number;
   originalPrice: number;
+  /** True when the early bird offer is currently active. */
+  earlyBirdActive?: boolean;
   emiLabel: string;
   enrollLabel: string;
   enrollHref: string;
