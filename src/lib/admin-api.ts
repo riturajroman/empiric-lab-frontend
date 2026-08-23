@@ -100,6 +100,72 @@ export const adminBlog = {
     inquiryFormJson?: unknown;
   }) => apiPatch<AdminBlogPage>("/admin/blog/page", data, token()),
 };
+export const adminEventsGallery = {
+  ...makeContentClient<AdminEventItem>("/admin/events-gallery"),
+  list: (params?: AdminListParams & { categoryId?: string }) =>
+    apiGetList<AdminEventItem>(`/admin/events-gallery${qs(params)}`, token()),
+  listCategories: () => apiGet<AdminEventCategory[]>("/events-gallery/categories"),
+  createCategory: (data: { slug: string; label: string }) =>
+    apiPost<AdminEventCategory>("/admin/events-gallery/categories", data, token()),
+  updateCategory: (id: string, data: { slug?: string; label?: string }) =>
+    apiPatch<AdminEventCategory>(`/admin/events-gallery/categories/${id}`, data, token()),
+  deleteCategory: (id: string) =>
+    apiDelete<{ deleted: boolean }>(`/admin/events-gallery/categories/${id}`, token()),
+  getPage: () => apiGet<AdminEventsGalleryPage>("/admin/events-gallery/page", token()),
+  updatePage: (data: {
+    title?: string | null;
+    description?: string | null;
+    coursesSectionJson?: unknown;
+    leadJson?: unknown;
+    explorerJson?: unknown;
+    inquiryFormJson?: unknown;
+  }) => apiPatch<AdminEventsGalleryPage>("/admin/events-gallery/page", data, token()),
+};
+
+export type AdminEventCategory = {
+  id: string;
+  slug: string;
+  label: string;
+  postCount?: number;
+};
+
+export type AdminEventItem = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt?: string | null;
+  categoryId?: string | null;
+  category?: AdminEventCategory | null;
+  featuredMediaId?: string | null;
+  featuredImageUrl?: string | null;
+  featuredImageAlt?: string | null;
+  eventDate?: string | null;
+  location?: string | null;
+  contentJson?: unknown;
+  courseCtaJson?: unknown;
+  heroCtaJson?: unknown;
+  viewCount?: number;
+  seoId?: string | null;
+  seo?: AdminSeoMeta | null;
+  status: ContentStatus;
+  publishAt?: string | null;
+  publishedAt?: string | null;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt?: string | null;
+};
+
+export type AdminEventsGalleryPage = {
+  id: string;
+  title?: string | null;
+  description?: string | null;
+  coursesSectionJson?: unknown;
+  leadJson?: unknown;
+  explorerJson?: unknown;
+  inquiryFormJson?: unknown;
+  seo?: AdminSeoMeta | null;
+} & Record<string, unknown>;
 
 export type AdminBlogAuthor = {
   id: string;

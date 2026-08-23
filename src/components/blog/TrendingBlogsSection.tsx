@@ -21,10 +21,14 @@ export default function TrendingBlogsSection({
         <div className="flex flex-col gap-6">
           <Breadcrumbs items={breadcrumbs} />
           <div className="relative">
-            <h1 className="font-heading text-3xl font-bold text-[#0A192F] sm:text-4xl lg:text-[42px]">
+            <h1 className="font-heading text-3xl font-bold text-[#0A192F] sm:text-4xl">
               {title}
             </h1>
-            {subtitle ? <p className="mt-3 text-sm leading-relaxed text-slate-500 sm:text-base">{subtitle}</p> : null}
+            {subtitle ? (
+              <p className="mt-3 text-sm leading-relaxed text-slate-500 sm:text-base">
+                {subtitle}
+              </p>
+            ) : null}
           </div>
         </div>
 

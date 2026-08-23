@@ -18,7 +18,7 @@ const inputClass =
   "h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-slate-900 outline-none placeholder:text-[#6C727F] sm:px-3";
 
 export type CourseInquiryContext = {
-  origin: "course" | "blog-post";
+  origin: "course" | "blog-post" | "event";
   /** Course title when on a course page */
   courseTitle?: string;
   courseId?: string;
@@ -27,6 +27,9 @@ export type CourseInquiryContext = {
   /** Blog post title when on an inner blog page */
   blogTitle?: string;
   blogSlug?: string;
+  /** Event title when on an inner event page */
+  eventTitle?: string;
+  eventSlug?: string;
 };
 
 export default function CourseInquiryForm({
@@ -90,15 +93,24 @@ export default function CourseInquiryForm({
     setStatusMessage("");
     try {
       const phoneNational = cleanDigits;
-      const originLabel = context.origin === "course" ? "Course page" : "Blog post";
+      const originLabel =
+        context.origin === "course"
+          ? "Course page"
+          : context.origin === "event"
+            ? "Event page"
+            : "Blog post";
       const displaySource =
         context.origin === "course"
           ? context.courseTitle
             ? `Course · ${context.courseTitle}`
             : "Course page"
-          : context.blogTitle
-            ? `Blog · ${context.blogTitle}`
-            : "Blog post";
+          : context.origin === "event"
+            ? context.eventTitle
+              ? `Event · ${context.eventTitle}`
+              : "Event page"
+            : context.blogTitle
+              ? `Blog · ${context.blogTitle}`
+              : "Blog post";
 
       await submitLead({
         source: "COURSE_INQUIRY",
@@ -106,13 +118,22 @@ export default function CourseInquiryForm({
         email: form.email || undefined,
         phone: phoneNational ? `${dialCode}${phoneNational}` : undefined,
         message: form.message || undefined,
-        relatedEntityType: context.origin === "course" && context.courseId ? "Course" : context.origin === "blog-post" ? "BlogPost" : undefined,
+        relatedEntityType:
+          context.origin === "course" && context.courseId
+            ? "Course"
+            : context.origin === "blog-post"
+              ? "BlogPost"
+              : context.origin === "event"
+                ? "EventItem"
+                : undefined,
         relatedEntityId:
           context.origin === "course"
             ? context.courseId
             : context.origin === "blog-post"
               ? context.blogSlug
-              : undefined,
+              : context.origin === "event"
+                ? context.eventSlug
+                : undefined,
         payload: {
           firstName: form.firstName.trim(),
           lastName: form.lastName.trim(),
@@ -127,6 +148,8 @@ export default function CourseInquiryForm({
           categoryLabel: context.categoryLabel,
           blogTitle: context.blogTitle,
           blogSlug: context.blogSlug,
+          eventTitle: context.eventTitle,
+          eventSlug: context.eventSlug,
           page: pathname,
         },
       });

@@ -58,7 +58,7 @@ export type BlogLeadStat = {
 
 /** Where the shared general enquiry form was submitted from. */
 export type GeneralEnquiryContext = {
-  origin: "blog" | "course-category";
+  origin: "blog" | "course-category" | "events-gallery";
   categoryLabel?: string;
   categorySlug?: string;
 };

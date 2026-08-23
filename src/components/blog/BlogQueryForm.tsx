@@ -70,7 +70,12 @@ export default function BlogQueryForm({
     setStatusMessage("");
     try {
       const phoneNational = cleanDigits;
-      const originLabel = context.origin === "blog" ? "Blog" : "Course category";
+      const originLabel =
+        context.origin === "blog"
+          ? "Blog"
+          : context.origin === "events-gallery"
+            ? "Events Gallery"
+            : "Course category";
       const displaySource =
         context.origin === "course-category" && context.categoryLabel
           ? `Course category · ${context.categoryLabel}`

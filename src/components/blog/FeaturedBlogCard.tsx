@@ -31,7 +31,9 @@ export default function FeaturedBlogCard({ post }: { post: FeaturedBlog }) {
                 className="size-10 shrink-0 rounded-full object-cover ring-2 ring-white/20"
               />
               <div className="min-w-0 text-sm text-white/90">
-                <p className="truncate font-semibold text-white">{post.author.name}</p>
+                <p className="truncate font-semibold text-white">
+                  {post.author.name}
+                </p>
                 <p className="truncate text-white/70">
                   {post.date} · {post.readTime}
                 </p>
@@ -47,7 +49,7 @@ export default function FeaturedBlogCard({ post }: { post: FeaturedBlog }) {
           </div>
 
           <div className="flex flex-col gap-3">
-            <h3 className="font-heading text-2xl leading-tight font-bold text-white sm:text-[28px] lg:text-[32px]">
+            <h3 className="font-heading text-2xl leading-tight font-bold text-white sm:text-[28px]">
               {post.title}
             </h3>
             <p className="max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">

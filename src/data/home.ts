@@ -476,6 +476,7 @@ export async function getFooterData(): Promise<FooterData> {
         heading: "Resources",
         links: [
           { id: "placements", label: "Placements", href: "/resources/placements" },
+          { id: "events-gallery", label: "Events Gallery", href: "/events-gallery" },
           { id: "practice-exams", label: "Practice Exams", href: "/resources/practice-exams" },
           { id: "reference-books", label: "Reference Books", href: "/resources/reference-books" },
           { id: "interview-questions", label: "Interview Questions", href: "/resources/interview-questions" },

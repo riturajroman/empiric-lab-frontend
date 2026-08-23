@@ -9,6 +9,7 @@ import {
   FolderTree,
   GraduationCap,
   Newspaper,
+  Calendar,
   BookOpen,
   Image as ImageIcon,
   Menu as MenuIcon,
@@ -45,6 +46,7 @@ const NAV: NavItem[] = [
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/courses", label: "Courses", icon: GraduationCap },
   { href: "/admin/blog", label: "Blog", icon: Newspaper },
+  { href: "/admin/events-gallery", label: "Events Gallery", icon: Calendar },
   { href: "/admin/resources", label: "Resources", icon: BookOpen },
   { href: "/admin/media", label: "Media Library", icon: ImageIcon },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
@@ -164,11 +166,11 @@ function SidebarContent({
   hideBrand?: boolean;
 }) {
   const resourcesActive = pathname?.startsWith("/admin/resources") ?? false;
-  const [resourcesOpen, setResourcesOpen] = useState(resourcesActive);
-
-  useEffect(() => {
-    if (resourcesActive) setResourcesOpen(true);
-  }, [resourcesActive]);
+  const [userOpened, setUserOpened] = useState(false);
+  const resourcesOpen = resourcesActive || userOpened;
+  const setResourcesOpen = (val: boolean | ((prev: boolean) => boolean)) => {
+    setUserOpened(typeof val === "function" ? val(resourcesOpen) : val);
+  };
 
   return (
     <>

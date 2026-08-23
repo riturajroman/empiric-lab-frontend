@@ -4,7 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { adminBlog, type AdminBlogPage } from "@/lib/admin-api";
-import { Button, Card, Field, Input, PageHeader, Spinner, Textarea } from "@/components/admin/ui";
+import {
+  Button,
+  Card,
+  Field,
+  Input,
+  PageHeader,
+  Spinner,
+  Textarea,
+} from "@/components/admin/ui";
 import { LeadStatsEditor } from "@/components/admin/CategoryStructuredFields";
 import { SeoPanel } from "@/components/admin/SeoPanel";
 import { useToast, errorMessage } from "@/components/admin/Toast";
@@ -21,7 +29,9 @@ const TABS: { key: TabKey; label: string }[] = [
 ];
 
 function asObj(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 function str(obj: Record<string, unknown>, key: string): string {
@@ -48,7 +58,11 @@ export default function AdminBlogPageSettings() {
     adminBlog
       .getPage()
       .then((data) => !cancelled && setPage(data))
-      .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load blog page settings.")))
+      .catch(
+        (err) =>
+          !cancelled &&
+          toast.error(errorMessage(err, "Could not load blog page settings.")),
+      )
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
@@ -131,7 +145,9 @@ export default function AdminBlogPageSettings() {
             type="button"
             onClick={() => setTab(t.key)}
             className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-              tab === t.key ? "bg-primary-700 text-white" : "bg-white text-slate-600 hover:bg-slate-100"
+              tab === t.key
+                ? "bg-primary-700 text-white"
+                : "bg-white text-slate-600 hover:bg-slate-100"
             }`}
           >
             {t.label}
@@ -142,19 +158,31 @@ export default function AdminBlogPageSettings() {
       {tab === "title" ? (
         <div className="w-full space-y-6">
           <Card>
-            <Field label="Page title" hint="Shown above the blog listing (e.g. Trending Blogs section heading).">
+            <Field
+              label="Page title"
+              hint="Shown above the blog listing (e.g. Trending Blogs section heading)."
+            >
               <Input
                 value={page.title ?? ""}
-                onChange={(e) => setPage((p) => (p ? { ...p, title: e.target.value } : p))}
+                onChange={(e) =>
+                  setPage((p) => (p ? { ...p, title: e.target.value } : p))
+                }
                 disabled={!canManage}
               />
             </Field>
             <div className="mt-4">
-              <Field label="Page description" hint="Short intro shown beneath the title.">
+              <Field
+                label="Page description"
+                hint="Short intro shown beneath the title."
+              >
                 <Textarea
                   rows={3}
                   value={page.description ?? ""}
-                  onChange={(e) => setPage((p) => (p ? { ...p, description: e.target.value } : p))}
+                  onChange={(e) =>
+                    setPage((p) =>
+                      p ? { ...p, description: e.target.value } : p,
+                    )
+                  }
                   disabled={!canManage}
                 />
               </Field>
@@ -172,14 +200,26 @@ export default function AdminBlogPageSettings() {
       {tab === "sections" ? (
         <div className="w-full space-y-6">
           <Card>
-            <h3 className="font-heading text-sm font-bold text-slate-900">Explorer labels</h3>
+            <h3 className="font-heading text-sm font-bold text-slate-900">
+              Explorer labels
+            </h3>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Discover title">
                 <Input
                   value={str(explorer, "discoverTitle")}
                   disabled={!canManage}
                   onChange={(e) =>
-                    setPage((p) => (p ? { ...p, explorerJson: { ...explorer, discoverTitle: e.target.value } } : p))
+                    setPage((p) =>
+                      p
+                        ? {
+                            ...p,
+                            explorerJson: {
+                              ...explorer,
+                              discoverTitle: e.target.value,
+                            },
+                          }
+                        : p,
+                    )
                   }
                 />
               </Field>
@@ -188,7 +228,17 @@ export default function AdminBlogPageSettings() {
                   value={str(explorer, "topicsHeading")}
                   disabled={!canManage}
                   onChange={(e) =>
-                    setPage((p) => (p ? { ...p, explorerJson: { ...explorer, topicsHeading: e.target.value } } : p))
+                    setPage((p) =>
+                      p
+                        ? {
+                            ...p,
+                            explorerJson: {
+                              ...explorer,
+                              topicsHeading: e.target.value,
+                            },
+                          }
+                        : p,
+                    )
                   }
                 />
               </Field>
@@ -197,7 +247,17 @@ export default function AdminBlogPageSettings() {
                   value={str(explorer, "allArticlesLabel")}
                   disabled={!canManage}
                   onChange={(e) =>
-                    setPage((p) => (p ? { ...p, explorerJson: { ...explorer, allArticlesLabel: e.target.value } } : p))
+                    setPage((p) =>
+                      p
+                        ? {
+                            ...p,
+                            explorerJson: {
+                              ...explorer,
+                              allArticlesLabel: e.target.value,
+                            },
+                          }
+                        : p,
+                    )
                   }
                 />
               </Field>
@@ -206,7 +266,17 @@ export default function AdminBlogPageSettings() {
                   value={str(explorer, "readCtaLabel")}
                   disabled={!canManage}
                   onChange={(e) =>
-                    setPage((p) => (p ? { ...p, explorerJson: { ...explorer, readCtaLabel: e.target.value } } : p))
+                    setPage((p) =>
+                      p
+                        ? {
+                            ...p,
+                            explorerJson: {
+                              ...explorer,
+                              readCtaLabel: e.target.value,
+                            },
+                          }
+                        : p,
+                    )
                   }
                 />
               </Field>
@@ -214,14 +284,26 @@ export default function AdminBlogPageSettings() {
           </Card>
 
           <Card>
-            <h3 className="font-heading text-sm font-bold text-slate-900">Courses strip</h3>
+            <h3 className="font-heading text-sm font-bold text-slate-900">
+              Courses strip
+            </h3>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Title">
                 <Input
                   value={str(courses, "title")}
                   disabled={!canManage}
                   onChange={(e) =>
-                    setPage((p) => (p ? { ...p, coursesSectionJson: { ...courses, title: e.target.value } } : p))
+                    setPage((p) =>
+                      p
+                        ? {
+                            ...p,
+                            coursesSectionJson: {
+                              ...courses,
+                              title: e.target.value,
+                            },
+                          }
+                        : p,
+                    )
                   }
                 />
               </Field>
@@ -230,7 +312,17 @@ export default function AdminBlogPageSettings() {
                   value={str(courses, "subtitle")}
                   disabled={!canManage}
                   onChange={(e) =>
-                    setPage((p) => (p ? { ...p, coursesSectionJson: { ...courses, subtitle: e.target.value } } : p))
+                    setPage((p) =>
+                      p
+                        ? {
+                            ...p,
+                            coursesSectionJson: {
+                              ...courses,
+                              subtitle: e.target.value,
+                            },
+                          }
+                        : p,
+                    )
                   }
                 />
               </Field>
@@ -248,10 +340,14 @@ export default function AdminBlogPageSettings() {
       {tab === "form" ? (
         <div className="w-full space-y-6">
           <Card>
-            <h3 className="font-heading text-sm font-bold text-slate-900">Form section — left content</h3>
+            <h3 className="font-heading text-sm font-bold text-slate-900">
+              Form section — left content
+            </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Heading + icon stats beside the General Enquiry form on <code className="rounded bg-slate-100 px-1">/blog</code>.
-              Course categories keep their own left stats under each category&apos;s Form section.
+              Heading + icon stats beside the General Enquiry form on{" "}
+              <code className="rounded bg-slate-100 px-1">/blog</code>. Course
+              categories keep their own left stats under each category&apos;s
+              Form section.
             </p>
             <div className="mt-4 space-y-4">
               <Field label="Left heading">
@@ -271,9 +367,12 @@ export default function AdminBlogPageSettings() {
           </Card>
 
           <Card>
-            <h3 className="font-heading text-sm font-bold text-slate-900">Form fields (shared site-wide)</h3>
+            <h3 className="font-heading text-sm font-bold text-slate-900">
+              Form fields (shared site-wide)
+            </h3>
             <p className="mt-1 text-xs text-slate-500">
-              Labels shown on the enquiry form. Category pages reuse this form copy; only their left heading/stats differ.
+              Labels shown on the enquiry form. Category pages reuse this form
+              copy; only their left heading/stats differ.
             </p>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Form title">
@@ -287,7 +386,9 @@ export default function AdminBlogPageSettings() {
                 <Input
                   value={str(leadForm, "submitLabel")}
                   disabled={!canManage}
-                  onChange={(e) => patchLeadForm({ submitLabel: e.target.value })}
+                  onChange={(e) =>
+                    patchLeadForm({ submitLabel: e.target.value })
+                  }
                 />
               </Field>
               <Field label="Form subtitle" className="sm:col-span-2">
@@ -301,35 +402,45 @@ export default function AdminBlogPageSettings() {
                 <Input
                   value={str(leadForm, "firstNameLabel")}
                   disabled={!canManage}
-                  onChange={(e) => patchLeadForm({ firstNameLabel: e.target.value })}
+                  onChange={(e) =>
+                    patchLeadForm({ firstNameLabel: e.target.value })
+                  }
                 />
               </Field>
               <Field label="Last name label">
                 <Input
                   value={str(leadForm, "lastNameLabel")}
                   disabled={!canManage}
-                  onChange={(e) => patchLeadForm({ lastNameLabel: e.target.value })}
+                  onChange={(e) =>
+                    patchLeadForm({ lastNameLabel: e.target.value })
+                  }
                 />
               </Field>
               <Field label="Email label">
                 <Input
                   value={str(leadForm, "emailLabel")}
                   disabled={!canManage}
-                  onChange={(e) => patchLeadForm({ emailLabel: e.target.value })}
+                  onChange={(e) =>
+                    patchLeadForm({ emailLabel: e.target.value })
+                  }
                 />
               </Field>
               <Field label="Phone label">
                 <Input
                   value={str(leadForm, "phoneLabel")}
                   disabled={!canManage}
-                  onChange={(e) => patchLeadForm({ phoneLabel: e.target.value })}
+                  onChange={(e) =>
+                    patchLeadForm({ phoneLabel: e.target.value })
+                  }
                 />
               </Field>
               <Field label="Message label" className="sm:col-span-2">
                 <Input
                   value={str(leadForm, "messageLabel")}
                   disabled={!canManage}
-                  onChange={(e) => patchLeadForm({ messageLabel: e.target.value })}
+                  onChange={(e) =>
+                    patchLeadForm({ messageLabel: e.target.value })
+                  }
                 />
               </Field>
             </div>
