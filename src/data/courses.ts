@@ -67,7 +67,7 @@ const SHARED_INQUIRY = {
   privacyConnector: " and our ",
   privacyLabel: "Privacy and Policy",
   privacyHref: "/privacy-policy",
-  submitLabel: "Talk to advisor",
+  submitLabel: "Request Information",
 };
 
 /** Fallback test block chrome when CMS has no course-specific test. */

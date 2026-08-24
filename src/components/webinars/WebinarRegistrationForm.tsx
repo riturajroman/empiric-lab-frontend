@@ -79,7 +79,7 @@ export default function WebinarRegistrationForm({
   }
 
   return (
-    <aside id="register" className="scroll-mt-28 lg:sticky lg:top-28">
+    <aside id="register" className="scroll-mt-2.5 lg:sticky lg:top-2.5">
       <div className="rounded-2xl border border-[#E8EEF5] bg-white p-5 shadow-[0_16px_44px_rgba(15,23,42,0.08)] sm:p-6">
         <h3 className="font-heading text-xl font-bold tracking-tight text-[#0B1B33] sm:text-[22px]">
           Webinar Registration

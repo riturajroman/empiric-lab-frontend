@@ -253,7 +253,11 @@ export default function CourseInquiryForm({
             disabled={status === "submitting"}
             className={`inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl text-[15px] font-bold disabled:cursor-not-allowed disabled:opacity-70 sm:h-12 ${ORANGE_GRADIENT}`}
           >
-            {status === "submitting" ? "Submitting…" : data.submitLabel}
+            {status === "submitting"
+              ? "Submitting…"
+              : data.submitLabel === "Talk to advisor"
+                ? "Request Information"
+                : data.submitLabel || "Request Information"}
           </button>
           {statusMessage ? (
             <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>

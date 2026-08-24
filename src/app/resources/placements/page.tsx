@@ -9,7 +9,6 @@ import PlacementWhySection from "@/components/placements/PlacementWhySection";
 import CounsellingCtaBanner from "@/components/shared/CounsellingCtaBanner";
 import LogoMarqueeSection from "@/components/shared/LogoMarqueeSection";
 import {
-  getPlacementCourseOptions,
   getPlacementsHeroData,
   getPlacementsListingData,
 } from "@/data/placements";
@@ -28,10 +27,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PlacementsPage() {
-  const [hero, listing, courses] = await Promise.all([
+  const [hero, listing] = await Promise.all([
     getPlacementsHeroData(),
     getPlacementsListingData(),
-    getPlacementCourseOptions(),
   ]);
 
   if (listing.comingSoon.enabled) {
@@ -56,7 +54,7 @@ export default async function PlacementsPage() {
           heading={listing.partners.heading}
           ariaLabel="Placement partners"
         />
-        <PlacementProfileForm courses={courses} />
+        <PlacementProfileForm />
         <CounsellingCtaBanner data={listing.cta} />
       </main>
       <Footer />

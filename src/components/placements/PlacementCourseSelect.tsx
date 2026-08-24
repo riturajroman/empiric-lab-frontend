@@ -2,18 +2,29 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
-import type { PlacementCourseOption } from "@/types/placements";
 
-const OTHER_ID = "__other__";
-const OTHER_OPTION: PlacementCourseOption = { id: OTHER_ID, title: "Other", category: "" };
+export const PLACEMENT_ROLES = [
+  "Scrum Master",
+  "Product Owner",
+  "DevOps Engineer",
+  "Senior Scrum Master",
+  "Release Train Engineer (RTE)",
+  "Product Manager",
+  "Technical Product Manager",
+  "Agile Program Manager",
+  "Agile Coach",
+  "Enterprise Agile Coach",
+  "Agile Transformation Consultant",
+  "AI Practitioner",
+  "AI Leadership",
+] as const;
 
 export default function PlacementCourseSelect({
-  courses,
   value,
   onChange,
   disabled,
 }: {
-  courses: PlacementCourseOption[];
+  courses?: unknown[];
   value: string;
   onChange: (title: string, courseId?: string) => void;
   disabled?: boolean;
@@ -28,32 +39,10 @@ export default function PlacementCourseSelect({
 
   const options = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const filtered = q
-      ? courses.filter(
-          (c) =>
-            c.title.toLowerCase().includes(q) ||
-            c.category.toLowerCase().includes(q),
-        )
-      : courses;
-    const otherVisible = !q || OTHER_OPTION.title.toLowerCase().includes(q);
-    return otherVisible ? [...filtered, OTHER_OPTION] : filtered;
-  }, [courses, query]);
-
-  const groups = useMemo(() => {
-    const map = new Map<string, PlacementCourseOption[]>();
-    for (const option of options) {
-      const key = option.id === OTHER_ID ? "Other" : option.category || "Courses";
-      const list = map.get(key);
-      if (list) list.push(option);
-      else map.set(key, [option]);
-    }
-    return [...map.entries()];
-  }, [options]);
-
-  const selected =
-    value === OTHER_OPTION.title
-      ? OTHER_OPTION
-      : courses.find((c) => c.title === value) ?? null;
+    return q
+      ? PLACEMENT_ROLES.filter((role) => role.toLowerCase().includes(q))
+      : [...PLACEMENT_ROLES];
+  }, [query]);
 
   useEffect(() => {
     if (!open) return;
@@ -87,17 +76,14 @@ export default function PlacementCourseSelect({
   }, [open]);
 
   useEffect(() => {
-    setActiveIndex(0);
-  }, [query, open]);
-
-  useEffect(() => {
     if (open) activeRef.current?.scrollIntoView({ block: "nearest" });
   }, [activeIndex, open]);
 
-  function select(option: PlacementCourseOption) {
-    onChange(option.title, option.id === OTHER_ID ? undefined : option.id);
+  function select(role: string) {
+    onChange(role);
     setOpen(false);
     setQuery("");
+    setActiveIndex(0);
   }
 
   function onSearchKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -114,8 +100,6 @@ export default function PlacementCourseSelect({
     }
   }
 
-  let flatIndex = -1;
-
   return (
     <div ref={rootRef} className="relative">
       <button
@@ -124,11 +108,20 @@ export default function PlacementCourseSelect({
         aria-expanded={open}
         aria-controls={listId}
         disabled={disabled}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          setOpen((prev) => !prev);
+          setActiveIndex(0);
+        }}
         className="flex h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-md border border-[#D2D5DA] bg-white px-3.5 text-left font-mono text-sm text-[#121826] outline-none transition hover:border-[#B8BFC9] focus:border-[#00438E] disabled:cursor-not-allowed disabled:opacity-70"
       >
-        <span className={selected ? "min-w-0 truncate" : "text-[#9AA3B2]"}>
-          {selected ? selected.title : "Select a course"}
+        <span
+          className={
+            value
+              ? "min-w-0 truncate font-sans text-sm font-medium text-[#0B1B33]"
+              : "font-mono text-sm text-[#9AA3B2]"
+          }
+        >
+          {value || "Select a role"}
         </span>
         <ChevronDown
           className={`size-4 shrink-0 text-[#6C727F] transition ${open ? "rotate-180" : ""}`}
@@ -143,7 +136,7 @@ export default function PlacementCourseSelect({
         >
           <div className="border-b border-[#EEF2F7] p-2">
             <label className="relative block">
-              <span className="sr-only">Search courses</span>
+              <span className="sr-only">Search roles</span>
               <Search
                 className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-[#94A3B8]"
                 strokeWidth={2}
@@ -152,56 +145,59 @@ export default function PlacementCourseSelect({
                 ref={searchRef}
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
                 onKeyDown={onSearchKeyDown}
-                placeholder={`Search ${courses.length} courses`}
-                className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] pr-3 pl-8 text-sm text-[#121826] outline-none placeholder:text-[#94A3B8] focus:border-[#00438E]"
+                placeholder="Search roles…"
+                className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] pr-3 pl-8 font-sans text-sm text-[#121826] outline-none placeholder:text-[#94A3B8] focus:border-[#00438E]"
               />
             </label>
           </div>
 
-          <div role="listbox" aria-label="Courses" className="max-h-72 overflow-y-auto py-1">
+          <div
+            role="listbox"
+            aria-label="Roles"
+            className="max-h-72 overflow-y-auto py-1"
+          >
             {options.length === 0 ? (
-              <p className="px-3 py-3 text-sm text-[#64748B]">No matching courses</p>
+              <p className="px-3 py-3 font-sans text-sm text-[#64748B]">
+                No matching roles
+              </p>
             ) : (
-              groups.map(([group, items]) => (
-                <div key={group}>
-                  <p className="sticky top-0 z-10 bg-[#F8FAFC] px-3 py-1.5 text-[10px] font-bold tracking-[0.12em] text-[#64748B] uppercase">
-                    {group}
-                  </p>
-                  {items.map((option) => {
-                    flatIndex += 1;
-                    const index = flatIndex;
-                    const isActive = index === activeIndex;
-                    const isSelected = selected?.id === option.id;
-                    return (
-                      <button
-                        key={option.id}
-                        ref={isActive ? activeRef : undefined}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        onMouseEnter={() => setActiveIndex(index)}
-                        onClick={() => select(option)}
-                        className={`flex w-full cursor-pointer items-start gap-2 px-3 py-2 text-left text-sm transition ${
-                          isActive ? "bg-[#EEF5FF]" : "bg-white"
-                        }`}
-                      >
-                        <Check
-                          className={`mt-0.5 size-3.5 shrink-0 ${isSelected ? "text-[#00438E]" : "text-transparent"}`}
-                          strokeWidth={2.5}
-                        />
-                        <span className="min-w-0">
-                          <span className="block leading-5 font-medium text-[#0B1B33]">{option.title}</span>
-                          {option.category && option.id !== OTHER_ID ? (
-                            <span className="mt-0.5 block text-xs text-[#64748B]">{option.category}</span>
-                          ) : null}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ))
+              options.map((role, index) => {
+                const isActive = index === activeIndex;
+                const isSelected = value === role;
+                return (
+                  <button
+                    key={role}
+                    ref={isActive ? activeRef : undefined}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => select(role)}
+                    className={`flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-2.5 text-left font-sans text-sm transition ${
+                      isActive ? "bg-[#EEF5FF]" : "bg-white"
+                    }`}
+                  >
+                    <Check
+                      className={`size-4 shrink-0 ${isSelected ? "text-[#00438E]" : "text-transparent"}`}
+                      strokeWidth={2.5}
+                    />
+                    <span
+                      className={`block font-medium ${
+                        isSelected
+                          ? "font-semibold text-[#00438E]"
+                          : "text-[#0B1B33]"
+                      }`}
+                    >
+                      {role}
+                    </span>
+                  </button>
+                );
+              })
             )}
           </div>
         </div>

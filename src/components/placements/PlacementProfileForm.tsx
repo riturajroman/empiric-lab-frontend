@@ -6,7 +6,6 @@ import PlacementCourseSelect from "@/components/placements/PlacementCourseSelect
 import { ApiRequestError } from "@/lib/api";
 import { submitPlacementApplication } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
-import type { PlacementCourseOption } from "@/types/placements";
 
 const MAX_FILE_MB = 15;
 const MAX_FILE_BYTES = MAX_FILE_MB * 1024 * 1024;
@@ -25,11 +24,7 @@ function isAllowedResume(file: File) {
   return name.endsWith(".pdf") || name.endsWith(".doc") || name.endsWith(".docx");
 }
 
-export default function PlacementProfileForm({
-  courses,
-}: {
-  courses: PlacementCourseOption[];
-}) {
+export default function PlacementProfileForm() {
   const toast = useToast();
   const pathname = usePathname();
   const [name, setName] = useState("");
@@ -142,12 +137,10 @@ export default function PlacementProfileForm({
                 Applying for <span className="text-[#E11D48]">*</span>
               </span>
               <PlacementCourseSelect
-                courses={courses}
                 value={applyingFor}
                 disabled={status === "submitting"}
-                onChange={(title, id) => {
-                  setApplyingFor(title);
-                  setCourseId(id ?? "");
+                onChange={(role) => {
+                  setApplyingFor(role);
                 }}
               />
             </div>
