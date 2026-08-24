@@ -12,8 +12,12 @@ export type CourseBatchOffer = {
   modeLabel: string;
   batchTypeLabel: string;
   trainerName: string;
-  /** ISO date (YYYY-MM-DD) — drives nearest-batch sidebar pick + sorting. */
+  /** ISO date (YYYY-MM-DD) — batch start date. */
   startDate?: string;
+  /** ISO date (YYYY-MM-DD) — batch end date. */
+  endDate?: string;
+  /** When true, shows ✓ Batch Guaranteed badge in place of early bird offer. */
+  batchGuaranteed?: boolean;
   /** Per-batch early bird sale price (₹). When active, shown as discounted price. */
   price: number;
   /** Per-batch original / actual course price (₹) — shown when early bird expires. */
@@ -67,6 +71,115 @@ export type CourseOffer = {
   nextStepDescription: string;
 };
 
+export const MONTHS_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+/** Format Start Date + End Date cleanly into display range (e.g. "Sep 12 – Sep 13"). */
+export function formatBatchDateRange(
+  startDate?: string,
+  endDate?: string,
+  fallbackRange?: string,
+): string {
+  if (startDate) {
+    const sParts = startDate.split("-").map(Number);
+    if (sParts.length === 3 && sParts[1] >= 1 && sParts[1] <= 12) {
+      const sMonth = MONTHS_SHORT[sParts[1] - 1];
+      const sDay = String(sParts[2]).padStart(2, "0");
+      if (endDate) {
+        const eParts = endDate.split("-").map(Number);
+        if (eParts.length === 3 && eParts[1] >= 1 && eParts[1] <= 12) {
+          const eMonth = MONTHS_SHORT[eParts[1] - 1];
+          const eDay = String(eParts[2]).padStart(2, "0");
+          if (sMonth === eMonth && sDay === eDay) {
+            return `${sMonth} ${sDay}`;
+          }
+          if (sMonth === eMonth) {
+            return `${sMonth} ${sDay} – ${sMonth} ${eDay}`;
+          }
+          return `${sMonth} ${sDay} – ${eMonth} ${eDay}`;
+        }
+      }
+      return `${sMonth} ${sDay}`;
+    }
+  }
+  return fallbackRange?.trim() || "Upcoming";
+}
+
+/** Automatically extract/infer ISO endDate from legacy dateRange strings if endDate is missing. */
+export function inferEndDateFromRange(
+  startDate?: string,
+  dateRange?: string,
+): string | undefined {
+  if (!startDate) return undefined;
+  if (!dateRange) return startDate;
+  const sParts = startDate.split("-").map(Number);
+  if (sParts.length !== 3) return undefined;
+  const year = sParts[0];
+
+  const cleaned = dateRange.replace(/\s+/g, " ").trim();
+  const matchTwoMonths = cleaned.match(
+    /([A-Za-z]{3})\s+(\d{1,2})\s*[-–—]\s*([A-Za-z]{3})\s+(\d{1,2})/,
+  );
+  if (matchTwoMonths) {
+    const endMonthIdx = MONTHS_SHORT.findIndex(
+      (m) => m.toLowerCase() === matchTwoMonths[3].toLowerCase(),
+    );
+    if (endMonthIdx >= 0) {
+      const endDay = String(matchTwoMonths[4]).padStart(2, "0");
+      const endMonth = String(endMonthIdx + 1).padStart(2, "0");
+      return `${year}-${endMonth}-${endDay}`;
+    }
+  }
+  const matchSameMonth = cleaned.match(
+    /([A-Za-z]{3})\s+(\d{1,2})\s*[-–—]\s*(\d{1,2})/,
+  );
+  if (matchSameMonth) {
+    const monthIdx = MONTHS_SHORT.findIndex(
+      (m) => m.toLowerCase() === matchSameMonth[1].toLowerCase(),
+    );
+    if (monthIdx >= 0) {
+      const endDay = String(matchSameMonth[3]).padStart(2, "0");
+      const month = String(monthIdx + 1).padStart(2, "0");
+      return `${year}-${month}-${endDay}`;
+    }
+  }
+  return startDate;
+}
+
+/** Check whether a batch has finished in local/IST time. */
+export function isBatchExpired(batch: {
+  startDate?: string;
+  endDate?: string;
+  dateRange?: string;
+}): boolean {
+  const dateStr =
+    batch.endDate?.trim() ||
+    inferEndDateFromRange(batch.startDate, batch.dateRange) ||
+    batch.startDate?.trim();
+  if (!dateStr) return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const parts = dateStr.split("-").map(Number);
+  if (parts.length === 3) {
+    const end = new Date(parts[0], parts[1] - 1, parts[2]);
+    end.setHours(23, 59, 59, 999);
+    return today.getTime() > end.getTime();
+  }
+  return false;
+}
+
 /**
  * Returns true when the early bird offer is currently active.
  * Active when: price < originalPrice AND (no end date OR today <= end date) AND (no max users OR max users > 0).
@@ -97,7 +210,7 @@ export function isEarlyBirdActive(
   return true;
 }
 
-function discountBadge(price: number, originalPrice: number): string {
+export function discountBadge(price: number, originalPrice: number): string {
   const pct = Math.round((1 - price / originalPrice) * 100);
   return `${pct}% OFF · Early Bird Offer`;
 }
@@ -1486,7 +1599,7 @@ export function batchStartMs(batch: { startDate?: string; dateRange?: string }):
   return Number.isNaN(t) ? Number.POSITIVE_INFINITY : t;
 }
 
-/** Nearest future batch; if all past, nearest overall. */
+/** Nearest future non-expired batch; if all past, nearest overall. */
 export function pickSidebarBatch(batches: CourseBatchOffer[]): CourseBatchOffer | null {
   if (!batches.length) return null;
   const startOfToday = new Date();
@@ -1494,8 +1607,11 @@ export function pickSidebarBatch(batches: CourseBatchOffer[]): CourseBatchOffer 
   const todayMs = startOfToday.getTime();
 
   const sorted = [...batches].sort((a, b) => batchStartMs(a) - batchStartMs(b));
-  const future = sorted.find((b) => batchStartMs(b) >= todayMs);
-  return future ?? sorted[sorted.length - 1] ?? null;
+  // Prefer active/non-expired batches
+  const future = sorted.find((b) => !isBatchExpired(b) && batchStartMs(b) >= todayMs);
+  if (future) return future;
+  const unexpired = sorted.find((b) => !isBatchExpired(b));
+  return unexpired ?? sorted[sorted.length - 1] ?? null;
 }
 
 export function buildCourseBatchesSection(
@@ -1504,10 +1620,12 @@ export function buildCourseBatchesSection(
   section?: { badge?: string; title?: string },
 ) {
   const offer = offerOverride ?? getCourseOffer(slug);
-  const sidebar = pickSidebarBatch(offer.batches);
+  // Filter out expired batches on the public frontend
+  const activeBatches = (offer.batches || []).filter((b) => !isBatchExpired(b));
+  const sidebar = pickSidebarBatch(activeBatches.length > 0 ? activeBatches : offer.batches);
   const sidebarId = sidebar?.id;
 
-  const mapped = offer.batches
+  const mapped = activeBatches
     .slice()
     .sort((a, b) => batchStartMs(a) - batchStartMs(b))
     .map((batch) => {
@@ -1523,13 +1641,25 @@ export function buildCourseBatchesSection(
       );
       // When early bird is inactive, show only the original price
       const activePrice = earlyActive ? earlyPrice : originalPrice;
+      const resolvedEndDate =
+        batch.endDate || inferEndDateFromRange(batch.startDate, batch.dateRange);
+      const computedDateRange = formatBatchDateRange(
+        batch.startDate,
+        resolvedEndDate,
+        batch.dateRange,
+      );
+
       return {
         ...batch,
         startDate: batch.startDate || "",
-        discountBadge: earlyActive ? discountBadge(earlyPrice, originalPrice) : "",
+        endDate: resolvedEndDate || "",
+        dateRange: computedDateRange,
+        discountBadge: "",
+        batchGuaranteed: Boolean(batch.batchGuaranteed),
         price: activePrice,
         originalPrice,
         earlyBirdActive: earlyActive,
+        earlyBirdMaxUsers: earlyActive ? (batch.earlyBirdMaxUsers ?? null) : null,
         emiLabel: batch.emiLabel?.trim() || emiLabel(activePrice),
         downloadLabel: batch.downloadLabel?.trim() || "Download Curriculum",
         downloadHref: "#curriculum-download",
@@ -1555,8 +1685,9 @@ function toSummaryTimeRange(timeRange: string): string {
 
 export function buildCourseBatchSummary(slug: string, offerOverride?: CourseOffer) {
   const offer = offerOverride ?? getCourseOffer(slug);
-  const sidebar = pickSidebarBatch(offer.batches);
-  const first = offer.batches[0];
+  const activeBatches = (offer.batches || []).filter((b) => !isBatchExpired(b));
+  const sidebar = pickSidebarBatch(activeBatches.length > 0 ? activeBatches : offer.batches);
+  const first = activeBatches[0] || offer.batches[0];
   const source = sidebar ?? first;
   const earlyPrice =
     (typeof source?.price === "number" && Number.isFinite(source.price) ? source.price : undefined) ??
@@ -1572,13 +1703,21 @@ export function buildCourseBatchSummary(slug: string, offerOverride?: CourseOffe
     source?.earlyBirdMaxUsers,
   );
   const activePrice = earlyActive ? earlyPrice : originalPrice;
+  const resolvedEndDate =
+    source?.endDate || inferEndDateFromRange(source?.startDate, source?.dateRange);
+  const computedDateRange = formatBatchDateRange(
+    source?.startDate,
+    resolvedEndDate,
+    source?.dateRange,
+  );
 
   return {
     id: source?.id || "",
     title: "Upcoming batch",
     timingBadge: source?.timingBadge || "Weekday",
-    discountBadge: earlyActive ? discountBadge(earlyPrice, originalPrice) : "",
-    dateRange: source?.dateRange || "Upcoming",
+    discountBadge: "",
+    batchGuaranteed: Boolean(source?.batchGuaranteed),
+    dateRange: computedDateRange,
     timeRange: toSummaryTimeRange(source?.timeRange || "IST 10:00 AM – 06:00 PM"),
     modeLabel: source?.modeLabel || "Online Classroom",
     batchTypeLabel: source?.batchTypeLabel || "Weekday Batch",
@@ -1586,11 +1725,13 @@ export function buildCourseBatchSummary(slug: string, offerOverride?: CourseOffe
     price: activePrice,
     originalPrice,
     earlyBirdActive: earlyActive,
+    earlyBirdMaxUsers: earlyActive ? (source?.earlyBirdMaxUsers ?? null) : null,
     emiLabel: source?.emiLabel?.trim() || emiLabel(activePrice),
     enrollLabel: source?.enrollLabel?.trim() || "Enroll Now",
     enrollHref: "/checkout",
     viewDatesLabel: "View all Schedules",
     viewDatesHref: "#batches",
     startDate: source?.startDate || "",
+    endDate: resolvedEndDate || "",
   };
 }

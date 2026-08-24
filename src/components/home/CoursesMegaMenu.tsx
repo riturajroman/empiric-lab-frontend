@@ -245,8 +245,13 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                         <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase xl:text-xs">
                           Explore courses
                         </p>
-                        <h3 className="mt-0.5 font-heading text-lg font-bold text-primary-700 xl:mt-1 xl:text-2xl">
-                          {activeCategory.label}
+                        <h3 className="mt-0.5 flex flex-wrap items-center gap-2 font-heading text-lg font-bold text-primary-700 xl:mt-1 xl:text-2xl">
+                          <span>{activeCategory.label}</span>
+                          <span className="text-slate-400 font-normal select-none">–</span>
+                          <span className="inline-flex items-center rounded-full bg-secondary-50 border border-secondary-200/80 px-2.5 py-0.5 font-heading text-xs font-bold text-secondary-700 shadow-2xs xl:text-sm">
+                            {activeCategory.courseCount}{" "}
+                            {activeCategory.courseCount === 1 ? "course" : "courses"}
+                          </span>
                         </h3>
                         <p className="mt-1 line-clamp-2 max-w-xl text-[12px] leading-relaxed text-slate-500 xl:mt-1.5 xl:text-sm">
                           {activeCategory.description}
@@ -254,10 +259,6 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                       </div>
 
                       <div className="flex shrink-0 flex-col items-end gap-1.5 xl:gap-2">
-                        <span className="rounded-full bg-primary-700/10 px-2.5 py-1 text-[11px] font-bold text-primary-700 xl:px-3 xl:text-xs">
-                          {activeCategory.courseCount}{" "}
-                          {activeCategory.courseCount === 1 ? "course" : "courses"}
-                        </span>
                         <Link
                           href={activeCategory.href}
                           onClick={close}

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Globe, Minus, Plus, Sun, User } from "lucide-react";
+import { Check, ChevronRight, Globe, Minus, Plus, Sun, User } from "lucide-react";
 import type { CourseBatchSummaryData } from "@/types/courses";
 import { saveCheckoutCart } from "@/lib/checkout-cart";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
@@ -64,9 +64,10 @@ export default function CourseBatchSummaryCard({
               <Sun className="size-3" strokeWidth={2.4} />
               {data.timingBadge}
             </span>
-            {data.discountBadge ? (
-              <span className="rounded-full bg-[#5995e7] px-2.5 py-1 text-[11px] font-bold text-white">
-                {data.discountBadge}
+            {data.batchGuaranteed ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white shadow-xs">
+                <Check className="size-3" strokeWidth={2.6} />
+                Batch Guaranteed
               </span>
             ) : null}
           </div>
@@ -129,10 +130,23 @@ export default function CourseBatchSummaryCard({
             </div>
           </div>
 
+          {data.earlyBirdActive &&
+          typeof data.earlyBirdMaxUsers === "number" &&
+          data.earlyBirdMaxUsers > 0 ? (
+            <div className="mt-3.5 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#001533]">
+              <span className="text-amber-500 font-normal">🔥</span>
+              <span>Only</span>
+              <span className="inline-flex items-center justify-center rounded-md bg-amber-100 text-amber-950 border border-amber-300/90 px-1.5 py-0.5 font-heading text-xs font-extrabold shadow-2xs">
+                {data.earlyBirdMaxUsers} {data.earlyBirdMaxUsers === 1 ? "seat" : "seats"}
+              </span>
+              <span>left at Early Bird price</span>
+            </div>
+          ) : null}
+
           <button
             type="button"
             onClick={enroll}
-            className={`mt-3.5 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl text-[15px] font-bold ${ORANGE_GRADIENT}`}
+            className={`mt-3 inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-xl text-[15px] font-bold ${ORANGE_GRADIENT}`}
           >
             {data.enrollLabel}
           </button>

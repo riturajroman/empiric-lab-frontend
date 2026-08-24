@@ -177,6 +177,8 @@ function asOffer(value: unknown, fallback: CourseOffer): CourseOffer {
     const fb = fallback.batches[i] ?? fallback.batches[0];
     const startDateRaw = typeof v.startDate === "string" ? v.startDate.trim() : "";
     const startDateFb = typeof fb?.startDate === "string" ? fb.startDate : "";
+    const endDateRaw = typeof v.endDate === "string" ? v.endDate.trim() : "";
+    const endDateFb = typeof fb?.endDate === "string" ? fb.endDate : "";
     return {
       id: str(v.id, fb?.id ?? `batch-${i}`),
       timingBadge: v.timingBadge === "Weekend" ? "Weekend" : "Weekday",
@@ -186,6 +188,8 @@ function asOffer(value: unknown, fallback: CourseOffer): CourseOffer {
       batchTypeLabel: str(v.batchTypeLabel, fb?.batchTypeLabel ?? "Weekday Batch"),
       trainerName: str(v.trainerName, fb?.trainerName ?? ""),
       ...(startDateRaw || startDateFb ? { startDate: startDateRaw || startDateFb } : {}),
+      ...(endDateRaw || endDateFb ? { endDate: endDateRaw || endDateFb } : {}),
+      batchGuaranteed: typeof v.batchGuaranteed === "boolean" ? v.batchGuaranteed : Boolean(fb?.batchGuaranteed),
       price: asNumber(v.price, fb?.price ?? batchDefaultPrice),
       originalPrice: asNumber(v.originalPrice, fb?.originalPrice ?? batchDefaultOrig),
       earlyBirdEndDate:

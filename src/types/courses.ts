@@ -200,7 +200,7 @@ export type CourseObjectivesData = {
 export type CourseBatch = {
   id: string;
   timingBadge: string;
-  /** Empty string when early bird is not active. */
+  /** Empty string when early bird is not active or when batchGuaranteed is true. */
   discountBadge: string;
   dateRange: string;
   timeRange: string;
@@ -208,10 +208,15 @@ export type CourseBatch = {
   batchTypeLabel: string;
   trainerName: string;
   startDate?: string;
+  endDate?: string;
   price: number;
   originalPrice: number;
   /** True when the early bird offer is currently active. */
   earlyBirdActive?: boolean;
+  /** Remaining early bird seats (when active). */
+  earlyBirdMaxUsers?: number | null;
+  /** When true, shows ✓ Batch Guaranteed badge and hides discount badge. */
+  batchGuaranteed?: boolean;
   emiLabel: string;
   downloadLabel: string;
   downloadHref: string;
@@ -323,7 +328,7 @@ export type CourseBatchSummaryData = {
   /** Sidebar card heading, e.g. “Upcoming batch”. */
   title: string;
   timingBadge: string;
-  /** Empty string when early bird is not active. */
+  /** Empty string when early bird is not active or batchGuaranteed is true. */
   discountBadge: string;
   dateRange: string;
   timeRange: string;
@@ -331,10 +336,15 @@ export type CourseBatchSummaryData = {
   batchTypeLabel: string;
   instructorName: string;
   startDate?: string;
+  endDate?: string;
   price: number;
   originalPrice: number;
   /** True when the early bird offer is currently active. */
   earlyBirdActive?: boolean;
+  /** Remaining early bird seats. */
+  earlyBirdMaxUsers?: number | null;
+  /** When true, displays ✓ Batch Guaranteed badge. */
+  batchGuaranteed?: boolean;
   emiLabel: string;
   enrollLabel: string;
   enrollHref: string;

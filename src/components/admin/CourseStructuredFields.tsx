@@ -1,14 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Archive, Calendar, ChevronLeft, ChevronRight, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button, Field, Input, Select, Textarea } from "@/components/admin/ui";
 import { StringListEditor } from "@/components/admin/HomeStructuredFields";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import CmsRichHtml, { looksLikeHtml, toEditorHtml } from "@/components/ui/CmsRichHtml";
-import type { CourseBatchOffer, CourseOffer } from "@/data/courseOffers";
+import {
+  formatBatchDateRange,
+  inferEndDateFromRange,
+  isBatchExpired,
+  type CourseBatchOffer,
+  type CourseOffer,
+} from "@/data/courseOffers";
 import { DEFAULT_HERO_METRICS } from "@/data/courseHeroCms";
 import type {
   CourseAboutCertificationItem,
@@ -1282,87 +1288,163 @@ export function OfferBatchesEditor({
   defaultOriginalPrice?: number;
 }) {
   const todayIso = new Date().toISOString().slice(0, 10);
-  const items: CourseBatchOffer[] = asRecordArray(value).map((v, i) => ({
-    id: typeof v.id === "string" && v.id ? v.id : `batch-${i + 1}`,
-    timingBadge: v.timingBadge === "Weekend" ? "Weekend" : "Weekday",
-    dateRange: typeof v.dateRange === "string" ? v.dateRange : "",
-    timeRange: typeof v.timeRange === "string" ? v.timeRange : "",
-    modeLabel: typeof v.modeLabel === "string" ? v.modeLabel : "",
-    batchTypeLabel: typeof v.batchTypeLabel === "string" ? v.batchTypeLabel : "",
-    trainerName: typeof v.trainerName === "string" ? v.trainerName : "",
-    startDate: typeof v.startDate === "string" ? v.startDate : "",
-    price:
-      typeof v.price === "number" && Number.isFinite(v.price)
-        ? v.price
-        : typeof v.price === "string" && v.price.trim() !== ""
-          ? Number(v.price) || defaultPrice
-          : defaultPrice,
-    originalPrice:
-      typeof v.originalPrice === "number" && Number.isFinite(v.originalPrice)
-        ? v.originalPrice
-        : typeof v.originalPrice === "string" && v.originalPrice.trim() !== ""
-          ? Number(v.originalPrice) || defaultOriginalPrice
-          : defaultOriginalPrice,
-    earlyBirdEndDate: typeof v.earlyBirdEndDate === "string" && v.earlyBirdEndDate ? v.earlyBirdEndDate : null,
-    earlyBirdMaxUsers:
-      typeof v.earlyBirdMaxUsers === "number" && v.earlyBirdMaxUsers > 0
-        ? v.earlyBirdMaxUsers
-        : typeof v.earlyBirdMaxUsers === "string" && v.earlyBirdMaxUsers.trim() !== ""
-          ? Number(v.earlyBirdMaxUsers) || null
-          : null,
-    emiLabel: typeof v.emiLabel === "string" ? v.emiLabel : "",
-    downloadLabel:
-      typeof v.downloadLabel === "string" && v.downloadLabel.trim()
-        ? v.downloadLabel.trim()
-        : "Download Curriculum",
-    enrollLabel:
-      typeof v.enrollLabel === "string" && v.enrollLabel.trim()
-        ? v.enrollLabel.trim()
-        : "Enroll Now",
-  }));
+  const [tab, setTab] = useState<"active" | "archived">("active");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const items: CourseBatchOffer[] = asRecordArray(value).map((v, i) => {
+    const rawStart = typeof v.startDate === "string" ? v.startDate.trim() : "";
+    const rawEnd = typeof v.endDate === "string" ? v.endDate.trim() : "";
+    const legacyRange = typeof v.dateRange === "string" ? v.dateRange.trim() : "";
+    const resolvedEnd = rawEnd || inferEndDateFromRange(rawStart, legacyRange) || rawStart || todayIso;
+    const computedRange = formatBatchDateRange(rawStart, resolvedEnd, legacyRange);
+
+    return {
+      id: typeof v.id === "string" && v.id ? v.id : `batch-${i + 1}`,
+      timingBadge: v.timingBadge === "Weekend" ? "Weekend" : "Weekday",
+      dateRange: computedRange,
+      timeRange: typeof v.timeRange === "string" ? v.timeRange : "",
+      modeLabel: typeof v.modeLabel === "string" ? v.modeLabel : "",
+      batchTypeLabel: typeof v.batchTypeLabel === "string" ? v.batchTypeLabel : "",
+      trainerName: typeof v.trainerName === "string" ? v.trainerName : "",
+      startDate: rawStart || todayIso,
+      endDate: resolvedEnd,
+      batchGuaranteed: Boolean(v.batchGuaranteed),
+      price:
+        typeof v.price === "number" && Number.isFinite(v.price)
+          ? v.price
+          : typeof v.price === "string" && v.price.trim() !== ""
+            ? Number(v.price) || defaultPrice
+            : defaultPrice,
+      originalPrice:
+        typeof v.originalPrice === "number" && Number.isFinite(v.originalPrice)
+          ? v.originalPrice
+          : typeof v.originalPrice === "string" && v.originalPrice.trim() !== ""
+            ? Number(v.originalPrice) || defaultOriginalPrice
+            : defaultOriginalPrice,
+      earlyBirdEndDate:
+        typeof v.earlyBirdEndDate === "string" && v.earlyBirdEndDate ? v.earlyBirdEndDate : null,
+      earlyBirdMaxUsers:
+        typeof v.earlyBirdMaxUsers === "number" && v.earlyBirdMaxUsers > 0
+          ? v.earlyBirdMaxUsers
+          : typeof v.earlyBirdMaxUsers === "string" && v.earlyBirdMaxUsers.trim() !== ""
+            ? Number(v.earlyBirdMaxUsers) || null
+            : null,
+      emiLabel: typeof v.emiLabel === "string" ? v.emiLabel : "",
+      downloadLabel:
+        typeof v.downloadLabel === "string" && v.downloadLabel.trim()
+          ? v.downloadLabel.trim()
+          : "Download Curriculum",
+      enrollLabel:
+        typeof v.enrollLabel === "string" && v.enrollLabel.trim()
+          ? v.enrollLabel.trim()
+          : "Enroll Now",
+    };
+  });
+
+  // Track original index so modifications apply back accurately to the array
+  const indexed = items.map((item, originalIndex) => ({ item, originalIndex }));
+  const activeBatches = indexed
+    .filter(({ item }) => !isBatchExpired(item))
+    .sort((a, b) => (a.item.startDate || "").localeCompare(b.item.startDate || ""));
+  const archivedBatches = indexed
+    .filter(({ item }) => isBatchExpired(item))
+    .sort((a, b) => (b.item.startDate || "").localeCompare(a.item.startDate || ""));
+
+  const currentList = tab === "active" ? activeBatches : archivedBatches;
+  const PAGE_SIZE = 3;
+  const totalPages = Math.ceil(currentList.length / PAGE_SIZE) || 1;
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  const paginatedList = currentList.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">Batches</span>
-        {!disabled ? (
+    <div className="space-y-4">
+      {/* Sub-tab navigation & Actions */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setTab("active");
+              setCurrentPage(1);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+              tab === "active"
+                ? "bg-secondary-700 text-white shadow-xs"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }`}
+          >
+            <Calendar className="size-3.5" />
+            Active Batches ({activeBatches.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab("archived");
+              setCurrentPage(1);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+              tab === "archived"
+                ? "bg-slate-800 text-white shadow-xs"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }`}
+          >
+            <Archive className="size-3.5" />
+            Archived Batches ({archivedBatches.length})
+          </button>
+        </div>
+
+        {!disabled && tab === "active" ? (
           <Button
             type="button"
             variant="secondary"
-            onClick={() =>
-              onChange([
-                ...items,
-                {
-                  id: newId("batch"),
-                  timingBadge: "Weekday",
-                  dateRange: "",
-                  timeRange: "IST 10:00 AM – 06:00 PM",
-                  modeLabel: "Online Classroom",
-                  batchTypeLabel: "Weekday Batch",
-                  trainerName: "",
-                  startDate: todayIso,
-                  price: items[items.length - 1]?.price ?? defaultPrice,
-                  originalPrice: items[items.length - 1]?.originalPrice ?? defaultOriginalPrice,
-                  earlyBirdEndDate: null,
-                  earlyBirdMaxUsers: null,
-                  emiLabel: "",
-                  downloadLabel: "Download Curriculum",
-                  enrollLabel: "Enroll Now",
-                },
-              ])
-            }
+            onClick={() => {
+              const newBatch: CourseBatchOffer = {
+                id: newId("batch"),
+                timingBadge: "Weekend",
+                dateRange: formatBatchDateRange(todayIso, todayIso),
+                timeRange: "09:00 AM – 05:00 PM IST",
+                modeLabel: "Live Online",
+                batchTypeLabel: "Weekend Batch",
+                trainerName: "",
+                startDate: todayIso,
+                endDate: todayIso,
+                batchGuaranteed: false,
+                price: items[items.length - 1]?.price ?? defaultPrice,
+                originalPrice: items[items.length - 1]?.originalPrice ?? defaultOriginalPrice,
+                earlyBirdEndDate: null,
+                earlyBirdMaxUsers: null,
+                emiLabel: "",
+                downloadLabel: "Download Curriculum",
+                enrollLabel: "Enroll Now",
+              };
+              onChange([...items, newBatch]);
+            }}
           >
             <Plus className="size-3.5" /> Add batch
           </Button>
         ) : null}
       </div>
+
       <p className="text-xs text-slate-500">
-        <strong>Price</strong> = Early Bird Price · <strong>Original Price</strong> = Full Course Price.
-        Set an end date and/or max users — whichever condition is met first, the early bird offer disappears.
-        Leave EMI blank to auto-generate (÷6).
+        Batches with past end dates automatically move to <strong>Archived Batches</strong> and are hidden on the public frontend.
+        Toggle <strong>✓ Batch Guaranteed</strong> to replace the discount badge with a guaranteed batch badge.
       </p>
-      {items.length === 0 ? <p className="text-xs text-slate-400">No batches yet.</p> : null}
-      {items.map((item, index) => {
+
+      {paginatedList.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center bg-slate-50/50">
+          <p className="text-sm font-semibold text-slate-600">
+            {tab === "active" ? "No active batches currently scheduled." : "No archived batches."}
+          </p>
+          {tab === "active" && !disabled ? (
+            <p className="mt-1 text-xs text-slate-400">Click &quot;Add batch&quot; above to create a new upcoming batch.</p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {paginatedList.map(({ item, originalIndex }, pageIdx) => {
+        const isExpired = isBatchExpired(item);
+        const isAlternate = pageIdx % 2 === 1;
+        const computedRange = formatBatchDateRange(item.startDate, item.endDate, item.dateRange);
         const hasEarlyBird =
           (item.earlyBirdEndDate !== null && item.earlyBirdEndDate !== undefined && item.earlyBirdEndDate !== "") ||
           (item.earlyBirdMaxUsers !== null && item.earlyBirdMaxUsers !== undefined) ||
@@ -1371,22 +1453,97 @@ export function OfferBatchesEditor({
           item.price < item.originalPrice &&
           (!item.earlyBirdEndDate || item.earlyBirdEndDate >= todayIso) &&
           (item.earlyBirdMaxUsers === null || item.earlyBirdMaxUsers === undefined || item.earlyBirdMaxUsers > 0);
+
         return (
-          <div key={item.id} className="space-y-3 rounded-xl border border-slate-200 p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Batch {index + 1}
-              </span>
-              {!disabled ? (
-                <button
-                  type="button"
-                  className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
-                  onClick={() => onChange(items.filter((_, i) => i !== index))}
+          <div
+            key={item.id}
+            className={`space-y-3 rounded-2xl border p-4 sm:p-5 shadow-xs transition ${
+              isExpired
+                ? "border-slate-200 bg-slate-50/70"
+                : isAlternate
+                  ? "border-slate-200 bg-[#F4F8FC] hover:border-slate-300"
+                  : "border-slate-300 bg-white hover:border-slate-400"
+            }`}
+          >
+            {/* Batch Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <span className="font-heading text-sm font-bold text-slate-900">
+                  Batch {originalIndex + 1}
+                </span>
+                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                  {item.id}
+                </span>
+                {isExpired ? (
+                  <span className="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[10px] font-bold uppercase">
+                    Archived (Ended)
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-bold uppercase">
+                    Active
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3">
+                {/* Batch Guaranteed Toggle */}
+                <label
+                  className={`inline-flex items-center gap-2 cursor-pointer select-none rounded-xl border px-3 py-1.5 text-xs font-bold transition shadow-2xs ${
+                    item.batchGuaranteed
+                      ? "border-emerald-400 bg-emerald-50 text-emerald-900 ring-2 ring-emerald-500/20"
+                      : "border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:border-slate-400"
+                  }`}
                 >
-                  Remove
-                </button>
-              ) : null}
+                  <input
+                    type="checkbox"
+                    checked={Boolean(item.batchGuaranteed)}
+                    disabled={disabled}
+                    onChange={(e) => {
+                      const next = [...items];
+                      next[originalIndex] = {
+                        ...item,
+                        batchGuaranteed: e.target.checked,
+                      };
+                      onChange(next);
+                    }}
+                    className="size-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                  />
+                  <span className={item.batchGuaranteed ? "text-emerald-900 font-extrabold" : "text-slate-700"}>
+                    Batch Guaranteed
+                  </span>
+                </label>
+
+                {isExpired && !disabled ? (
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 cursor-pointer text-xs font-semibold text-secondary-700 hover:underline"
+                    onClick={() => {
+                      const next = [...items];
+                      next[originalIndex] = {
+                        ...item,
+                        startDate: todayIso,
+                        endDate: todayIso,
+                      };
+                      onChange(next);
+                    }}
+                  >
+                    <RotateCcw className="size-3" /> Reactivate
+                  </button>
+                ) : null}
+
+                {!disabled ? (
+                  <button
+                    type="button"
+                    className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
+                    onClick={() => onChange(items.filter((_, i) => i !== originalIndex))}
+                  >
+                    <Trash2 className="size-3.5 inline mr-0.5" /> Remove
+                  </button>
+                ) : null}
+              </div>
             </div>
+
+            {/* Date & Range Notice */}
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Timing badge">
                 <Select
@@ -1394,7 +1551,7 @@ export function OfferBatchesEditor({
                   disabled={disabled}
                   onChange={(e) => {
                     const next = [...items];
-                    next[index] = {
+                    next[originalIndex] = {
                       ...item,
                       timingBadge: e.target.value as CourseBatchOffer["timingBadge"],
                     };
@@ -1405,75 +1562,107 @@ export function OfferBatchesEditor({
                   <option value="Weekend">Weekend</option>
                 </Select>
               </Field>
-              <Field label="Start date" hint="Used for sidebar nearest-batch sorting.">
-                <Input
-                  type="date"
-                  value={item.startDate || ""}
-                  min={item.startDate && item.startDate < todayIso ? undefined : todayIso}
-                  disabled={disabled}
-                  onChange={(e) => {
-                    const next = [...items];
-                    next[index] = { ...item, startDate: e.target.value };
-                    onChange(next);
-                  }}
-                />
-              </Field>
-              <Field label="Date range (display)">
-                <Input
-                  value={item.dateRange}
-                  disabled={disabled}
-                  placeholder="Aug 18 – Aug 20"
-                  onChange={(e) => {
-                    const next = [...items];
-                    next[index] = { ...item, dateRange: e.target.value };
-                    onChange(next);
-                  }}
-                />
-              </Field>
+
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Start date" hint="First day of training.">
+                  <Input
+                    type="date"
+                    value={item.startDate || ""}
+                    disabled={disabled}
+                    onChange={(e) => {
+                      const sDate = e.target.value;
+                      const next = [...items];
+                      const curEnd = item.endDate || sDate;
+                      const newEnd = curEnd < sDate ? sDate : curEnd;
+                      next[originalIndex] = {
+                        ...item,
+                        startDate: sDate,
+                        endDate: newEnd,
+                        dateRange: formatBatchDateRange(sDate, newEnd, item.dateRange),
+                      };
+                      onChange(next);
+                    }}
+                  />
+                </Field>
+                <Field label="End date" hint="Last day of training.">
+                  <Input
+                    type="date"
+                    value={item.endDate || item.startDate || ""}
+                    min={item.startDate || undefined}
+                    disabled={disabled}
+                    onChange={(e) => {
+                      const eDate = e.target.value;
+                      const next = [...items];
+                      next[originalIndex] = {
+                        ...item,
+                        endDate: eDate,
+                        dateRange: formatBatchDateRange(item.startDate, eDate, item.dateRange),
+                      };
+                      onChange(next);
+                    }}
+                  />
+                </Field>
+              </div>
+
+              <div className="sm:col-span-2 rounded-xl bg-blue-50/70 border border-blue-200/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-blue-900">
+                <span className="font-semibold flex items-center gap-1.5">
+                  <Calendar className="size-4 text-secondary-700" />
+                  Public Date Range: <strong>{computedRange}</strong>
+                </span>
+                {item.batchGuaranteed ? (
+                  <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold">
+                    ✓ Batch Guaranteed Badge Active
+                  </span>
+                ) : null}
+              </div>
+
               <Field label="Trainer" className="sm:col-span-2">
                 <Input
                   value={item.trainerName}
                   disabled={disabled}
-                  placeholder="Trainer name"
+                  placeholder="e.g. Certified Enterprise Agile Coach"
                   onChange={(e) => {
                     const next = [...items];
-                    next[index] = { ...item, trainerName: e.target.value };
+                    next[originalIndex] = { ...item, trainerName: e.target.value };
                     onChange(next);
                   }}
                 />
               </Field>
+
               <Field label="Mode">
                 <Input
                   value={item.modeLabel}
                   disabled={disabled}
-                  placeholder="Online Classroom"
+                  placeholder="Live Online"
                   onChange={(e) => {
                     const next = [...items];
-                    next[index] = { ...item, modeLabel: e.target.value };
+                    next[originalIndex] = { ...item, modeLabel: e.target.value };
                     onChange(next);
                   }}
                 />
               </Field>
+
               <Field label="Batch type">
                 <Input
                   value={item.batchTypeLabel}
                   disabled={disabled}
-                  placeholder="Weekday Batch"
+                  placeholder="Weekend Batch"
                   onChange={(e) => {
                     const next = [...items];
-                    next[index] = { ...item, batchTypeLabel: e.target.value };
+                    next[originalIndex] = { ...item, batchTypeLabel: e.target.value };
                     onChange(next);
                   }}
                 />
               </Field>
+
               <Field label="Time range" className="sm:col-span-2">
                 <Input
                   value={item.timeRange}
                   disabled={disabled}
-                  placeholder="IST 10:00 AM – 06:00 PM"
+                  placeholder="09:00 AM – 05:00 PM IST"
                   onChange={(e) => {
                     const next = [...items];
-                    next[index] = { ...item, timeRange: e.target.value };
+                    next[originalIndex] = { ...item, timeRange: e.target.value };
                     onChange(next);
                   }}
                 />
@@ -1505,7 +1694,7 @@ export function OfferBatchesEditor({
                         placeholder="e.g. 27000"
                         onChange={(e) => {
                           const next = [...items];
-                          next[index] = { ...item, price: e.target.value === "" ? 0 : Number(e.target.value) };
+                          next[originalIndex] = { ...item, price: e.target.value === "" ? 0 : Number(e.target.value) };
                           onChange(next);
                         }}
                       />
@@ -1518,7 +1707,7 @@ export function OfferBatchesEditor({
                         placeholder="e.g. 38999"
                         onChange={(e) => {
                           const next = [...items];
-                          next[index] = {
+                          next[originalIndex] = {
                             ...item,
                             originalPrice: e.target.value === "" ? 0 : Number(e.target.value),
                           };
@@ -1537,7 +1726,7 @@ export function OfferBatchesEditor({
                         disabled={disabled}
                         onChange={(e) => {
                           const next = [...items];
-                          next[index] = { ...item, earlyBirdEndDate: e.target.value || null };
+                          next[originalIndex] = { ...item, earlyBirdEndDate: e.target.value || null };
                           onChange(next);
                         }}
                       />
@@ -1554,7 +1743,7 @@ export function OfferBatchesEditor({
                         min={0}
                         onChange={(e) => {
                           const next = [...items];
-                          next[index] = {
+                          next[originalIndex] = {
                             ...item,
                             earlyBirdMaxUsers: e.target.value === "" ? null : Number(e.target.value),
                           };
@@ -1576,7 +1765,7 @@ export function OfferBatchesEditor({
                         onClick={() => {
                           const orig = item.originalPrice || item.price || defaultOriginalPrice || 0;
                           const next = [...items];
-                          next[index] = {
+                          next[originalIndex] = {
                             ...item,
                             price: orig,
                             originalPrice: orig,
@@ -1611,7 +1800,7 @@ export function OfferBatchesEditor({
                         onChange={(e) => {
                           const val = e.target.value === "" ? 0 : Number(e.target.value);
                           const next = [...items];
-                          next[index] = {
+                          next[originalIndex] = {
                             ...item,
                             price: val,
                             originalPrice: val,
@@ -1631,7 +1820,7 @@ export function OfferBatchesEditor({
                             const orig = item.originalPrice || item.price || defaultOriginalPrice || 38999;
                             const discounted = Math.max(1, Math.round(orig * 0.7));
                             const next = [...items];
-                            next[index] = {
+                            next[originalIndex] = {
                               ...item,
                               originalPrice: orig,
                               price: discounted,
@@ -1656,7 +1845,7 @@ export function OfferBatchesEditor({
                   placeholder="EMI from ₹6,500/month"
                   onChange={(e) => {
                     const next = [...items];
-                    next[index] = { ...item, emiLabel: e.target.value };
+                    next[originalIndex] = { ...item, emiLabel: e.target.value };
                     onChange(next);
                   }}
                 />
@@ -1667,7 +1856,7 @@ export function OfferBatchesEditor({
                   disabled={disabled}
                   onChange={(e) => {
                     const next = [...items];
-                    next[index] = { ...item, downloadLabel: e.target.value };
+                    next[originalIndex] = { ...item, downloadLabel: e.target.value };
                     onChange(next);
                   }}
                 />
@@ -1678,7 +1867,7 @@ export function OfferBatchesEditor({
                   disabled={disabled}
                   onChange={(e) => {
                     const next = [...items];
-                    next[index] = { ...item, enrollLabel: e.target.value };
+                    next[originalIndex] = { ...item, enrollLabel: e.target.value };
                     onChange(next);
                   }}
                 />
@@ -1687,6 +1876,48 @@ export function OfferBatchesEditor({
           </div>
         );
       })}
+
+      {/* Pagination Controls */}
+      {totalPages > 1 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
+          <p className="text-xs text-slate-500">
+            Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, currentList.length)} of{" "}
+            {currentList.length} {tab === "active" ? "active" : "archived"} batches (3 per page)
+          </p>
+          <div className="flex items-center gap-1.5">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage(safePage - 1)}
+            >
+              <ChevronLeft className="size-3.5" /> Prev
+            </Button>
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+              <button
+                key={p}
+                type="button"
+                onClick={() => setCurrentPage(p)}
+                className={`size-7.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                  p === safePage
+                    ? "bg-slate-900 text-white shadow-xs"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                }`}
+              >
+                {p}
+              </button>
+            ))}
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage(safePage + 1)}
+            >
+              Next <ChevronRight className="size-3.5" />
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

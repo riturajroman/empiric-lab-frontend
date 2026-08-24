@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   HelpCircle,
-  Lock,
   Pause,
   RotateCcw,
   Timer,
@@ -215,8 +214,12 @@ export default function PracticeTestRunner({
   }, [finished, secondsLeft, index, answers, series.id, examSlug, examTitle, series.title, total, userId, currentDurationMins, handleFinish]);
 
   function handleSelectOption(questionId: string, optionId: string) {
-    if (answers[questionId]) return;
-    const nextAnswers = { ...answers, [questionId]: optionId };
+    const nextAnswers = { ...answers };
+    if (nextAnswers[questionId] === optionId) {
+      delete nextAnswers[questionId];
+    } else {
+      nextAnswers[questionId] = optionId;
+    }
     setAnswers(nextAnswers);
     saveQuizProgress(
       {
@@ -339,7 +342,6 @@ export default function PracticeTestRunner({
               prompt={current.prompt}
               options={current.options}
               selected={answers[current.id]}
-              locked={Boolean(answers[current.id])}
               onSelect={(optionId) => handleSelectOption(current.id, optionId)}
             />
           ) : null}
@@ -396,7 +398,6 @@ function QuestionView({
   prompt,
   options,
   selected,
-  locked,
   onSelect,
 }: {
   index: number;
@@ -405,7 +406,6 @@ function QuestionView({
   prompt: string;
   options: { id: string; label: string }[];
   selected?: string;
-  locked: boolean;
   onSelect: (id: string) => void;
 }) {
   return (
@@ -414,12 +414,6 @@ function QuestionView({
         <span className="rounded-full bg-[#EEF5FF] px-3 py-1 text-xs font-bold text-primary-700">
           Question {index + 1} of {total}
         </span>
-        {locked && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF1EB] px-2.5 py-1 text-[11px] font-bold text-secondary-700">
-            <Lock className="size-3" strokeWidth={2.5} />
-            Answer locked
-          </span>
-        )}
         <span className="text-xs text-[#94A3B8]">{answeredCount} of {total} completed</span>
       </div>
 
@@ -434,14 +428,11 @@ function QuestionView({
             <li key={option.id}>
               <button
                 type="button"
-                disabled={locked && !isSelected}
                 onClick={() => onSelect(option.id)}
                 className={`flex w-full cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 text-left transition ${
                   isSelected
                     ? "border-primary-700 bg-[#EEF5FF] shadow-[0_6px_18px_rgba(29,89,171,0.12)]"
-                    : locked
-                      ? "cursor-not-allowed border-[#EEF2F7] bg-[#F8FAFC] opacity-55"
-                      : "border-[#E8EEF5] bg-white hover:border-[#D7E4F4] hover:bg-[#F8FAFC]"
+                    : "border-[#E8EEF5] bg-white hover:border-[#D7E4F4] hover:bg-[#F8FAFC]"
                 }`}
               >
                 <span
@@ -463,7 +454,7 @@ function QuestionView({
       </ul>
 
       <p className="mt-5 text-xs leading-relaxed text-[#64748B]">
-        Select your best answer to lock it in. You can navigate between questions and close anytime — your timer and answers are automatically saved.
+        Select your answer. You can change or clear your choice anytime before clicking Submit Test.
       </p>
     </div>
   );

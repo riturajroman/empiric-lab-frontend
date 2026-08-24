@@ -47,11 +47,14 @@ export default function CourseExploreCard({
   const arrowSize = Math.max(22, 48 * scale);
 
   const meta = course.listingCard;
-  const assuredIcon = meta?.assuredIcon || DEFAULT_COURSE_LISTING_CARD.assured.icon;
-  const assuredLabel = meta?.assuredLabel || DEFAULT_COURSE_LISTING_CARD.assured.label;
+  const assuredIcon =
+    meta?.assuredIcon || DEFAULT_COURSE_LISTING_CARD.assured.icon;
+  const assuredLabel =
+    meta?.assuredLabel || DEFAULT_COURSE_LISTING_CARD.assured.label;
   const dateIcon = meta?.dateIcon || DEFAULT_COURSE_LISTING_CARD.date.icon;
   const bonusIcon = meta?.bonusIcon || DEFAULT_COURSE_LISTING_CARD.bonus.icon;
-  const durationIcon = meta?.durationIcon || DEFAULT_COURSE_LISTING_CARD.duration.icon;
+  const durationIcon =
+    meta?.durationIcon || DEFAULT_COURSE_LISTING_CARD.duration.icon;
   const starIcon = meta?.starIcon || DEFAULT_COURSE_LISTING_CARD.starIcon;
 
   useEffect(() => {
@@ -136,22 +139,29 @@ export default function CourseExploreCard({
           {course.title}
         </h3>
 
-        <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-sm font-medium text-black">
+        <div className="my-4 grid grid-cols-2 gap-x-3 gap-y-3 text-sm font-medium text-black">
           <MetaRow icon={assuredIcon} label={assuredLabel} />
           <MetaRow icon={dateIcon} label={course.date} />
           <MetaRow icon={bonusIcon} label={course.bonusLabel} />
           <MetaRow
             icon={durationIcon}
-            label={cleanDurationText(course.trainingDuration) || course.trainingDuration}
+            label={
+              cleanDurationText(course.trainingDuration) ||
+              course.trainingDuration
+            }
           />
         </div>
 
-        <CourseStarRating rating={course.rating} icon={starIcon} className="mt-4" />
+        <CourseStarRating
+          rating={course.rating}
+          icon={starIcon}
+          className="mt-4"
+        />
 
         {/* Price shares the bottom row with the CTA — no extra blank height */}
         <div
           className="mt-auto flex flex-col justify-end pt-3"
-          style={{ minHeight: buttonSize / 2 , paddingRight: buttonSize + 8 }}
+          style={{ minHeight: buttonSize / 2, paddingRight: buttonSize + 8 }}
         >
           {course.price != null && Number(course.price) > 0 ? (
             <div className="flex flex-wrap items-baseline gap-2.5 pb-1">
@@ -161,7 +171,8 @@ export default function CourseExploreCard({
                 </span>
                 {Number(course.price).toLocaleString("en-IN")}
               </span>
-              {course.originalPrice != null && Number(course.originalPrice) > Number(course.price) ? (
+              {course.originalPrice != null &&
+              Number(course.originalPrice) > Number(course.price) ? (
                 <span className="inline-flex items-baseline font-heading text-base text-[#9CA3AF] line-through">
                   <span aria-hidden className="mr-0.5">
                     ₹
@@ -185,7 +196,10 @@ export default function CourseExploreCard({
           borderRadius: buttonRadius,
         }}
       >
-        <ArrowRight style={{ width: arrowSize, height: arrowSize }} strokeWidth={2.75} />
+        <ArrowRight
+          style={{ width: arrowSize, height: arrowSize }}
+          strokeWidth={2.75}
+        />
       </Link>
     </article>
   );
@@ -257,7 +271,11 @@ function getNotchGeom(
 function MetaRow({ icon, label }: { icon: string; label: string }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
-      <CmsIcon icon={icon} className="size-4 shrink-0 text-primary-700" imageSize={16} />
+      <CmsIcon
+        icon={icon}
+        className="size-4 shrink-0 text-primary-700"
+        imageSize={16}
+      />
       <span className="leading-snug">{label}</span>
     </span>
   );
