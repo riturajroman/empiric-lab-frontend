@@ -408,58 +408,91 @@ export default function CheckoutClient() {
                     emailed after a successful purchase.
                   </p>
                   {guestStep === "details" ? (
-                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <input
-                        value={guest.name}
-                        onChange={(e) =>
-                          setGuest((p) => ({ ...p, name: e.target.value }))
-                        }
-                        placeholder="Full name"
-                        className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700"
-                      />
-                      <input
-                        type="tel"
-                        inputMode="numeric"
-                        pattern="[0-9]{7,15}"
-                        minLength={7}
-                        maxLength={15}
-                        value={guest.phone}
-                        onChange={(e) =>
-                          setGuest((p) => ({
-                            ...p,
-                            phone: e.target.value
-                              .replace(/\D/g, "")
-                              .slice(0, 15),
-                          }))
-                        }
-                        placeholder="XXXXX XXXXX"
-                        className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700"
-                      />
-                      <input
-                        type="email"
-                        value={guest.email}
-                        onChange={(e) =>
-                          setGuest((p) => ({ ...p, email: e.target.value }))
-                        }
-                        placeholder="Email"
-                        className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700 sm:col-span-2"
-                      />
+                    <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="checkout-guest-name"
+                          className="text-xs font-semibold text-slate-700"
+                        >
+                          Full name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="checkout-guest-name"
+                          value={guest.name}
+                          onChange={(e) =>
+                            setGuest((p) => ({ ...p, name: e.target.value }))
+                          }
+                          placeholder="e.g. Rahul Sharma"
+                          className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700 focus:ring-1 focus:ring-primary-700"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <label
+                          htmlFor="checkout-guest-phone"
+                          className="text-xs font-semibold text-slate-700"
+                        >
+                          Phone number <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="checkout-guest-phone"
+                          type="tel"
+                          inputMode="numeric"
+                          pattern="[0-9]{7,15}"
+                          minLength={7}
+                          maxLength={15}
+                          value={guest.phone}
+                          onChange={(e) =>
+                            setGuest((p) => ({
+                              ...p,
+                              phone: e.target.value
+                                .replace(/\D/g, "")
+                                .slice(0, 15),
+                            }))
+                          }
+                          placeholder="10-digit mobile number"
+                          className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700 focus:ring-1 focus:ring-primary-700"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1.5 sm:col-span-2">
+                        <label
+                          htmlFor="checkout-guest-email"
+                          className="text-xs font-semibold text-slate-700"
+                        >
+                          Email address <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          id="checkout-guest-email"
+                          type="email"
+                          value={guest.email}
+                          onChange={(e) =>
+                            setGuest((p) => ({ ...p, email: e.target.value }))
+                          }
+                          placeholder="name@example.com"
+                          className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700 focus:ring-1 focus:ring-primary-700"
+                        />
+                      </div>
                       <button
                         type="button"
                         disabled={guestBusy}
                         onClick={() => void verifyGuestEmail()}
-                        className="h-11 cursor-pointer rounded-xl bg-primary-700 px-4 text-sm font-bold text-white hover:brightness-105 disabled:opacity-60 sm:col-span-2"
+                        className="mt-1 h-11 cursor-pointer rounded-xl bg-primary-700 px-4 text-sm font-bold text-white hover:brightness-105 disabled:opacity-60 sm:col-span-2"
                       >
                         {guestBusy ? "Sending…" : "Verify email"}
                       </button>
                     </div>
                   ) : (
                     <div className="mt-4 flex flex-col gap-3">
-                      <p className="text-sm text-slate-600">
-                        Enter the 6-digit code sent to{" "}
-                        <span className="font-semibold">{guest.email}</span>.
-                      </p>
+                      <label
+                        htmlFor="checkout-guest-otp"
+                        className="text-sm text-slate-600"
+                      >
+                        Enter the 6-digit verification code sent to{" "}
+                        <span className="font-semibold text-slate-900">
+                          {guest.email}
+                        </span>
+                      </label>
                       <input
+                        id="checkout-guest-otp"
                         value={guestCode}
                         onChange={(e) =>
                           setGuestCode(
@@ -468,7 +501,7 @@ export default function CheckoutClient() {
                         }
                         placeholder="123456"
                         maxLength={6}
-                        className="h-11 rounded-xl border border-slate-300 px-3 text-center text-lg tracking-[0.4em] outline-none focus:border-primary-700"
+                        className="h-11 rounded-xl border border-slate-300 px-3 text-center text-lg font-semibold tracking-[0.4em] outline-none focus:border-primary-700 focus:ring-1 focus:ring-primary-700"
                       />
                       <button
                         type="button"
