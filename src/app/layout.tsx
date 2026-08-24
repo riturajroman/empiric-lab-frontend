@@ -85,14 +85,14 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${montserrat.variable} h-full antialiased overflow-x-hidden w-full max-w-full`}
+      className={`${inter.variable} ${montserrat.variable} h-full antialiased`}
     >
       {gtmId ? (
         <Script id="gtm-init" strategy="afterInteractive">
           {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`}
         </Script>
       ) : null}
-      <body className="min-h-full flex flex-col overflow-x-hidden w-full max-w-full">
+      <body className="min-h-full flex flex-col">
         {gtmId ? (
           <noscript>
             <iframe

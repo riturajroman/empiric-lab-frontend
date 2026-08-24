@@ -229,26 +229,26 @@ const DEFAULT_PRACTICE_EXAMS_HERO: ResourcePageData = {
     id: "practice-exams",
     slug: "practice-exams",
     label: "Practice Exams",
-    description: "Prepare for your certification exams with practice tests and timed simulations.",
+    description: "Prepare with practice tests and timed simulations.",
   },
   breadcrumbs: [
     { id: "home", label: "Home", href: "/", isHome: true },
     { id: "resources", label: "Resources", href: "/resources" },
     { id: "current", label: "Practice Exams" },
   ],
-  heading: "Certification Practice Exams & Mock Tests",
-  subtext: "Prepare for your certification exams with practice questions, simulated time limits, and explanations.",
+  heading: "Practice Tests & Mock Simulations",
+  subtext: "Prepare with practice questions, simulated time limits, and explanations.",
   enrolled: {
     avatars: ["/user1.jpg", "/user2.jpg", "/user3.jpg", "/user4.jpg", "/user5.jpg"],
     label: "144,000+ Learners",
   },
   features: [
-    { id: "simulated", label: "Simulated exam conditions with real time limits." },
+    { id: "simulated", label: "Simulated test conditions with timed sessions." },
     { id: "explanations", label: "Detailed question breakdowns and rationale." },
-    { id: "updated", label: "Updated regularly to align with latest exam versions." },
+    { id: "updated", label: "Updated regularly to align with latest industry practice." },
   ],
   primaryCta: {
-    label: "Explore Exams",
+    label: "Explore Tests",
     href: "#resources",
   },
   secondaryCta: {
