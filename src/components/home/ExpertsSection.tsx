@@ -7,7 +7,7 @@ export default async function ExpertsSection() {
   if (experts.length === 0) return null;
 
   return (
-    <section className="relative overflow-x-clip bg-white pt-6 pb-16">
+    <section className="relative overflow-hidden bg-white pt-6 pb-16">
       <Image
         src="/images/team/bg-2-star.png"
         alt=""

@@ -14,7 +14,7 @@ export default async function ClientLogosSection() {
   const track = [...strip, ...strip];
 
   return (
-    <section className="bg-white py-10 sm:py-12" aria-label="Trusted by leading companies">
+    <section className="relative overflow-hidden bg-white py-10 sm:py-12" aria-label="Trusted by leading companies">
       <div className="group relative overflow-hidden mask-[linear-gradient(to_right,transparent,black_5%,black_95%,transparent)]">
         <div className="flex w-max animate-logo-marquee items-center gap-10 py-3 sm:gap-14 lg:gap-16 group-hover:[animation-play-state:paused] motion-reduce:animate-none">
           {track.map((logo, index) => (

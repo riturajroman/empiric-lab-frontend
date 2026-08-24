@@ -19,7 +19,7 @@ export default async function ContactBar() {
 
       <section
         aria-label="Contact"
-        className="fixed inset-x-0 bottom-0 z-50 h-10 overflow-x-hidden text-white shadow-[0_-4px_20px_rgba(0,0,0,0.12)] sm:h-11"
+        className="fixed inset-x-0 bottom-0 z-50 h-10 overflow-hidden text-white shadow-[0_-4px_20px_rgba(0,0,0,0.12)] sm:h-11"
         style={{ backgroundColor: "#1C59AA" }}
       >
         {/* Diagonal stripe texture on blue */}
@@ -68,7 +68,7 @@ export default async function ContactBar() {
             {/* Orange from this column through the viewport right edge */}
             <span
               aria-hidden
-              className="absolute inset-y-0 left-0 w-screen"
+              className="absolute inset-y-0 left-0 right-[-2000px] sm:right-[-3000px]"
               style={{ backgroundColor: "#EA4E1B" }}
             >
               <span

@@ -64,13 +64,13 @@ export default function PromoTopBar() {
 
   return (
     <>
-      <div className="relative z-50 w-full bg-[#0B1B33] text-white">
-        <div className="container flex h-11 items-center justify-between gap-3 sm:h-12">
-          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+      <div className="relative z-50 w-full overflow-hidden bg-[#0B1B33] text-white">
+        <div className="container flex h-11 items-center justify-between gap-2 sm:h-12 sm:gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5">
             <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-secondary-700/20 text-secondary-700 sm:size-7">
               <Tag className="size-3.5 sm:size-4" strokeWidth={2.4} />
             </span>
-            <p className="truncate text-[11px] font-semibold tracking-wide sm:text-xs md:text-[13px]">
+            <p className="min-w-0 truncate text-[11px] font-semibold tracking-wide sm:text-xs md:text-[13px]">
               <span className="font-bold tracking-[0.06em] uppercase">{coupon.headline}</span>
               {coupon.message ? (
                 <>
@@ -82,20 +82,13 @@ export default function PromoTopBar() {
             <button
               type="button"
               onClick={() => setClaimOpen(true)}
-              className="ml-1 hidden shrink-0 cursor-pointer rounded-full bg-secondary-700 px-3.5 py-1 text-[11px] font-bold text-white transition hover:brightness-105 sm:inline-flex sm:text-xs"
+              className="ml-0.5 inline-flex shrink-0 cursor-pointer rounded-full bg-secondary-700 px-2.5 py-0.5 text-[11px] font-bold text-white transition hover:brightness-105 sm:ml-1 sm:px-3.5 sm:py-1 sm:text-xs"
             >
               {coupon.ctaLabel}
             </button>
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => setClaimOpen(true)}
-              className="inline-flex cursor-pointer rounded-full bg-secondary-700 px-3 py-1 text-[11px] font-bold text-white transition hover:brightness-105 sm:hidden"
-            >
-              {coupon.ctaLabel}
-            </button>
 
             {loading ? (
               <span className="hidden h-4 w-20 animate-pulse rounded bg-white/10 sm:inline-block" />

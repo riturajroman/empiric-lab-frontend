@@ -12,7 +12,7 @@ export default async function TrainingPartnersSection() {
   const track = [...strip, ...strip];
 
   return (
-    <section className="bg-white pb-20">
+    <section className="relative overflow-hidden bg-white pb-20">
       <div className="container text-center">
         <h2 className="mx-auto max-w-4xl font-heading text-2xl font-bold text-black sm:text-[32px]">
           Official Training Partner of the World&apos;s Most Trusted Governing Bodies

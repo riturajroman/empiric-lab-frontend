@@ -7,7 +7,7 @@ export default async function TeamSection() {
   if (team.length === 0) return null;
 
   return (
-    <section className="relative overflow-x-clip bg-white pt-16 pb-10">
+    <section className="relative overflow-hidden bg-white pt-16 pb-10">
       <Image
         src="/images/team/bg-star.png"
         alt=""
