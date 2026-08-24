@@ -3,10 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
-  Check,
   Flame,
   HelpCircle,
-  Link as LinkIcon,
   MessageSquare,
   Plus,
   RotateCcw,
@@ -104,24 +102,12 @@ export default function FaqsAccordionList({
     () => items[0]?.id ?? null,
   );
 
-  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [feedbackState, setFeedbackState] = useState<
     Record<string, "yes" | "no">
   >({});
 
   const toggleItem = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));
-  };
-
-  const handleCopyLink = (e: React.MouseEvent, id: string) => {
-    e.stopPropagation();
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.hash = id;
-      navigator.clipboard?.writeText?.(url.toString());
-      setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 2500);
-    }
   };
 
   const handleFeedback = (
@@ -176,7 +162,6 @@ export default function FaqsAccordionList({
     <div className="space-y-4">
       {items.map((item) => {
         const isOpen = openId === item.id;
-        const isCopied = copiedId === item.id;
         const feedback = feedbackState[item.id];
 
         return (
@@ -242,29 +227,8 @@ export default function FaqsAccordionList({
                     {formatAnswerText(item.answer)}
                   </div>
 
-                  {/* Micro actions: Copy Link & Helpful Feedback */}
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4 text-xs text-slate-500">
-                    {/* Share / Copy Link */}
-                    <button
-                      type="button"
-                      onClick={(e) => handleCopyLink(e, item.id)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-slate-500 transition hover:text-primary-700"
-                      title="Copy link to this answer"
-                    >
-                      {isCopied ? (
-                        <>
-                          <Check className="size-3.5 text-emerald-600" />
-                          <span className="font-semibold text-emerald-600">Link Copied!</span>
-                        </>
-                      ) : (
-                        <>
-                          <LinkIcon className="size-3.5" />
-                          <span>Copy link</span>
-                        </>
-                      )}
-                    </button>
-
-                    {/* Was this helpful? */}
+                  {/* Helpful Feedback */}
+                  <div className="mt-6 flex items-center justify-end border-t border-slate-100 pt-4 text-xs text-slate-500">
                     <div className="flex items-center gap-2">
                       <span className="text-slate-500 font-medium">Was this helpful?</span>
                       {feedback ? (
