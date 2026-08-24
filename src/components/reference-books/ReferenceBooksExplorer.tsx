@@ -4,7 +4,10 @@ import { useMemo, useState } from "react";
 import DownloadLeadModal from "@/components/shared/DownloadLeadModal";
 import EbookCard from "@/components/reference-books/EbookCard";
 import InterviewCategorySidebar from "@/components/interview-questions/InterviewCategorySidebar";
-import type { EbookCard as EbookCardType, ReferenceBooksListingData } from "@/types/reference-books";
+import type {
+  EbookCard as EbookCardType,
+  ReferenceBooksListingData,
+} from "@/types/reference-books";
 
 export default function ReferenceBooksExplorer({
   data,
@@ -49,13 +52,21 @@ export default function ReferenceBooksExplorer({
           <div>
             {filtered.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#D7E4F4] bg-white px-6 py-16 text-center">
-                <p className="font-heading text-lg font-bold text-[#0B1B33]">No ebooks yet</p>
-                <p className="mt-2 text-sm text-[#64748B]">Try another category, or check back soon.</p>
+                <p className="font-heading text-lg font-bold text-[#0B1B33]">
+                  No Books yet
+                </p>
+                <p className="mt-2 text-sm text-[#64748B]">
+                  Try another category, or check back soon.
+                </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
                 {filtered.map((card) => (
-                  <EbookCard key={card.id} card={card} onDownload={() => setActiveBook(card)} />
+                  <EbookCard
+                    key={card.id}
+                    card={card}
+                    onDownload={() => setActiveBook(card)}
+                  />
                 ))}
               </div>
             )}
@@ -70,7 +81,9 @@ export default function ReferenceBooksExplorer({
         resourceTitle={activeBook?.title}
         bookId={activeBook?.id}
         pdfs={activeBook?.ebookPdfs ?? []}
-        downloadUrl={activeBook?.fileUrl ?? activeBook?.ebookPdfs?.[0]?.url ?? null}
+        downloadUrl={
+          activeBook?.fileUrl ?? activeBook?.ebookPdfs?.[0]?.url ?? null
+        }
       />
     </section>
   );
