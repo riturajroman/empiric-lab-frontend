@@ -225,7 +225,11 @@ export default function CourseInquiryForm({
               maxLength={15}
               value={form.phone}
               onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
-              placeholder={data.phonePlaceholder || data.phoneLabel || "Phone number"}
+              placeholder={
+                data.phonePlaceholder && !/\d/.test(data.phonePlaceholder) && !data.phonePlaceholder.includes("555") && data.phonePlaceholder !== "Phone number"
+                  ? data.phonePlaceholder
+                  : "XXXXX XXXXX"
+              }
               autoComplete="tel-national"
               className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-[#6C727F]"
             />

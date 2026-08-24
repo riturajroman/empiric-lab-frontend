@@ -127,7 +127,11 @@ function mapInquiryForm(raw: unknown): CourseInquiryFormData {
       return value;
     })(),
     phoneLabel: strField(o, "phoneLabel"),
-    phonePlaceholder: strField(o, "phonePlaceholder"),
+    phonePlaceholder: (() => {
+      const value = strField(o, "phonePlaceholder");
+      if (!value || /\d/.test(value) || value.includes("555") || value.includes("000")) return "XXXXX XXXXX";
+      return value;
+    })(),
     countryCode: strField(o, "countryCode"),
     messageLabel: strField(o, "messageLabel"),
     messagePlaceholder: strField(o, "messagePlaceholder"),

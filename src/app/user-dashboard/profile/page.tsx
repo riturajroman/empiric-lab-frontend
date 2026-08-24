@@ -107,7 +107,7 @@ export default function ProfilePage() {
             <Input
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-              placeholder="98765 43210"
+              placeholder="XXXXX XXXXX"
               required
             />
           </Field>

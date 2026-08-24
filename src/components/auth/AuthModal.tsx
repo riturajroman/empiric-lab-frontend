@@ -548,7 +548,7 @@ export default function AuthModal({
                       onChange={(e) =>
                         setForm((p) => ({ ...p, phone: e.target.value.replace(/\D/g, "").slice(0, 15) }))
                       }
-                      placeholder="9876543210"
+                      placeholder="XXXXX XXXXX"
                       className={fieldClass}
                     />
                   </Field>

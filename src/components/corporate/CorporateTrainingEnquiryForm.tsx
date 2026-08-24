@@ -241,7 +241,7 @@ export default function CorporateTrainingEnquiryForm() {
               value={form.phone}
               onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
               className="min-w-0 flex-1 bg-transparent text-sm font-medium text-[#0B1B33] outline-none placeholder:text-[#64748B]"
-              placeholder="Phone number"
+              placeholder="XXXXX XXXXX"
             />
           </div>
         </Field>

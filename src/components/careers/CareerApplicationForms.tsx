@@ -346,7 +346,7 @@ export default function CareerApplicationForms() {
                         maxLength={15}
                         value={trainerPhone}
                         onChange={(e) => setTrainerPhone(e.target.value.replace(/\D/g, "").slice(0, 15))}
-                        placeholder="Contact Number *"
+                        placeholder="XXXXX XXXXX"
                         className="min-w-0 flex-1 bg-transparent text-sm text-[#0B1B33] outline-none placeholder:text-slate-400"
                       />
                     </div>
@@ -547,7 +547,7 @@ export default function CareerApplicationForms() {
                         maxLength={15}
                         value={otherPhone}
                         onChange={(e) => setOtherPhone(e.target.value.replace(/\D/g, "").slice(0, 15))}
-                        placeholder="Contact Number *"
+                        placeholder="XXXXX XXXXX"
                         className="min-w-0 flex-1 bg-transparent text-sm text-[#0B1B33] outline-none placeholder:text-slate-400"
                       />
                     </div>

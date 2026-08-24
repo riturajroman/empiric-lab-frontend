@@ -4,51 +4,39 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2, UserRound } from "lucide-react";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
-import { deleteMe, clearAccessToken } from "@/lib/auth-client";
+import { deleteMe, clearAccessToken, type AuthUser } from "@/lib/auth-client";
 import { ApiRequestError } from "@/lib/api";
 import { Button, Field, Input, PageHeader, Select } from "@/components/admin/ui";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
 
-export default function AdminProfilePage() {
+function AdminProfileForm({
+  user,
+  updateProfile,
+  logout,
+}: {
+  user: AuthUser;
+  updateProfile: (data: Parameters<ReturnType<typeof useAdminAuth>["updateProfile"]>[0]) => Promise<AuthUser>;
+  logout: () => Promise<void>;
+}) {
   const router = useRouter();
   const toast = useToast();
-  const { user, loading, refreshProfile, updateProfile, logout } = useAdminAuth();
   const confirmDialog = useConfirm();
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    company: "",
-    jobTitle: "",
-    role: "",
-    emailOptIn: true,
-    avatarMediaId: "" as string,
-    avatarUrl: "" as string,
-  });
+  const [form, setForm] = useState(() => ({
+    name: user.name ?? "",
+    email: user.email ?? "",
+    phone: user.phone ?? "",
+    company: user.company ?? "",
+    jobTitle: user.jobTitle ?? "",
+    role: user.role ?? "",
+    emailOptIn: user.emailOptIn ?? true,
+    avatarMediaId: (user.avatarMediaId ?? "") as string,
+    avatarUrl: (user.avatarUrl ?? "") as string,
+  }));
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    void refreshProfile();
-  }, [refreshProfile]);
-
-  useEffect(() => {
-    if (!user) return;
-    setForm({
-      name: user.name ?? "",
-      email: user.email ?? "",
-      phone: user.phone ?? "",
-      company: user.company ?? "",
-      jobTitle: user.jobTitle ?? "",
-      role: user.role ?? "",
-      emailOptIn: user.emailOptIn ?? true,
-      avatarMediaId: user.avatarMediaId ?? "",
-      avatarUrl: user.avatarUrl ?? "",
-    });
-  }, [user]);
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -89,14 +77,6 @@ export default function AdminProfilePage() {
         setDeleting(false);
       }
     });
-  }
-
-  if (loading && !user) {
-    return <p className="text-sm text-slate-500">Loading profile…</p>;
-  }
-
-  if (!user) {
-    return <p className="text-sm text-slate-500">Sign in to view your profile.</p>;
   }
 
   const canDelete = user.role === "SUPER_ADMIN";
@@ -160,7 +140,7 @@ export default function AdminProfilePage() {
             <Input
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-              placeholder="+91 …"
+              placeholder="XXXXX XXXXX"
             />
           </Field>
           <Field label="Job title">
@@ -224,5 +204,30 @@ export default function AdminProfilePage() {
         onCancel={confirmDialog.cancel}
       />
     </div>
+  );
+}
+
+export default function AdminProfilePage() {
+  const { user, loading, refreshProfile, updateProfile, logout } = useAdminAuth();
+
+  useEffect(() => {
+    void refreshProfile();
+  }, [refreshProfile]);
+
+  if (loading && !user) {
+    return <p className="text-sm text-slate-500">Loading profile…</p>;
+  }
+
+  if (!user) {
+    return <p className="text-sm text-slate-500">Sign in to view your profile.</p>;
+  }
+
+  return (
+    <AdminProfileForm
+      key={user.id}
+      user={user}
+      updateProfile={updateProfile}
+      logout={logout}
+    />
   );
 }

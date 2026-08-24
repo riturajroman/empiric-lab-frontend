@@ -301,7 +301,7 @@ function ConsultingWorkshopModalContent({
                     maxLength={15}
                     value={form.phone}
                     onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
-                    placeholder="Phone number"
+                    placeholder="XXXXX XXXXX"
                     className="min-w-0 flex-1 bg-transparent text-sm text-[#121826] outline-none placeholder:text-[#9AA3B2]"
                   />
                 </div>

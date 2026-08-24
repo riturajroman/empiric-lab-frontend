@@ -34,7 +34,7 @@ export async function getContactPageData(): Promise<ContactPageData> {
         emailLabel: "Work Email",
         emailPlaceholder: "you@gmail.com",
         phoneLabel: "Phone Number",
-        phonePlaceholder: "98765 43210",
+        phonePlaceholder: "XXXXX XXXXX",
         reasonLabel: "Reason for contact",
         messageLabel: "How can we help?",
         messagePlaceholder: "Tell us about your goals, role, or team needs…",

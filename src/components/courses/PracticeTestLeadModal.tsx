@@ -243,7 +243,7 @@ export default function PracticeTestLeadModal({
                   autoComplete="tel-national"
                   value={form.phone}
                   onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
-                  placeholder="+91 98765 43210"
+                  placeholder="XXXXX XXXXX"
                   className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
                 />
                 <Phone className="size-4 shrink-0 text-[#94A3B8]" strokeWidth={1.8} />

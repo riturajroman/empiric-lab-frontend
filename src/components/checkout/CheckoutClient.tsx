@@ -432,7 +432,7 @@ export default function CheckoutClient() {
                               .slice(0, 15),
                           }))
                         }
-                        placeholder="Phone"
+                        placeholder="XXXXX XXXXX"
                         className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700"
                       />
                       <input

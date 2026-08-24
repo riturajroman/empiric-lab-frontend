@@ -261,7 +261,7 @@ export default function DownloadCurriculumModal({
                   aria-label="Phone number"
                   value={form.phone}
                   onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
-                  placeholder="Phone number"
+                  placeholder="XXXXX XXXXX"
                   className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
                 />
               </div>

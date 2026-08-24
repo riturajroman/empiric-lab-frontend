@@ -330,7 +330,7 @@ function LoginForm() {
                 maxLength={15}
                 value={form.phone}
                 onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value.replace(/\D/g, "").slice(0, 15) }))}
-                placeholder="9876543210"
+                placeholder="XXXXX XXXXX"
               />
             </Field>
             <Button type="submit" className="w-full" loading={status === "submitting"}>

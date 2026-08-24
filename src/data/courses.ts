@@ -57,7 +57,7 @@ const SHARED_INQUIRY = {
   emailLabel: "E-mail",
   emailPlaceholder: "you@gmail.com",
   phoneLabel: "Phone",
-  phonePlaceholder: "98765 43210",
+  phonePlaceholder: "XXXXX XXXXX",
   countryCode: "+91",
   messageLabel: "Message",
   messagePlaceholder: "Tell us about your learning goals",
