@@ -257,7 +257,7 @@ function LoginForm() {
                 autoComplete="email"
                 value={form.email}
                 onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-                placeholder="you@company.com"
+                placeholder="Enter your email id"
               />
             </Field>
             <Field label="Password" required>
@@ -308,7 +308,7 @@ function LoginForm() {
                 required
                 value={form.name}
                 onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                placeholder="Your full name"
+                placeholder="Enter your full name"
               />
             </Field>
             <Field label="Email" required>
@@ -317,7 +317,7 @@ function LoginForm() {
                 required
                 value={form.email}
                 onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-                placeholder="you@company.com"
+                placeholder="Enter your email id"
               />
             </Field>
             <Field label="Phone" required>
@@ -330,7 +330,7 @@ function LoginForm() {
                 maxLength={15}
                 value={form.phone}
                 onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value.replace(/\D/g, "").slice(0, 15) }))}
-                placeholder="XXXXX XXXXX"
+                placeholder="Enter your phone number"
               />
             </Field>
             <Button type="submit" className="w-full" loading={status === "submitting"}>
@@ -432,7 +432,7 @@ function LoginForm() {
                 required
                 value={form.email}
                 onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-                placeholder="you@company.com"
+                placeholder="Enter your email id"
               />
             </Field>
             <Button type="submit" className="w-full" loading={status === "submitting"}>

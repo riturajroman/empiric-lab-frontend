@@ -28,13 +28,13 @@ export default function EventsCategorySidebar({
               key={cat.id || "all"}
               href={buildHref(cat.slug)}
               scroll={false}
-              className={`group flex cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+              className={`group flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                 isActive
                   ? "bg-secondary-700 text-white shadow-xs"
                   : "text-[#0A192F] hover:bg-slate-50 hover:text-primary-700"
               }`}
             >
-              <span className="truncate">{cat.label}</span>
+              <span className="min-w-0 flex-1 truncate">{cat.label}</span>
               <div className="flex items-center gap-1.5 shrink-0">
                 {cat.count !== undefined ? (
                   <span

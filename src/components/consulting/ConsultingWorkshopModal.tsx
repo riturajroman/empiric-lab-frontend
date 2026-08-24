@@ -260,7 +260,7 @@ function ConsultingWorkshopModalContent({
                   value={form.firstName}
                   onChange={(e) => update("firstName", e.target.value)}
                   className={inputClass}
-                  placeholder="First name"
+                  placeholder="Enter your first name"
                 />
               </Field>
               <Field label="Last Name" required error={fieldErrors.lastName}>
@@ -269,7 +269,7 @@ function ConsultingWorkshopModalContent({
                   value={form.lastName}
                   onChange={(e) => update("lastName", e.target.value)}
                   className={inputClass}
-                  placeholder="Last name"
+                  placeholder="Enter your last name"
                 />
               </Field>
               <Field label="Email" required error={fieldErrors.email}>
@@ -279,7 +279,7 @@ function ConsultingWorkshopModalContent({
                   value={form.email}
                   onChange={(e) => update("email", e.target.value)}
                   className={inputClass}
-                  placeholder="you@gmail.com"
+                  placeholder="Enter your email id"
                 />
               </Field>
               <Field label="Phone" required error={fieldErrors.phone}>
@@ -301,7 +301,7 @@ function ConsultingWorkshopModalContent({
                     maxLength={15}
                     value={form.phone}
                     onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
-                    placeholder="XXXXX XXXXX"
+                    placeholder="Enter your phone number"
                     className="min-w-0 flex-1 bg-transparent text-sm text-[#121826] outline-none placeholder:text-[#9AA3B2]"
                   />
                 </div>

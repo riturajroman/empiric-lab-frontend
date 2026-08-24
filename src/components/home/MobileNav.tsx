@@ -145,20 +145,22 @@ export default function MobileNav({
                               type="button"
                               aria-expanded={categoryOpen}
                               onClick={() => toggleCategory(category.id)}
-                              className="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition hover:bg-primary-700/6 hover:text-primary-700"
+                              className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition hover:bg-primary-700/6 hover:text-primary-700"
                             >
-                              <span className="min-w-0 truncate">
+                              <span className="min-w-0 flex-1 truncate">
                                 {category.label}
-                                <span className="ml-1.5 font-medium text-slate-400">
-                                  ({category.courseCount})
-                                </span>
                               </span>
-                              <ChevronDown
-                                className={`size-3.5 shrink-0 text-slate-400 transition-transform duration-300 ${
-                                  categoryOpen ? "rotate-180 text-primary-700" : ""
-                                }`}
-                                strokeWidth={2.2}
-                              />
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold tabular-nums text-slate-600">
+                                  {category.courses?.length ?? category.courseCount ?? 0}
+                                </span>
+                                <ChevronDown
+                                  className={`size-3.5 shrink-0 text-slate-400 transition-transform duration-300 ${
+                                    categoryOpen ? "rotate-180 text-primary-700" : ""
+                                  }`}
+                                  strokeWidth={2.2}
+                                />
+                              </div>
                             </button>
 
                             <div

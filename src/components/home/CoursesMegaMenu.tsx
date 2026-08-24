@@ -226,12 +226,23 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                                 {category.label}
                               </span>
 
-                              <ChevronRight
-                                className={`size-4 shrink-0 ${
-                                  isActive ? "text-secondary-700" : "text-slate-300"
-                                }`}
-                                strokeWidth={2.2}
-                              />
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <span
+                                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                                    isActive
+                                      ? "bg-secondary-50 text-secondary-700 border border-secondary-200/80"
+                                      : "bg-slate-100 text-slate-600"
+                                  }`}
+                                >
+                                  {category.courses?.length ?? category.courseCount ?? 0}
+                                </span>
+                                <ChevronRight
+                                  className={`size-4 shrink-0 ${
+                                    isActive ? "text-secondary-700" : "text-slate-300"
+                                  }`}
+                                  strokeWidth={2.2}
+                                />
+                              </div>
                             </button>
                           </li>
                         );
@@ -245,13 +256,8 @@ export default function CoursesMegaMenu({ data }: { data: CoursesMegaMenuData })
                         <p className="text-[11px] font-semibold tracking-wide text-slate-400 uppercase xl:text-xs">
                           Explore courses
                         </p>
-                        <h3 className="mt-0.5 flex flex-wrap items-center gap-2 font-heading text-lg font-bold text-primary-700 xl:mt-1 xl:text-2xl">
-                          <span>{activeCategory.label}</span>
-                          <span className="text-slate-400 font-normal select-none">–</span>
-                          <span className="inline-flex items-center rounded-full bg-secondary-50 border border-secondary-200/80 px-2.5 py-0.5 font-heading text-xs font-bold text-secondary-700 shadow-2xs xl:text-sm">
-                            {activeCategory.courseCount}{" "}
-                            {activeCategory.courseCount === 1 ? "course" : "courses"}
-                          </span>
+                        <h3 className="mt-0.5 font-heading text-lg font-bold text-primary-700 xl:mt-1 xl:text-2xl">
+                          {activeCategory.label}
                         </h3>
                         <p className="mt-1 line-clamp-2 max-w-xl text-[12px] leading-relaxed text-slate-500 xl:mt-1.5 xl:text-sm">
                           {activeCategory.description}

@@ -28,6 +28,7 @@ export type FeaturedBlog = {
 export type BlogTopic = {
   id: string;
   label: string;
+  count?: number;
 };
 
 export type BlogPost = {

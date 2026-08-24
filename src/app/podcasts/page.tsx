@@ -60,26 +60,26 @@ export default function PodcastsPage() {
                 architecture, and leadership strategies. Stay tuned!
               </p>
 
-              <div className="mt-8 flex flex-wrap lg:flex-nowrap items-center justify-center gap-3 sm:gap-4">
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <Link
                   href="/"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-5 py-2.5 font-heading text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-r from-[#00438E] to-[#1D59AB] px-5 py-3 font-heading text-sm font-bold text-white shadow-[0_6px_18px_rgba(0,67,142,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_rgba(0,67,142,0.3)]"
                 >
-                  <Home className="size-4 text-slate-500" />
+                  <Home className="size-4" />
                   Go to Home
                 </Link>
 
                 <Link
                   href="/#home-courses"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-r from-orange-500 to-amber-500 px-5 py-2.5 font-heading text-sm font-bold text-white shadow-md transition hover:brightness-105"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-r from-[#EA4E1A] to-[#FD331F] px-5 py-3 font-heading text-sm font-bold text-white shadow-[0_6px_18px_rgba(234,78,26,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_rgba(234,78,26,0.35)]"
                 >
                   <GraduationCap className="size-4" />
                   Explore Our Courses
                 </Link>
 
                 <Link
-                  href="/webinar"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-secondary-700 px-5 py-2.5 font-heading text-sm font-bold text-white shadow-md transition hover:bg-secondary-800"
+                  href="/webinars"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-r from-[#0B1B33] to-[#1E293B] px-5 py-3 font-heading text-sm font-bold text-white shadow-[0_6px_18px_rgba(11,27,51,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_rgba(11,27,51,0.3)]"
                 >
                   <Video className="size-4" />
                   Watch Webinars
@@ -87,9 +87,9 @@ export default function PodcastsPage() {
 
                 <Link
                   href="/blog"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-5 py-2.5 font-heading text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-r from-[#4F46E5] to-[#6366F1] px-5 py-3 font-heading text-sm font-bold text-white shadow-[0_6px_18px_rgba(79,70,229,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_rgba(79,70,229,0.3)]"
                 >
-                  <BookOpen className="size-4 text-slate-500" />
+                  <BookOpen className="size-4" />
                   Read Blogs
                 </Link>
               </div>

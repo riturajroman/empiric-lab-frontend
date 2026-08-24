@@ -140,7 +140,7 @@ function AdminProfileForm({
             <Input
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-              placeholder="XXXXX XXXXX"
+              placeholder="Enter your phone number"
             />
           </Field>
           <Field label="Job title">

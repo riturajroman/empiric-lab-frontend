@@ -113,6 +113,7 @@ export default function PlacementProfileForm() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  placeholder="Enter your name"
                   className={inputClass}
                 />
               </label>
@@ -127,6 +128,7 @@ export default function PlacementProfileForm() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Enter your email id"
                   className={inputClass}
                 />
               </label>

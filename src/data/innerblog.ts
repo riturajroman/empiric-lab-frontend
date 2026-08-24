@@ -114,34 +114,30 @@ function mapCourseCta(raw: unknown): InnerBlogCourseCtaData | null {
 function mapInquiryForm(raw: unknown): CourseInquiryFormData {
   const o = asObj(raw);
   return {
-    title: strField(o, "title"),
-    subtitle: strField(o, "subtitle"),
-    firstNameLabel: strField(o, "firstNameLabel"),
-    firstNamePlaceholder: strField(o, "firstNamePlaceholder"),
-    lastNameLabel: strField(o, "lastNameLabel"),
-    lastNamePlaceholder: strField(o, "lastNamePlaceholder"),
-    emailLabel: strField(o, "emailLabel"),
-    emailPlaceholder: (() => {
-      const value = strField(o, "emailPlaceholder");
-      if (!value || value.includes("company")) return "you@gmail.com";
-      return value;
+    title: strField(o, "title") || "Request More Information",
+    subtitle: strField(o, "subtitle") || "Share your details and our learning advisor will get back to you shortly.",
+    firstNameLabel: strField(o, "firstNameLabel") || "First Name",
+    firstNamePlaceholder: "Enter your first name",
+    lastNameLabel: strField(o, "lastNameLabel") || "Last Name",
+    lastNamePlaceholder: "Enter your last name",
+    emailLabel: strField(o, "emailLabel") || "Work Email",
+    emailPlaceholder: "Enter your email id",
+    phoneLabel: strField(o, "phoneLabel") || "Phone Number",
+    phonePlaceholder: "Enter your phone number",
+    countryCode: strField(o, "countryCode") || "+91",
+    messageLabel: strField(o, "messageLabel") || "Message",
+    messagePlaceholder: strField(o, "messagePlaceholder") || "Tell us about your learning goals",
+    termsPrefix: strField(o, "termsPrefix") || "By Signing up, you agree to our ",
+    termsLabel: strField(o, "termsLabel") || "Terms & Conditions",
+    termsHref: strField(o, "termsHref") || "/terms-conditions",
+    privacyConnector: strField(o, "privacyConnector") || " and our ",
+    privacyLabel: strField(o, "privacyLabel") || "Privacy and Policy",
+    privacyHref: strField(o, "privacyHref") || "/privacy-policy",
+    submitLabel: (() => {
+      const label = strField(o, "submitLabel");
+      if (!label || label.toLowerCase().includes("advisor")) return "Request Information";
+      return label;
     })(),
-    phoneLabel: strField(o, "phoneLabel"),
-    phonePlaceholder: (() => {
-      const value = strField(o, "phonePlaceholder");
-      if (!value || /\d/.test(value) || value.includes("555") || value.includes("000")) return "XXXXX XXXXX";
-      return value;
-    })(),
-    countryCode: strField(o, "countryCode"),
-    messageLabel: strField(o, "messageLabel"),
-    messagePlaceholder: strField(o, "messagePlaceholder"),
-    termsPrefix: strField(o, "termsPrefix"),
-    termsLabel: strField(o, "termsLabel"),
-    termsHref: strField(o, "termsHref"),
-    privacyConnector: strField(o, "privacyConnector"),
-    privacyLabel: strField(o, "privacyLabel"),
-    privacyHref: strField(o, "privacyHref"),
-    submitLabel: strField(o, "submitLabel"),
   };
 }
 

@@ -469,7 +469,7 @@ export default function AuthModal({
                       onChange={(e) =>
                         setForm((p) => ({ ...p, email: e.target.value }))
                       }
-                      placeholder="you@company.com"
+                      placeholder="Enter your email id"
                       className={fieldClass}
                     />
                   </Field>
@@ -518,7 +518,7 @@ export default function AuthModal({
                       onChange={(e) =>
                         setForm((p) => ({ ...p, name: e.target.value }))
                       }
-                      placeholder="Your full name"
+                      placeholder="Enter your full name"
                       className={fieldClass}
                     />
                   </Field>
@@ -531,7 +531,7 @@ export default function AuthModal({
                       onChange={(e) =>
                         setForm((p) => ({ ...p, email: e.target.value }))
                       }
-                      placeholder="you@company.com"
+                      placeholder="Enter your email id"
                       className={fieldClass}
                     />
                   </Field>
@@ -548,7 +548,7 @@ export default function AuthModal({
                       onChange={(e) =>
                         setForm((p) => ({ ...p, phone: e.target.value.replace(/\D/g, "").slice(0, 15) }))
                       }
-                      placeholder="XXXXX XXXXX"
+                      placeholder="Enter your phone number"
                       className={fieldClass}
                     />
                   </Field>
@@ -709,7 +709,7 @@ export default function AuthModal({
                       onChange={(e) =>
                         setForm((p) => ({ ...p, email: e.target.value }))
                       }
-                      placeholder="you@company.com"
+                      placeholder="Enter your email id"
                       className={fieldClass}
                     />
                   </Field>

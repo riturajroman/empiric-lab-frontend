@@ -128,7 +128,7 @@ export default function BlogQueryForm({
             aria-label={data.firstNameLabel || "First name"}
             value={form.firstName}
             onChange={(e) => update("firstName", e.target.value)}
-            placeholder={data.firstNameLabel || "First name"}
+            placeholder="Enter your first name"
             className={inputClass}
           />
           <input
@@ -137,7 +137,7 @@ export default function BlogQueryForm({
             aria-label={data.lastNameLabel || "Last name"}
             value={form.lastName}
             onChange={(e) => update("lastName", e.target.value)}
-            placeholder={data.lastNameLabel || "Last name"}
+            placeholder="Enter your last name"
             className={inputClass}
           />
         </div>
@@ -149,7 +149,7 @@ export default function BlogQueryForm({
             aria-label={data.emailLabel || "Email"}
             value={form.email}
             onChange={(e) => update("email", e.target.value)}
-            placeholder="you@gmail.com"
+            placeholder="Enter your email id"
             className={`${inputClass} pr-10`}
           />
           <Mail
@@ -177,7 +177,7 @@ export default function BlogQueryForm({
             aria-label={data.phoneLabel || "Phone number"}
             value={form.phone}
             onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
-            placeholder="XXXXX XXXXX"
+            placeholder="Enter your phone number"
             className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#121826] outline-none placeholder:text-[#6C727F]"
           />
           <Phone className="mr-1 size-4.5 shrink-0 text-[#6C727F]" strokeWidth={1.8} />

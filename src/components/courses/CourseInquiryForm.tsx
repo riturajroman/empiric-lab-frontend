@@ -173,20 +173,20 @@ export default function CourseInquiryForm({
     >
       <div className="px-4 pt-5 pb-4 sm:px-5">
         <h3 className="font-heading text-base font-bold text-black">
-          {data.title}
+          {data.title || "Request More Information"}
         </h3>
 
         <form className="mt-4 flex flex-col gap-3" onSubmit={handleSubmit}>
           <div className="grid grid-cols-2 gap-2.5">
             <InputField
-              placeholder={data.firstNamePlaceholder || data.firstNameLabel || "First name"}
+              placeholder="Enter your first name"
               value={form.firstName}
               onChange={(v) => update("firstName", v)}
               autoComplete="given-name"
               required
             />
             <InputField
-              placeholder={data.lastNamePlaceholder || data.lastNameLabel || "Last name"}
+              placeholder="Enter your last name"
               value={form.lastName}
               onChange={(v) => update("lastName", v)}
               autoComplete="family-name"
@@ -196,11 +196,7 @@ export default function CourseInquiryForm({
 
           <InputField
             type="email"
-            placeholder={
-              data.emailPlaceholder?.includes("company")
-                ? "you@gmail.com"
-                : data.emailPlaceholder || "you@gmail.com"
-            }
+            placeholder="Enter your email id"
             value={form.email}
             onChange={(v) => update("email", v)}
             autoComplete="email"
@@ -225,11 +221,7 @@ export default function CourseInquiryForm({
               maxLength={15}
               value={form.phone}
               onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
-              placeholder={
-                data.phonePlaceholder && !/\d/.test(data.phonePlaceholder) && !data.phonePlaceholder.includes("555") && data.phonePlaceholder !== "Phone number"
-                  ? data.phonePlaceholder
-                  : "XXXXX XXXXX"
-              }
+              placeholder="Enter your phone number"
               autoComplete="tel-national"
               className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-[#6C727F]"
             />
@@ -255,9 +247,9 @@ export default function CourseInquiryForm({
           >
             {status === "submitting"
               ? "Submitting…"
-              : data.submitLabel === "Talk to advisor"
-                ? "Request Information"
-                : data.submitLabel || "Request Information"}
+              : data.submitLabel && !data.submitLabel.toLowerCase().includes("advisor")
+                ? data.submitLabel
+                : "Request Information"}
           </button>
           {statusMessage ? (
             <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>

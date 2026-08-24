@@ -161,20 +161,26 @@ export async function getEventsGalleryPageData(params: {
   const explorerObj = asObj(page.explorerJson);
   const coursesObj = asObj(page.coursesSectionJson);
 
+  const events = (listRes?.items || []).map(mapEventListItem);
+  const totalItems = listRes?.meta?.total ?? events.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / EVENTS_PAGE_SIZE));
+
   const rawCategories = Array.isArray(categoriesRes) ? categoriesRes : [];
+  const totalEventsCount = rawCategories.reduce((sum, c) => sum + (c.postCount || 0), 0);
   const categories: EventCategory[] = [
-    { id: "", slug: "", label: "All Events" },
+    {
+      id: "",
+      slug: "",
+      label: "All Events",
+      count: totalEventsCount > 0 ? totalEventsCount : totalItems,
+    },
     ...rawCategories.map((c) => ({
       id: c.id,
       slug: c.slug,
       label: c.label,
-      count: c.postCount,
+      count: c.postCount ?? 0,
     })),
   ];
-
-  const events = (listRes?.items || []).map(mapEventListItem);
-  const totalItems = listRes?.meta?.total ?? events.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / EVENTS_PAGE_SIZE));
 
   const trendingFeatured = trendingRes ? mapFeaturedEvent(trendingRes) : null;
 

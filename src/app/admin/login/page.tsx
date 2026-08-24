@@ -216,7 +216,7 @@ function AdminLoginForm() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@empiriclab.in"
+                placeholder="Enter your email id"
               />
             </Field>
             <Field label="Password" required>
@@ -254,7 +254,7 @@ function AdminLoginForm() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@empiriclab.in"
+                placeholder="Enter your email id"
               />
             </Field>
             <Button type="submit" className="w-full" loading={status === "submitting"}>
@@ -326,7 +326,7 @@ function AdminLoginForm() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@empiriclab.in"
+                placeholder="Enter your email id"
               />
             </Field>
             <Button type="submit" className="w-full" loading={status === "submitting"}>

@@ -422,7 +422,7 @@ export default function CheckoutClient() {
                           onChange={(e) =>
                             setGuest((p) => ({ ...p, name: e.target.value }))
                           }
-                          placeholder="e.g. Rahul Sharma"
+                          placeholder="Enter your full name"
                           className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700 focus:ring-1 focus:ring-primary-700"
                         />
                       </div>
@@ -449,7 +449,7 @@ export default function CheckoutClient() {
                                 .slice(0, 15),
                             }))
                           }
-                          placeholder="10-digit mobile number"
+                          placeholder="Enter your phone number"
                           className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700 focus:ring-1 focus:ring-primary-700"
                         />
                       </div>
@@ -467,7 +467,7 @@ export default function CheckoutClient() {
                           onChange={(e) =>
                             setGuest((p) => ({ ...p, email: e.target.value }))
                           }
-                          placeholder="name@example.com"
+                          placeholder="Enter your email id"
                           className="h-11 rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-primary-700 focus:ring-1 focus:ring-primary-700"
                         />
                       </div>

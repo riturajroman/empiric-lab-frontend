@@ -99,7 +99,7 @@ export default function ProfilePage() {
             <Input
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              placeholder="Your full name"
+              placeholder="Enter your full name"
               required
             />
           </Field>
@@ -107,7 +107,7 @@ export default function ProfilePage() {
             <Input
               value={form.phone}
               onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
-              placeholder="XXXXX XXXXX"
+              placeholder="Enter your phone number"
               required
             />
           </Field>

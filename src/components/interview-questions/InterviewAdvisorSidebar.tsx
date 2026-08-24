@@ -93,7 +93,7 @@ export default function InterviewAdvisorSidebar({
             required
             autoComplete="name"
             aria-label="Full name"
-            placeholder="Full name"
+            placeholder="Enter your full name"
             className={inputClass}
           />
 
@@ -104,7 +104,7 @@ export default function InterviewAdvisorSidebar({
             required
             autoComplete="email"
             aria-label="Email"
-            placeholder="you@gmail.com"
+            placeholder="Enter your email id"
             className={inputClass}
           />
 
@@ -128,7 +128,7 @@ export default function InterviewAdvisorSidebar({
               aria-label="Phone number"
               value={form.phone}
               onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
-              placeholder="XXXXX XXXXX"
+              placeholder="Enter your phone number"
               className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#121826] outline-none placeholder:text-[#6C727F]"
             />
             <Phone className="size-4.5 shrink-0 text-[#6C727F]" strokeWidth={1.8} />

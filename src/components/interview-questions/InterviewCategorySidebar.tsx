@@ -1,5 +1,4 @@
-"use client";
-
+import { ChevronRight } from "lucide-react";
 import CmsIcon from "@/components/ui/CmsIcon";
 import { getToneClasses } from "@/data/interview-questions";
 import type { InterviewCategoryFilter } from "@/types/interview-questions";
@@ -57,15 +56,22 @@ export default function InterviewCategorySidebar({
                   {category.label}
                 </span>
 
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
-                    active
-                      ? "bg-white/20 text-white"
-                      : "bg-[#F1F5F9] text-[#64748B]"
-                  }`}
-                >
-                  {category.count}
-                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-[#F1F5F9] text-[#64748B]"
+                    }`}
+                  >
+                    {category.count}
+                  </span>
+                  <ChevronRight
+                    className={`size-4 transition ${
+                      active ? "text-white" : "text-slate-400"
+                    }`}
+                  />
+                </div>
               </button>
             </li>
           );

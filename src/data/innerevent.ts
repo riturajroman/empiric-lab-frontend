@@ -100,9 +100,9 @@ function mapInquiryForm(raw: unknown): CourseInquiryFormData {
     lastNameLabel: strField(o, "lastNameLabel", "Last Name"),
     lastNamePlaceholder: strField(o, "lastNamePlaceholder", "Enter your last name"),
     emailLabel: strField(o, "emailLabel", "Email Address"),
-    emailPlaceholder: strField(o, "emailPlaceholder", "you@example.com"),
+    emailPlaceholder: strField(o, "emailPlaceholder", "Enter your email id"),
     phoneLabel: strField(o, "phoneLabel", "Phone Number"),
-    phonePlaceholder: strField(o, "phonePlaceholder", "Your phone number"),
+    phonePlaceholder: strField(o, "phonePlaceholder", "Enter your phone number"),
     countryCode: strField(o, "countryCode", "IN"),
     messageLabel: strField(o, "messageLabel", "Your Message / Inquiry"),
     messagePlaceholder: strField(

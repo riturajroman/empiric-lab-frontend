@@ -323,7 +323,7 @@ export default function CareerApplicationForms() {
                       required
                       value={trainerName}
                       onChange={(e) => setTrainerName(e.target.value)}
-                      placeholder="Name *"
+                      placeholder="Enter your name *"
                       className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20"
                     />
 
@@ -346,7 +346,7 @@ export default function CareerApplicationForms() {
                         maxLength={15}
                         value={trainerPhone}
                         onChange={(e) => setTrainerPhone(e.target.value.replace(/\D/g, "").slice(0, 15))}
-                        placeholder="XXXXX XXXXX"
+                        placeholder="Enter your phone number"
                         className="min-w-0 flex-1 bg-transparent text-sm text-[#0B1B33] outline-none placeholder:text-slate-400"
                       />
                     </div>
@@ -360,7 +360,7 @@ export default function CareerApplicationForms() {
                       required
                       value={trainerEmail}
                       onChange={(e) => setTrainerEmail(e.target.value)}
-                      placeholder="Email *"
+                      placeholder="Enter your email id *"
                       className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20"
                     />
 
@@ -524,7 +524,7 @@ export default function CareerApplicationForms() {
                       required
                       value={otherName}
                       onChange={(e) => setOtherName(e.target.value)}
-                      placeholder="Name *"
+                      placeholder="Enter your name *"
                       className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-primary-700 focus:bg-white focus:ring-1 focus:ring-primary-700/20"
                     />
 
@@ -547,7 +547,7 @@ export default function CareerApplicationForms() {
                         maxLength={15}
                         value={otherPhone}
                         onChange={(e) => setOtherPhone(e.target.value.replace(/\D/g, "").slice(0, 15))}
-                        placeholder="XXXXX XXXXX"
+                        placeholder="Enter your phone number"
                         className="min-w-0 flex-1 bg-transparent text-sm text-[#0B1B33] outline-none placeholder:text-slate-400"
                       />
                     </div>
@@ -561,7 +561,7 @@ export default function CareerApplicationForms() {
                       required
                       value={otherEmail}
                       onChange={(e) => setOtherEmail(e.target.value)}
-                      placeholder="Email *"
+                      placeholder="Enter your email id *"
                       className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-primary-700 focus:bg-white focus:ring-1 focus:ring-primary-700/20"
                     />
 

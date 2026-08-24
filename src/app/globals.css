@@ -80,14 +80,14 @@
   max-width: 1440px;
 
   @media only screen and (max-width: 1385px) {
-    padding-inline: 3rem; 
+    padding-inline: 3rem;
   }
 
-   @media only screen and (max-width: 1024px) {
-    padding-inline: 2rem; 
+  @media only screen and (max-width: 1024px) {
+    padding-inline: 2rem;
   }
   @media only screen and (max-width: 600px) {
-    padding-inline: 1rem; 
+    padding-inline: 1rem;
   }
 }
 

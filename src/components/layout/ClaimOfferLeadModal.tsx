@@ -207,7 +207,7 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
                   required
                   value={form.name}
                   onChange={(e) => update("name", e.target.value)}
-                  placeholder="Name"
+                  placeholder="Enter your name"
                   autoComplete="name"
                   className={inputClass}
                 />
@@ -216,7 +216,7 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
                   required
                   value={form.email}
                   onChange={(e) => update("email", e.target.value)}
-                  placeholder="you@gmail.com"
+                  placeholder="Enter your email id"
                   autoComplete="email"
                   className={inputClass}
                 />
@@ -240,7 +240,7 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
                     autoComplete="tel-national"
                     value={form.phone}
                     onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
-                    placeholder="XXXXX XXXXX"
+                    placeholder="Enter your phone number"
                     className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
                   />
                   <Phone className="size-4 shrink-0 text-[#94A3B8]" strokeWidth={1.8} />

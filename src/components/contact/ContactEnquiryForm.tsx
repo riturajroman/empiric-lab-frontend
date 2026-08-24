@@ -138,7 +138,7 @@ export default function ContactEnquiryForm({
             required
             value={form.firstName}
             onChange={(e) => update("firstName", e.target.value)}
-            placeholder={data.firstNamePlaceholder || data.firstNameLabel || "First name"}
+            placeholder={data.firstNamePlaceholder && !data.firstNamePlaceholder.toLowerCase().includes("first name") ? data.firstNamePlaceholder : "Enter your first name"}
             className={inputClass}
           />
         </Field>
@@ -149,7 +149,7 @@ export default function ContactEnquiryForm({
             required
             value={form.lastName}
             onChange={(e) => update("lastName", e.target.value)}
-            placeholder={data.lastNamePlaceholder || data.lastNameLabel || "Last name"}
+            placeholder={data.lastNamePlaceholder && !data.lastNamePlaceholder.toLowerCase().includes("last name") ? data.lastNamePlaceholder : "Enter your last name"}
             className={inputClass}
           />
         </Field>
@@ -160,7 +160,11 @@ export default function ContactEnquiryForm({
             required
             value={form.email}
             onChange={(e) => update("email", e.target.value)}
-            placeholder="you@gmail.com"
+            placeholder={
+              data.emailPlaceholder && !data.emailPlaceholder.includes("you@")
+                ? data.emailPlaceholder
+                : "Enter your email id"
+            }
             className={inputClass}
           />
         </Field>
@@ -184,9 +188,9 @@ export default function ContactEnquiryForm({
               value={form.phone}
               onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
               placeholder={
-                data.phonePlaceholder && !/\d/.test(data.phonePlaceholder) && !data.phonePlaceholder.includes("555") && data.phonePlaceholder !== "Phone number"
+                data.phonePlaceholder && !/\d/.test(data.phonePlaceholder) && !data.phonePlaceholder.includes("555") && !data.phonePlaceholder.includes("XXXXX") && data.phonePlaceholder !== "Phone number"
                   ? data.phonePlaceholder
-                  : "XXXXX XXXXX"
+                  : "Enter your phone number"
               }
               className="min-w-0 flex-1 bg-transparent text-sm text-[#121826] outline-none placeholder:text-[#9AA3B2]"
             />

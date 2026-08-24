@@ -25,6 +25,7 @@ type BackendTopic = {
   id: string;
   slug: string;
   label: string;
+  postCount?: number;
 };
 
 type BackendPost = {
@@ -151,7 +152,7 @@ export async function getBlogLeadData(): Promise<BlogLeadSectionData> {
 
 export async function getBlogTopics(): Promise<BlogTopic[]> {
   const topics = (await getBackendJson<BackendTopic[]>("/blog/topics")) || [];
-  return topics.map((t) => ({ id: t.slug, label: t.label }));
+  return topics.map((t) => ({ id: t.slug, label: t.label, count: t.postCount ?? 0 }));
 }
 
 /** All published post slugs — used by `sitemap.ts`. */
@@ -197,6 +198,16 @@ export async function getBlogPageData(params: BlogPageParams = {}): Promise<Blog
   const totalPages = Math.max(1, Math.ceil(total / BLOG_PAGE_SIZE));
   const activeAuthor = authorId ? authors?.find((a) => a.id === authorId) || null : null;
 
+  const totalPostsCount = topics.reduce((sum, t) => sum + (t.count || 0), 0);
+  const allTopics: BlogTopic[] = [
+    {
+      id: "",
+      label: allArticlesLabel,
+      count: totalPostsCount > 0 ? totalPostsCount : total,
+    },
+    ...topics,
+  ];
+
   const breadcrumbs = [
     { id: "home", label: "Home", href: "/", isHome: true },
     { id: "blog", label: "Blog", href: "/blog" },
@@ -214,7 +225,7 @@ export async function getBlogPageData(params: BlogPageParams = {}): Promise<Blog
     explorer: {
       title: activeAuthor ? `${byAuthorPrefix} ${activeAuthor.name}`.trim() : discoverTitle,
       topicsHeading: str(explorer, "topicsHeading"),
-      topics: [{ id: "", label: allArticlesLabel }, ...topics],
+      topics: allTopics,
       activeTopicId: topic,
       activeAuthorId: authorId || null,
       activeAuthorName: activeAuthor?.name ?? null,

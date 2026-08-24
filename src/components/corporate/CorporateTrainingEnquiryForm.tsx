@@ -197,7 +197,7 @@ export default function CorporateTrainingEnquiryForm() {
             value={form.firstName}
             onChange={(e) => update("firstName", e.target.value)}
             className={inputClass}
-            placeholder="First name"
+            placeholder="Enter your first name"
           />
         </Field>
         <Field label="Last Name" required error={fieldErrors.lastName}>
@@ -207,7 +207,7 @@ export default function CorporateTrainingEnquiryForm() {
             value={form.lastName}
             onChange={(e) => update("lastName", e.target.value)}
             className={inputClass}
-            placeholder="Last name"
+            placeholder="Enter your last name"
           />
         </Field>
         <Field label="Email" required error={fieldErrors.email}>
@@ -218,7 +218,7 @@ export default function CorporateTrainingEnquiryForm() {
             value={form.email}
             onChange={(e) => update("email", e.target.value)}
             className={inputClass}
-            placeholder="you@gmail.com"
+            placeholder="Enter your email id"
           />
         </Field>
         <Field label="Phone Number" required error={fieldErrors.phone}>
@@ -241,7 +241,7 @@ export default function CorporateTrainingEnquiryForm() {
               value={form.phone}
               onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
               className="min-w-0 flex-1 bg-transparent text-sm font-medium text-[#0B1B33] outline-none placeholder:text-[#64748B]"
-              placeholder="XXXXX XXXXX"
+              placeholder="Enter your phone number"
             />
           </div>
         </Field>
