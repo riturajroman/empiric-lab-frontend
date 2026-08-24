@@ -392,12 +392,12 @@ export default function AboutUsPage() {
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/safe"
+              <HashScrollLink
+                href="/#home-courses"
                 className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3.5 font-heading text-base font-bold text-primary-700 transition hover:bg-white/92"
               >
                 Explore Courses
-              </Link>
+              </HashScrollLink>
               <HashScrollLink
                 href="/contact-us"
                 className="inline-flex items-center justify-center rounded-full bg-secondary-700 px-6 py-3.5 font-heading text-base font-bold text-white transition hover:brightness-110"

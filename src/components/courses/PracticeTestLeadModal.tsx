@@ -131,7 +131,7 @@ export default function PracticeTestLeadModal({
           countryCode: dialCode,
         },
       });
-      const msg = `Thank you for mock test enrollment for ${courseLabel}. Our team will contact you shortly.`;
+      const msg = `Thank you for enrolling in the practice test for ${courseLabel}.`;
       setStatus("success");
       setSuccessMessage(msg);
       toast.success(msg);
@@ -169,7 +169,7 @@ export default function PracticeTestLeadModal({
         <div className="max-h-[min(92dvh,640px)] overflow-y-auto px-5 py-5 sm:px-6 sm:py-5 xl:px-8 xl:py-6">
           <div className="flex items-start justify-between gap-3">
             <span className="inline-flex rounded-full bg-[#FFF4E5] px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#B45309] uppercase sm:text-[11px]">
-              Free mock exam access
+              Free practice test access
             </span>
             <button
               ref={closeRef}
@@ -189,7 +189,7 @@ export default function PracticeTestLeadModal({
             Start your practice test
           </h2>
           <p className="mt-1.5 text-[13px] leading-relaxed text-[#64748B] sm:text-sm">
-            Enter your details once to unlock the mock exam portal for{" "}
+            Enter your details to access the practice test and mock simulations for{" "}
             <span className="font-semibold text-[#0B1B33]">{courseLabel}</span>.
           </p>
 

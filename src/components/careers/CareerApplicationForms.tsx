@@ -23,8 +23,6 @@ const OTHER_ROLES = [
   "Business Development Manager",
   "Executive Assistant",
   "Digital Marketing",
-  "Agile Product Manager",
-  "AI Practitioner",
 ];
 
 const ALLOWED_RESUME_TYPES = [
