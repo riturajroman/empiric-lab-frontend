@@ -8,7 +8,6 @@ import { useUserAuth } from "@/contexts/UserAuthContext";
 import { purchaseItem, CheckoutCancelledError } from "@/lib/checkout";
 import { Card, PageHeader, Spinner, EmptyState, Button } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
-import { LMS_URL } from "@/lib/lms";
 
 function formatPrice(price?: string | number | null) {
   const n = Number(price ?? 0);
@@ -16,7 +15,8 @@ function formatPrice(price?: string | number | null) {
   return `₹ ${n.toLocaleString("en-IN")}`;
 }
 
-function courseHref(course: DashboardCourse) {
+function courseHref(course?: DashboardCourse | null) {
+  if (!course) return "#";
   const categorySlug = course.category?.slug;
   if (categorySlug && course.slug) return `/${categorySlug}/${course.slug}`;
   return course.slug ? `/${course.slug}` : "#";
@@ -88,14 +88,10 @@ export default function MyCoursesPage() {
           <EmptyState message="You haven't enrolled in any courses yet — browse available courses below." />
         ) : (
           <ul className="divide-y divide-slate-100">
-            {enrollments.map((enrollment) => (
-              <li key={enrollment.id}>
-                <a
-                  href={LMS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex flex-wrap items-center justify-between gap-3 py-4 transition hover:bg-slate-50"
-                >
+            {enrollments.map((enrollment) => {
+              const href = courseHref(enrollment.course);
+              return (
+                <li key={enrollment.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                   <div className="flex items-center gap-3">
                     <span className="inline-flex size-10 items-center justify-center rounded-full bg-primary-700/10 text-primary-700">
                       <GraduationCap className="size-5" strokeWidth={2} />
@@ -105,12 +101,22 @@ export default function MyCoursesPage() {
                       <p className="text-xs text-slate-500">{enrollment.course?.category?.name}</p>
                     </div>
                   </div>
-                  <span className="inline-flex h-10 items-center justify-center rounded-lg bg-primary-700 px-4 text-sm font-semibold text-white">
-                    Access LMS
-                  </span>
-                </a>
-              </li>
-            ))}
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                      Active Enrolment
+                    </span>
+                    {href && href !== "#" ? (
+                      <Link
+                        href={href}
+                        className="inline-flex h-9 items-center justify-center rounded-lg bg-primary-700/10 px-3 text-xs font-semibold text-primary-700 hover:bg-primary-700/20"
+                      >
+                        View Course Details
+                      </Link>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </Card>

@@ -7,7 +7,6 @@ import { userDashboard, type DashboardOverview } from "@/lib/user-dashboard-api"
 import { useUserAuth } from "@/contexts/UserAuthContext";
 import { Card, PageHeader, Spinner, EmptyState } from "@/components/admin/ui";
 import { errorMessage } from "@/components/admin/Toast";
-import { LMS_URL } from "@/lib/lms";
 
 export default function UserDashboardOverviewPage() {
   const { user } = useUserAuth();
@@ -74,14 +73,9 @@ export default function UserDashboardOverviewPage() {
                       <p className="text-sm font-semibold text-slate-900">{enrollment.course?.title ?? "Course"}</p>
                       <p className="text-xs text-slate-500">{enrollment.course?.category?.name}</p>
                     </div>
-                    <a
-                      href={LMS_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm font-semibold text-primary-700 hover:underline"
-                    >
-                      Access LMS
-                    </a>
+                    <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                      Enrolled
+                    </span>
                   </li>
                 ))}
               </ul>
