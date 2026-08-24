@@ -198,13 +198,18 @@ export default function CourseBatchesBlock({
                     {batch.earlyBirdActive &&
                     typeof batch.earlyBirdMaxUsers === "number" &&
                     batch.earlyBirdMaxUsers > 0 ? (
-                      <div className="mb-5 flex items-center justify-center sm:justify-end gap-1.5 text-xs font-semibold text-[#001533]">
-                        <span className="text-amber-500 font-normal">🔥</span>
-                        <span>Only</span>
-                        <span className="inline-flex items-center justify-center rounded-md bg-amber-100 text-amber-950 border border-amber-300/90 px-2 py-0.5 font-heading text-xs font-extrabold shadow-2xs">
-                          {batch.earlyBirdMaxUsers} {batch.earlyBirdMaxUsers === 1 ? "seat" : "seats"}
+                      <div className="mb-5 text-center sm:text-right text-xs font-semibold text-[#001533] leading-relaxed">
+                        <span className="inline-flex items-center justify-center sm:justify-end gap-1.5">
+                          <span className="text-amber-500 font-normal">🔥</span>
+                          <span>Only</span>
+                          <span className="inline-flex items-center justify-center rounded-md bg-amber-100 text-amber-950 border border-amber-300/90 px-2 py-0.5 font-heading text-xs font-extrabold shadow-2xs">
+                            {batch.earlyBirdMaxUsers} {batch.earlyBirdMaxUsers === 1 ? "seat" : "seats"}
+                          </span>
+                          <span>left</span>
                         </span>
-                        <span>left at Early Bird price</span>
+                        <span className="hidden sm:inline"><br /></span>
+                        <span className="inline sm:hidden"> </span>
+                        <span>at Early Bird price</span>
                       </div>
                     ) : null}
                     <button

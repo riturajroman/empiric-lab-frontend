@@ -1,15 +1,29 @@
 "use client";
 
 import { useState } from "react";
-import { Archive, Calendar, ChevronLeft, ChevronRight, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import {
+  Archive,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Trash2,
+} from "lucide-react";
 import { Button, Field, Input, Select, Textarea } from "@/components/admin/ui";
 import { StringListEditor } from "@/components/admin/HomeStructuredFields";
 import { IconPickerField } from "@/components/admin/IconPickerField";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
-import CmsRichHtml, { looksLikeHtml, toEditorHtml } from "@/components/ui/CmsRichHtml";
+import CmsRichHtml, {
+  looksLikeHtml,
+  toEditorHtml,
+} from "@/components/ui/CmsRichHtml";
 import {
+  computeEarlyBirdEndDate,
   formatBatchDateRange,
+  getDeterministicMaxUsers,
   inferEndDateFromRange,
   isBatchExpired,
   type CourseBatchOffer,
@@ -54,14 +68,18 @@ export function SectionStatusToggle({
   const isDraft = status === "draft";
   return (
     <div className="mb-4 flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Section status</span>
+      <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        Section status
+      </span>
       <div className="flex overflow-hidden rounded-full border border-slate-200 bg-white">
         <button
           type="button"
           disabled={disabled}
           onClick={() => onChange("published")}
           className={`cursor-pointer px-3 py-1 text-xs font-semibold transition ${
-            !isDraft ? "bg-emerald-600 text-white" : "text-slate-500 hover:bg-slate-100"
+            !isDraft
+              ? "bg-emerald-600 text-white"
+              : "text-slate-500 hover:bg-slate-100"
           }`}
         >
           Published
@@ -71,7 +89,9 @@ export function SectionStatusToggle({
           disabled={disabled}
           onClick={() => onChange("draft")}
           className={`cursor-pointer px-3 py-1 text-xs font-semibold transition ${
-            isDraft ? "bg-amber-500 text-white" : "text-slate-500 hover:bg-slate-100"
+            isDraft
+              ? "bg-amber-500 text-white"
+              : "text-slate-500 hover:bg-slate-100"
           }`}
         >
           Draft
@@ -109,12 +129,17 @@ function LazyRichAnswerField({
   const [editing, setEditing] = useState(false);
   // Promote legacy plain / <br> / multi-<p> line lists into real <ul> for TipTap + preview.
   const html = toEditorHtml(value);
-  const preview = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const preview = html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
   return (
     <div className="block">
       <div className="mb-1.5 flex items-center justify-between gap-3">
-        <span className="block text-sm font-semibold text-slate-800">{label}</span>
+        <span className="block text-sm font-semibold text-slate-800">
+          {label}
+        </span>
         {editing && !disabled ? (
           <button
             type="button"
@@ -155,13 +180,17 @@ function LazyRichAnswerField({
             }}
             className="flex w-full cursor-pointer items-start gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/80 px-3.5 py-3 text-left transition hover:border-slate-400 hover:bg-white"
           >
-            <Pencil className="mt-0.5 size-4 shrink-0 text-slate-400" strokeWidth={2} />
+            <Pencil
+              className="mt-0.5 size-4 shrink-0 text-slate-400"
+              strokeWidth={2}
+            />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-slate-800">
                 {preview ? "Edit answer" : "Write answer"}
               </span>
               <span className="mt-0.5 block line-clamp-2 text-sm text-slate-500">
-                {preview || "Opens the full TipTap editor (lists, links, images, Tag…)"}
+                {preview ||
+                  "Opens the full TipTap editor (lists, links, images, Tag…)"}
               </span>
             </span>
           </button>
@@ -181,7 +210,9 @@ function LazyRichAnswerField({
 
 function asRecordArray(value: unknown): Record<string, unknown>[] {
   if (!Array.isArray(value)) return [];
-  return value.filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object");
+  return value.filter(
+    (v): v is Record<string, unknown> => Boolean(v) && typeof v === "object",
+  );
 }
 
 const INFO_TONES: CourseInfoTone[] = ["purple", "orange", "blue", "teal"];
@@ -200,28 +231,44 @@ export function PricingFeaturesEditor({
   const items: CoursePricingFeature[] = asRecordArray(value).map((v, i) => ({
     id: typeof v.id === "string" && v.id ? v.id : `pf-${i}`,
     icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:book-open",
-    tone: INFO_TONES.includes(v.tone as CourseInfoTone) ? (v.tone as CourseInfoTone) : "purple",
+    tone: INFO_TONES.includes(v.tone as CourseInfoTone)
+      ? (v.tone as CourseInfoTone)
+      : "purple",
     label: typeof v.label === "string" ? v.label : "",
   }));
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">Pricing card features</span>
+        <span className="text-sm font-semibold text-slate-800">
+          Pricing card features
+        </span>
         {!disabled ? (
           <Button
             type="button"
             variant="secondary"
             onClick={() =>
-              onChange([...items, { id: newId("pf"), icon: "lucide:book-open", tone: "purple", label: "" }])
+              onChange([
+                ...items,
+                {
+                  id: newId("pf"),
+                  icon: "lucide:book-open",
+                  tone: "purple",
+                  label: "",
+                },
+              ])
             }
           >
             <Plus className="size-3.5" /> Add feature
           </Button>
         ) : null}
       </div>
-      <p className="text-xs text-slate-500">Left pricing card checklist — not the inquiry form.</p>
-      {items.length === 0 ? <p className="text-xs text-slate-400">No features yet.</p> : null}
+      <p className="text-xs text-slate-500">
+        Left pricing card checklist — not the inquiry form.
+      </p>
+      {items.length === 0 ? (
+        <p className="text-xs text-slate-400">No features yet.</p>
+      ) : null}
       {items.map((item, index) => (
         <div key={item.id} className="rounded-xl border border-slate-200 p-4">
           <div className="mb-3 flex items-center justify-between">
@@ -268,7 +315,10 @@ export function PricingFeaturesEditor({
                 disabled={disabled}
                 onChange={(e) => {
                   const next = [...items];
-                  next[index] = { ...item, tone: e.target.value as CourseInfoTone };
+                  next[index] = {
+                    ...item,
+                    tone: e.target.value as CourseInfoTone,
+                  };
                   onChange(next);
                 }}
               >
@@ -315,12 +365,19 @@ export function HighlightItemsEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">Highlight items</span>
+        <span className="text-sm font-semibold text-slate-800">
+          Highlight items
+        </span>
         {!disabled ? (
           <Button
             type="button"
             variant="secondary"
-            onClick={() => onChange([...items, { id: newId("h"), icon: "lucide:headset", text: "" }])}
+            onClick={() =>
+              onChange([
+                ...items,
+                { id: newId("h"), icon: "lucide:headset", text: "" },
+              ])
+            }
           >
             <Plus className="size-3.5" /> Add item
           </Button>
@@ -403,19 +460,29 @@ export function GlanceRowsEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">Glance rows</span>
+        <span className="text-sm font-semibold text-slate-800">
+          Glance rows
+        </span>
         {!disabled ? (
           <Button
             type="button"
             variant="secondary"
-            onClick={() => onChange([...items, { id: newId("glance"), label: "", value: "" }])}
+            onClick={() =>
+              onChange([
+                ...items,
+                { id: newId("glance"), label: "", value: "" },
+              ])
+            }
           >
             <Plus className="size-3.5" /> Add row
           </Button>
         ) : null}
       </div>
       {items.map((item, index) => (
-        <div key={item.id} className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+        <div
+          key={item.id}
+          className="grid grid-cols-1 gap-2 rounded-xl border border-slate-200 p-3 sm:grid-cols-[1fr_1fr_1fr_auto]"
+        >
           <Field label="Id">
             <Input
               value={item.id}
@@ -483,12 +550,19 @@ export function OverviewFeaturesEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">Overview features</span>
+        <span className="text-sm font-semibold text-slate-800">
+          Overview features
+        </span>
         {!disabled ? (
           <Button
             type="button"
             variant="secondary"
-            onClick={() => onChange([...items, { id: newId("f"), icon: "lucide:check", label: "" }])}
+            onClick={() =>
+              onChange([
+                ...items,
+                { id: newId("f"), icon: "lucide:check", label: "" },
+              ])
+            }
           >
             <Plus className="size-3.5" /> Add feature
           </Button>
@@ -568,12 +642,16 @@ export function CurriculumModulesEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">Curriculum modules</span>
+        <span className="text-sm font-semibold text-slate-800">
+          Curriculum modules
+        </span>
         {!disabled ? (
           <Button
             type="button"
             variant="secondary"
-            onClick={() => onChange([...items, { id: newId("mod"), title: "", content: "" }])}
+            onClick={() =>
+              onChange([...items, { id: newId("mod"), title: "", content: "" }])
+            }
           >
             <Plus className="size-3.5" /> Add module
           </Button>
@@ -646,21 +724,30 @@ export function AboutItemsEditor({
   onChange: (next: CourseAboutCertificationItem[]) => void;
   disabled?: boolean;
 }) {
-  const items: CourseAboutCertificationItem[] = asRecordArray(value).map((v, i) => ({
-    id: typeof v.id === "string" && v.id ? v.id : `about-${i}`,
-    title: typeof v.title === "string" ? v.title : "",
-    content: typeof v.content === "string" ? v.content : "",
-  }));
+  const items: CourseAboutCertificationItem[] = asRecordArray(value).map(
+    (v, i) => ({
+      id: typeof v.id === "string" && v.id ? v.id : `about-${i}`,
+      title: typeof v.title === "string" ? v.title : "",
+      content: typeof v.content === "string" ? v.content : "",
+    }),
+  );
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">About items</span>
+        <span className="text-sm font-semibold text-slate-800">
+          About items
+        </span>
         {!disabled ? (
           <Button
             type="button"
             variant="secondary"
-            onClick={() => onChange([...items, { id: newId("about"), title: "", content: "" }])}
+            onClick={() =>
+              onChange([
+                ...items,
+                { id: newId("about"), title: "", content: "" },
+              ])
+            }
           >
             <Plus className="size-3.5" /> Add item
           </Button>
@@ -736,13 +823,20 @@ export function FaqsEditor({
           <Button
             type="button"
             variant="secondary"
-            onClick={() => onChange([...items, { id: newId("faq"), question: "", answer: "" }])}
+            onClick={() =>
+              onChange([
+                ...items,
+                { id: newId("faq"), question: "", answer: "" },
+              ])
+            }
           >
             <Plus className="size-3.5" /> Add FAQ
           </Button>
         ) : null}
       </div>
-      {items.length === 0 ? <p className="text-xs text-slate-400">No FAQs yet.</p> : null}
+      {items.length === 0 ? (
+        <p className="text-xs text-slate-400">No FAQs yet.</p>
+      ) : null}
       {items.map((item, index) => (
         <div key={item.id} className="rounded-xl border border-slate-200 p-4">
           <div className="mb-3 flex items-center justify-between">
@@ -801,7 +895,8 @@ export function ObjectivesEditor({
 }) {
   const items: CourseObjectiveItem[] = asRecordArray(value).map((v, i) => ({
     id: typeof v.id === "string" && v.id ? v.id : `o-${i}`,
-    number: typeof v.number === "string" ? v.number : String(i + 1).padStart(2, "0"),
+    number:
+      typeof v.number === "string" ? v.number : String(i + 1).padStart(2, "0"),
     icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:lightbulb",
     title: typeof v.title === "string" ? v.title : "",
     description: typeof v.description === "string" ? v.description : "",
@@ -810,7 +905,9 @@ export function ObjectivesEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">Learning objectives</span>
+        <span className="text-sm font-semibold text-slate-800">
+          Learning objectives
+        </span>
         {!disabled ? (
           <Button
             type="button"
@@ -948,10 +1045,18 @@ export function ExamGuideEditor({
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Badge">
-          <Input value={data.badge} disabled={disabled} onChange={(e) => setGuide({ badge: e.target.value })} />
+          <Input
+            value={data.badge}
+            disabled={disabled}
+            onChange={(e) => setGuide({ badge: e.target.value })}
+          />
         </Field>
         <Field label="Title" className="sm:col-span-2">
-          <Input value={data.title} disabled={disabled} onChange={(e) => setGuide({ title: e.target.value })} />
+          <Input
+            value={data.title}
+            disabled={disabled}
+            onChange={(e) => setGuide({ title: e.target.value })}
+          />
         </Field>
         <Field label="Description" className="sm:col-span-2">
           <Textarea
@@ -964,12 +1069,19 @@ export function ExamGuideEditor({
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-slate-800">Exam guide stats</span>
+          <span className="text-sm font-semibold text-slate-800">
+            Exam guide stats
+          </span>
           {!disabled ? (
             <Button
               type="button"
               variant="secondary"
-              onClick={() => setStats([...stats, { id: newId("stat"), label: "", value: "", hint: "" }])}
+              onClick={() =>
+                setStats([
+                  ...stats,
+                  { id: newId("stat"), label: "", value: "", hint: "" },
+                ])
+              }
             >
               <Plus className="size-3.5" /> Add stat
             </Button>
@@ -1081,7 +1193,8 @@ export function TestFieldsEditor({
           ...EMPTY_TEST,
           ...(Object.fromEntries(
             Object.entries(value as Record<string, unknown>).filter(
-              ([key, v]) => key !== "domains" && key !== "avatars" && typeof v === "string",
+              ([key, v]) =>
+                key !== "domains" && key !== "avatars" && typeof v === "string",
             ),
           ) as Partial<TestFields>),
           avatars: Array.isArray((value as { avatars?: unknown }).avatars)
@@ -1090,12 +1203,17 @@ export function TestFieldsEditor({
               ) as string[])
             : [],
           domains: Array.isArray((value as { domains?: unknown }).domains)
-            ? asRecordArray((value as { domains: unknown }).domains).map((v, i) => ({
-                id: typeof v.id === "string" && v.id ? v.id : `d-${i}`,
-                icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:shield-check",
-                title: typeof v.title === "string" ? v.title : "",
-                subtitle: typeof v.subtitle === "string" ? v.subtitle : "",
-              }))
+            ? asRecordArray((value as { domains: unknown }).domains).map(
+                (v, i) => ({
+                  id: typeof v.id === "string" && v.id ? v.id : `d-${i}`,
+                  icon:
+                    typeof v.icon === "string" && v.icon
+                      ? v.icon
+                      : "lucide:shield-check",
+                  title: typeof v.title === "string" ? v.title : "",
+                  subtitle: typeof v.subtitle === "string" ? v.subtitle : "",
+                }),
+              )
             : [],
         }
       : EMPTY_TEST;
@@ -1107,13 +1225,18 @@ export function TestFieldsEditor({
   return (
     <div className="space-y-4">
       <p className="text-xs text-slate-500">
-        Matches <code className="rounded bg-slate-100 px-1">CourseTestBlock</code>. The public CTA opens the
-        practice-test lead modal (fixed label). Upload avatars via Media Library; leave empty to use site
-        defaults.
+        Matches{" "}
+        <code className="rounded bg-slate-100 px-1">CourseTestBlock</code>. The
+        public CTA opens the practice-test lead modal (fixed label). Upload
+        avatars via Media Library; leave empty to use site defaults.
       </p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Title" className="sm:col-span-2">
-          <Input value={data.title} disabled={disabled} onChange={(e) => set("title", e.target.value)} />
+          <Input
+            value={data.title}
+            disabled={disabled}
+            onChange={(e) => set("title", e.target.value)}
+          />
         </Field>
         <Field label="Enrolled label">
           <Input
@@ -1145,11 +1268,17 @@ export function TestFieldsEditor({
           />
         </Field>
         <Field label="Marks label">
-          <Input value={data.marksLabel} disabled={disabled} onChange={(e) => set("marksLabel", e.target.value)} />
+          <Input
+            value={data.marksLabel}
+            disabled={disabled}
+            onChange={(e) => set("marksLabel", e.target.value)}
+          />
         </Field>
         <div className="sm:col-span-2 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-slate-800">Avatar images</span>
+            <span className="text-sm font-semibold text-slate-800">
+              Avatar images
+            </span>
             {!disabled ? (
               <Button
                 type="button"
@@ -1161,11 +1290,16 @@ export function TestFieldsEditor({
             ) : null}
           </div>
           {data.avatars.length === 0 ? (
-            <p className="text-xs text-slate-400">No custom avatars — public page uses defaults.</p>
+            <p className="text-xs text-slate-400">
+              No custom avatars — public page uses defaults.
+            </p>
           ) : null}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {data.avatars.map((src, index) => (
-              <div key={`avatar-${index}`} className="rounded-xl border border-slate-200 p-3">
+              <div
+                key={`avatar-${index}`}
+                className="rounded-xl border border-slate-200 p-3"
+              >
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                     Avatar {index + 1}
@@ -1174,7 +1308,12 @@ export function TestFieldsEditor({
                     <button
                       type="button"
                       className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
-                      onClick={() => set("avatars", data.avatars.filter((_, i) => i !== index))}
+                      onClick={() =>
+                        set(
+                          "avatars",
+                          data.avatars.filter((_, i) => i !== index),
+                        )
+                      }
                     >
                       Remove
                     </button>
@@ -1199,7 +1338,9 @@ export function TestFieldsEditor({
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-slate-800">Test domains</span>
+          <span className="text-sm font-semibold text-slate-800">
+            Test domains
+          </span>
           {!disabled ? (
             <Button
               type="button"
@@ -1207,7 +1348,12 @@ export function TestFieldsEditor({
               onClick={() =>
                 set("domains", [
                   ...data.domains,
-                  { id: newId("d"), icon: "lucide:shield-check", title: "", subtitle: "" },
+                  {
+                    id: newId("d"),
+                    icon: "lucide:shield-check",
+                    title: "",
+                    subtitle: "",
+                  },
                 ])
               }
             >
@@ -1225,7 +1371,12 @@ export function TestFieldsEditor({
                 <button
                   type="button"
                   className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
-                  onClick={() => set("domains", data.domains.filter((_, i) => i !== index))}
+                  onClick={() =>
+                    set(
+                      "domains",
+                      data.domains.filter((_, i) => i !== index),
+                    )
+                  }
                 >
                   Remove
                 </button>
@@ -1261,7 +1412,10 @@ export function TestFieldsEditor({
                   disabled={disabled}
                   onChange={(icon) => {
                     const next = [...data.domains];
-                    next[index] = { ...item, icon: icon || "lucide:shield-check" };
+                    next[index] = {
+                      ...item,
+                      icon: icon || "lucide:shield-check",
+                    };
                     set("domains", next);
                   }}
                 />
@@ -1294,9 +1448,53 @@ export function OfferBatchesEditor({
   const items: CourseBatchOffer[] = asRecordArray(value).map((v, i) => {
     const rawStart = typeof v.startDate === "string" ? v.startDate.trim() : "";
     const rawEnd = typeof v.endDate === "string" ? v.endDate.trim() : "";
-    const legacyRange = typeof v.dateRange === "string" ? v.dateRange.trim() : "";
-    const resolvedEnd = rawEnd || inferEndDateFromRange(rawStart, legacyRange) || rawStart || todayIso;
-    const computedRange = formatBatchDateRange(rawStart, resolvedEnd, legacyRange);
+    const legacyRange =
+      typeof v.dateRange === "string" ? v.dateRange.trim() : "";
+    const resolvedEnd =
+      rawEnd ||
+      inferEndDateFromRange(rawStart, legacyRange) ||
+      rawStart ||
+      todayIso;
+    const computedRange = formatBatchDateRange(
+      rawStart,
+      resolvedEnd,
+      legacyRange,
+    );
+
+    const price =
+      typeof v.price === "number" && Number.isFinite(v.price)
+        ? v.price
+        : typeof v.price === "string" && v.price.trim() !== ""
+          ? Number(v.price) || defaultPrice
+          : defaultPrice;
+    const originalPrice =
+      typeof v.originalPrice === "number" && Number.isFinite(v.originalPrice)
+        ? v.originalPrice
+        : typeof v.originalPrice === "string" && v.originalPrice.trim() !== ""
+          ? Number(v.originalPrice) || defaultOriginalPrice
+          : defaultOriginalPrice;
+    const isDiscounted = price < originalPrice;
+
+    const earlyBirdEndDate =
+      typeof v.earlyBirdEndDate === "string" && v.earlyBirdEndDate.trim()
+        ? v.earlyBirdEndDate.trim()
+        : v.earlyBirdEndDate === null
+          ? null
+          : isDiscounted
+            ? computeEarlyBirdEndDate(rawStart || todayIso)
+            : null;
+
+    const earlyBirdMaxUsers =
+      typeof v.earlyBirdMaxUsers === "number" && v.earlyBirdMaxUsers > 0
+        ? v.earlyBirdMaxUsers
+        : typeof v.earlyBirdMaxUsers === "string" &&
+            v.earlyBirdMaxUsers.trim() !== ""
+          ? Number(v.earlyBirdMaxUsers) || null
+          : v.earlyBirdMaxUsers === null
+            ? null
+            : isDiscounted
+              ? getDeterministicMaxUsers(rawStart, i)
+              : null;
 
     return {
       id: typeof v.id === "string" && v.id ? v.id : `batch-${i + 1}`,
@@ -1304,31 +1502,16 @@ export function OfferBatchesEditor({
       dateRange: computedRange,
       timeRange: typeof v.timeRange === "string" ? v.timeRange : "",
       modeLabel: typeof v.modeLabel === "string" ? v.modeLabel : "",
-      batchTypeLabel: typeof v.batchTypeLabel === "string" ? v.batchTypeLabel : "",
+      batchTypeLabel:
+        typeof v.batchTypeLabel === "string" ? v.batchTypeLabel : "",
       trainerName: typeof v.trainerName === "string" ? v.trainerName : "",
       startDate: rawStart || todayIso,
       endDate: resolvedEnd,
       batchGuaranteed: Boolean(v.batchGuaranteed),
-      price:
-        typeof v.price === "number" && Number.isFinite(v.price)
-          ? v.price
-          : typeof v.price === "string" && v.price.trim() !== ""
-            ? Number(v.price) || defaultPrice
-            : defaultPrice,
-      originalPrice:
-        typeof v.originalPrice === "number" && Number.isFinite(v.originalPrice)
-          ? v.originalPrice
-          : typeof v.originalPrice === "string" && v.originalPrice.trim() !== ""
-            ? Number(v.originalPrice) || defaultOriginalPrice
-            : defaultOriginalPrice,
-      earlyBirdEndDate:
-        typeof v.earlyBirdEndDate === "string" && v.earlyBirdEndDate ? v.earlyBirdEndDate : null,
-      earlyBirdMaxUsers:
-        typeof v.earlyBirdMaxUsers === "number" && v.earlyBirdMaxUsers > 0
-          ? v.earlyBirdMaxUsers
-          : typeof v.earlyBirdMaxUsers === "string" && v.earlyBirdMaxUsers.trim() !== ""
-            ? Number(v.earlyBirdMaxUsers) || null
-            : null,
+      price,
+      originalPrice,
+      earlyBirdEndDate,
+      earlyBirdMaxUsers,
       emiLabel: typeof v.emiLabel === "string" ? v.emiLabel : "",
       downloadLabel:
         typeof v.downloadLabel === "string" && v.downloadLabel.trim()
@@ -1345,16 +1528,23 @@ export function OfferBatchesEditor({
   const indexed = items.map((item, originalIndex) => ({ item, originalIndex }));
   const activeBatches = indexed
     .filter(({ item }) => !isBatchExpired(item))
-    .sort((a, b) => (a.item.startDate || "").localeCompare(b.item.startDate || ""));
+    .sort((a, b) =>
+      (a.item.startDate || "").localeCompare(b.item.startDate || ""),
+    );
   const archivedBatches = indexed
     .filter(({ item }) => isBatchExpired(item))
-    .sort((a, b) => (b.item.startDate || "").localeCompare(a.item.startDate || ""));
+    .sort((a, b) =>
+      (b.item.startDate || "").localeCompare(a.item.startDate || ""),
+    );
 
   const currentList = tab === "active" ? activeBatches : archivedBatches;
   const PAGE_SIZE = 3;
   const totalPages = Math.ceil(currentList.length / PAGE_SIZE) || 1;
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
-  const paginatedList = currentList.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  const paginatedList = currentList.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE,
+  );
 
   return (
     <div className="space-y-4">
@@ -1398,6 +1588,10 @@ export function OfferBatchesEditor({
             type="button"
             variant="secondary"
             onClick={() => {
+              const p = items[items.length - 1]?.price ?? defaultPrice;
+              const op =
+                items[items.length - 1]?.originalPrice ?? defaultOriginalPrice;
+              const isDisc = p < op;
               const newBatch: CourseBatchOffer = {
                 id: newId("batch"),
                 timingBadge: "Weekend",
@@ -1409,10 +1603,14 @@ export function OfferBatchesEditor({
                 startDate: todayIso,
                 endDate: todayIso,
                 batchGuaranteed: false,
-                price: items[items.length - 1]?.price ?? defaultPrice,
-                originalPrice: items[items.length - 1]?.originalPrice ?? defaultOriginalPrice,
-                earlyBirdEndDate: null,
-                earlyBirdMaxUsers: null,
+                price: p,
+                originalPrice: op,
+                earlyBirdEndDate: isDisc
+                  ? computeEarlyBirdEndDate(todayIso)
+                  : null,
+                earlyBirdMaxUsers: isDisc
+                  ? getDeterministicMaxUsers(todayIso, items.length)
+                  : null,
                 emiLabel: "",
                 downloadLabel: "Download Curriculum",
                 enrollLabel: "Enroll Now",
@@ -1426,17 +1624,23 @@ export function OfferBatchesEditor({
       </div>
 
       <p className="text-xs text-slate-500">
-        Batches with past end dates automatically move to <strong>Archived Batches</strong> and are hidden on the public frontend.
-        Toggle <strong>✓ Batch Guaranteed</strong> to replace the discount badge with a guaranteed batch badge.
+        Batches with past end dates automatically move to{" "}
+        <strong>Archived Batches</strong> and are hidden on the public frontend.
+        Toggle <strong>✓ Batch Guaranteed</strong> to replace the discount badge
+        with a guaranteed batch badge.
       </p>
 
       {paginatedList.length === 0 ? (
         <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center bg-slate-50/50">
           <p className="text-sm font-semibold text-slate-600">
-            {tab === "active" ? "No active batches currently scheduled." : "No archived batches."}
+            {tab === "active"
+              ? "No active batches currently scheduled."
+              : "No archived batches."}
           </p>
           {tab === "active" && !disabled ? (
-            <p className="mt-1 text-xs text-slate-400">Click &quot;Add batch&quot; above to create a new upcoming batch.</p>
+            <p className="mt-1 text-xs text-slate-400">
+              Click &quot;Add batch&quot; above to create a new upcoming batch.
+            </p>
           ) : null}
         </div>
       ) : null}
@@ -1444,15 +1648,24 @@ export function OfferBatchesEditor({
       {paginatedList.map(({ item, originalIndex }, pageIdx) => {
         const isExpired = isBatchExpired(item);
         const isAlternate = pageIdx % 2 === 1;
-        const computedRange = formatBatchDateRange(item.startDate, item.endDate, item.dateRange);
+        const computedRange = formatBatchDateRange(
+          item.startDate,
+          item.endDate,
+          item.dateRange,
+        );
         const hasEarlyBird =
-          (item.earlyBirdEndDate !== null && item.earlyBirdEndDate !== undefined && item.earlyBirdEndDate !== "") ||
-          (item.earlyBirdMaxUsers !== null && item.earlyBirdMaxUsers !== undefined) ||
+          (item.earlyBirdEndDate !== null &&
+            item.earlyBirdEndDate !== undefined &&
+            item.earlyBirdEndDate !== "") ||
+          (item.earlyBirdMaxUsers !== null &&
+            item.earlyBirdMaxUsers !== undefined) ||
           item.price < item.originalPrice;
         const ebActive =
           item.price < item.originalPrice &&
           (!item.earlyBirdEndDate || item.earlyBirdEndDate >= todayIso) &&
-          (item.earlyBirdMaxUsers === null || item.earlyBirdMaxUsers === undefined || item.earlyBirdMaxUsers > 0);
+          (item.earlyBirdMaxUsers === null ||
+            item.earlyBirdMaxUsers === undefined ||
+            item.earlyBirdMaxUsers > 0);
 
         return (
           <div
@@ -1508,7 +1721,13 @@ export function OfferBatchesEditor({
                     }}
                     className="size-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
                   />
-                  <span className={item.batchGuaranteed ? "text-emerald-900 font-extrabold" : "text-slate-700"}>
+                  <span
+                    className={
+                      item.batchGuaranteed
+                        ? "text-emerald-900 font-extrabold"
+                        : "text-slate-700"
+                    }
+                  >
                     Batch Guaranteed
                   </span>
                 </label>
@@ -1535,7 +1754,9 @@ export function OfferBatchesEditor({
                   <button
                     type="button"
                     className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
-                    onClick={() => onChange(items.filter((_, i) => i !== originalIndex))}
+                    onClick={() =>
+                      onChange(items.filter((_, i) => i !== originalIndex))
+                    }
                   >
                     <Trash2 className="size-3.5 inline mr-0.5" /> Remove
                   </button>
@@ -1553,7 +1774,8 @@ export function OfferBatchesEditor({
                     const next = [...items];
                     next[originalIndex] = {
                       ...item,
-                      timingBadge: e.target.value as CourseBatchOffer["timingBadge"],
+                      timingBadge: e.target
+                        .value as CourseBatchOffer["timingBadge"],
                     };
                     onChange(next);
                   }}
@@ -1578,7 +1800,11 @@ export function OfferBatchesEditor({
                         ...item,
                         startDate: sDate,
                         endDate: newEnd,
-                        dateRange: formatBatchDateRange(sDate, newEnd, item.dateRange),
+                        dateRange: formatBatchDateRange(
+                          sDate,
+                          newEnd,
+                          item.dateRange,
+                        ),
                       };
                       onChange(next);
                     }}
@@ -1596,7 +1822,11 @@ export function OfferBatchesEditor({
                       next[originalIndex] = {
                         ...item,
                         endDate: eDate,
-                        dateRange: formatBatchDateRange(item.startDate, eDate, item.dateRange),
+                        dateRange: formatBatchDateRange(
+                          item.startDate,
+                          eDate,
+                          item.dateRange,
+                        ),
                       };
                       onChange(next);
                     }}
@@ -1623,7 +1853,10 @@ export function OfferBatchesEditor({
                   placeholder="e.g. Certified Enterprise Agile Coach"
                   onChange={(e) => {
                     const next = [...items];
-                    next[originalIndex] = { ...item, trainerName: e.target.value };
+                    next[originalIndex] = {
+                      ...item,
+                      trainerName: e.target.value,
+                    };
                     onChange(next);
                   }}
                 />
@@ -1636,7 +1869,10 @@ export function OfferBatchesEditor({
                   placeholder="Live Online"
                   onChange={(e) => {
                     const next = [...items];
-                    next[originalIndex] = { ...item, modeLabel: e.target.value };
+                    next[originalIndex] = {
+                      ...item,
+                      modeLabel: e.target.value,
+                    };
                     onChange(next);
                   }}
                 />
@@ -1649,7 +1885,10 @@ export function OfferBatchesEditor({
                   placeholder="Weekend Batch"
                   onChange={(e) => {
                     const next = [...items];
-                    next[originalIndex] = { ...item, batchTypeLabel: e.target.value };
+                    next[originalIndex] = {
+                      ...item,
+                      batchTypeLabel: e.target.value,
+                    };
                     onChange(next);
                   }}
                 />
@@ -1662,7 +1901,10 @@ export function OfferBatchesEditor({
                   placeholder="09:00 AM – 05:00 PM IST"
                   onChange={(e) => {
                     const next = [...items];
-                    next[originalIndex] = { ...item, timeRange: e.target.value };
+                    next[originalIndex] = {
+                      ...item,
+                      timeRange: e.target.value,
+                    };
                     onChange(next);
                   }}
                 />
@@ -1682,11 +1924,16 @@ export function OfferBatchesEditor({
                           : "bg-amber-100 text-amber-800"
                       }`}
                     >
-                      {ebActive ? "🔥 Active on Frontend" : "⚠️ Expired / Inactive"}
+                      {ebActive
+                        ? "🔥 Active on Frontend"
+                        : "⚠️ Expired / Inactive"}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <Field label="Early Bird Price (₹)" hint="Discounted price charged while offer is active.">
+                    <Field
+                      label="Early Bird Price (₹)"
+                      hint="Discounted price charged while offer is active."
+                    >
                       <Input
                         type="number"
                         value={item.price || ""}
@@ -1694,12 +1941,21 @@ export function OfferBatchesEditor({
                         placeholder="e.g. 27000"
                         onChange={(e) => {
                           const next = [...items];
-                          next[originalIndex] = { ...item, price: e.target.value === "" ? 0 : Number(e.target.value) };
+                          next[originalIndex] = {
+                            ...item,
+                            price:
+                              e.target.value === ""
+                                ? 0
+                                : Number(e.target.value),
+                          };
                           onChange(next);
                         }}
                       />
                     </Field>
-                    <Field label="Course Price (₹)" hint="Original course fee — active when early bird ends.">
+                    <Field
+                      label="Course Price (₹)"
+                      hint="Original course fee — active when early bird ends."
+                    >
                       <Input
                         type="number"
                         value={item.originalPrice || ""}
@@ -1709,7 +1965,10 @@ export function OfferBatchesEditor({
                           const next = [...items];
                           next[originalIndex] = {
                             ...item,
-                            originalPrice: e.target.value === "" ? 0 : Number(e.target.value),
+                            originalPrice:
+                              e.target.value === ""
+                                ? 0
+                                : Number(e.target.value),
                           };
                           onChange(next);
                         }}
@@ -1726,7 +1985,10 @@ export function OfferBatchesEditor({
                         disabled={disabled}
                         onChange={(e) => {
                           const next = [...items];
-                          next[originalIndex] = { ...item, earlyBirdEndDate: e.target.value || null };
+                          next[originalIndex] = {
+                            ...item,
+                            earlyBirdEndDate: e.target.value || null,
+                          };
                           onChange(next);
                         }}
                       />
@@ -1745,7 +2007,10 @@ export function OfferBatchesEditor({
                           const next = [...items];
                           next[originalIndex] = {
                             ...item,
-                            earlyBirdMaxUsers: e.target.value === "" ? null : Number(e.target.value),
+                            earlyBirdMaxUsers:
+                              e.target.value === ""
+                                ? null
+                                : Number(e.target.value),
                           };
                           onChange(next);
                         }}
@@ -1755,7 +2020,9 @@ export function OfferBatchesEditor({
                   {!disabled ? (
                     <div className="flex items-center justify-between pt-1 border-t border-amber-200/60">
                       <p className="text-[11px] text-slate-500">
-                        {item.price && item.originalPrice && item.price < item.originalPrice
+                        {item.price &&
+                        item.originalPrice &&
+                        item.price < item.originalPrice
                           ? `Discount: ${Math.round((1 - item.price / item.originalPrice) * 100)}% OFF`
                           : "Enter early bird price lower than course price to activate discount"}
                       </p>
@@ -1763,7 +2030,11 @@ export function OfferBatchesEditor({
                         type="button"
                         className="cursor-pointer text-xs font-semibold text-red-600 hover:underline"
                         onClick={() => {
-                          const orig = item.originalPrice || item.price || defaultOriginalPrice || 0;
+                          const orig =
+                            item.originalPrice ||
+                            item.price ||
+                            defaultOriginalPrice ||
+                            0;
                           const next = [...items];
                           next[originalIndex] = {
                             ...item,
@@ -1791,14 +2062,18 @@ export function OfferBatchesEditor({
                     </span>
                   </div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <Field label="Course Price (₹)" hint="Standard fee for this batch.">
+                    <Field
+                      label="Course Price (₹)"
+                      hint="Standard fee for this batch."
+                    >
                       <Input
                         type="number"
                         value={item.originalPrice || item.price || ""}
                         disabled={disabled}
                         placeholder="e.g. 38999"
                         onChange={(e) => {
-                          const val = e.target.value === "" ? 0 : Number(e.target.value);
+                          const val =
+                            e.target.value === "" ? 0 : Number(e.target.value);
                           const next = [...items];
                           next[originalIndex] = {
                             ...item,
@@ -1817,8 +2092,15 @@ export function OfferBatchesEditor({
                           type="button"
                           className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-primary-700/30 bg-primary-700/10 px-4 text-xs font-bold text-primary-700 hover:bg-primary-700/20 cursor-pointer transition"
                           onClick={() => {
-                            const orig = item.originalPrice || item.price || defaultOriginalPrice || 38999;
-                            const discounted = Math.max(1, Math.round(orig * 0.7));
+                            const orig =
+                              item.originalPrice ||
+                              item.price ||
+                              defaultOriginalPrice ||
+                              38999;
+                            const discounted = Math.max(
+                              1,
+                              Math.round(orig * 0.7),
+                            );
                             const next = [...items];
                             next[originalIndex] = {
                               ...item,
@@ -1838,7 +2120,11 @@ export function OfferBatchesEditor({
                 </div>
               )}
 
-              <Field label="EMI label" className="sm:col-span-2" hint="Leave blank to auto-generate from price.">
+              <Field
+                label="EMI label"
+                className="sm:col-span-2"
+                hint="Leave blank to auto-generate from price."
+              >
                 <Input
                   value={item.emiLabel || ""}
                   disabled={disabled}
@@ -1856,7 +2142,10 @@ export function OfferBatchesEditor({
                   disabled={disabled}
                   onChange={(e) => {
                     const next = [...items];
-                    next[originalIndex] = { ...item, downloadLabel: e.target.value };
+                    next[originalIndex] = {
+                      ...item,
+                      downloadLabel: e.target.value,
+                    };
                     onChange(next);
                   }}
                 />
@@ -1867,7 +2156,10 @@ export function OfferBatchesEditor({
                   disabled={disabled}
                   onChange={(e) => {
                     const next = [...items];
-                    next[originalIndex] = { ...item, enrollLabel: e.target.value };
+                    next[originalIndex] = {
+                      ...item,
+                      enrollLabel: e.target.value,
+                    };
                     onChange(next);
                   }}
                 />
@@ -1881,8 +2173,10 @@ export function OfferBatchesEditor({
       {totalPages > 1 ? (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
           <p className="text-xs text-slate-500">
-            Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, currentList.length)} of{" "}
-            {currentList.length} {tab === "active" ? "active" : "archived"} batches (3 per page)
+            Showing {(safePage - 1) * PAGE_SIZE + 1}–
+            {Math.min(safePage * PAGE_SIZE, currentList.length)} of{" "}
+            {currentList.length} {tab === "active" ? "active" : "archived"}{" "}
+            batches (3 per page)
           </p>
           <div className="flex items-center gap-1.5">
             <Button
@@ -1939,9 +2233,13 @@ export function UpcomingBatchEditor({
     modeLabel: value?.modeLabel || "Online Classroom",
     batchTypeLabel: value?.batchTypeLabel || "Weekday Batch",
     instructorName: value?.instructorName || "",
-    price: typeof value?.price === "number" && Number.isFinite(value.price) ? value.price : 0,
+    price:
+      typeof value?.price === "number" && Number.isFinite(value.price)
+        ? value.price
+        : 0,
     originalPrice:
-      typeof value?.originalPrice === "number" && Number.isFinite(value.originalPrice)
+      typeof value?.originalPrice === "number" &&
+      Number.isFinite(value.originalPrice)
         ? value.originalPrice
         : 0,
     emiLabel: value?.emiLabel || "",
@@ -1949,19 +2247,26 @@ export function UpcomingBatchEditor({
     viewDatesLabel: value?.viewDatesLabel || "View all Schedules",
   };
 
-  function set<K extends keyof typeof data>(key: K, nextValue: (typeof data)[K]) {
+  function set<K extends keyof typeof data>(
+    key: K,
+    nextValue: (typeof data)[K],
+  ) {
     onChange({ ...data, [key]: nextValue });
   }
 
   return (
     <div className="space-y-4">
       <p className="text-xs text-slate-500">
-        Fields match the public sidebar upcoming card. Discount % is calculated from prices. Leave EMI
-        blank to auto-generate from price (÷6).
+        Fields match the public sidebar upcoming card. Discount % is calculated
+        from prices. Leave EMI blank to auto-generate from price (÷6).
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Card title" className="sm:col-span-2">
-          <Input value={data.title} disabled={disabled} onChange={(e) => set("title", e.target.value)} />
+          <Input
+            value={data.title}
+            disabled={disabled}
+            onChange={(e) => set("title", e.target.value)}
+          />
         </Field>
         <Field label="Timing badge">
           <Select
@@ -1997,7 +2302,11 @@ export function UpcomingBatchEditor({
           />
         </Field>
         <Field label="Mode">
-          <Input value={data.modeLabel} disabled={disabled} onChange={(e) => set("modeLabel", e.target.value)} />
+          <Input
+            value={data.modeLabel}
+            disabled={disabled}
+            onChange={(e) => set("modeLabel", e.target.value)}
+          />
         </Field>
         <Field label="Batch type">
           <Input
@@ -2011,7 +2320,9 @@ export function UpcomingBatchEditor({
             type="number"
             value={data.price || ""}
             disabled={disabled}
-            onChange={(e) => set("price", e.target.value === "" ? 0 : Number(e.target.value))}
+            onChange={(e) =>
+              set("price", e.target.value === "" ? 0 : Number(e.target.value))
+            }
           />
         </Field>
         <Field label="Original price (₹)">
@@ -2019,10 +2330,19 @@ export function UpcomingBatchEditor({
             type="number"
             value={data.originalPrice || ""}
             disabled={disabled}
-            onChange={(e) => set("originalPrice", e.target.value === "" ? 0 : Number(e.target.value))}
+            onChange={(e) =>
+              set(
+                "originalPrice",
+                e.target.value === "" ? 0 : Number(e.target.value),
+              )
+            }
           />
         </Field>
-        <Field label="EMI label" className="sm:col-span-2" hint="Leave blank to auto-generate from price.">
+        <Field
+          label="EMI label"
+          className="sm:col-span-2"
+          hint="Leave blank to auto-generate from price."
+        >
           <Input
             value={data.emiLabel}
             disabled={disabled}
@@ -2031,9 +2351,16 @@ export function UpcomingBatchEditor({
           />
         </Field>
         <Field label="Enroll button label">
-          <Input value={data.enrollLabel} disabled={disabled} onChange={(e) => set("enrollLabel", e.target.value)} />
+          <Input
+            value={data.enrollLabel}
+            disabled={disabled}
+            onChange={(e) => set("enrollLabel", e.target.value)}
+          />
         </Field>
-        <Field label="View schedules label" hint="Scrolls to the Running Batches section on the left.">
+        <Field
+          label="View schedules label"
+          hint="Scrolls to the Running Batches section on the left."
+        >
           <Input
             value={data.viewDatesLabel}
             disabled={disabled}
@@ -2057,7 +2384,9 @@ export function CourseInfoItemsEditor({
   const items: CourseInfoItem[] = asRecordArray(value).map((v, i) => ({
     id: typeof v.id === "string" && v.id ? v.id : `info-${i}`,
     icon: typeof v.icon === "string" && v.icon ? v.icon : "lucide:clock",
-    tone: INFO_TONES.includes(v.tone as CourseInfoTone) ? (v.tone as CourseInfoTone) : "purple",
+    tone: INFO_TONES.includes(v.tone as CourseInfoTone)
+      ? (v.tone as CourseInfoTone)
+      : "purple",
     label: typeof v.label === "string" ? v.label : "",
     value: typeof v.value === "string" ? v.value : "",
   }));
@@ -2073,7 +2402,13 @@ export function CourseInfoItemsEditor({
             onClick={() =>
               onChange([
                 ...items,
-                { id: newId("info"), icon: "lucide:clock", tone: "purple", label: "", value: "" },
+                {
+                  id: newId("info"),
+                  icon: "lucide:clock",
+                  tone: "purple",
+                  label: "",
+                  value: "",
+                },
               ])
             }
           >
@@ -2138,7 +2473,10 @@ export function CourseInfoItemsEditor({
                 disabled={disabled}
                 onChange={(e) => {
                   const next = [...items];
-                  next[index] = { ...item, tone: e.target.value as CourseInfoTone };
+                  next[index] = {
+                    ...item,
+                    tone: e.target.value as CourseInfoTone,
+                  };
                   onChange(next);
                 }}
               >
@@ -2177,7 +2515,9 @@ export function TrustStatsEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">Trust bar stats</span>
+        <span className="text-sm font-semibold text-slate-800">
+          Trust bar stats
+        </span>
         {!disabled ? (
           <Button
             type="button"
@@ -2185,7 +2525,13 @@ export function TrustStatsEditor({
             onClick={() =>
               onChange([
                 ...items,
-                { id: newId("stat"), icon: "lucide:star", tone: "purple", value: "", label: "" },
+                {
+                  id: newId("stat"),
+                  icon: "lucide:star",
+                  tone: "purple",
+                  value: "",
+                  label: "",
+                },
               ])
             }
           >
@@ -2254,7 +2600,9 @@ export function TrustStatsEditor({
                 </button>
               ) : null}
               {item.icon === "live" ? (
-                <p className="mt-1 text-xs text-slate-500">Current: live pulse indicator</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Current: live pulse indicator
+                </p>
               ) : null}
             </div>
             <Field label="Tone">
@@ -2263,7 +2611,10 @@ export function TrustStatsEditor({
                 disabled={disabled}
                 onChange={(e) => {
                   const next = [...items];
-                  next[index] = { ...item, tone: e.target.value as "purple" | "green" };
+                  next[index] = {
+                    ...item,
+                    tone: e.target.value as "purple" | "green",
+                  };
                   onChange(next);
                 }}
               >
@@ -2296,7 +2647,11 @@ const TRUST_BRAND_PRESETS: { id: string; name: string; src: string }[] = [
   { id: "intel", name: "Intel", src: "/images/course-detail/trust/intel.png" },
   { id: "dell", name: "Dell", src: "/images/course-detail/trust/dell.png" },
   { id: "cisco", name: "Cisco", src: "/images/course-detail/trust/cisco.png" },
-  { id: "siemens", name: "Siemens", src: "/images/course-detail/trust/siemens.png" },
+  {
+    id: "siemens",
+    name: "Siemens",
+    src: "/images/course-detail/trust/siemens.png",
+  },
 ];
 
 export function TrustLogosEditor({
@@ -2317,7 +2672,9 @@ export function TrustLogosEditor({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-slate-800">Trust logos</span>
+        <span className="text-sm font-semibold text-slate-800">
+          Trust logos
+        </span>
         {!disabled ? (
           <div className="flex flex-wrap gap-2">
             {TRUST_BRAND_PRESETS.map((p) => (
@@ -2336,7 +2693,9 @@ export function TrustLogosEditor({
             <Button
               type="button"
               variant="secondary"
-              onClick={() => onChange([...items, { id: newId("logo"), name: "", src: "" }])}
+              onClick={() =>
+                onChange([...items, { id: newId("logo"), name: "", src: "" }])
+              }
             >
               <Plus className="size-3.5" /> Custom logo
             </Button>
@@ -2344,12 +2703,19 @@ export function TrustLogosEditor({
         ) : null}
       </div>
       <p className="text-xs text-slate-500">
-        Logo images are stored in the Media Library (Courses folder). Change an image to pick a different
-        upload from the backend.
+        Logo images are stored in the Media Library (Courses folder). Change an
+        image to pick a different upload from the backend.
       </p>
-      {items.length === 0 ? <p className="text-xs text-slate-400">No logos yet — click a brand preset above.</p> : null}
+      {items.length === 0 ? (
+        <p className="text-xs text-slate-400">
+          No logos yet — click a brand preset above.
+        </p>
+      ) : null}
       {items.map((item, index) => (
-        <div key={`${item.id}-${index}`} className="space-y-3 rounded-xl border border-slate-200 p-4">
+        <div
+          key={`${item.id}-${index}`}
+          className="space-y-3 rounded-xl border border-slate-200 p-4"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Logo {index + 1}
@@ -2377,7 +2743,10 @@ export function TrustLogosEditor({
                 }}
               />
             </Field>
-            <Field label="Brand key (optional)" hint="intel / dell / cisco / siemens">
+            <Field
+              label="Brand key (optional)"
+              hint="intel / dell / cisco / siemens"
+            >
               <Input
                 value={item.id}
                 disabled={disabled}
@@ -2396,7 +2765,9 @@ export function TrustLogosEditor({
                 onChange={(asset) => {
                   const next = [...items];
                   const src = asset?.url ?? "";
-                  next[index] = src ? { ...item, src } : { id: item.id, name: item.name };
+                  next[index] = src
+                    ? { ...item, src }
+                    : { id: item.id, name: item.name };
                   onChange(next);
                 }}
               />
@@ -2442,14 +2813,19 @@ export function PartnerStripLogosEditor({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-slate-800">Partner logos</span>
+        <span className="text-sm font-semibold text-slate-800">
+          Partner logos
+        </span>
       </div>
       <p className="text-xs text-slate-500">
-        Up to 2 logos. Use Select image to open the Media Library (Courses folder). Leave empty if you only want
-        accent/title copy.
+        Up to 2 logos. Use Select image to open the Media Library (Courses
+        folder). Leave empty if you only want accent/title copy.
       </p>
       {slots.map((item, index) => (
-        <div key={`partner-logo-slot-${index}`} className="space-y-3 rounded-xl border border-slate-200 p-4">
+        <div
+          key={`partner-logo-slot-${index}`}
+          className="space-y-3 rounded-xl border border-slate-200 p-4"
+        >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Logo {index + 1}
@@ -2527,13 +2903,18 @@ export function HeroMetricsEditor({
     })
     .slice(0, 2);
 
-  const items = filtered.length > 0 ? filtered : DEFAULT_HERO_METRICS.map((stat) => ({ ...stat }));
+  const items =
+    filtered.length > 0
+      ? filtered
+      : DEFAULT_HERO_METRICS.map((stat) => ({ ...stat }));
   const showingDefaults = filtered.length === 0;
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-800">Hero metrics</span>
+        <span className="text-sm font-semibold text-slate-800">
+          Hero metrics
+        </span>
         {!disabled && items.length < 2 ? (
           <Button
             type="button"
@@ -2541,7 +2922,13 @@ export function HeroMetricsEditor({
             onClick={() =>
               onChange([
                 ...items,
-                { id: newId("stat"), icon: "lucide:star", tone: "purple", value: "", label: "" },
+                {
+                  id: newId("stat"),
+                  icon: "lucide:star",
+                  tone: "purple",
+                  value: "",
+                  label: "",
+                },
               ])
             }
           >
@@ -2550,12 +2937,13 @@ export function HeroMetricsEditor({
         ) : null}
       </div>
       <p className="text-xs text-slate-500">
-        Max 2 — shown under the left column (e.g. 4.9/5 learner rating · 10,000+ learners worldwide). Format /
-        instructor-led stay in the info grid.
+        Max 2 — shown under the left column (e.g. 4.9/5 learner rating · 10,000+
+        learners worldwide). Format / instructor-led stay in the info grid.
       </p>
       {showingDefaults ? (
         <p className="text-xs text-amber-700">
-          Defaults shown below — edit any field (or Save) to store them on this course.
+          Defaults shown below — edit any field (or Save) to store them on this
+          course.
         </p>
       ) : null}
       {items.map((item, index) => (
@@ -2600,5 +2988,3 @@ export function HeroMetricsEditor({
     </div>
   );
 }
-
-

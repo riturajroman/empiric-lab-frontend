@@ -129,6 +129,8 @@ export function inferEndDateFromRange(
   const year = sParts[0];
 
   const cleaned = dateRange.replace(/\s+/g, " ").trim();
+
+  // Pattern 1: "Sep 12 – Sep 13" or "Sep 5 – Sep 27" or "Oct 10 – Nov 1"
   const matchTwoMonths = cleaned.match(
     /([A-Za-z]{3})\s+(\d{1,2})\s*[-–—]\s*([A-Za-z]{3})\s+(\d{1,2})/,
   );
@@ -142,6 +144,8 @@ export function inferEndDateFromRange(
       return `${year}-${endMonth}-${endDay}`;
     }
   }
+
+  // Pattern 2: "Sep 12 – 13" or "Sep 12-13"
   const matchSameMonth = cleaned.match(
     /([A-Za-z]{3})\s+(\d{1,2})\s*[-–—]\s*(\d{1,2})/,
   );
@@ -155,6 +159,37 @@ export function inferEndDateFromRange(
       return `${year}-${month}-${endDay}`;
     }
   }
+
+  // Pattern 3: "12-13 Sep" or "12 – 13 Sep" or "25-28 Sep"
+  const matchDayRangeMonth = cleaned.match(
+    /(\d{1,2})\s*[-–—]\s*(\d{1,2})\s+([A-Za-z]{3})/,
+  );
+  if (matchDayRangeMonth) {
+    const monthIdx = MONTHS_SHORT.findIndex(
+      (m) => m.toLowerCase() === matchDayRangeMonth[3].toLowerCase(),
+    );
+    if (monthIdx >= 0) {
+      const endDay = String(matchDayRangeMonth[2]).padStart(2, "0");
+      const month = String(monthIdx + 1).padStart(2, "0");
+      return `${year}-${month}-${endDay}`;
+    }
+  }
+
+  // Pattern 4: "5 Sep-27 Sep" or "5 Sep – 27 Sep" or "10 Oct - 1 Nov"
+  const matchDayMonthRange = cleaned.match(
+    /(\d{1,2})\s+([A-Za-z]{3})\s*[-–—]\s*(\d{1,2})\s+([A-Za-z]{3})/,
+  );
+  if (matchDayMonthRange) {
+    const endMonthIdx = MONTHS_SHORT.findIndex(
+      (m) => m.toLowerCase() === matchDayMonthRange[4].toLowerCase(),
+    );
+    if (endMonthIdx >= 0) {
+      const endDay = String(matchDayMonthRange[3]).padStart(2, "0");
+      const endMonth = String(endMonthIdx + 1).padStart(2, "0");
+      return `${year}-${endMonth}-${endDay}`;
+    }
+  }
+
   return startDate;
 }
 
@@ -208,6 +243,28 @@ export function isEarlyBirdActive(
     }
   }
   return true;
+}
+
+/** Compute default early bird end date (10 days before course start date). */
+export function computeEarlyBirdEndDate(startDate?: string): string | null {
+  if (!startDate) return null;
+  const parts = startDate.split("-").map(Number);
+  if (parts.length !== 3) return null;
+  const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  d.setUTCDate(d.getUTCDate() - 10);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/** Generate a deterministic pseudo-random number of seats between 5 and 10. */
+export function getDeterministicMaxUsers(seedStr: string = "", idx: number = 0): number {
+  let hash = idx * 17 + 7;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash = (hash * 31 + seedStr.charCodeAt(i)) & 0xffffffff;
+  }
+  return 5 + (Math.abs(hash) % 6);
 }
 
 export function discountBadge(price: number, originalPrice: number): string {
@@ -1628,16 +1685,25 @@ export function buildCourseBatchesSection(
   const mapped = activeBatches
     .slice()
     .sort((a, b) => batchStartMs(a) - batchStartMs(b))
-    .map((batch) => {
+    .map((batch, idx) => {
       const earlyPrice = Number.isFinite(batch.price) ? batch.price : (offer.price ?? 0);
       const originalPrice = Number.isFinite(batch.originalPrice)
         ? batch.originalPrice
         : (offer.originalPrice ?? 0);
+      const isDiscounted = earlyPrice < originalPrice;
+      const earlyBirdEndDate =
+        batch.earlyBirdEndDate !== undefined
+          ? batch.earlyBirdEndDate
+          : (isDiscounted ? computeEarlyBirdEndDate(batch.startDate) : null);
+      const earlyBirdMaxUsers =
+        batch.earlyBirdMaxUsers !== undefined
+          ? batch.earlyBirdMaxUsers
+          : (isDiscounted ? getDeterministicMaxUsers(slug, idx) : null);
       const earlyActive = isEarlyBirdActive(
         earlyPrice,
         originalPrice,
-        batch.earlyBirdEndDate,
-        batch.earlyBirdMaxUsers,
+        earlyBirdEndDate,
+        earlyBirdMaxUsers,
       );
       // When early bird is inactive, show only the original price
       const activePrice = earlyActive ? earlyPrice : originalPrice;
@@ -1659,7 +1725,8 @@ export function buildCourseBatchesSection(
         price: activePrice,
         originalPrice,
         earlyBirdActive: earlyActive,
-        earlyBirdMaxUsers: earlyActive ? (batch.earlyBirdMaxUsers ?? null) : null,
+        earlyBirdMaxUsers: earlyActive ? (earlyBirdMaxUsers ?? null) : null,
+        earlyBirdEndDate,
         emiLabel: batch.emiLabel?.trim() || emiLabel(activePrice),
         downloadLabel: batch.downloadLabel?.trim() || "Download Curriculum",
         downloadHref: "#curriculum-download",
@@ -1696,11 +1763,20 @@ export function buildCourseBatchSummary(slug: string, offerOverride?: CourseOffe
     (typeof source?.originalPrice === "number" && Number.isFinite(source.originalPrice)
       ? source.originalPrice
       : undefined) ?? (offer.originalPrice ?? 0);
+  const isDiscounted = earlyPrice < originalPrice;
+  const earlyBirdEndDate =
+    source?.earlyBirdEndDate !== undefined
+      ? source.earlyBirdEndDate
+      : (isDiscounted ? computeEarlyBirdEndDate(source?.startDate) : null);
+  const earlyBirdMaxUsers =
+    source?.earlyBirdMaxUsers !== undefined
+      ? source.earlyBirdMaxUsers
+      : (isDiscounted ? getDeterministicMaxUsers(slug, 0) : null);
   const earlyActive = isEarlyBirdActive(
     earlyPrice,
     originalPrice,
-    source?.earlyBirdEndDate,
-    source?.earlyBirdMaxUsers,
+    earlyBirdEndDate,
+    earlyBirdMaxUsers,
   );
   const activePrice = earlyActive ? earlyPrice : originalPrice;
   const resolvedEndDate =
@@ -1713,21 +1789,29 @@ export function buildCourseBatchSummary(slug: string, offerOverride?: CourseOffe
 
   return {
     id: source?.id || "",
-    title: "Upcoming batch",
-    timingBadge: source?.timingBadge || "Weekday",
+    title: offer.upcomingBatch?.title || "Next Class",
+    timingBadge: source?.timingBadge || offer.upcomingBatch?.timingBadge || "Weekend",
     discountBadge: "",
     batchGuaranteed: Boolean(source?.batchGuaranteed),
     dateRange: computedDateRange,
-    timeRange: toSummaryTimeRange(source?.timeRange || "IST 10:00 AM – 06:00 PM"),
-    modeLabel: source?.modeLabel || "Online Classroom",
-    batchTypeLabel: source?.batchTypeLabel || "Weekday Batch",
-    instructorName: source?.trainerName || offer.weekdayTrainer,
+    timeRange: source?.timeRange
+      ? toSummaryTimeRange(source.timeRange)
+      : offer.upcomingBatch?.timeRange || "09:00 AM – 05:00 PM IST",
+    modeLabel: source?.modeLabel || offer.upcomingBatch?.modeLabel || "Online Classroom",
+    batchTypeLabel:
+      source?.batchTypeLabel || offer.upcomingBatch?.batchTypeLabel || "Weekend Batch",
+    instructorName:
+      source?.trainerName ||
+      offer.upcomingBatch?.instructorName ||
+      offer.weekendTrainer ||
+      "Certified Trainer",
     price: activePrice,
     originalPrice,
     earlyBirdActive: earlyActive,
-    earlyBirdMaxUsers: earlyActive ? (source?.earlyBirdMaxUsers ?? null) : null,
+    earlyBirdMaxUsers: earlyActive ? (earlyBirdMaxUsers ?? null) : null,
+    earlyBirdEndDate,
     emiLabel: source?.emiLabel?.trim() || emiLabel(activePrice),
-    enrollLabel: source?.enrollLabel?.trim() || "Enroll Now",
+    enrollLabel: source?.enrollLabel?.trim() || offer.upcomingBatch?.enrollLabel || "Enroll Now",
     enrollHref: "/checkout",
     viewDatesLabel: "View all Schedules",
     viewDatesHref: "#batches",

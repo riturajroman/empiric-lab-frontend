@@ -133,13 +133,18 @@ export default function CourseBatchSummaryCard({
           {data.earlyBirdActive &&
           typeof data.earlyBirdMaxUsers === "number" &&
           data.earlyBirdMaxUsers > 0 ? (
-            <div className="mt-3.5 flex items-center justify-center gap-1.5 text-xs font-semibold text-[#001533]">
-              <span className="text-amber-500 font-normal">🔥</span>
-              <span>Only</span>
-              <span className="inline-flex items-center justify-center rounded-md bg-amber-100 text-amber-950 border border-amber-300/90 px-1.5 py-0.5 font-heading text-xs font-extrabold shadow-2xs">
-                {data.earlyBirdMaxUsers} {data.earlyBirdMaxUsers === 1 ? "seat" : "seats"}
+            <div className="mt-3.5 text-center text-xs font-semibold text-[#001533] leading-relaxed">
+              <span className="inline-flex items-center justify-center gap-1.5">
+                <span className="text-amber-500 font-normal">🔥</span>
+                <span>Only</span>
+                <span className="inline-flex items-center justify-center rounded-md bg-amber-100 text-amber-950 border border-amber-300/90 px-1.5 py-0.5 font-heading text-xs font-extrabold shadow-2xs">
+                  {data.earlyBirdMaxUsers} {data.earlyBirdMaxUsers === 1 ? "seat" : "seats"}
+                </span>
+                <span>left</span>
               </span>
-              <span>left at Early Bird price</span>
+              <span className="hidden sm:inline"><br /></span>
+              <span className="inline sm:hidden"> </span>
+              <span>at Early Bird price</span>
             </div>
           ) : null}
 
