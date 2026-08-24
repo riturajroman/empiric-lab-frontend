@@ -7,7 +7,16 @@ const VALUES = [
     title: "Delighting Every Client",
     desc: "Exceeding expectations in every workshop, coaching session, and enterprise advisory engagement.",
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
       </svg>
     ),
@@ -16,7 +25,16 @@ const VALUES = [
     title: "Executing with Empathy",
     desc: "Understanding individual learning paces and unique organizational pain points with genuine care.",
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
         <circle cx="9" cy="7" r="4" />
         <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
@@ -28,7 +46,16 @@ const VALUES = [
     title: "Elevating the Game",
     desc: "Raising delivery benchmarks continuously through industry best practices and deep practitioner rigor.",
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
         <polyline points="16 7 22 7 22 13" />
       </svg>
@@ -38,7 +65,16 @@ const VALUES = [
     title: "Developing Team Values",
     desc: "Instilling mutual trust, psychological safety, transparent communication, and shared ownership.",
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
       </svg>
     ),
@@ -47,7 +83,16 @@ const VALUES = [
     title: "Innovating Continuously",
     desc: "Infusing neuro-linguistic techniques, interactive TBR pedagogies, and modern toolsets into every engagement.",
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
       </svg>
     ),
@@ -56,7 +101,16 @@ const VALUES = [
     title: "Winning with Integrity",
     desc: "Uncompromising ethics, transparent outcomes, and authentic partnerships that stand the test of time.",
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
         <circle cx="12" cy="8" r="6" />
         <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
       </svg>
@@ -70,7 +124,10 @@ export default function WhyEmpiricPromise() {
       <div className="container relative z-10">
         {/* Section Header */}
         <div className="mx-auto max-w-3xl text-center">
-          <SectionBadge variant="outline" className="border-[#1D59AB]/30 bg-white text-[#1D59AB]">
+          <SectionBadge
+            variant="outline"
+            className="border-[#1D59AB]/30 bg-white text-[#1D59AB]"
+          >
             Our Core Commitment
           </SectionBadge>
           <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-tight text-[#0B1B33] sm:text-4xl lg:text-5xl">
@@ -80,8 +137,9 @@ export default function WhyEmpiricPromise() {
             Better Learning. Better Outcomes. Better Transformation.
           </p>
           <p className="mt-3 text-base leading-relaxed text-[#475569] sm:text-lg">
-            We are committed to delighting every client, executing with empathy, elevating the game,
-            developing team values, innovating continuously, and winning with integrity.
+            We are committed to delighting every client, executing with empathy,
+            elevating the game, developing team values, innovating continuously,
+            and winning with integrity.
           </p>
         </div>
 
@@ -115,11 +173,13 @@ export default function WhyEmpiricPromise() {
             </span>
 
             <p className="mt-6 font-heading text-xl font-normal leading-relaxed text-slate-200 sm:text-2xl">
-              At Empiric, we don&apos;t believe learning ends with a certificate.
+              At Empiric, we don&apos;t believe learning ends with a
+              certificate.
             </p>
 
             <h3 className="mt-4 font-heading text-2xl font-black leading-tight sm:text-3xl lg:text-4xl text-white">
-              We believe learning should create capability, confidence, and meaningful change.
+              We believe learning should create capability, confidence, and
+              meaningful change.
             </h3>
 
             {/* Dual CTAs */}
@@ -128,8 +188,17 @@ export default function WhyEmpiricPromise() {
                 href="/#home-courses"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-secondary-700 px-8 py-4 font-heading text-sm font-bold text-white shadow-lg shadow-secondary-700/30 transition duration-300 hover:bg-[#d84313] hover:shadow-xl active:scale-[0.98]"
               >
-                <span>Explore Our Training</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <span>Explore Our Courses</span>
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </HashScrollLink>
@@ -138,10 +207,7 @@ export default function WhyEmpiricPromise() {
                 href={CONTACT_FORM_HREF}
                 className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/40 bg-white/10 px-8 py-4 font-heading text-sm font-bold text-white backdrop-blur transition duration-300 hover:border-white hover:bg-white hover:text-[#0B1B33] active:scale-[0.98]"
               >
-                <span>Talk to Our Consultants</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
+                <span>Connect Us</span>
               </HashScrollLink>
             </div>
           </div>

@@ -27,7 +27,7 @@ export default function PodcastsPage() {
             />
             <div className="mt-6 max-w-3xl">
               <span className="inline-flex rounded-full bg-secondary-700/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-secondary-700">
-                Audio & Conversations
+                Audio & Video Conversations
               </span>
               <h1 className="mt-3 font-heading text-3xl font-bold tracking-tight text-[#0B1B33] sm:text-4xl lg:text-5xl">
                 Empiric Podcasts

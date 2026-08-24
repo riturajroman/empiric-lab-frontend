@@ -40,7 +40,9 @@ export default function FaqsBottomCta() {
 
             {/* Crystal Clear Subtitle in text-slate-200 */}
             <p className="mt-4 text-base leading-relaxed text-slate-200 sm:text-lg">
-              Get personalized guidance on the right certification roadmap, upcoming cohort dates, group discounts, or custom enterprise training.
+              Get personalized guidance on the right certification roadmap,
+              upcoming cohort dates, group discounts, or custom enterprise
+              training.
             </p>
 
             {/* Direct Action Button */}
@@ -58,7 +60,7 @@ export default function FaqsBottomCta() {
             <div className="mt-10 grid grid-cols-1 gap-4 border-t border-white/15 pt-8 sm:grid-cols-3 sm:gap-6">
               <div className="flex items-center justify-center gap-2.5 text-xs text-slate-300 sm:text-sm">
                 <Clock className="size-4 shrink-0 text-secondary-400" />
-                <span>Response within 2 hours</span>
+                <span>Response within 1 Business Day</span>
               </div>
               <div className="flex items-center justify-center gap-2.5 text-xs text-slate-300 sm:text-sm">
                 <Users className="size-4 shrink-0 text-secondary-400" />
