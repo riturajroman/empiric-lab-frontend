@@ -14,7 +14,11 @@ import type { PageHeroFeature, PageHeroStat } from "@/types/page-hero";
 import { getBackendJson, str } from "@/lib/backend-content";
 import { snapCourseRating } from "@/lib/course-rating";
 import { COURSE_IDENTITIES } from "@/data/courseIdentity";
-import { getCourseListingDate, getCourseOffer } from "@/data/courseOffers";
+import {
+  getCourseListingDate,
+  getCourseOffer,
+  buildCourseBatchSummary,
+} from "@/data/courseOffers";
 import {
   DEFAULT_COURSE_LISTING_CARD,
   parseCourseListingCard,
@@ -356,6 +360,7 @@ function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
   const listing = parseCourseListingCard(cms.listingCard);
   // Static offer is a last-resort fallback; CMS / course row prices win first.
   const offer = getCourseOffer(course.slug);
+  const summary = buildCourseBatchSummary(course.slug, cms.offer || offer);
   const batchDate = formatBatchDate(course.batches?.[0]?.startDate);
 
   // If price is explicitly in CMS / DB, respect it (including null/empty).
@@ -369,6 +374,8 @@ function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
     price = Number(course.price);
   } else if (!hasCmsPrice && !hasDbPrice && typeof offer?.price === "number" && offer.price > 0) {
     price = offer.price;
+  } else if (typeof summary.price === "number" && summary.price > 0) {
+    price = summary.price;
   }
 
   let originalPrice: number | null = null;
@@ -378,6 +385,8 @@ function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
     originalPrice = Number(course.originalPrice);
   } else if (!hasCmsPrice && !hasDbPrice && typeof offer?.originalPrice === "number" && offer.originalPrice > 0) {
     originalPrice = offer.originalPrice;
+  } else if (typeof summary.originalPrice === "number" && summary.originalPrice > 0) {
+    originalPrice = summary.originalPrice;
   }
 
   const dateLabel =
@@ -391,6 +400,9 @@ function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
     slug: course.slug,
   });
 
+  const earlyBirdActive = Boolean(summary.earlyBirdActive);
+  const earlyBirdMaxUsers = earlyBirdActive ? (summary.earlyBirdMaxUsers ?? null) : null;
+
   return {
     id: course.slug,
     slug: course.slug,
@@ -403,6 +415,8 @@ function mapBackendCourse(course: BackendCourse, categorySlug: string): Course {
     rating: snapCourseRating(toNumber(course.rating, DEFAULT_COURSE_META.rating)),
     price,
     originalPrice: originalPrice && price && originalPrice > price ? originalPrice : null,
+    earlyBirdActive,
+    earlyBirdMaxUsers,
     listingCard: {
       assuredIcon: listing.assured.icon,
       assuredLabel: listing.assured.label.trim() || DEFAULT_COURSE_LISTING_CARD.assured.label,
@@ -439,6 +453,9 @@ export async function getCategoryCourses(category: string): Promise<Course[]> {
 
   return staticCourses.map((c) => {
     const offer = getCourseOffer(c.slug);
+    const summary = buildCourseBatchSummary(c.slug, offer);
+    const earlyBirdActive = Boolean(summary.earlyBirdActive);
+    const earlyBirdMaxUsers = earlyBirdActive ? (summary.earlyBirdMaxUsers ?? null) : null;
     return {
       id: c.slug,
       slug: c.slug,
@@ -449,8 +466,10 @@ export async function getCategoryCourses(category: string): Promise<Course[]> {
       bonusLabel: offer.bonusLabel || DEFAULT_COURSE_LISTING_CARD.bonus.label,
       trainingDuration: cleanDurationText(c.trainingDuration) || DEFAULT_COURSE_META.trainingDuration,
       rating: DEFAULT_COURSE_META.rating,
-      price: offer.price,
-      originalPrice: offer.originalPrice,
+      price: summary.price ?? offer.price,
+      originalPrice: summary.originalPrice ?? offer.originalPrice,
+      earlyBirdActive,
+      earlyBirdMaxUsers,
       listingCard: {
         assuredIcon: DEFAULT_COURSE_LISTING_CARD.assured.icon,
         assuredLabel: DEFAULT_COURSE_LISTING_CARD.assured.label,

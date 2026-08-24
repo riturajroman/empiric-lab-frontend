@@ -104,6 +104,8 @@ export type Course = {
   price?: number | null;
   originalPrice?: number | null;
   category: string;
+  earlyBirdActive?: boolean;
+  earlyBirdMaxUsers?: number | null;
   /** Listing card icons + editable labels (from Identity / contentJson.listingCard). */
   listingCard?: {
     assuredIcon: string;

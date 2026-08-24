@@ -133,6 +133,22 @@ export default function CourseExploreCard({
             loading={priority ? "eager" : "lazy"}
             priority={priority}
           />
+          {course.earlyBirdActive ? (
+            <div className="absolute top-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-[#0B1B33] shadow-[0_4px_14px_rgba(11,27,51,0.18)] backdrop-blur-sm border border-slate-200/90">
+              <span className="text-amber-500 font-normal">🔥</span>
+              <span>Early Bird</span>
+              {typeof course.earlyBirdMaxUsers === "number" &&
+              course.earlyBirdMaxUsers > 0 ? (
+                <>
+                  <span className="text-slate-300 font-normal">•</span>
+                  <span className="rounded-full bg-amber-100 border border-amber-300/90 px-2 py-0.5 text-[11px] font-extrabold text-amber-950 shadow-2xs">
+                    {course.earlyBirdMaxUsers}{" "}
+                    {course.earlyBirdMaxUsers === 1 ? "seat" : "seats"} left
+                  </span>
+                </>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <h3 className="mt-5 font-heading text-xl leading-tight font-semibold text-primary-700">
@@ -164,23 +180,32 @@ export default function CourseExploreCard({
           style={{ minHeight: buttonSize / 2, paddingRight: buttonSize + 8 }}
         >
           {course.price != null && Number(course.price) > 0 ? (
-            <div className="flex flex-wrap items-baseline gap-2.5 pb-1">
-              <span className="inline-flex items-baseline font-heading text-2xl font-bold text-black">
-                <span aria-hidden className="mr-0.5">
-                  ₹
-                </span>
-                {Number(course.price).toLocaleString("en-IN")}
-              </span>
-              {course.originalPrice != null &&
+            <>
+              {course.earlyBirdActive &&
+              course.originalPrice != null &&
               Number(course.originalPrice) > Number(course.price) ? (
-                <span className="inline-flex items-baseline font-heading text-base text-[#9CA3AF] line-through">
+                <span className="mb-0.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#EA4E1B]">
+                  <span>🔥 Early Bird Price</span>
+                </span>
+              ) : null}
+              <div className="flex flex-wrap items-baseline gap-2.5 pb-1">
+                <span className="inline-flex items-baseline font-heading text-2xl font-bold text-black">
                   <span aria-hidden className="mr-0.5">
                     ₹
                   </span>
-                  {Number(course.originalPrice).toLocaleString("en-IN")}
+                  {Number(course.price).toLocaleString("en-IN")}
                 </span>
-              ) : null}
-            </div>
+                {course.originalPrice != null &&
+                Number(course.originalPrice) > Number(course.price) ? (
+                  <span className="inline-flex items-baseline font-heading text-base text-[#9CA3AF] line-through">
+                    <span aria-hidden className="mr-0.5">
+                      ₹
+                    </span>
+                    {Number(course.originalPrice).toLocaleString("en-IN")}
+                  </span>
+                ) : null}
+              </div>
+            </>
           ) : null}
         </div>
       </div>
