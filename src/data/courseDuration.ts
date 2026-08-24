@@ -109,46 +109,36 @@ export function findGlanceDuration(input?: unknown): string | null {
 
   if (!Array.isArray(rows) || rows.length === 0) return null;
 
-  // 1. Exact or partial ID match
+  // 1. Exact or partial ID match (strictly exclude exam/test/format IDs)
   const rowById = rows.find((r) => {
     const id = (r.id || "").toLowerCase().trim();
+    if (/exam|test|quiz|format|passing|score|prereq/i.test(id)) return false;
     return (
       id === "duration" ||
-      id.includes("duration") ||
+      id === "course-duration" ||
+      id === "training-duration" ||
       id.includes("training_duration") ||
       id.includes("course_duration")
     );
   });
   if (rowById?.value?.trim()) {
-    const cleaned = cleanDurationText(rowById.value);
-    if (cleaned) return cleaned;
+    const label = (rowById.label || "").toLowerCase().trim();
+    if (!/exam|test|quiz|format|passing|score|question/i.test(label)) {
+      const cleaned = cleanDurationText(rowById.value);
+      if (cleaned) return cleaned;
+    }
   }
 
-  // 2. Label match for duration/length/time
+  // 2. Label match for duration/training time (strictly exclude exam format / test time)
   const rowByLabel = rows.find((r) => {
     const label = (r.label || "").toLowerCase().trim();
-    return /duration|training time|course length|course time/i.test(label);
+    if (/exam|test|quiz|format|passing|score|question|prereq/i.test(label)) return false;
+    return /\bduration\b|training duration|course duration|training time|course length|course time/i.test(
+      label,
+    );
   });
   if (rowByLabel?.value?.trim()) {
     const cleaned = cleanDurationText(rowByLabel.value);
-    if (cleaned) return cleaned;
-  }
-
-  // 3. Value-based detection (find row containing e.g. "2 Days / 16 Hours" or "35 Hours" that is not exam format)
-  const rowByVal = rows.find((r) => {
-    const label = (r.label || "").toLowerCase().trim();
-    if (
-      /exam|format|question|passing|score|prerequisite|renewal|issuing|track|delivery/i.test(
-        label,
-      )
-    ) {
-      return false;
-    }
-    const val = (r.value || "").toLowerCase().trim();
-    return /\b\d+\s*(?:days?|hours?|hrs?|mins?|minutes?|weeks?)\b/i.test(val);
-  });
-  if (rowByVal?.value?.trim()) {
-    const cleaned = cleanDurationText(rowByVal.value);
     if (cleaned) return cleaned;
   }
 
@@ -157,10 +147,10 @@ export function findGlanceDuration(input?: unknown): string | null {
 
 /**
  * Resolves the display duration for a course with cascading fallbacks:
- * 1. Dynamic glance rows (searches all rows dynamically & cleans)
- * 2. Listing card duration label
- * 3. Course database row trainingDuration
- * 4. Course identity catalog fallback
+ * 1. Dynamic glance rows (searches for actual duration row in Highlights -> At a Glance)
+ * 2. Course database row trainingDuration (set in Admin Identity tab -> "Training duration (fallback)")
+ * 3. Course identity catalog fallback
+ * 4. Listing card duration label (if valid and not exam time)
  * 5. Default "2 Days"
  */
 export function resolveCourseDuration(params: {
@@ -170,21 +160,30 @@ export function resolveCourseDuration(params: {
   dbDuration?: string | null;
   slug?: string;
 }): string {
+  // 1. Check if an actual course duration row exists in Highlights -> At a Glance
   const fromGlance =
     findGlanceDuration(params.glanceRows) ||
     findGlanceDuration(params.contentJson);
   if (fromGlance) return fromGlance;
 
-  const fromListing = cleanDurationText(params.listingCardDuration);
-  if (fromListing) return fromListing;
-
+  // 2. Database trainingDuration column (set by admin in the Identity tab)
   const fromDb = cleanDurationText(params.dbDuration);
   if (fromDb) return fromDb;
 
+  // 3. Static course identity catalog fallback
   if (params.slug) {
     const identity = getCourseIdentity(params.slug);
     const fromId = cleanDurationText(identity?.trainingDuration);
     if (fromId) return fromId;
+  }
+
+  // 4. Listing card duration (only if valid and not an exam duration string)
+  if (params.listingCardDuration) {
+    const raw = params.listingCardDuration.trim();
+    if (!/exam/i.test(raw)) {
+      const fromListing = cleanDurationText(params.listingCardDuration);
+      if (fromListing && !/minute/i.test(fromListing)) return fromListing;
+    }
   }
 
   return "2 Days";

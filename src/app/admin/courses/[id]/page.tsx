@@ -58,7 +58,7 @@ import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { bustCmsCache } from "@/lib/cms-revalidate";
 import { COURSE_RATING_OPTIONS, snapCourseRating } from "@/lib/course-rating";
-import { cleanDurationText, findGlanceDuration } from "@/data/courseDuration";
+import { cleanDurationText, findGlanceDuration, resolveCourseDuration } from "@/data/courseDuration";
 import { takeAdminDraftValue, writeAdminDraft } from "@/lib/admin-editor-draft";
 import { readCourseDraft, clearCourseDraft } from "@/lib/admin-course-draft";
 import { ensureAdminSession } from "@/lib/auth-session";
@@ -361,6 +361,13 @@ export default function AdminCourseEditorPage() {
       const cms = readCms(item);
       const selectedCategory = categories.find((c) => c.id === item.categoryId);
       const pageCategory = categoryFromSlug(selectedCategory?.slug);
+      const resolvedDuration = resolveCourseDuration({
+        glanceRows: cms.page.glanceRows,
+        contentJson: cms,
+        dbDuration: item.trainingDuration as string,
+        slug: String(item.slug || ""),
+      });
+
       const contentJson: CourseCmsPayload = {
         ...cms,
         page: {
@@ -368,7 +375,7 @@ export default function AdminCourseEditorPage() {
           title: String(item.title),
           shortTitle: cms.page.shortTitle || String(item.title),
           slug: String(item.slug || cms.page.slug || ""),
-          duration: cms.page.duration,
+          duration: resolvedDuration,
           category: pageCategory,
           isSafe: typeof cms.page.isSafe === "boolean" ? cms.page.isSafe : pageCategory === "safe",
         },
@@ -381,7 +388,7 @@ export default function AdminCourseEditorPage() {
           ...cms.hero,
           infoItems: syncDurationCredentialIntoInfoItems(
             cms.hero.infoItems,
-            cms.page.duration,
+            resolvedDuration,
             cms.page.credential,
           ),
           trustBar: {
@@ -396,7 +403,13 @@ export default function AdminCourseEditorPage() {
           },
         },
         // Explicit — must persist Identity listing-card icons/labels (stars, bonus, etc.).
-        listingCard: cms.listingCard,
+        listingCard: {
+          ...cms.listingCard,
+          duration: {
+            ...cms.listingCard.duration,
+            label: resolvedDuration,
+          },
+        },
         certificateImage: cms.certificateImage,
         certificateImageAlt: cms.certificateImageAlt,
         certificateCtaLabel: cms.certificateCtaLabel,

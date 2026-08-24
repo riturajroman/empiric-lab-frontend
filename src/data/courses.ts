@@ -15,6 +15,7 @@ import {
   getCourseOffer,
 } from "@/data/courseOffers";
 import { resolveCourseSlug } from "@/data/courseIdentity";
+import { cleanDurationText, resolveCourseDuration } from "@/data/courseDuration";
 import { ADVISOR_FORM_HREF } from "@/lib/contact-href";
 import type {
   CourseBodyData,
@@ -272,9 +273,18 @@ export async function getCourseHeroData(
   const offer = bundle?.offer ?? getCourseOffer(resolveCourseSlug(courseSlug));
   const hero = bundle?.hero;
 
-  // Prefer CMS info grid; keep duration/credential in sync with page copy when present.
+  const resolvedDuration = resolveCourseDuration({
+    glanceRows: content.glanceRows,
+    contentJson: bundle?.page,
+    dbDuration: bundle?.trainingDuration,
+    slug: courseSlug,
+  });
+
+  // Prefer CMS info grid; keep duration/credential in sync with resolved duration and page copy.
   const infoItems = (hero?.infoItems ?? []).map((item) => {
-    if (item.id === "duration") return { ...item, value: content.duration || item.value };
+    if (item.id === "duration") {
+      return { ...item, value: resolvedDuration || cleanDurationText(item.value) || item.value };
+    }
     if (item.id === "credential") return { ...item, value: content.credential || item.value };
     return item;
   });
@@ -325,7 +335,7 @@ export async function getCourseHeroData(
       infoItems.length > 0
         ? infoItems
         : [
-            { id: "duration", icon: "clock", tone: "purple", label: "Duration", value: content.duration },
+            { id: "duration", icon: "clock", tone: "purple", label: "Duration", value: resolvedDuration },
             { id: "format", icon: "monitor", tone: "orange", label: "Format", value: "Live Online" },
             { id: "learning", icon: "user", tone: "blue", label: "Learning", value: "Instructor-led" },
             { id: "credential", icon: "shield", tone: "teal", label: "Credential", value: content.credential },

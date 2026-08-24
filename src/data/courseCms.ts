@@ -23,6 +23,7 @@ export {
 export type CourseCmsBundle = CourseCmsPayload & {
   seo?: PublicSeoMeta | null;
   courseId?: string;
+  trainingDuration?: string | null;
   brochurePdfs?: { id: string; url: string; label: string }[];
   curriculumPdfs?: { id: string; url: string; label: string }[];
 };
@@ -87,6 +88,7 @@ function overlayRowOnBundle(row: PublicCourseRow, base: CourseCmsPayload): Cours
     seoDescription: str(row.seo?.description, base.seoDescription),
     seo: row.seo ?? null,
     courseId: typeof row.id === "string" ? row.id : undefined,
+    trainingDuration: row.trainingDuration,
     brochurePdfs: Array.isArray(row.brochurePdfs) ? row.brochurePdfs : [],
     curriculumPdfs: Array.isArray(row.curriculumPdfs) ? row.curriculumPdfs : [],
   };
