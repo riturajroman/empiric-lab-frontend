@@ -5,21 +5,29 @@
  * Used both by the 8 public lead-capture forms (client components — Server
  * Components keep using the existing `get*Data()` functions in
  * `frontend/src/data/*.ts` untouched, per the architecture plan's "zero
- * pixel change" requirement) and by the Admin Panel (frontend/src/app/admin/**,
- * net-new, not bound by that constraint).
  */
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
+import { getApiBaseUrl } from "@/lib/api-url";
+
+export { getApiBaseUrl };
 
 export type ApiMeta = { page?: number; pageSize?: number; total?: number };
 export type ApiSuccess<T> = { success: true; data: T; meta?: ApiMeta };
 export type ApiFailure = {
   success: false;
-  error: { code: string; message: string; details?: { field?: string; issue: string }[] };
+  error: {
+    code: string;
+    message: string;
+    details?: { field?: string; issue: string }[];
+  };
 };
 
 /** Shape returned by every paginated admin list endpoint. */
-export type ApiListResult<T> = { items: T[]; page: number; pageSize: number; total: number };
+export type ApiListResult<T> = {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+};
 
 export class ApiRequestError extends Error {
   code: string;
@@ -46,11 +54,17 @@ function isAuthRefreshPath(path: string) {
   );
 }
 
-async function rawRequest<T>(path: string, init?: RequestInit, retried = false): Promise<ApiSuccess<T>> {
+async function rawRequest<T>(
+  path: string,
+  init?: RequestInit,
+  retried = false,
+): Promise<ApiSuccess<T>> {
   let res: Response;
   try {
-    const isFormData = typeof FormData !== "undefined" && init?.body instanceof FormData;
-    res = await fetch(`${API_BASE_URL}${path}`, {
+    const isFormData =
+      typeof FormData !== "undefined" && init?.body instanceof FormData;
+    const baseUrl = getApiBaseUrl();
+    res = await fetch(`${baseUrl}${path}`, {
       ...init,
       // Admin data must always be fresh — browser 304 cache was serving pre-mapping
       // media payloads (no `url`/`thumbnailUrl`) and blank thumbnails in the picker.
@@ -62,15 +76,23 @@ async function rawRequest<T>(path: string, init?: RequestInit, retried = false):
       },
     });
   } catch {
-    throw new ApiRequestError({ code: "NETWORK_ERROR", message: "Could not reach the server. Please check your connection and try again." });
+    throw new ApiRequestError({
+      code: "NETWORK_ERROR",
+      message:
+        "Could not reach the server. Please check your connection and try again.",
+    });
   }
 
-  const json = (await res.json().catch(() => null)) as ApiSuccess<T> | ApiFailure | null;
+  const json = (await res.json().catch(() => null)) as
+    | ApiSuccess<T>
+    | ApiFailure
+    | null;
 
   // Access tokens expire (~15m). Silently rotate once and retry so long admin edits don't lose work.
   if (res.status === 401 && !retried && !isAuthRefreshPath(path)) {
     try {
-      const { refreshSessionOnce, getAccessToken } = await import("@/lib/auth-session");
+      const { refreshSessionOnce, getAccessToken } =
+        await import("@/lib/auth-session");
       await refreshSessionOnce();
       const nextToken = getAccessToken();
       const headers = new Headers(init?.headers as HeadersInit | undefined);
@@ -83,7 +105,13 @@ async function rawRequest<T>(path: string, init?: RequestInit, retried = false):
   }
 
   if (!res.ok || !json || json.success === false) {
-    const error = json && "error" in json ? json.error : { code: "UNKNOWN", message: "Something went wrong. Please try again." };
+    const error =
+      json && "error" in json
+        ? json.error
+        : {
+            code: "UNKNOWN",
+            message: "Something went wrong. Please try again.",
+          };
     throw new ApiRequestError(error);
   }
 
@@ -96,7 +124,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 /** For paginated admin list endpoints — wraps `data`/`meta` into one convenient shape. */
-async function requestList<T>(path: string, init?: RequestInit): Promise<ApiListResult<T>> {
+async function requestList<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<ApiListResult<T>> {
   const json = await rawRequest<T[]>(path, init);
   return {
     items: json.data,
@@ -115,7 +146,10 @@ export function apiGet<T>(path: string, accessToken?: string) {
 }
 
 export function apiGetList<T>(path: string, accessToken?: string) {
-  return requestList<T>(path, { method: "GET", headers: authHeaders(accessToken) });
+  return requestList<T>(path, {
+    method: "GET",
+    headers: authHeaders(accessToken),
+  });
 }
 
 export function apiPost<T>(path: string, body?: unknown, accessToken?: string) {
@@ -126,7 +160,11 @@ export function apiPost<T>(path: string, body?: unknown, accessToken?: string) {
   });
 }
 
-export function apiPostForm<T>(path: string, form: FormData, accessToken?: string) {
+export function apiPostForm<T>(
+  path: string,
+  form: FormData,
+  accessToken?: string,
+) {
   return request<T>(path, {
     method: "POST",
     body: form,
@@ -134,7 +172,11 @@ export function apiPostForm<T>(path: string, form: FormData, accessToken?: strin
   });
 }
 
-export function apiPatch<T>(path: string, body?: unknown, accessToken?: string) {
+export function apiPatch<T>(
+  path: string,
+  body?: unknown,
+  accessToken?: string,
+) {
   return request<T>(path, {
     method: "PATCH",
     body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -151,5 +193,8 @@ export function apiPut<T>(path: string, body?: unknown, accessToken?: string) {
 }
 
 export function apiDelete<T>(path: string, accessToken?: string) {
-  return request<T>(path, { method: "DELETE", headers: authHeaders(accessToken) });
+  return request<T>(path, {
+    method: "DELETE",
+    headers: authHeaders(accessToken),
+  });
 }

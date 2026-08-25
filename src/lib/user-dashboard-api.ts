@@ -6,6 +6,7 @@
  * 1:1, same pattern as `admin-api.ts`.
  */
 import { apiGet, apiPatch, apiPost, apiDelete } from "@/lib/api";
+import { getApiBaseUrl } from "@/lib/api-url";
 import { getAccessToken } from "@/lib/auth-client";
 
 function token() {
@@ -55,7 +56,12 @@ export type DashboardEnrollment = {
   webinar?: DashboardWebinar | null;
 };
 
-export type OrderStatus = "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "CANCELED";
+export type OrderStatus =
+  | "PENDING"
+  | "PAID"
+  | "FAILED"
+  | "REFUNDED"
+  | "CANCELED";
 export type OrderItemType = "COURSE" | "WEBINAR";
 
 export type DashboardOrder = {
@@ -155,16 +161,42 @@ export const userDashboard = {
   webinars: () => apiGet<DashboardEnrollment[]>("/dashboard/webinars", token()),
   orders: () => apiGet<DashboardOrder[]>("/dashboard/orders", token()),
   downloads: () => apiGet<DashboardDownload[]>("/dashboard/downloads", token()),
-  recordDownload: (data: { mediaAssetId?: string; resourceType?: string; resourceId?: string; type?: string }) =>
-    apiPost<DashboardDownload>("/dashboard/downloads", data, token()),
+  recordDownload: (data: {
+    mediaAssetId?: string;
+    resourceType?: string;
+    resourceId?: string;
+    type?: string;
+  }) => apiPost<DashboardDownload>("/dashboard/downloads", data, token()),
   getProfile: () => apiGet<DashboardProfile>("/dashboard/profile", token()),
-  updateProfile: (data: Partial<Pick<DashboardProfile, "name" | "phone" | "company" | "jobTitle" | "emailOptIn" | "avatarMediaId">>) =>
-    apiPatch<DashboardProfile>("/dashboard/profile", data, token()),
-  listSessions: () => apiGet<DashboardSession[]>("/dashboard/sessions", token()),
-  revokeSession: (sessionId: string) => apiDelete<{ revoked: boolean }>(`/dashboard/sessions/${sessionId}`, token()),
-  revokeAllSessions: () => apiPost<{ revoked: boolean }>("/dashboard/sessions/revoke-all", undefined, token()),
+  updateProfile: (
+    data: Partial<
+      Pick<
+        DashboardProfile,
+        | "name"
+        | "phone"
+        | "company"
+        | "jobTitle"
+        | "emailOptIn"
+        | "avatarMediaId"
+      >
+    >,
+  ) => apiPatch<DashboardProfile>("/dashboard/profile", data, token()),
+  listSessions: () =>
+    apiGet<DashboardSession[]>("/dashboard/sessions", token()),
+  revokeSession: (sessionId: string) =>
+    apiDelete<{ revoked: boolean }>(
+      `/dashboard/sessions/${sessionId}`,
+      token(),
+    ),
+  revokeAllSessions: () =>
+    apiPost<{ revoked: boolean }>(
+      "/dashboard/sessions/revoke-all",
+      undefined,
+      token(),
+    ),
   /** Instant self-serve soft-delete (policy confirmed) — logs the user out server-side too. */
-  deleteAccount: () => apiDelete<{ deleted: boolean }>("/dashboard/account", token()),
+  deleteAccount: () =>
+    apiDelete<{ deleted: boolean }>("/dashboard/account", token()),
 };
 
 export const userOrders = {
@@ -181,22 +213,33 @@ export const userOrders = {
   }) =>
     apiPost<{
       order: DashboardOrder;
-      payment: { orderId: string; provider: "razorpay" | "free"; clientPayload: Record<string, unknown>; order?: DashboardOrder };
+      payment: {
+        orderId: string;
+        provider: "razorpay" | "free";
+        clientPayload: Record<string, unknown>;
+        order?: DashboardOrder;
+      };
     }>("/orders", data, token()),
   /** Confirms a Razorpay Checkout success — signature is verified server-side. */
-  confirm: (orderId: string, data: { razorpayOrderId: string; razorpayPaymentId: string; razorpaySignature: string }) =>
-    apiPost<DashboardOrder>(`/orders/${orderId}/confirm`, data, token()),
+  confirm: (
+    orderId: string,
+    data: {
+      razorpayOrderId: string;
+      razorpayPaymentId: string;
+      razorpaySignature: string;
+    },
+  ) => apiPost<DashboardOrder>(`/orders/${orderId}/confirm`, data, token()),
   cancel: (orderId: string, data?: Record<string, unknown>) =>
     apiPost<DashboardOrder>(`/orders/${orderId}/cancel`, data ?? {}, token()),
   fail: (orderId: string, data?: Record<string, unknown>) =>
     apiPost<DashboardOrder>(`/orders/${orderId}/fail`, data ?? {}, token()),
-  invoiceUrl: (id: string) =>
-    `${process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1"}/orders/mine/${id}/invoice`,
+  invoiceUrl: (id: string) => `${getApiBaseUrl()}/orders/mine/${id}/invoice`,
 };
 
 export const userCertificates = {
   mine: () => apiGet<DashboardCertificate[]>("/certificates/mine", token()),
-  get: (id: string) => apiGet<DashboardCertificate>(`/certificates/${id}`, token()),
+  get: (id: string) =>
+    apiGet<DashboardCertificate>(`/certificates/${id}`, token()),
 };
 
 /** Public, dynamic-length course catalog (Section 4) — used by the dashboard's "Browse courses" purchase entry point. Not gated to logged-in users, but only rendered there. */

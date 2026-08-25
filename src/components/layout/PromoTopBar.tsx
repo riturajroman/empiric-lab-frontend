@@ -7,14 +7,17 @@ import { ArrowRight, Tag, UserRound } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 import ClaimOfferLeadModal from "@/components/layout/ClaimOfferLeadModal";
 import { useSiteAuth } from "@/contexts/SiteAuthContext";
-import { parseSiteCoupon, SITE_COUPON_KEY, type SiteCoupon } from "@/lib/site-coupon";
-
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
+import {
+  parseSiteCoupon,
+  SITE_COUPON_KEY,
+  type SiteCoupon,
+} from "@/lib/site-coupon";
+import { getApiBaseUrl } from "@/lib/api-url";
 
 async function loadCoupon(): Promise<SiteCoupon | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}/settings`, { cache: "no-store" });
+    const baseUrl = getApiBaseUrl();
+    const res = await fetch(`${baseUrl}/settings`, { cache: "no-store" });
     if (!res.ok) return null;
     const json = (await res.json()) as {
       success?: boolean;
@@ -57,7 +60,8 @@ export default function PromoTopBar() {
 
   if (!coupon) return null;
 
-  const displayName = user?.name?.trim() || user?.email?.split("@")[0] || "Account";
+  const displayName =
+    user?.name?.trim() || user?.email?.split("@")[0] || "Account";
   const avatarUrl = user?.avatarUrl?.trim() || "";
   const isAdmin = user?.role === "SUPER_ADMIN" || user?.role === "VIEW_ADMIN";
   const accountHref = isAdmin ? "/admin/dashboard" : "/user-dashboard";
@@ -71,11 +75,17 @@ export default function PromoTopBar() {
               <Tag className="size-3.5 sm:size-4" strokeWidth={2.4} />
             </span>
             <p className="min-w-0 truncate text-[11px] font-semibold tracking-wide sm:text-xs md:text-[13px]">
-              <span className="font-bold tracking-[0.06em] uppercase">{coupon.headline}</span>
+              <span className="font-bold tracking-[0.06em] uppercase">
+                {coupon.headline}
+              </span>
               {coupon.message ? (
                 <>
-                  <span className="mx-1.5 hidden text-white/40 sm:inline">·</span>
-                  <span className="hidden font-normal text-white/85 sm:inline">{coupon.message}</span>
+                  <span className="mx-1.5 hidden text-white/40 sm:inline">
+                    ·
+                  </span>
+                  <span className="hidden font-normal text-white/85 sm:inline">
+                    {coupon.message}
+                  </span>
                 </>
               ) : null}
             </p>
@@ -89,7 +99,6 @@ export default function PromoTopBar() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-
             {loading ? (
               <span className="hidden h-4 w-20 animate-pulse rounded bg-white/10 sm:inline-block" />
             ) : user ? (
@@ -99,14 +108,23 @@ export default function PromoTopBar() {
               >
                 <span className="relative size-7 shrink-0 overflow-hidden rounded-full bg-white/15 ring-1 ring-white/20">
                   {avatarUrl ? (
-                    <Image src={avatarUrl} alt="" fill sizes="28px" className="object-cover" unoptimized />
+                    <Image
+                      src={avatarUrl}
+                      alt=""
+                      fill
+                      sizes="28px"
+                      className="object-cover"
+                      unoptimized
+                    />
                   ) : (
                     <span className="flex size-full items-center justify-center text-white/80">
                       <UserRound className="size-3.5" strokeWidth={2.2} />
                     </span>
                   )}
                 </span>
-                <span className="hidden truncate text-xs font-semibold sm:inline">{displayName}</span>
+                <span className="hidden truncate text-xs font-semibold sm:inline">
+                  {displayName}
+                </span>
               </Link>
             ) : (
               <button
@@ -132,7 +150,11 @@ export default function PromoTopBar() {
         }}
       />
 
-      <ClaimOfferLeadModal open={claimOpen} coupon={coupon} onClose={() => setClaimOpen(false)} />
+      <ClaimOfferLeadModal
+        open={claimOpen}
+        coupon={coupon}
+        onClose={() => setClaimOpen(false)}
+      />
     </>
   );
 }

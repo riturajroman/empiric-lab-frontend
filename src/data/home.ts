@@ -20,6 +20,7 @@ import type {
   WhoWeAreData,
 } from "@/types/home";
 import { getBackendJson, str, strArray } from "@/lib/backend-content";
+import { getApiBaseUrl } from "@/lib/api-url";
 
 type BackendHero = {
   eyebrow: string | null;
@@ -44,7 +45,12 @@ type BackendWhoWeAre = {
   secondaryImageUrl: string | null;
 } | null;
 
-type BackendStat = { label: string; icon: string | null; value: string; variant: string | null };
+type BackendStat = {
+  label: string;
+  icon: string | null;
+  value: string;
+  variant: string | null;
+};
 
 type BackendPerson = {
   name: string;
@@ -114,7 +120,11 @@ function personHighlights(value: unknown): string[] {
     .slice(0, 4);
 }
 
-function mapPerson(backend: BackendPerson, index: number, kind: "team" | "expert"): TeamMember {
+function mapPerson(
+  backend: BackendPerson,
+  index: number,
+  kind: "team" | "expert",
+): TeamMember {
   return {
     id: `${kind}-${index}`,
     name: backend.name,
@@ -133,7 +143,9 @@ function mapPerson(backend: BackendPerson, index: number, kind: "team" | "expert
 function heroStats(value: unknown): HeroBadgeStat[] {
   if (!Array.isArray(value) || value.length === 0) return [];
   return value
-    .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object")
+    .filter(
+      (v): v is Record<string, unknown> => Boolean(v) && typeof v === "object",
+    )
     .map((v, i) => ({
       id: typeof v.id === "string" && v.id ? v.id : `hero-stat-${i}`,
       icon: typeof v.icon === "string" ? v.icon : "",
@@ -146,7 +158,9 @@ function heroStats(value: unknown): HeroBadgeStat[] {
 function whoWeAreFeatures(value: unknown): WhoWeAreData["features"] {
   if (!Array.isArray(value) || value.length === 0) return [];
   return value
-    .filter((v): v is Record<string, unknown> => Boolean(v) && typeof v === "object")
+    .filter(
+      (v): v is Record<string, unknown> => Boolean(v) && typeof v === "object",
+    )
     .map((v, i) => ({
       id: typeof v.id === "string" && v.id ? v.id : `feature-${i}`,
       label:
@@ -198,13 +212,16 @@ export async function getHomeSeo() {
   };
 
   try {
-    const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
-    const res = await fetch(`${API_BASE_URL}/home`, {
+    const baseUrl = getApiBaseUrl();
+    const res = await fetch(`${baseUrl}/home`, {
       signal: AbortSignal.timeout(2500),
       cache: "no-store",
     });
     if (res.ok) {
-      const json = (await res.json()) as { success: boolean; data?: PublicHome };
+      const json = (await res.json()) as {
+        success: boolean;
+        data?: PublicHome;
+      };
       const seo = json.success ? json.data?.hero?.seo : null;
       if (seo) {
         return {
@@ -215,15 +232,20 @@ export async function getHomeSeo() {
           robotsIndex: seo.robotsIndex ?? FALLBACK.robotsIndex,
           robotsFollow: seo.robotsFollow ?? FALLBACK.robotsFollow,
           ogTitle: str(seo.ogTitle, str(seo.title, FALLBACK.ogTitle)),
-          ogDescription: str(seo.ogDescription, str(seo.description, FALLBACK.ogDescription)),
+          ogDescription: str(
+            seo.ogDescription,
+            str(seo.description, FALLBACK.ogDescription),
+          ),
           ogImageUrl: seo.ogImageUrl ?? FALLBACK.ogImageUrl,
           ogType: str(seo.ogType, FALLBACK.ogType),
           twitterCard: str(seo.twitterCard, FALLBACK.twitterCard),
           twitterTitle: seo.twitterTitle,
           twitterDescription: seo.twitterDescription,
           twitterImageUrl: seo.twitterImageUrl ?? FALLBACK.twitterImageUrl,
-          structuredDataType: seo.structuredDataType ?? FALLBACK.structuredDataType,
-          structuredDataJson: seo.structuredDataJson ?? FALLBACK.structuredDataJson,
+          structuredDataType:
+            seo.structuredDataType ?? FALLBACK.structuredDataType,
+          structuredDataJson:
+            seo.structuredDataJson ?? FALLBACK.structuredDataJson,
         };
       }
     }
@@ -250,7 +272,11 @@ export async function getNavItems(): Promise<NavItem[]> {
         { id: "our-experts", label: "Our Experts", href: "/our-experts" },
         { id: "our-community", label: "Our Community", href: "/our-community" },
         { id: "careers", label: "Careers at Empiric", href: "/careers" },
-        { id: "events-gallery", label: "Events Gallery", href: "/events-gallery" },
+        {
+          id: "events-gallery",
+          label: "Events Gallery",
+          href: "/events-gallery",
+        },
       ],
     },
     {
@@ -258,7 +284,11 @@ export async function getNavItems(): Promise<NavItem[]> {
       id: "services",
       label: "Services",
       items: [
-        { id: "corporate-training", label: "Corporate Training", href: "/corporate-training" },
+        {
+          id: "corporate-training",
+          label: "Corporate Training",
+          href: "/corporate-training",
+        },
         { id: "consulting", label: "Consulting", href: "/consulting" },
       ],
     },
@@ -279,10 +309,26 @@ export async function getNavItems(): Promise<NavItem[]> {
       id: "resources",
       label: "Resources",
       items: [
-        { id: "placements", label: "Placements", href: "/resources/placements" },
-        { id: "practice-exams", label: "Practice Exams", href: "/resources/practice-exams" },
-        { id: "reference-books", label: "Reference Books", href: "/resources/reference-books" },
-        { id: "interview-questions", label: "Interview Questions", href: "/resources/interview-questions" },
+        {
+          id: "placements",
+          label: "Placements",
+          href: "/resources/placements",
+        },
+        {
+          id: "practice-exams",
+          label: "Practice Exams",
+          href: "/resources/practice-exams",
+        },
+        {
+          id: "reference-books",
+          label: "Reference Books",
+          href: "/resources/reference-books",
+        },
+        {
+          id: "interview-questions",
+          label: "Interview Questions",
+          href: "/resources/interview-questions",
+        },
         { id: "faqs", label: "FAQs", href: "/faqs" },
       ],
     },
@@ -291,12 +337,16 @@ export async function getNavItems(): Promise<NavItem[]> {
 
 export async function getNavLinks(): Promise<NavLink[]> {
   const items = await getNavItems();
-  return items.filter((i): i is { type: "link" } & NavLink => i.type === "link");
+  return items.filter(
+    (i): i is { type: "link" } & NavLink => i.type === "link",
+  );
 }
 
 export async function getNavDropdowns(): Promise<NavDropdown[]> {
   const items = await getNavItems();
-  return items.filter((i): i is { type: "dropdown" } & NavDropdown => i.type === "dropdown");
+  return items.filter(
+    (i): i is { type: "dropdown" } & NavDropdown => i.type === "dropdown",
+  );
 }
 
 // ---- CMS sections (backend only — no static marketing fallbacks) ----
@@ -364,7 +414,8 @@ export async function getStats(): Promise<StatItem[]> {
 }
 
 export async function getCourseCategories(): Promise<CourseCategory[]> {
-  const { getCourseCategorySlugs, getCategoryPageData } = await import("@/data/category");
+  const { getCourseCategorySlugs, getCategoryPageData } =
+    await import("@/data/category");
   const slugs = await getCourseCategorySlugs();
   const fromApi = await Promise.all(
     slugs.map(async (slug) => {
@@ -379,9 +430,12 @@ export async function getCourseCategories(): Promise<CourseCategory[]> {
 }
 
 export async function getCourses(): Promise<Course[]> {
-  const { getCategoryCourses, getCourseCategorySlugs } = await import("@/data/category");
+  const { getCategoryCourses, getCourseCategorySlugs } =
+    await import("@/data/category");
   const categories = await getCourseCategorySlugs();
-  const nested = await Promise.all(categories.map((c) => getCategoryCourses(c)));
+  const nested = await Promise.all(
+    categories.map((c) => getCategoryCourses(c)),
+  );
   return nested.flat();
 }
 
@@ -394,7 +448,9 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
 export async function getExperts(): Promise<Expert[]> {
   const home = await getPublicHome();
   if (!home) return [];
-  return home.experts.map((person, index) => mapPerson(person, index, "expert"));
+  return home.experts.map((person, index) =>
+    mapPerson(person, index, "expert"),
+  );
 }
 
 export async function getTestimonialsData(): Promise<TestimonialsData> {
@@ -408,13 +464,18 @@ export async function getTestimonialsData(): Promise<TestimonialsData> {
     linkedinHref: t.linkedinHref?.trim() || "#",
   }));
 
-  const joinedAvatars = testimonials.map((t) => t.avatar).filter(Boolean).slice(0, 3);
+  const joinedAvatars = testimonials
+    .map((t) => t.avatar)
+    .filter(Boolean)
+    .slice(0, 3);
 
   return {
     heading: "Students Testimonials",
     description: "",
     joinedAvatars,
-    joinedLabel: testimonials.length ? `Join ${testimonials.length}+ other students` : "",
+    joinedLabel: testimonials.length
+      ? `Join ${testimonials.length}+ other students`
+      : "",
     testimonials,
   };
 }
@@ -448,7 +509,10 @@ export async function getFooterData(): Promise<FooterData> {
       })),
     }));
 
-  const totalCourses = mega.categories.reduce((sum, c) => sum + c.courseCount, 0);
+  const totalCourses = mega.categories.reduce(
+    (sum, c) => sum + c.courseCount,
+    0,
+  );
   const activeProgramsLabel =
     totalCourses > 0 ? `${totalCourses} active programs` : "Active programs";
 
@@ -463,10 +527,18 @@ export async function getFooterData(): Promise<FooterData> {
         heading: "Company",
         links: [
           { id: "about-us", label: "About Us", href: "/about-us" },
-          { id: "about-founder", label: "About Our Founder", href: "/about-founder" },
+          {
+            id: "about-founder",
+            label: "About Our Founder",
+            href: "/about-founder",
+          },
           { id: "why-empiric", label: "Why Empiric", href: "/why-empiric" },
           { id: "careers", label: "Careers", href: "/careers" },
-          { id: "corporate-training", label: "Corporate Training", href: "/corporate-training" },
+          {
+            id: "corporate-training",
+            label: "Corporate Training",
+            href: "/corporate-training",
+          },
           { id: "consulting", label: "Consulting", href: "/consulting" },
           { id: "contact-us", label: "Contact Us", href: "/contact-us" },
         ],
@@ -475,11 +547,31 @@ export async function getFooterData(): Promise<FooterData> {
         id: "resources",
         heading: "Resources",
         links: [
-          { id: "placements", label: "Placements", href: "/resources/placements" },
-          { id: "events-gallery", label: "Events Gallery", href: "/events-gallery" },
-          { id: "practice-exams", label: "Practice Exams", href: "/resources/practice-exams" },
-          { id: "reference-books", label: "Reference Books", href: "/resources/reference-books" },
-          { id: "interview-questions", label: "Interview Questions", href: "/resources/interview-questions" },
+          {
+            id: "placements",
+            label: "Placements",
+            href: "/resources/placements",
+          },
+          {
+            id: "events-gallery",
+            label: "Events Gallery",
+            href: "/events-gallery",
+          },
+          {
+            id: "practice-exams",
+            label: "Practice Exams",
+            href: "/resources/practice-exams",
+          },
+          {
+            id: "reference-books",
+            label: "Reference Books",
+            href: "/resources/reference-books",
+          },
+          {
+            id: "interview-questions",
+            label: "Interview Questions",
+            href: "/resources/interview-questions",
+          },
           { id: "faqs", label: "FAQs", href: "/faqs" },
         ],
       },
@@ -487,10 +579,22 @@ export async function getFooterData(): Promise<FooterData> {
         id: "legal",
         heading: "Legal",
         links: [
-          { id: "terms", label: "Terms and Conditions", href: "/terms-conditions" },
+          {
+            id: "terms",
+            label: "Terms and Conditions",
+            href: "/terms-conditions",
+          },
           { id: "privacy", label: "Privacy Policy", href: "/privacy-policy" },
-          { id: "refund", label: "Cancellations and Refund Policy", href: "/cancellations-and-refund-policy" },
-          { id: "grievance", label: "Customer Grievance", href: "/customer-grievance" },
+          {
+            id: "refund",
+            label: "Cancellations and Refund Policy",
+            href: "/cancellations-and-refund-policy",
+          },
+          {
+            id: "grievance",
+            label: "Customer Grievance",
+            href: "/customer-grievance",
+          },
         ],
       },
     ],

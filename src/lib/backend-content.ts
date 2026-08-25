@@ -8,8 +8,8 @@
  * after admin saves).
  */
 import { cache } from "react";
+import { getApiBaseUrl } from "@/lib/api-url";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
 const TIMEOUT_MS = 8000;
 
 async function doFetch(url: string): Promise<Response | null> {
@@ -31,7 +31,8 @@ async function doFetch(url: string): Promise<Response | null> {
 
 async function fetchBackendJson<T>(path: string): Promise<T | null> {
   try {
-    const res = await doFetch(`${API_BASE_URL}${path}`);
+    const baseUrl = getApiBaseUrl();
+    const res = await doFetch(`${baseUrl}${path}`);
     if (!res || !res.ok) return null;
     const json = (await res.json()) as { success: boolean; data?: T };
     if (!json.success || json.data === undefined) return null;
@@ -44,17 +45,33 @@ async function fetchBackendJson<T>(path: string): Promise<T | null> {
 /** Memoized per-request (React `cache`) so multiple `data/*.ts` getters reading the
  * same endpoint in one render (e.g. every Home section reading `GET /home`) only
  * hit the network once. */
-export const getBackendJson = cache(fetchBackendJson) as <T>(path: string) => Promise<T | null>;
+export const getBackendJson = cache(fetchBackendJson) as <T>(
+  path: string,
+) => Promise<T | null>;
 
 export type BackendListMeta = { page: number; pageSize: number; total: number };
 
-async function fetchBackendJsonList<T>(path: string): Promise<{ items: T[]; meta: BackendListMeta } | null> {
+async function fetchBackendJsonList<T>(
+  path: string,
+): Promise<{ items: T[]; meta: BackendListMeta } | null> {
   try {
-    const res = await doFetch(`${API_BASE_URL}${path}`);
+    const baseUrl = getApiBaseUrl();
+    const res = await doFetch(`${baseUrl}${path}`);
     if (!res || !res.ok) return null;
-    const json = (await res.json()) as { success: boolean; data?: T[]; meta?: BackendListMeta };
+    const json = (await res.json()) as {
+      success: boolean;
+      data?: T[];
+      meta?: BackendListMeta;
+    };
     if (!json.success || json.data === undefined) return null;
-    return { items: json.data, meta: json.meta ?? { page: 1, pageSize: json.data.length, total: json.data.length } };
+    return {
+      items: json.data,
+      meta: json.meta ?? {
+        page: 1,
+        pageSize: json.data.length,
+        total: json.data.length,
+      },
+    };
   } catch {
     return null;
   }
@@ -69,11 +86,15 @@ export const getBackendJsonList = cache(fetchBackendJsonList) as <T>(
 /** `value` if it's a non-empty string, else `fallback` — the core "backend field
  * present and populated?" check used throughout the wired data getters. */
 export function str(value: unknown, fallback: string): string {
-  return typeof value === "string" && value.trim().length > 0 ? value : fallback;
+  return typeof value === "string" && value.trim().length > 0
+    ? value
+    : fallback;
 }
 
 /** `value` if it's a non-empty array of non-empty strings, else `fallback`. */
 export function strArray(value: unknown, fallback: string[]): string[] {
   if (!Array.isArray(value) || value.length === 0) return fallback;
-  return value.every((v) => typeof v === "string" && v.trim().length > 0) ? (value as string[]) : fallback;
+  return value.every((v) => typeof v === "string" && v.trim().length > 0)
+    ? (value as string[])
+    : fallback;
 }

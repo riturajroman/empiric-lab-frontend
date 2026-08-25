@@ -3,14 +3,14 @@
  * Kept separate from `auth-client` so `api.ts` can retry 401s without circular imports.
  */
 
+import { getApiBaseUrl } from "@/lib/api-url";
+
 const ACCESS_TOKEN_KEY = "el_access_token";
 const ACCESS_TOKEN_EVENT = "el-access-token";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://localhost:4000/api/v1";
-
 function notifyAccessTokenChange() {
-  if (typeof window !== "undefined") window.dispatchEvent(new Event(ACCESS_TOKEN_EVENT));
+  if (typeof window !== "undefined")
+    window.dispatchEvent(new Event(ACCESS_TOKEN_EVENT));
 }
 
 export function setAccessToken(token: string) {
@@ -70,7 +70,8 @@ const TOUCH_REFRESH_AFTER_MS = 15 * 60 * 1000;
 export function refreshSessionOnce(): Promise<RefreshResult> {
   if (!refreshInFlight) {
     refreshInFlight = (async () => {
-      const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      const baseUrl = getApiBaseUrl();
+      const res = await fetch(`${baseUrl}/auth/refresh`, {
         method: "POST",
         credentials: "include",
         cache: "no-store",
