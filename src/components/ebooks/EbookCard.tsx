@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { BookOpen, Download, FileText } from "lucide-react";
-import { getToneClasses } from "@/data/reference-books";
-import type { EbookCard as EbookCardType } from "@/types/reference-books";
+import { getToneClasses } from "@/data/ebooks";
+import type { EbookCard as EbookCardType } from "@/types/ebooks";
 import CmsIcon from "@/components/ui/CmsIcon";
 
 export default function EbookCard({

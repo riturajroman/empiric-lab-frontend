@@ -9,6 +9,7 @@ import type { PageHeroStat } from "@/types/page-hero";
 import { toContactEnquiryHref } from "@/lib/contact-href";
 
 export const RESOURCE_SLUGS = [
+  "free-ebooks",
   "reference-books",
   "interview-questions",
   "webinars",
@@ -21,6 +22,7 @@ export type ResourceSlug = (typeof RESOURCE_SLUGS)[number];
 
 export type GenericResourceSlug = Exclude<
   ResourceSlug,
+  | "free-ebooks"
   | "interview-questions"
   | "practice-exams"
   | "webinars"
@@ -41,6 +43,13 @@ export function isGenericResourceSlug(value: string): value is GenericResourceSl
 }
 
 const RESOURCE_META: Record<ResourceSlug, ResourceMeta> = {
+  "free-ebooks": {
+    id: "free-ebooks",
+    slug: "free-ebooks",
+    label: "Free E-Books",
+    description:
+      "Curated free e-books and study materials to deepen your certification readiness.",
+  },
   "reference-books": {
     id: "reference-books",
     slug: "reference-books",
@@ -144,6 +153,11 @@ const RESOURCE_HERO_OVERRIDES: Partial<
     >
   >
 > = {
+  "free-ebooks": {
+    heading: "Free E-Books to Accelerate Your Learning Journey",
+    subtext:
+      "Explore expert-curated free e-books that support certification prep and long-term skill growth.",
+  },
   "reference-books": {
     heading: "Reference Books to Accelerate Your Learning Journey",
     subtext:

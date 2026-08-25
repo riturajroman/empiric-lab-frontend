@@ -8,7 +8,7 @@ import { Spinner } from "@/components/admin/ui";
 export default function AdminResourcesRedirectPage() {
   const router = useRouter();
   useEffect(() => {
-    router.replace("/admin/resources/reference-books");
+    router.replace("/admin/resources/free-ebooks");
   }, [router]);
 
   return (

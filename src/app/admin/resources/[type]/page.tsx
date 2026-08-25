@@ -24,6 +24,7 @@ import { Ban } from "lucide-react";
 import Link from "next/link";
 
 const LABELS: Record<ResourceTypeKey, string> = {
+  "free-ebooks": "Free E-Books",
   "reference-books": "Reference Books",
   "interview-questions": "Interview Questions",
   "practice-exams": "Practice Exams",
@@ -33,6 +34,7 @@ const LABELS: Record<ResourceTypeKey, string> = {
 };
 
 const TITLE_FIELD: Record<ResourceTypeKey, string> = {
+  "free-ebooks": "title",
   "reference-books": "title",
   "interview-questions": "title",
   "practice-exams": "title",
@@ -84,12 +86,15 @@ export default function AdminResourceTypeListPage() {
   const titleField = TITLE_FIELD[type];
 
   const hasCategoryColumn =
+    type === "free-ebooks" ||
     type === "reference-books" ||
     type === "interview-questions" ||
     type === "practice-exams";
   const descriptionByType: Partial<Record<ResourceTypeKey, string>> = {
+    "free-ebooks":
+      "Ebooks for the public free e-books page — cover, PDF, category, and SEO.",
     "reference-books":
-      "Ebooks for the public reference books page — cover, PDF, category, and SEO.",
+      "Reference books and reading guides — cover, PDF, category, and SEO.",
     "interview-questions":
       "Interview question guides — category, icon, intro/description copy, and the Q&A bank.",
     "practice-exams":
@@ -122,7 +127,22 @@ export default function AdminResourceTypeListPage() {
         client={client}
         colSpan={hasCategoryColumn ? 5 : 4}
         extraFilters={
-          type === "reference-books" ? (
+          type === "free-ebooks" ? (
+            <>
+              <LinkButton
+                href="/admin/resources/free-ebooks/page-settings"
+                variant="secondary"
+              >
+                Page Settings
+              </LinkButton>
+              <LinkButton
+                href="/admin/resources/free-ebooks/categories"
+                variant="secondary"
+              >
+                Categories
+              </LinkButton>
+            </>
+          ) : type === "reference-books" ? (
             <>
               <LinkButton
                 href="/admin/resources/reference-books/page-settings"

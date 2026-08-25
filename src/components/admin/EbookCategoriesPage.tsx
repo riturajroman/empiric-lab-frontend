@@ -27,7 +27,7 @@ const EMPTY = {
   order: "0",
 };
 
-export default function ReferenceBookCategoriesPage() {
+export default function EbookCategoriesPage() {
   const toast = useToast();
   const { user } = useAdminAuth();
   const canManage = user?.role === "SUPER_ADMIN";
@@ -144,11 +144,11 @@ export default function ReferenceBookCategoriesPage() {
   return (
     <div>
       <PageHeader
-        title="Reference Book Categories"
-        description="Sidebar filters on /resources/reference-books. Categories with 1+ ebooks cannot be deleted."
+        title="Free E-Book Categories"
+        description="Sidebar filters on /resources/free-ebooks. Categories with 1+ ebooks cannot be deleted."
         actions={
           <Link
-            href="/admin/resources/reference-books"
+            href="/admin/resources/free-ebooks"
             className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
           >
             <ArrowLeft className="size-4" strokeWidth={2} /> Back to Ebooks
@@ -290,3 +290,5 @@ export default function ReferenceBookCategoriesPage() {
     </div>
   );
 }
+
+export const FreeEbookCategoriesPage = EbookCategoriesPage;

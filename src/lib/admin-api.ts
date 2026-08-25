@@ -280,6 +280,7 @@ export type AdminBlogPage = {
 } & Record<string, unknown>;
 
 export type ResourceTypeKey =
+  | "free-ebooks"
   | "reference-books"
   | "interview-questions"
   | "practice-exams"
@@ -385,6 +386,8 @@ export const adminReferenceBooks = {
       token(),
     ),
 };
+
+export const adminFreeEbooks = adminReferenceBooks;
 
 export type AdminPlacementsPage = {
   id: string;

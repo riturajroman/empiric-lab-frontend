@@ -44,10 +44,10 @@ function ctaObj(obj: Record<string, unknown>, key: string): { label: string; hre
 }
 
 /**
- * Reference books listing page settings — hero, explorer copy, counselling CTA,
+ * Free E-Books listing page settings — hero, explorer copy, counselling CTA,
  * webinars strip headings, and SEO. Ebook cards and categories are managed separately.
  */
-export default function ReferenceBooksPageSettings() {
+export default function EbooksPageSettings() {
   const toast = useToast();
   const { user } = useAdminAuth();
   const canManage = user?.role === "SUPER_ADMIN";
@@ -145,11 +145,11 @@ export default function ReferenceBooksPageSettings() {
   return (
     <div>
       <PageHeader
-        title="Reference Books — Page Settings"
-        description="Hero, explorer intro, counselling CTA, and SEO for /resources/reference-books."
+        title="Free E-Books — Page Settings"
+        description="Hero, explorer intro, counselling CTA, and SEO for /resources/free-ebooks."
         actions={
           <Link
-            href="/admin/resources/reference-books"
+            href="/admin/resources/free-ebooks"
             className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
           >
             <ArrowLeft className="size-4" strokeWidth={2} /> Back to Ebooks
@@ -536,7 +536,7 @@ export default function ReferenceBooksPageSettings() {
           onSave={handleSave}
           saving={saving}
           disabled={!canManage}
-          hint="When enabled, /resources/reference-books shows this coming-soon copy instead of the book listing."
+          hint="When enabled, /resources/free-ebooks shows this coming-soon copy instead of the book listing."
         />
       ) : null}
 
@@ -544,3 +544,5 @@ export default function ReferenceBooksPageSettings() {
     </div>
   );
 }
+
+export const FreeEbooksPageSettings = EbooksPageSettings;

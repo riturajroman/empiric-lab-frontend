@@ -4,12 +4,13 @@ import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import MeetupsPageSettings from "@/components/admin/MeetupsPageSettings";
 import PlacementsPageSettings from "@/components/admin/PlacementsPageSettings";
-import ReferenceBooksPageSettings from "@/components/admin/ReferenceBooksPageSettings";
+import EbooksPageSettings from "@/components/admin/EbooksPageSettings";
 import WebinarsPageSettings from "@/components/admin/WebinarsPageSettings";
 import InterviewQuestionsPageSettings from "@/components/admin/InterviewQuestionsPageSettings";
 import PracticeExamsPageSettings from "@/components/admin/PracticeExamsPageSettings";
 
 const PAGE_SETTINGS_TYPES = new Set([
+  "free-ebooks",
   "reference-books",
   "placements",
   "meetups",
@@ -18,7 +19,7 @@ const PAGE_SETTINGS_TYPES = new Set([
   "practice-exams",
 ]);
 
-/** Resource page-settings router — Reference Books, Placements, Meetups, Webinars, Interview Questions, Practice Exams. */
+/** Resource page-settings router — Free E-Books, Reference Books, Placements, Meetups, Webinars, Interview Questions, Practice Exams. */
 export default function AdminResourcePageSettings() {
   const params = useParams<{ type: string }>();
   const router = useRouter();
@@ -31,7 +32,7 @@ export default function AdminResourcePageSettings() {
 
   if (params.type === "meetups") return <MeetupsPageSettings />;
   if (params.type === "placements") return <PlacementsPageSettings />;
-  if (params.type === "reference-books") return <ReferenceBooksPageSettings />;
+  if (params.type === "free-ebooks" || params.type === "reference-books") return <EbooksPageSettings />;
   if (params.type === "webinars") return <WebinarsPageSettings />;
   if (params.type === "interview-questions") return <InterviewQuestionsPageSettings />;
   if (params.type === "practice-exams") return <PracticeExamsPageSettings />;

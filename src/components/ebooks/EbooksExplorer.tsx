@@ -2,17 +2,17 @@
 
 import { useMemo, useState } from "react";
 import DownloadLeadModal from "@/components/shared/DownloadLeadModal";
-import EbookCard from "@/components/reference-books/EbookCard";
+import EbookCard from "@/components/ebooks/EbookCard";
 import InterviewCategorySidebar from "@/components/interview-questions/InterviewCategorySidebar";
 import type {
   EbookCard as EbookCardType,
-  ReferenceBooksListingData,
-} from "@/types/reference-books";
+  EbooksListingData,
+} from "@/types/ebooks";
 
-export default function ReferenceBooksExplorer({
+export default function EbooksExplorer({
   data,
 }: {
-  data: ReferenceBooksListingData;
+  data: EbooksListingData;
 }) {
   const [activeCategory, setActiveCategory] = useState("all");
   const [activeBook, setActiveBook] = useState<EbookCardType | null>(null);
@@ -53,7 +53,7 @@ export default function ReferenceBooksExplorer({
             {filtered.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-[#D7E4F4] bg-white px-6 py-16 text-center">
                 <p className="font-heading text-lg font-bold text-[#0B1B33]">
-                  No Books yet
+                  No Ebooks yet
                 </p>
                 <p className="mt-2 text-sm text-[#64748B]">
                   Try another category, or check back soon.

@@ -162,6 +162,7 @@ function serializeMeetupPayload(item: Partial<AdminResourceItem>) {
 }
 
 const SEO_ENTITY_TYPE: Record<ResourceTypeKey, string> = {
+  "free-ebooks": "ReferenceBook",
   "reference-books": "ReferenceBook",
   "interview-questions": "InterviewGuide",
   "practice-exams": "PracticeExam",
@@ -171,6 +172,7 @@ const SEO_ENTITY_TYPE: Record<ResourceTypeKey, string> = {
 };
 
 const TITLE_KEY: Record<ResourceTypeKey, string> = {
+  "free-ebooks": "title",
   "reference-books": "title",
   "interview-questions": "title",
   "practice-exams": "title",
@@ -180,6 +182,7 @@ const TITLE_KEY: Record<ResourceTypeKey, string> = {
 };
 
 const LABELS: Record<ResourceTypeKey, string> = {
+  "free-ebooks": "Free E-Book",
   "reference-books": "Reference Book",
   "interview-questions": "Interview Question Guide",
   "practice-exams": "Practice Exam",
@@ -189,6 +192,7 @@ const LABELS: Record<ResourceTypeKey, string> = {
 };
 
 const FIELDS: Record<ResourceTypeKey, FieldConfig[]> = {
+  "free-ebooks": [],
   "reference-books": [],
   "interview-questions": [
     {
@@ -460,7 +464,7 @@ export default function AdminResourceEditorPage() {
 
   const client = adminResources(type);
   const titleKey = TITLE_KEY[type];
-  const isEbook = type === "reference-books";
+  const isEbook = type === "free-ebooks" || type === "reference-books";
   const emptyItem: Partial<AdminResourceItem> = {
     [titleKey]: "",
     slug: "",
