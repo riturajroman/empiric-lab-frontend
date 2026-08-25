@@ -14,6 +14,7 @@ import { adminMedia, type AdminMediaAsset } from "@/lib/admin-api";
 import { Button, Field, Input, Spinner } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { MediaPickerModal } from "@/components/admin/MediaPickerField";
+import { resolvePodcastMedia } from "@/lib/embed-player";
 
 export type AudioVideoPickerFieldProps = {
   label: string;
@@ -90,24 +91,7 @@ export function AudioVideoPickerField({
     onChange({ mediaId: null, embedUrl: null });
   }
 
-  function getYouTubeEmbedUrl(url: string): string | null {
-    try {
-      const u = new URL(url);
-      if (u.hostname.includes("youtube.com")) {
-        const v = u.searchParams.get("v");
-        if (v) return `https://www.youtube.com/embed/${v}`;
-      }
-      if (u.hostname.includes("youtu.be")) {
-        const id = u.pathname.replace(/^\//, "");
-        if (id) return `https://www.youtube.com/embed/${id}`;
-      }
-    } catch {
-      // not a standard URL
-    }
-    return null;
-  }
-
-  const ytEmbed = embedUrl ? getYouTubeEmbedUrl(embedUrl) : null;
+  const resolved = embedUrl ? resolvePodcastMedia(embedUrl, kind) : null;
   const activeAsset = mediaId ? currentAsset : null;
 
   return (
@@ -289,16 +273,29 @@ export function AudioVideoPickerField({
                 : "Enter a YouTube video URL or direct MP4 stream URL."}
             </p>
 
-            {/* YouTube embed live preview */}
-            {ytEmbed && (
-              <div className="mt-2 overflow-hidden rounded-lg border border-slate-200 bg-black aspect-video max-h-48">
-                <iframe
-                  src={ytEmbed}
-                  title="Video Preview"
-                  className="h-full w-full border-0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+            {/* Embed live preview */}
+            {resolved && (
+              <div className="mt-2 overflow-hidden rounded-lg border border-slate-200 bg-black aspect-video max-h-56 flex items-center justify-center">
+                {resolved.type === "iframe" ? (
+                  <iframe
+                    src={resolved.embedUrl}
+                    title="Media Preview"
+                    className="h-full w-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                ) : resolved.type === "direct-video" ? (
+                  <video
+                    src={resolved.src}
+                    controls
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <div className="p-4 w-full flex items-center justify-center bg-slate-900">
+                    <audio src={resolved.src} controls className="w-full" />
+                  </div>
+                )}
               </div>
             )}
           </div>

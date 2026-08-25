@@ -2,46 +2,17 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import {
-  Play,
-  Volume2,
-  Video,
-  Clock,
-  User,
-  Mic,
-  X,
-  ExternalLink,
-  Sparkles,
-  Radio,
-} from "lucide-react";
+import { Play, Volume2, Video, Clock, User, Mic, X, Radio } from "lucide-react";
 import type { PodcastItem } from "@/types/podcasts";
+import { resolvePodcastMedia } from "@/lib/embed-player";
 
 export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
   const [playerOpen, setPlayerOpen] = useState(false);
 
   const isVideo = podcast.kind === "video";
   const cover = podcast.coverImageUrl || podcast.heroImageUrl;
-
-  function getYouTubeEmbedUrl(url?: string | null): string | null {
-    if (!url) return null;
-    try {
-      const u = new URL(url);
-      if (u.hostname.includes("youtube.com")) {
-        const v = u.searchParams.get("v");
-        if (v) return `https://www.youtube.com/embed/${v}?autoplay=1`;
-      }
-      if (u.hostname.includes("youtu.be")) {
-        const id = u.pathname.replace(/^\//, "");
-        if (id) return `https://www.youtube.com/embed/${id}?autoplay=1`;
-      }
-    } catch {
-      // not a standard URL
-    }
-    return null;
-  }
-
-  const ytEmbed = isVideo && podcast.embedUrl ? getYouTubeEmbedUrl(podcast.embedUrl) : null;
-  const mediaSrc = podcast.mediaUrl || podcast.embedUrl || null;
+  const rawMedia = podcast.mediaUrl || podcast.embedUrl || null;
+  const resolved = resolvePodcastMedia(rawMedia, podcast.kind);
 
   return (
     <>
@@ -59,7 +30,11 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
             <div className="flex h-full w-full items-center justify-center bg-linear-to-br from-primary-900 via-slate-900 to-secondary-900 p-6 text-center">
               <div className="flex flex-col items-center">
                 <div className="flex size-14 items-center justify-center rounded-2xl bg-white/10 text-white backdrop-blur-xs">
-                  {isVideo ? <Video className="size-7" /> : <Mic className="size-7" />}
+                  {isVideo ? (
+                    <Video className="size-7" />
+                  ) : (
+                    <Mic className="size-7" />
+                  )}
                 </div>
                 <span className="mt-3 font-heading text-xs font-semibold uppercase tracking-wider text-white/80">
                   {podcast.categoryLabel || "Empiric Podcast"}
@@ -80,7 +55,11 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
                   : "bg-emerald-600/90 text-white backdrop-blur-xs"
               }`}
             >
-              {isVideo ? <Video className="size-3" /> : <Radio className="size-3" />}
+              {isVideo ? (
+                <Video className="size-3" />
+              ) : (
+                <Radio className="size-3" />
+              )}
               {isVideo ? "Video Episode" : "Audio Episode"}
             </span>
 
@@ -139,20 +118,20 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
 
           {/* Guest / Speaker Info */}
           {podcast.guestName && (
-            <div className="mt-4 flex items-center gap-2 text-xs font-medium text-slate-700 pt-3 border-t border-slate-100">
-              <span className="flex size-6 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+            <div className="mt-4 flex items-center gap-2 text-xs font-medium text-slate-700">
+              <div className="flex size-6 items-center justify-center rounded-full bg-slate-100 text-slate-600">
                 <User className="size-3.5" />
-              </span>
-              <span className="truncate">{podcast.guestName}</span>
+              </div>
+              <span className="truncate">Speaker: {podcast.guestName}</span>
             </div>
           )}
 
-          {/* Action Trigger */}
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+          {/* Spacer */}
+          <div className="mt-auto pt-4">
             <button
               type="button"
               onClick={() => setPlayerOpen(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-700 hover:text-primary-800 transition cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-primary-700 hover:bg-primary-700 hover:text-white cursor-pointer"
             >
               {isVideo ? (
                 <>
@@ -160,32 +139,43 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
                 </>
               ) : (
                 <>
-                  <Volume2 className="size-3.5" /> Listen Episode
+                  <Volume2 className="size-3.5" /> Listen Now
                 </>
               )}
             </button>
-            <span className="text-[11px] text-slate-400 font-medium">EmpiricLab</span>
           </div>
         </div>
       </div>
 
-      {/* Media Player Modal */}
+      {/* Universal Audio/Video Player Modal */}
       {playerOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm animate-in fade-in">
-          <div className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-slate-900 shadow-2xl border border-slate-800">
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+          onClick={() => setPlayerOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4 bg-slate-900/90">
               <div className="min-w-0 pr-4">
                 <div className="flex items-center gap-2">
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase ${
-                      isVideo ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/20 text-emerald-300"
+                      isVideo
+                        ? "bg-rose-500/20 text-rose-300"
+                        : "bg-emerald-500/20 text-emerald-300"
                     }`}
                   >
-                    {isVideo ? "Video" : "Audio"}
+                    {isVideo ? "Video Episode" : "Audio Episode"}
                   </span>
                   {podcast.episodeLabel && (
-                    <span className="text-xs text-slate-400">{podcast.episodeLabel}</span>
+                    <span className="text-xs text-slate-400">
+                      {podcast.episodeLabel}
+                    </span>
                   )}
                 </div>
                 <h3 className="mt-1 truncate font-heading text-base font-bold text-white">
@@ -203,37 +193,45 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
             </div>
 
             {/* Media Viewport */}
-            <div className="p-4 sm:p-6 bg-slate-950 flex flex-col items-center justify-center min-h-65">
-              {isVideo ? (
-                ytEmbed ? (
-                  <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-inner">
-                    <iframe
-                      src={ytEmbed}
-                      title={podcast.title}
-                      className="h-full w-full border-0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                  </div>
-                ) : mediaSrc ? (
-                  <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner">
-                    <video
-                      src={mediaSrc}
-                      controls
-                      autoPlay
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                ) : (
-                  <p className="text-sm text-slate-400">Media source unavailable.</p>
-                )
+            <div className="p-4 sm:p-6 bg-slate-950 flex flex-col items-center justify-center min-h-60">
+              {!resolved ? (
+                <p className="text-sm text-slate-400">
+                  Media source unavailable.
+                </p>
+              ) : resolved.type === "iframe" ? (
+                /* Universal Iframe Player (YouTube, Vimeo, Spotify, SoundCloud, Apple, Loom, etc.) */
+                <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-inner max-h-[70vh]">
+                  <iframe
+                    src={resolved.embedUrl}
+                    title={podcast.title}
+                    className="h-full w-full border-0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
+                  />
+                </div>
+              ) : resolved.type === "direct-video" ? (
+                /* Direct Video Player (MP4, WebM, etc.) */
+                <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner">
+                  <video
+                    src={resolved.src}
+                    controls
+                    autoPlay
+                    className="h-full w-full object-contain"
+                  />
+                </div>
               ) : (
-                /* Audio Player Mode */
+                /* Direct Audio Player Mode (MP3, WAV, etc.) */
                 <div className="w-full max-w-xl space-y-6 py-4">
                   <div className="flex items-center gap-4">
                     <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-slate-800 shadow-md">
                       {cover ? (
-                        <Image src={cover} alt={podcast.title} fill className="object-cover" />
+                        <Image
+                          src={cover}
+                          alt={podcast.title}
+                          fill
+                          className="object-cover"
+                        />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-primary-400">
                           <Mic className="size-8" />
@@ -248,21 +246,19 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
                         {podcast.title}
                       </h4>
                       {podcast.guestName && (
-                        <p className="text-xs text-slate-400">Speaker: {podcast.guestName}</p>
+                        <p className="text-xs text-slate-400">
+                          Speaker: {podcast.guestName}
+                        </p>
                       )}
                     </div>
                   </div>
 
-                  {mediaSrc ? (
-                    <audio
-                      src={mediaSrc}
-                      controls
-                      autoPlay
-                      className="w-full accent-primary-500"
-                    />
-                  ) : (
-                    <p className="text-sm text-slate-400">Audio stream unavailable.</p>
-                  )}
+                  <audio
+                    src={resolved.src}
+                    controls
+                    autoPlay
+                    className="w-full accent-primary-500"
+                  />
                 </div>
               )}
             </div>
