@@ -328,6 +328,68 @@ export type AdminReferenceBookCategory = {
   bookCount?: number;
 };
 
+export type AdminFreeEbooksPage = AdminReferenceBooksPage;
+export type AdminFreeEbookCategory = AdminReferenceBookCategory;
+
+export const adminFreeEbooks = {
+  getPage: () =>
+    apiGet<AdminFreeEbooksPage>(
+      "/admin/resources/free-ebooks/page",
+      token(),
+    ),
+  updatePage: (data: {
+    heroJson?: unknown;
+    explorerJson?: unknown;
+    ctaJson?: unknown;
+    webinarsStripJson?: unknown;
+    comingSoonJson?: unknown;
+  }) =>
+    apiPatch<AdminFreeEbooksPage>(
+      "/admin/resources/free-ebooks/page",
+      data,
+      token(),
+    ),
+  listCategories: () =>
+    apiGet<AdminFreeEbookCategory[]>(
+      "/admin/resources/free-ebooks/categories",
+      token(),
+    ),
+  createCategory: (data: {
+    label: string;
+    slug?: string;
+    iconKey?: string | null;
+    iconMediaId?: string | null;
+    tone?: string;
+    order?: number;
+  }) =>
+    apiPost<AdminFreeEbookCategory>(
+      "/admin/resources/free-ebooks/categories",
+      data,
+      token(),
+    ),
+  updateCategory: (
+    id: string,
+    data: {
+      label?: string;
+      slug?: string;
+      iconKey?: string | null;
+      iconMediaId?: string | null;
+      tone?: string;
+      order?: number;
+    },
+  ) =>
+    apiPatch<AdminFreeEbookCategory>(
+      `/admin/resources/free-ebooks/categories/${id}`,
+      data,
+      token(),
+    ),
+  deleteCategory: (id: string) =>
+    apiDelete<{ deleted: boolean }>(
+      `/admin/resources/free-ebooks/categories/${id}`,
+      token(),
+    ),
+};
+
 export const adminReferenceBooks = {
   getPage: () =>
     apiGet<AdminReferenceBooksPage>(
@@ -386,8 +448,6 @@ export const adminReferenceBooks = {
       token(),
     ),
 };
-
-export const adminFreeEbooks = adminReferenceBooks;
 
 export type AdminPlacementsPage = {
   id: string;

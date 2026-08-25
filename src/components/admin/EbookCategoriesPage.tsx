@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Pencil, Trash2, X } from "lucide-react";
 import {
-  adminReferenceBooks,
-  type AdminReferenceBookCategory,
+  adminFreeEbooks,
+  type AdminFreeEbookCategory,
   type AdminMediaAsset,
 } from "@/lib/admin-api";
 import { Button, Card, Field, Input, PageHeader, Spinner } from "@/components/admin/ui";
@@ -32,7 +32,7 @@ export default function EbookCategoriesPage() {
   const { user } = useAdminAuth();
   const canManage = user?.role === "SUPER_ADMIN";
 
-  const [categories, setCategories] = useState<AdminReferenceBookCategory[]>([]);
+  const [categories, setCategories] = useState<AdminFreeEbookCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -41,7 +41,7 @@ export default function EbookCategoriesPage() {
 
   useEffect(() => {
     let cancelled = false;
-    adminReferenceBooks
+    adminFreeEbooks
       .listCategories()
       .then((data) => !cancelled && setCategories(data))
       .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load categories.")))
@@ -52,7 +52,7 @@ export default function EbookCategoriesPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function startEdit(cat: AdminReferenceBookCategory) {
+  function startEdit(cat: AdminFreeEbookCategory) {
     setEditingId(cat.id);
     setForm({
       label: cat.label,
@@ -84,7 +84,7 @@ export default function EbookCategoriesPage() {
         order: Number(form.order) || 0,
       };
       if (editingId) {
-        const updated = await adminReferenceBooks.updateCategory(editingId, payload);
+        const updated = await adminFreeEbooks.updateCategory(editingId, payload);
         setCategories((prev) =>
           prev.map((c) =>
             c.id === editingId ? { ...updated, iconUrl: form.iconUrl || updated.iconUrl } : c,
@@ -93,7 +93,7 @@ export default function EbookCategoriesPage() {
         toast.success("Category updated.");
         cancelEdit();
       } else {
-        const created = await adminReferenceBooks.createCategory(payload);
+        const created = await adminFreeEbooks.createCategory(payload);
         setCategories((prev) => [
           ...prev,
           { ...created, iconUrl: form.iconUrl || created.iconUrl, bookCount: 0 },
@@ -121,7 +121,7 @@ export default function EbookCategoriesPage() {
     if (!confirm("Delete this category? This cannot be undone.")) return;
     setDeletingId(id);
     try {
-      await adminReferenceBooks.deleteCategory(id);
+      await adminFreeEbooks.deleteCategory(id);
       setCategories((prev) => prev.filter((c) => c.id !== id));
       if (editingId === id) cancelEdit();
       bustCmsCache();

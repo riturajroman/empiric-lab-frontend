@@ -325,6 +325,11 @@ export async function getNavItems(): Promise<NavItem[]> {
           href: "/resources/free-ebooks",
         },
         {
+          id: "reference-books",
+          label: "Reference Books",
+          href: "/resources/reference-books",
+        },
+        {
           id: "interview-questions",
           label: "Interview Questions",
           href: "/resources/interview-questions",
@@ -566,6 +571,11 @@ export async function getFooterData(): Promise<FooterData> {
             id: "free-ebooks",
             label: "Free E-Books",
             href: "/resources/free-ebooks",
+          },
+          {
+            id: "reference-books",
+            label: "Reference Books",
+            href: "/resources/reference-books",
           },
           {
             id: "interview-questions",

@@ -3,12 +3,13 @@
 import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import EbookCategoriesPage from "@/components/admin/EbookCategoriesPage";
+import ReferenceBookCategoriesPage from "@/components/admin/ReferenceBookCategoriesPage";
 import InterviewQuestionCategoriesPage from "@/components/admin/InterviewQuestionCategoriesPage";
 import PracticeExamCategoriesPage from "@/components/admin/PracticeExamCategoriesPage";
 
 const CATEGORY_TYPES = new Set(["free-ebooks", "reference-books", "interview-questions", "practice-exams"]);
 
-/** Resource categories router — Free E-Books, Interview Questions, Practice Exams. */
+/** Resource categories router — Free E-Books, Reference Books, Interview Questions, Practice Exams. */
 export default function AdminResourceCategoriesPage() {
   const params = useParams<{ type: string }>();
   const router = useRouter();
@@ -19,7 +20,8 @@ export default function AdminResourceCategoriesPage() {
     }
   }, [params.type, router]);
 
-  if (params.type === "free-ebooks" || params.type === "reference-books") return <EbookCategoriesPage />;
+  if (params.type === "free-ebooks") return <EbookCategoriesPage />;
+  if (params.type === "reference-books") return <ReferenceBookCategoriesPage />;
   if (params.type === "interview-questions") return <InterviewQuestionCategoriesPage />;
   if (params.type === "practice-exams") return <PracticeExamCategoriesPage />;
   return null;

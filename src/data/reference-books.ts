@@ -1,6 +1,6 @@
 /**
- * Reference books / ebooks listing — fully backend-driven (page + categories + books).
- * No marketing hardcodes: empty/minimal structural fallbacks only when API is down.
+ * Reference Books listing — fully backend-driven (page + categories + reference books).
+ * Public page at /resources/reference-books.
  */
 import { getBackendJson, getBackendJsonList } from "@/lib/backend-content";
 import { resolveHeroCtaHref } from "@/lib/contact-href";
@@ -8,8 +8,8 @@ import { parseComingSoon } from "@/lib/resource-coming-soon";
 import type { PublicSeoMeta } from "@/lib/seo";
 import { getToneClasses } from "@/data/interview-questions";
 import type {
-  EbookCard,
-  EbookCategoryFilter,
+  ReferenceBookCardItem,
+  ReferenceBookCategoryFilter,
   ReferenceBooksListingData,
 } from "@/types/reference-books";
 import type { ResourcePageData } from "@/types/resource";
@@ -32,17 +32,12 @@ type BackendBook = {
   slug: string;
   title: string;
   description?: string | null;
-  pages?: number | null;
-  format?: string | null;
   categoryId?: string | null;
   categoryLabel?: string | null;
   tone?: string | null;
   iconKey?: string | null;
   coverImageUrl?: string | null;
   coverImageAlt?: string | null;
-  fileUrl?: string | null;
-  ebookPdfs?: { id: string; url: string; label: string }[];
-  iconUrl?: string | null;
   category?: BackendCategory | null;
 };
 
@@ -51,13 +46,14 @@ type BackendPage = {
   heroJson?: Record<string, unknown> | null;
   explorerJson?: Record<string, unknown> | null;
   ctaJson?: Record<string, unknown> | null;
-  webinarsStripJson?: Record<string, unknown> | null;
   comingSoonJson?: unknown;
   seo?: PublicSeoMeta | null;
 };
 
 function asObj(value: unknown): Record<string, unknown> {
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
 }
 
 function str(obj: Record<string, unknown>, key: string, fallback = ""): string {
@@ -65,27 +61,18 @@ function str(obj: Record<string, unknown>, key: string, fallback = ""): string {
   return typeof v === "string" && v ? v : fallback;
 }
 
-function mapBook(book: BackendBook): EbookCard {
+function mapBook(book: BackendBook): ReferenceBookCardItem {
   const category = book.category;
   const categoryId = category?.id ?? book.categoryId ?? "uncategorized";
-  const categoryLabel = category?.label ?? book.categoryLabel ?? "Ebook";
-  const pages = book.pages != null ? `${book.pages} pages` : "Ebook";
+  const categoryLabel = category?.label ?? book.categoryLabel ?? "Reference Book";
   return {
     id: book.id,
     slug: book.slug,
     title: book.title,
-    description: book.description ?? "",
     categoryId,
     categoryLabel,
-    pages,
-    format: book.format || "",
     image: book.coverImageUrl || "",
     imageAlt: book.coverImageAlt || book.title,
-    fileUrl: book.fileUrl ?? book.ebookPdfs?.[0]?.url ?? null,
-    ebookPdfs: Array.isArray(book.ebookPdfs) ? book.ebookPdfs : [],
-    iconUrl: book.iconUrl ?? category?.iconUrl ?? null,
-    icon: book.iconKey || category?.iconKey || "lucide:book-open",
-    tone: book.tone || category?.tone || "blue",
   };
 }
 
@@ -98,7 +85,7 @@ const DEFAULT_REFERENCE_BOOKS_HERO: ResourcePageData = {
     id: "reference-books",
     slug: "reference-books",
     label: "Reference Books",
-    description: "Recommended reading, study guides, and practitioner handbooks.",
+    description: "Essential reference books and reading guides.",
   },
   breadcrumbs: [
     { id: "home", label: "Home", href: "/", isHome: true },
@@ -106,15 +93,16 @@ const DEFAULT_REFERENCE_BOOKS_HERO: ResourcePageData = {
     { id: "current", label: "Reference Books" },
   ],
   heading: "Essential Reference Books & Reading Guides",
-  subtext: "Deepen your understanding with hand-picked books and guides covering Agile, SAFe, and modern project leadership.",
+  subtext:
+    "Explore our curated reference books and foundational guides covering Agile, Scrum, SAFe, and modern tech leadership.",
   enrolled: {
     avatars: ["/user1.jpg", "/user2.jpg", "/user3.jpg", "/user4.jpg", "/user5.jpg"],
     label: "144,000+ Learners",
   },
   features: [
-    { id: "curated", label: "Curated by experienced coaches and certified practitioners." },
-    { id: "handbooks", label: "Practical frameworks, templates, and reference guides." },
-    { id: "foundational", label: "Foundational and advanced material for every stage." },
+    { id: "curated", label: "Curated by industry practitioners and certified leaders." },
+    { id: "frameworks", label: "Foundational reading and industry standard publications." },
+    { id: "practical", label: "Comprehensive reference guides for all skill levels." },
   ],
   primaryCta: {
     label: "Browse Books",
@@ -206,13 +194,12 @@ export async function getReferenceBooksListingData(): Promise<ReferenceBooksList
   ]);
 
   const explorer = asObj(page?.explorerJson);
-  const webinars = asObj(page?.webinarsStripJson);
   const cta = asObj(page?.ctaJson);
 
   const cards = (books?.items ?? []).map(mapBook);
   const cats = categories ?? [];
 
-  const categoryItems: EbookCategoryFilter[] = cats
+  const categoryItems: ReferenceBookCategoryFilter[] = cats
     .map((cat) => {
       const count = cards.filter((c) => c.categoryId === cat.id).length;
       return {
@@ -229,33 +216,24 @@ export async function getReferenceBooksListingData(): Promise<ReferenceBooksList
 
   return {
     explorer: {
-      eyebrow: str(explorer, "eyebrow"),
-      heading: str(explorer, "heading"),
-      description: str(explorer, "description"),
-      gridLabel: str(explorer, "gridLabel"),
+      eyebrow: str(explorer, "eyebrow", "Explore Collection"),
+      heading: str(explorer, "heading", "Curated Reference Books"),
+      description: str(
+        explorer,
+        "description",
+        "Browse our selection of reference books and study material to elevate your career."
+      ),
+      gridLabel: str(explorer, "gridLabel", "Books"),
     },
-    categories: [
-      {
-        id: "all",
-        slug: "all",
-        label: "All Categories",
-        count: cards.length,
-        icon: "lucide:layers",
-        iconUrl: null,
-        tone: "blue",
-      },
-      ...categoryItems,
-    ],
+    categories: categoryItems,
     cards,
-    webinarsHeading: str(webinars, "heading"),
-    webinarsSubtext: str(webinars, "subtext"),
     cta: {
-      eyebrow: str(cta, "eyebrow"),
-      heading: str(cta, "heading"),
-      ctaLabel: str(cta, "ctaLabel"),
-      ctaHref: str(cta, "ctaHref"),
-      image: str(cta, "image"),
-      imageAlt: str(cta, "imageAlt"),
+      eyebrow: str(cta, "eyebrow", "Need Guidance?"),
+      heading: str(cta, "heading", "Talk to Our Learning Advisors for Recommendations"),
+      ctaLabel: str(cta, "ctaLabel", "Book Free Consultation"),
+      ctaHref: str(cta, "ctaHref", "/contact-us"),
+      image: str(cta, "image", "/hero-slide-4.webp"),
+      imageAlt: str(cta, "imageAlt", "Empiric Learning Advisors"),
     },
     seo: page?.seo ?? null,
     comingSoon: parseComingSoon(page?.comingSoonJson),

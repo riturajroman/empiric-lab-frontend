@@ -33,6 +33,7 @@ type NavItem = { href: string; label: string; icon: typeof Home; defaultAdminOnl
 
 const RESOURCE_LINKS = [
   { href: "/admin/resources/free-ebooks", label: "Free E-Books" },
+  { href: "/admin/resources/reference-books", label: "Reference Books" },
   { href: "/admin/resources/interview-questions", label: "Interview Questions" },
   { href: "/admin/resources/practice-exams", label: "Practice Exams" },
   { href: "/admin/resources/webinars", label: "Webinars" },

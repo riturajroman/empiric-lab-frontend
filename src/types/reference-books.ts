@@ -1,29 +1,17 @@
 import type { PublicSeoMeta } from "@/lib/seo";
 import type { ResourceComingSoon } from "@/lib/resource-coming-soon";
 
-export type EbookCard = {
+export type ReferenceBookCardItem = {
   id: string;
   slug: string;
   title: string;
-  description: string;
-  categoryId: string;
-  categoryLabel: string;
-  pages: string;
-  format: string;
   image: string;
   imageAlt?: string;
-  fileUrl?: string | null;
-  /** PDF pack emailed on download (up to 10). */
-  ebookPdfs?: { id: string; url: string; label: string }[];
-  /** Uploaded icon image URL (optional override). */
-  iconUrl?: string | null;
-  /** Iconify / legacy icon key from backend. */
-  icon: string;
-  /** Named tone id or `#hex` color from backend. */
-  tone: string;
+  categoryId: string;
+  categoryLabel: string;
 };
 
-export type EbookCategoryFilter = {
+export type ReferenceBookCategoryFilter = {
   id: string;
   slug: string;
   label: string;
@@ -40,10 +28,8 @@ export type ReferenceBooksListingData = {
     description: string;
     gridLabel: string;
   };
-  categories: EbookCategoryFilter[];
-  cards: EbookCard[];
-  webinarsHeading: string;
-  webinarsSubtext: string;
+  categories: ReferenceBookCategoryFilter[];
+  cards: ReferenceBookCardItem[];
   cta: {
     eyebrow: string;
     heading: string;

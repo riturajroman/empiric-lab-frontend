@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import {
-  adminReferenceBooks,
-  type AdminReferenceBooksPage,
+  adminFreeEbooks,
+  type AdminFreeEbooksPage,
   type AdminMediaAsset,
 } from "@/lib/admin-api";
 import { Button, Card, Field, Input, PageHeader, Spinner, Textarea } from "@/components/admin/ui";
@@ -53,13 +53,13 @@ export default function EbooksPageSettings() {
   const canManage = user?.role === "SUPER_ADMIN";
 
   const [tab, setTab] = useState<TabKey>("hero");
-  const [page, setPage] = useState<AdminReferenceBooksPage | null>(null);
+  const [page, setPage] = useState<AdminFreeEbooksPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    adminReferenceBooks
+    adminFreeEbooks
       .getPage()
       .then((data) => !cancelled && setPage(data))
       .catch((err) => !cancelled && toast.error(errorMessage(err, "Could not load page settings.")))
@@ -99,7 +99,7 @@ export default function EbooksPageSettings() {
     if (!page) return;
     setSaving(true);
     try {
-      const updated = await adminReferenceBooks.updatePage({
+      const updated = await adminFreeEbooks.updatePage({
         heroJson: page.heroJson ?? {},
         explorerJson: page.explorerJson ?? {},
         ctaJson: page.ctaJson ?? {},
@@ -540,7 +540,7 @@ export default function EbooksPageSettings() {
         />
       ) : null}
 
-      {tab === "seo" ? <SeoPanel entityType="ReferenceBooksPage" entityId={page.id} /> : null}
+      {tab === "seo" ? <SeoPanel entityType="FreeEbooksPage" entityId={page.id} /> : null}
     </div>
   );
 }

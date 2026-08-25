@@ -92,10 +92,7 @@ function mapBook(book: BackendBook): EbookCard {
 }
 
 export async function getEbooksPage(): Promise<BackendPage | null> {
-  return (
-    (await getBackendJson<BackendPage>("/resources/free-ebooks/page")) ??
-    (await getBackendJson<BackendPage>("/resources/reference-books/page"))
-  );
+  return getBackendJson<BackendPage>("/resources/free-ebooks/page");
 }
 
 const DEFAULT_EBOOKS_HERO: ResourcePageData = {
@@ -207,12 +204,8 @@ export async function getEbooksHeroData(): Promise<ResourcePageData> {
 export async function getEbooksListingData(): Promise<EbooksListingData> {
   const [page, categories, books] = await Promise.all([
     getEbooksPage(),
-    getBackendJson<BackendCategory[]>("/resources/free-ebooks/categories").then(
-      (res) => res ?? getBackendJson<BackendCategory[]>("/resources/reference-books/categories")
-    ),
-    getBackendJsonList<BackendBook>("/resources/free-ebooks").then(
-      (res) => (res?.items && res.items.length > 0 ? res : getBackendJsonList<BackendBook>("/resources/reference-books"))
-    ),
+    getBackendJson<BackendCategory[]>("/resources/free-ebooks/categories"),
+    getBackendJsonList<BackendBook>("/resources/free-ebooks"),
   ]);
 
   const explorer = asObj(page?.explorerJson);

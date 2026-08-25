@@ -7,6 +7,7 @@ import { ArrowLeft, ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import {
   adminResources,
   adminResourceNested,
+  adminFreeEbooks,
   adminReferenceBooks,
   adminInterviewQuestions,
   adminPracticeExams,
@@ -162,7 +163,7 @@ function serializeMeetupPayload(item: Partial<AdminResourceItem>) {
 }
 
 const SEO_ENTITY_TYPE: Record<ResourceTypeKey, string> = {
-  "free-ebooks": "ReferenceBook",
+  "free-ebooks": "FreeEbook",
   "reference-books": "ReferenceBook",
   "interview-questions": "InterviewGuide",
   "practice-exams": "PracticeExam",
@@ -517,6 +518,7 @@ export default function AdminResourceEditorPage() {
   const isInterviewQuestion = type === "interview-questions";
   const isPracticeExam = type === "practice-exams";
   const isWebinar = type === "webinars";
+  const isRefBook = type === "reference-books";
   const [cancelling, setCancelling] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
 
@@ -679,8 +681,11 @@ export default function AdminResourceEditorPage() {
   useEffect(() => {
     if (!isEbook) return;
     let cancelled = false;
-    adminReferenceBooks
-      .listCategories()
+    const loader =
+      type === "free-ebooks"
+        ? adminFreeEbooks.listCategories()
+        : adminReferenceBooks.listCategories();
+    loader
       .then((data) => !cancelled && setCategories(data))
       .catch(
         (err) =>
@@ -790,7 +795,7 @@ export default function AdminResourceEditorPage() {
       setTab("content");
       return;
     }
-    if (isEbook) {
+    if (isEbook && !isRefBook) {
       const pdfIds = Array.isArray(item.ebookMediaIds)
         ? (item.ebookMediaIds as unknown[]).filter(
             (id) => typeof id === "string" && id.trim(),
@@ -885,10 +890,18 @@ export default function AdminResourceEditorPage() {
     return (
       <div>
         <PageHeader
-          title={isNew ? "New Ebook" : (item.title as string) || "Ebook"}
+          title={
+            isNew
+              ? isRefBook
+                ? "New Reference Book"
+                : "New Ebook"
+              : (item.title as string) || (isRefBook ? "Reference Book" : "Ebook")
+          }
           description={
             isNew
-              ? "Cover, PDF, category, card icon, and SEO."
+              ? isRefBook
+                ? "Cover image, category, and SEO."
+                : "Cover, PDF, category, card icon, and SEO."
               : `/${item.slug}`
           }
           actions={
@@ -999,69 +1012,81 @@ export default function AdminResourceEditorPage() {
                     ))}
                   </Select>
                 </Field>
-                <Field label="Author">
-                  <Input
-                    value={(item.author as string) ?? ""}
-                    onChange={(e) =>
-                      setItem((p) => ({ ...p, author: e.target.value }))
-                    }
-                    disabled={!canManage}
-                  />
-                </Field>
-                <Field label="Format" hint="e.g. PDF, EPUB">
-                  <Input
-                    value={(item.format as string) ?? ""}
-                    onChange={(e) =>
-                      setItem((p) => ({ ...p, format: e.target.value }))
-                    }
-                    disabled={!canManage}
-                  />
-                </Field>
-                <Field label="Pages">
-                  <Input
-                    type="number"
-                    value={item.pages == null ? "" : String(item.pages)}
-                    onChange={(e) =>
-                      setItem((p) => ({
-                        ...p,
-                        pages:
-                          e.target.value === "" ? null : Number(e.target.value),
-                      }))
-                    }
-                    disabled={!canManage}
-                  />
-                </Field>
-                <div className="sm:col-span-2">
-                  <ToneColorPicker
-                    value={(item.tone as string) ?? "blue"}
-                    onChange={(tone) => setItem((p) => ({ ...p, tone }))}
-                    disabled={!canManage}
-                    hint="Card accent color on the public listing."
-                  />
-                </div>
-                <Field label="Description" className="sm:col-span-2">
-                  <Textarea
-                    value={(item.description as string) ?? ""}
-                    onChange={(e) =>
-                      setItem((p) => ({ ...p, description: e.target.value }))
-                    }
-                    disabled={!canManage}
-                  />
-                </Field>
-                <div className="sm:col-span-2">
-                  <IconPickerField
-                    label="Card icon"
-                    hint="Shown as the badge on the ebook card. Same Iconify picker as course categories."
-                    value={(item.iconKey as string) ?? "lucide:book-open"}
-                    disabled={!canManage}
-                    onChange={(icon) =>
-                      setItem((p) => ({
-                        ...p,
-                        iconKey: icon || "lucide:book-open",
-                      }))
-                    }
-                  />
-                </div>
+                {!isRefBook && (
+                  <Field label="Author">
+                    <Input
+                      value={(item.author as string) ?? ""}
+                      onChange={(e) =>
+                        setItem((p) => ({ ...p, author: e.target.value }))
+                      }
+                      disabled={!canManage}
+                    />
+                  </Field>
+                )}
+                {!isRefBook && (
+                  <Field label="Format" hint="e.g. PDF, EPUB">
+                    <Input
+                      value={(item.format as string) ?? ""}
+                      onChange={(e) =>
+                        setItem((p) => ({ ...p, format: e.target.value }))
+                      }
+                      disabled={!canManage}
+                    />
+                  </Field>
+                )}
+                {!isRefBook && (
+                  <Field label="Pages">
+                    <Input
+                      type="number"
+                      value={item.pages == null ? "" : String(item.pages)}
+                      onChange={(e) =>
+                        setItem((p) => ({
+                          ...p,
+                          pages:
+                            e.target.value === "" ? null : Number(e.target.value),
+                        }))
+                      }
+                      disabled={!canManage}
+                    />
+                  </Field>
+                )}
+                {!isRefBook && (
+                  <div className="sm:col-span-2">
+                    <ToneColorPicker
+                      value={(item.tone as string) ?? "blue"}
+                      onChange={(tone) => setItem((p) => ({ ...p, tone }))}
+                      disabled={!canManage}
+                      hint="Card accent color on the public listing."
+                    />
+                  </div>
+                )}
+                {!isRefBook && (
+                  <Field label="Description" className="sm:col-span-2">
+                    <Textarea
+                      value={(item.description as string) ?? ""}
+                      onChange={(e) =>
+                        setItem((p) => ({ ...p, description: e.target.value }))
+                      }
+                      disabled={!canManage}
+                    />
+                  </Field>
+                )}
+                {!isRefBook && (
+                  <div className="sm:col-span-2">
+                    <IconPickerField
+                      label="Card icon"
+                      hint="Shown as the badge on the ebook card. Same Iconify picker as course categories."
+                      value={(item.iconKey as string) ?? "lucide:book-open"}
+                      disabled={!canManage}
+                      onChange={(icon) =>
+                        setItem((p) => ({
+                          ...p,
+                          iconKey: icon || "lucide:book-open",
+                        }))
+                      }
+                    />
+                  </div>
+                )}
                 <div className="sm:col-span-2">
                   <MediaPickerField
                     label="Cover image"
@@ -1086,54 +1111,62 @@ export default function AdminResourceEditorPage() {
                     }
                   />
                 </div>
-                <div className="sm:col-span-2">
-                  <PdfMediaListField
-                    label="Ebook PDFs"
-                    hint="Required. Up to 10 PDFs — emailed to the user when they request this ebook."
-                    required
-                    folder="resources"
-                    disabled={!canManage}
-                    value={
-                      (Array.isArray(item.ebookPdfs)
-                        ? (item.ebookPdfs as CoursePdfItem[])
-                        : null) ||
-                      (Array.isArray(item.ebookMediaIds)
-                        ? (item.ebookMediaIds as string[]).map((id, i) => ({
-                            id,
-                            url:
-                              i === 0 && typeof item.fileUrl === "string"
-                                ? item.fileUrl
-                                : "",
-                            label: `PDF ${i + 1}`,
-                          }))
-                        : item.fileMediaId
-                          ? [
-                              {
-                                id: item.fileMediaId as string,
-                                url: (item.fileUrl as string) || "",
-                                label: "Ebook PDF",
-                              },
-                            ]
-                          : [])
-                    }
-                    onChange={(next) =>
-                      setItem((p) => ({
-                        ...p,
-                        ebookMediaIds: next.map((x) => x.id),
-                        ebookPdfs: next,
-                        fileMediaId: next[0]?.id ?? null,
-                        fileUrl: next[0]?.url ?? null,
-                      }))
-                    }
-                  />
-                </div>
+                {!isRefBook && (
+                  <div className="sm:col-span-2">
+                    <PdfMediaListField
+                      label="Ebook PDFs"
+                      hint="Required. Up to 10 PDFs — emailed to the user when they request this ebook."
+                      required
+                      folder="resources"
+                      disabled={!canManage}
+                      value={
+                        (Array.isArray(item.ebookPdfs)
+                          ? (item.ebookPdfs as CoursePdfItem[])
+                          : null) ||
+                        (Array.isArray(item.ebookMediaIds)
+                          ? (item.ebookMediaIds as string[]).map((id, i) => ({
+                              id,
+                              url:
+                                i === 0 && typeof item.fileUrl === "string"
+                                  ? item.fileUrl
+                                  : "",
+                              label: `PDF ${i + 1}`,
+                            }))
+                          : item.fileMediaId
+                            ? [
+                                {
+                                  id: item.fileMediaId as string,
+                                  url: (item.fileUrl as string) || "",
+                                  label: "Ebook PDF",
+                                },
+                              ]
+                            : [])
+                      }
+                      onChange={(next) =>
+                        setItem((p) => ({
+                          ...p,
+                          ebookMediaIds: next.map((x) => x.id),
+                          ebookPdfs: next,
+                          fileMediaId: next[0]?.id ?? null,
+                          fileUrl: next[0]?.url ?? null,
+                        }))
+                      }
+                    />
+                  </div>
+                )}
               </div>
             </Card>
-            {renderSaveButton(isNew ? "Create ebook" : "Save changes")}
+            {renderSaveButton(
+              isNew
+                ? isRefBook
+                  ? "Create reference book"
+                  : "Create ebook"
+                : "Save changes"
+            )}
           </div>
         ) : (
           <SeoPanel
-            entityType="ReferenceBook"
+            entityType={SEO_ENTITY_TYPE[type]}
             entityId={isNew ? null : ((item.id as string) ?? null)}
           />
         )}

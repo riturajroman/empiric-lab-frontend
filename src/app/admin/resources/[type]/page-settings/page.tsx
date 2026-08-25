@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import MeetupsPageSettings from "@/components/admin/MeetupsPageSettings";
 import PlacementsPageSettings from "@/components/admin/PlacementsPageSettings";
 import EbooksPageSettings from "@/components/admin/EbooksPageSettings";
+import ReferenceBooksPageSettings from "@/components/admin/ReferenceBooksPageSettings";
 import WebinarsPageSettings from "@/components/admin/WebinarsPageSettings";
 import InterviewQuestionsPageSettings from "@/components/admin/InterviewQuestionsPageSettings";
 import PracticeExamsPageSettings from "@/components/admin/PracticeExamsPageSettings";
@@ -32,7 +33,8 @@ export default function AdminResourcePageSettings() {
 
   if (params.type === "meetups") return <MeetupsPageSettings />;
   if (params.type === "placements") return <PlacementsPageSettings />;
-  if (params.type === "free-ebooks" || params.type === "reference-books") return <EbooksPageSettings />;
+  if (params.type === "free-ebooks") return <EbooksPageSettings />;
+  if (params.type === "reference-books") return <ReferenceBooksPageSettings />;
   if (params.type === "webinars") return <WebinarsPageSettings />;
   if (params.type === "interview-questions") return <InterviewQuestionsPageSettings />;
   if (params.type === "practice-exams") return <PracticeExamsPageSettings />;
