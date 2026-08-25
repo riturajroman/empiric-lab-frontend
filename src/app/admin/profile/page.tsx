@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2, UserRound } from "lucide-react";
+import { Trash2, UserRound, KeyRound, Lock } from "lucide-react";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { deleteMe, clearAccessToken, type AuthUser } from "@/lib/auth-client";
 import { ApiRequestError } from "@/lib/api";
@@ -14,10 +14,12 @@ import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
 function AdminProfileForm({
   user,
   updateProfile,
+  changePassword,
   logout,
 }: {
   user: AuthUser;
   updateProfile: (data: Parameters<ReturnType<typeof useAdminAuth>["updateProfile"]>[0]) => Promise<AuthUser>;
+  changePassword: (input: { currentPassword: string; newPassword: string }) => Promise<void>;
   logout: () => Promise<void>;
 }) {
   const router = useRouter();
@@ -38,6 +40,14 @@ function AdminProfileForm({
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // Change Password state
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -55,6 +65,40 @@ function AdminProfileForm({
       toast.error(errorMessage(err, "Could not update profile."));
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (!passwordForm.currentPassword) {
+      toast.error("Please enter your current password.");
+      return;
+    }
+    if (passwordForm.newPassword.length < 8) {
+      toast.error("New password must be at least 8 characters.");
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast.error("New passwords do not match.");
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      await changePassword({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      });
+      setPasswordForm({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+      toast.success("Password updated successfully.");
+    } catch (err) {
+      toast.error(errorMessage(err, "Could not update password."));
+    } finally {
+      setSavingPassword(false);
     }
   }
 
@@ -82,13 +126,27 @@ function AdminProfileForm({
   const canDelete = user.role === "SUPER_ADMIN";
 
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-2xl space-y-8">
       <PageHeader
-        title="My profile"
-        description="View and update your admin account details. Email is fixed and used for OTP sign-in."
+        title="My Profile & Settings"
+        description="View and update your admin account details and permanent password."
       />
 
-      <div className="mb-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+      {/* Temporary Password Alert if applicable */}
+      {user.mustChangePassword && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-xs">
+          <KeyRound className="size-5 shrink-0 text-amber-600 mt-0.5" />
+          <div className="text-sm">
+            <p className="font-bold">Temporary password active</p>
+            <p className="mt-0.5 text-amber-800">
+              You are currently signed in with a temporary password. Please set your own permanent password below.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Profile Overview Card */}
+      <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
         {form.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -110,7 +168,9 @@ function AdminProfileForm({
         </div>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+      {/* Profile Details Form */}
+      <form onSubmit={handleSave} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+        <h3 className="font-heading text-base font-bold text-slate-900">Personal Information</h3>
         <MediaPickerField
           label="Profile photo"
           folder="users"
@@ -132,7 +192,7 @@ function AdminProfileForm({
             placeholder="Your full name"
           />
         </Field>
-        <Field label="Email" hint="Used for OTP login — cannot be changed here.">
+        <Field label="Email" hint="Used for sign-in — cannot be changed directly here.">
           <Input value={form.email} disabled />
         </Field>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -170,13 +230,75 @@ function AdminProfileForm({
 
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <Button type="submit" loading={saving}>
-            Save changes
+            Save profile changes
           </Button>
         </div>
       </form>
 
+      {/* Change Password Form Card */}
+      <div id="change-password" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
+        <div className="flex items-center gap-2">
+          <Lock className="size-5 text-slate-700" />
+          <h3 className="font-heading text-base font-bold text-slate-900">Change Password</h3>
+        </div>
+        <p className="mt-1 text-sm text-slate-600">
+          Replace your current or temporary password with your permanent password. Use at least 8 characters with a mix of letters and numbers.
+        </p>
+
+        <form onSubmit={handleChangePassword} className="mt-5 space-y-4">
+          <Field label="Current / Temporary password" required>
+            <Input
+              type="password"
+              required
+              autoComplete="current-password"
+              placeholder="Enter your current or temporary password"
+              value={passwordForm.currentPassword}
+              onChange={(e) =>
+                setPasswordForm((p) => ({ ...p, currentPassword: e.target.value }))
+              }
+            />
+          </Field>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="New permanent password" required>
+              <Input
+                type="password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                value={passwordForm.newPassword}
+                onChange={(e) =>
+                  setPasswordForm((p) => ({ ...p, newPassword: e.target.value }))
+                }
+              />
+            </Field>
+
+            <Field label="Confirm new password" required>
+              <Input
+                type="password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+                placeholder="Re-enter new password"
+                value={passwordForm.confirmPassword}
+                onChange={(e) =>
+                  setPasswordForm((p) => ({ ...p, confirmPassword: e.target.value }))
+                }
+              />
+            </Field>
+          </div>
+
+          <div className="pt-2">
+            <Button type="submit" loading={savingPassword}>
+              Update password
+            </Button>
+          </div>
+        </form>
+      </div>
+
       {canDelete ? (
-        <div className="mt-8 rounded-2xl border border-red-200 bg-red-50/60 p-5">
+        <div className="rounded-2xl border border-red-200 bg-red-50/60 p-5 shadow-xs">
           <h3 className="font-heading text-sm font-bold text-red-800">Danger zone</h3>
           <p className="mt-1 text-sm text-red-700/90">
             Delete your Super Admin account only if at least one other Super Admin exists. This signs you out immediately.
@@ -208,7 +330,7 @@ function AdminProfileForm({
 }
 
 export default function AdminProfilePage() {
-  const { user, loading, refreshProfile, updateProfile, logout } = useAdminAuth();
+  const { user, loading, refreshProfile, updateProfile, changePassword, logout } = useAdminAuth();
 
   useEffect(() => {
     void refreshProfile();
@@ -227,6 +349,7 @@ export default function AdminProfilePage() {
       key={user.id}
       user={user}
       updateProfile={updateProfile}
+      changePassword={changePassword}
       logout={logout}
     />
   );

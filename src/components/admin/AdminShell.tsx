@@ -154,7 +154,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="min-w-0 flex-1 overflow-x-hidden px-4 py-6 sm:px-6 lg:px-8">
+          {user?.mustChangePassword && pathname !== "/admin/profile" ? (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950 shadow-xs">
+              <p>You&apos;re using a temporary password. Please set a new permanent password.</p>
+              <Link
+                href="/admin/profile"
+                className="shrink-0 font-bold text-amber-900 underline-offset-2 hover:underline"
+              >
+                Change password
+              </Link>
+            </div>
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );

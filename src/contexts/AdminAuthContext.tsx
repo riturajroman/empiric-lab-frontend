@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import {
   type AuthUser,
   type OtpRequestResult,
+  changePassword as changePasswordRequest,
   clearAccessToken,
   getAccessToken,
   getMe,
@@ -31,6 +32,7 @@ type AdminAuthState = {
   requestPasswordReset: (email: string) => Promise<OtpRequestResult>;
   resendPasswordReset: (email: string) => Promise<OtpRequestResult>;
   resetPassword: (input: { email: string; code: string; newPassword: string }) => Promise<void>;
+  changePassword: (input: { currentPassword: string; newPassword: string }) => Promise<void>;
   refreshProfile: () => Promise<AuthUser | null>;
   updateProfile: (data: Partial<Pick<AuthUser, "name" | "phone" | "company" | "jobTitle" | "emailOptIn" | "avatarMediaId">>) => Promise<AuthUser>;
   logout: () => Promise<void>;
@@ -119,6 +121,14 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     await resetPasswordWithOtp(input);
   }, []);
 
+  const handleChangePassword = useCallback(
+    async (input: { currentPassword: string; newPassword: string }) => {
+      await changePasswordRequest(input);
+      setUser((prev) => (prev ? { ...prev, mustChangePassword: false } : prev));
+    },
+    [],
+  );
+
   const refreshProfile = useCallback(async () => {
     const profile = await getMe().catch(() => null);
     if (profile) setUser(profile);
@@ -152,11 +162,12 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       requestPasswordReset: handleRequestPasswordReset,
       resendPasswordReset: handleResendPasswordReset,
       resetPassword: handleResetPassword,
+      changePassword: handleChangePassword,
       refreshProfile,
       updateProfile: handleUpdateProfile,
       logout: handleLogout,
     }),
-    [user, loading, handleLogin, handleRequestSetupOtp, handleResendSetupOtp, handleVerifySetupOtp, handleRequestPasswordReset, handleResendPasswordReset, handleResetPassword, refreshProfile, handleUpdateProfile, handleLogout],
+    [user, loading, handleLogin, handleRequestSetupOtp, handleResendSetupOtp, handleVerifySetupOtp, handleRequestPasswordReset, handleResendPasswordReset, handleResetPassword, handleChangePassword, refreshProfile, handleUpdateProfile, handleLogout],
   );
 
   return <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>;
