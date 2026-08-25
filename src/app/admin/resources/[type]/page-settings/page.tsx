@@ -9,6 +9,7 @@ import ReferenceBooksPageSettings from "@/components/admin/ReferenceBooksPageSet
 import WebinarsPageSettings from "@/components/admin/WebinarsPageSettings";
 import InterviewQuestionsPageSettings from "@/components/admin/InterviewQuestionsPageSettings";
 import PracticeExamsPageSettings from "@/components/admin/PracticeExamsPageSettings";
+import PodcastsPageSettings from "@/components/admin/PodcastsPageSettings";
 
 const PAGE_SETTINGS_TYPES = new Set([
   "free-ebooks",
@@ -18,9 +19,10 @@ const PAGE_SETTINGS_TYPES = new Set([
   "webinars",
   "interview-questions",
   "practice-exams",
+  "podcasts",
 ]);
 
-/** Resource page-settings router — Free E-Books, Reference Books, Placements, Meetups, Webinars, Interview Questions, Practice Exams. */
+/** Resource page-settings router — Free E-Books, Reference Books, Placements, Meetups, Webinars, Interview Questions, Practice Exams, Podcasts. */
 export default function AdminResourcePageSettings() {
   const params = useParams<{ type: string }>();
   const router = useRouter();
@@ -38,5 +40,6 @@ export default function AdminResourcePageSettings() {
   if (params.type === "webinars") return <WebinarsPageSettings />;
   if (params.type === "interview-questions") return <InterviewQuestionsPageSettings />;
   if (params.type === "practice-exams") return <PracticeExamsPageSettings />;
+  if (params.type === "podcasts") return <PodcastsPageSettings />;
   return null;
 }

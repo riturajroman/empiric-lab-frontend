@@ -45,4 +45,3 @@ export function ReferenceBookCard({ book }: ReferenceBookCardProps) {
     </article>
   );
 }
-

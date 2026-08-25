@@ -31,13 +31,18 @@ import { touchAdminSession } from "@/lib/auth-session";
 
 type NavItem = { href: string; label: string; icon: typeof Home; defaultAdminOnly?: boolean };
 
+const KNOWLEDGE_CENTER_LINKS = [
+  { href: "/admin/blog", label: "Blogs" },
+  { href: "/admin/resources/webinars", label: "Webinars" },
+  { href: "/admin/resources/meetups/page-settings", label: "Meetups" },
+  { href: "/admin/resources/podcasts", label: "Podcasts" },
+] as const;
+
 const RESOURCE_LINKS = [
   { href: "/admin/resources/free-ebooks", label: "Free E-Books" },
   { href: "/admin/resources/reference-books", label: "Reference Books" },
   { href: "/admin/resources/interview-questions", label: "Interview Questions" },
   { href: "/admin/resources/practice-exams", label: "Practice Exams" },
-  { href: "/admin/resources/webinars", label: "Webinars" },
-  { href: "/admin/resources/meetups/page-settings", label: "Meetups" },
   { href: "/admin/resources/placements/page-settings", label: "Placements" },
 ] as const;
 
@@ -46,9 +51,9 @@ const NAV: NavItem[] = [
   { href: "/admin/home", label: "Home Page", icon: Home },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/courses", label: "Courses", icon: GraduationCap },
-  { href: "/admin/blog", label: "Blog", icon: Newspaper },
-  { href: "/admin/events-gallery", label: "Events Gallery", icon: Calendar },
+  { href: "/admin/knowledge-center", label: "Knowledge Center", icon: Newspaper },
   { href: "/admin/resources", label: "Resources", icon: BookOpen },
+  { href: "/admin/events-gallery", label: "Events Gallery", icon: Calendar },
   { href: "/admin/media", label: "Media Library", icon: ImageIcon },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
@@ -166,12 +171,27 @@ function SidebarContent({
   onNavigate?: () => void;
   hideBrand?: boolean;
 }) {
-  const resourcesActive = pathname?.startsWith("/admin/resources") ?? false;
-  const [userOpened, setUserOpened] = useState(false);
-  const resourcesOpen = resourcesActive || userOpened;
-  const setResourcesOpen = (val: boolean | ((prev: boolean) => boolean)) => {
-    setUserOpened(typeof val === "function" ? val(resourcesOpen) : val);
-  };
+  const isKcActive =
+    (pathname?.startsWith("/admin/blog") ||
+      pathname?.startsWith("/admin/resources/webinars") ||
+      pathname?.startsWith("/admin/resources/meetups") ||
+      pathname?.startsWith("/admin/resources/podcasts") ||
+      pathname?.startsWith("/admin/podcasts")) ??
+    false;
+
+  const isResActive =
+    (pathname?.startsWith("/admin/resources/free-ebooks") ||
+      pathname?.startsWith("/admin/resources/reference-books") ||
+      pathname?.startsWith("/admin/resources/interview-questions") ||
+      pathname?.startsWith("/admin/resources/practice-exams") ||
+      pathname?.startsWith("/admin/resources/placements")) ??
+    false;
+
+  const [kcUserOpened, setKcUserOpened] = useState(false);
+  const [resUserOpened, setResUserOpened] = useState(false);
+
+  const kcOpen = isKcActive || kcUserOpened;
+  const resOpen = isResActive || resUserOpened;
 
   return (
     <>
@@ -183,27 +203,73 @@ function SidebarContent({
       ) : null}
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
         {visibleNav.map((item) => {
+          if (item.href === "/admin/knowledge-center") {
+            return (
+              <div key={item.href} className="space-y-0.5">
+                <button
+                  type="button"
+                  onClick={() => setKcUserOpened((open) => !open)}
+                  className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                    isKcActive ? "bg-primary-700 text-white" : "text-slate-600 hover:bg-slate-100"
+                  }`}
+                  aria-expanded={kcOpen}
+                >
+                  <Newspaper className="size-4.5 shrink-0" strokeWidth={2} />
+                  <span className="flex-1 text-left">{item.label}</span>
+                  <ChevronDown
+                    className={`size-4 shrink-0 transition ${kcOpen ? "rotate-0" : "-rotate-90"} ${
+                      isKcActive ? "text-white/80" : "text-slate-400"
+                    }`}
+                    strokeWidth={2}
+                  />
+                </button>
+                {kcOpen ? (
+                  <div className="ml-3 space-y-0.5 border-l border-slate-200 pl-2">
+                    {KNOWLEDGE_CENTER_LINKS.map((link) => {
+                      const childActive =
+                        pathname === link.href || (pathname?.startsWith(`${link.href}/`) ?? false);
+                      return (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          onClick={onNavigate}
+                          className={`block rounded-lg px-3 py-2 text-sm font-medium transition ${
+                            childActive
+                              ? "bg-primary-700/10 text-primary-700"
+                              : "text-slate-600 hover:bg-slate-100"
+                          }`}
+                        >
+                          {link.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
+            );
+          }
+
           if (item.href === "/admin/resources") {
             return (
               <div key={item.href} className="space-y-0.5">
                 <button
                   type="button"
-                  onClick={() => setResourcesOpen((open) => !open)}
+                  onClick={() => setResUserOpened((open) => !open)}
                   className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-                    resourcesActive ? "bg-primary-700 text-white" : "text-slate-600 hover:bg-slate-100"
+                    isResActive ? "bg-primary-700 text-white" : "text-slate-600 hover:bg-slate-100"
                   }`}
-                  aria-expanded={resourcesOpen}
+                  aria-expanded={resOpen}
                 >
                   <BookOpen className="size-4.5 shrink-0" strokeWidth={2} />
                   <span className="flex-1 text-left">{item.label}</span>
                   <ChevronDown
-                    className={`size-4 shrink-0 transition ${resourcesOpen ? "rotate-0" : "-rotate-90"} ${
-                      resourcesActive ? "text-white/80" : "text-slate-400"
+                    className={`size-4 shrink-0 transition ${resOpen ? "rotate-0" : "-rotate-90"} ${
+                      isResActive ? "text-white/80" : "text-slate-400"
                     }`}
                     strokeWidth={2}
                   />
                 </button>
-                {resourcesOpen ? (
+                {resOpen ? (
                   <div className="ml-3 space-y-0.5 border-l border-slate-200 pl-2">
                     {RESOURCE_LINKS.map((link) => {
                       const childActive =

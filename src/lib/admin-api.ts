@@ -286,7 +286,8 @@ export type ResourceTypeKey =
   | "practice-exams"
   | "webinars"
   | "meetups"
-  | "placements";
+  | "placements"
+  | "podcasts";
 
 export function adminResources(type: ResourceTypeKey) {
   return {
@@ -445,6 +446,85 @@ export const adminReferenceBooks = {
   deleteCategory: (id: string) =>
     apiDelete<{ deleted: boolean }>(
       `/admin/resources/reference-books/categories/${id}`,
+      token(),
+    ),
+};
+
+export type AdminPodcastsPage = {
+  id: string;
+  heroJson?: unknown;
+  explorerJson?: unknown;
+  ctaJson?: unknown;
+  seoId?: string | null;
+  seo?: unknown;
+} & Record<string, unknown>;
+
+export type AdminPodcastCategory = {
+  id: string;
+  slug: string;
+  label: string;
+  iconKey?: string | null;
+  iconMediaId?: string | null;
+  iconUrl?: string | null;
+  tone: string;
+  order: number;
+  podcastCount?: number;
+};
+
+export const adminPodcasts = {
+  getPage: () =>
+    apiGet<AdminPodcastsPage>(
+      "/admin/resources/podcasts/page",
+      token(),
+    ),
+  updatePage: (data: {
+    heroJson?: unknown;
+    explorerJson?: unknown;
+    ctaJson?: unknown;
+    comingSoonJson?: unknown;
+  }) =>
+    apiPatch<AdminPodcastsPage>(
+      "/admin/resources/podcasts/page",
+      data,
+      token(),
+    ),
+  listCategories: () =>
+    apiGet<AdminPodcastCategory[]>(
+      "/admin/resources/podcasts/categories",
+      token(),
+    ),
+  createCategory: (data: {
+    label: string;
+    slug?: string;
+    iconKey?: string | null;
+    iconMediaId?: string | null;
+    tone?: string;
+    order?: number;
+  }) =>
+    apiPost<AdminPodcastCategory>(
+      "/admin/resources/podcasts/categories",
+      data,
+      token(),
+    ),
+  updateCategory: (
+    id: string,
+    data: {
+      label?: string;
+      slug?: string;
+      iconKey?: string | null;
+      iconMediaId?: string | null;
+      tone?: string;
+      order?: number;
+    },
+  ) =>
+    apiPatch<AdminPodcastCategory>(
+      `/admin/resources/podcasts/categories/${id}`,
+      data,
+      token(),
+    ),
+  deleteCategory: (id: string) =>
+    apiDelete<{ deleted: boolean }>(
+      `/admin/resources/podcasts/categories/${id}`,
       token(),
     ),
 };
@@ -975,6 +1055,45 @@ export const adminMedia = {
 
     async function post(accessToken: string | undefined) {
       return fetch(`${resolveApiBase()}/admin/media/upload`, {
+        method: "POST",
+        body: buildForm(),
+        cache: "no-store",
+        credentials: "include",
+        headers: accessToken
+          ? { Authorization: `Bearer ${accessToken}` }
+          : undefined,
+      });
+    }
+
+    let res = await post(token());
+    if (res.status === 401) {
+      try {
+        const { refreshSessionOnce, getAccessToken } =
+          await import("@/lib/auth-session");
+        await refreshSessionOnce();
+        res = await post(getAccessToken() ?? undefined);
+      } catch {
+        // fall through
+      }
+    }
+    const json = await res.json();
+    if (!res.ok || json.success === false)
+      throw new Error(json?.error?.message ?? "Upload failed");
+    return normalizeMediaAsset(
+      json.data as AdminMediaAsset & Record<string, unknown>,
+    );
+  },
+  uploadLarge: async (file: File, folder: string, altText?: string) => {
+    function buildForm() {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("folder", folder);
+      if (altText) form.append("alt", altText);
+      return form;
+    }
+
+    async function post(accessToken: string | undefined) {
+      return fetch(`${resolveApiBase()}/admin/media/upload/media`, {
         method: "POST",
         body: buildForm(),
         cache: "no-store",

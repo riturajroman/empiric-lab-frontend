@@ -54,6 +54,7 @@ const FOLDERS: { key: string; label: string }[] = [
   { key: "course-categories", label: "Course categories" },
   { key: "blogs", label: "Blog" },
   { key: "resources", label: "Resources" },
+  { key: "podcasts", label: "Podcasts" },
   { key: "certificates", label: "Certificates" },
   { key: "users", label: "Users" },
   { key: "temp", label: "Temp / Misc" },

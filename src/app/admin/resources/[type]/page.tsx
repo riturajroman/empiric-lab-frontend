@@ -31,6 +31,7 @@ const LABELS: Record<ResourceTypeKey, string> = {
   webinars: "Webinars",
   meetups: "Meetups",
   placements: "Placement Stories",
+  podcasts: "Podcasts",
 };
 
 const TITLE_FIELD: Record<ResourceTypeKey, string> = {
@@ -41,6 +42,7 @@ const TITLE_FIELD: Record<ResourceTypeKey, string> = {
   webinars: "title",
   meetups: "title",
   placements: "name",
+  podcasts: "title",
 };
 
 const VALID_TYPES = new Set<string>(Object.keys(LABELS));
@@ -89,7 +91,8 @@ export default function AdminResourceTypeListPage() {
     type === "free-ebooks" ||
     type === "reference-books" ||
     type === "interview-questions" ||
-    type === "practice-exams";
+    type === "practice-exams" ||
+    type === "podcasts";
   const descriptionByType: Partial<Record<ResourceTypeKey, string>> = {
     "free-ebooks":
       "Ebooks for the public free e-books page — cover, PDF, category, and SEO.",
@@ -100,6 +103,7 @@ export default function AdminResourceTypeListPage() {
     "practice-exams":
       "Practice exams — category, icon, overview/format/FAQ copy, and the practice series bank.",
     webinars: "Upcoming webinar sessions shown on /resources/webinars.",
+    podcasts: "Podcast episodes (audio/video) — cover, audio/video file or embed, category, and SEO.",
   };
 
   async function handleConfirmCancel() {
@@ -182,6 +186,21 @@ export default function AdminResourceTypeListPage() {
               </LinkButton>
               <LinkButton
                 href="/admin/resources/practice-exams/categories"
+                variant="secondary"
+              >
+                Categories
+              </LinkButton>
+            </>
+          ) : type === "podcasts" ? (
+            <>
+              <LinkButton
+                href="/admin/resources/podcasts/page-settings"
+                variant="secondary"
+              >
+                Page Settings
+              </LinkButton>
+              <LinkButton
+                href="/admin/resources/podcasts/categories"
                 variant="secondary"
               >
                 Categories

@@ -1,1 +1,1 @@
-export { default, metadata } from "../../podcasts/page";
+export { default, generateMetadata } from "../../podcasts/page";

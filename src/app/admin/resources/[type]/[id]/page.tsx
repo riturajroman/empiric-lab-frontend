@@ -11,10 +11,12 @@ import {
   adminReferenceBooks,
   adminInterviewQuestions,
   adminPracticeExams,
+  adminPodcasts,
   type AdminResourceItem,
   type AdminReferenceBookCategory,
   type AdminInterviewQuestionCategory,
   type AdminPracticeExamCategory,
+  type AdminPodcastCategory,
   type ResourceTypeKey,
   type ContentStatus,
   type AdminInterviewQaItem,
@@ -34,6 +36,7 @@ import {
 } from "@/components/admin/ui";
 import { AdminDraftStatus } from "@/components/admin/AdminDraftStatus";
 import { MediaPickerField } from "@/components/admin/MediaPickerField";
+import { AudioVideoPickerField } from "@/components/admin/AudioVideoPickerField";
 import {
   PdfMediaListField,
   type CoursePdfItem,
@@ -170,6 +173,7 @@ const SEO_ENTITY_TYPE: Record<ResourceTypeKey, string> = {
   webinars: "Webinar",
   meetups: "Meetup",
   placements: "PlacementStory",
+  podcasts: "Podcast",
 };
 
 const TITLE_KEY: Record<ResourceTypeKey, string> = {
@@ -180,6 +184,7 @@ const TITLE_KEY: Record<ResourceTypeKey, string> = {
   webinars: "title",
   meetups: "title",
   placements: "name",
+  podcasts: "title",
 };
 
 const LABELS: Record<ResourceTypeKey, string> = {
@@ -190,11 +195,13 @@ const LABELS: Record<ResourceTypeKey, string> = {
   webinars: "Webinar",
   meetups: "Meetup",
   placements: "Placement Story",
+  podcasts: "Podcast",
 };
 
 const FIELDS: Record<ResourceTypeKey, FieldConfig[]> = {
   "free-ebooks": [],
   "reference-books": [],
+  podcasts: [],
   "interview-questions": [
     {
       key: "description",
@@ -515,8 +522,12 @@ export default function AdminResourceEditorPage() {
   const [peCategories, setPeCategories] = useState<AdminPracticeExamCategory[]>(
     [],
   );
+  const [podcastCategories, setPodcastCategories] = useState<
+    AdminPodcastCategory[]
+  >([]);
   const isInterviewQuestion = type === "interview-questions";
   const isPracticeExam = type === "practice-exams";
+  const isPodcast = type === "podcasts";
   const isWebinar = type === "webinars";
   const isRefBook = type === "reference-books";
   const [cancelling, setCancelling] = useState(false);
@@ -733,6 +744,23 @@ export default function AdminResourceEditorPage() {
   }, [type]);
 
   useEffect(() => {
+    if (!isPodcast) return;
+    let cancelled = false;
+    adminPodcasts
+      .listCategories()
+      .then((data) => !cancelled && setPodcastCategories(data))
+      .catch(
+        (err) =>
+          !cancelled &&
+          toast.error(errorMessage(err, "Could not load categories.")),
+      );
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [type]);
+
+  useEffect(() => {
     if (isNew) {
       const restored =
         takeAdminDraftValue<Partial<AdminResourceItem>>(draftKey);
@@ -821,6 +849,11 @@ export default function AdminResourceEditorPage() {
     if (isPracticeExam && !item.categoryId) {
       toast.error("Category is required.");
       setPeTab("basics");
+      return;
+    }
+    if (isPodcast && !item.categoryId) {
+      toast.error("Category is required.");
+      setTab("content");
       return;
     }
     setSaving(true);
@@ -1626,6 +1659,294 @@ export default function AdminResourceEditorPage() {
         {peTab === "seo" ? (
           <SeoPanel
             entityType="PracticeExam"
+            entityId={isNew ? null : ((item.id as string) ?? null)}
+          />
+        ) : null}
+      </div>
+    );
+  }
+
+  if (isPodcast) {
+    return (
+      <div>
+        <PageHeader
+          title={
+            isNew
+              ? "New Podcast Episode"
+              : (item.title as string) || "Podcast Episode"
+          }
+          description={
+            isNew
+              ? "Audio/video episode, cover, category, and SEO."
+              : `/${item.slug}`
+          }
+          actions={
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={backHref}
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                <ArrowLeft className="size-4" strokeWidth={2} /> Back
+              </Link>
+              {!isNew && item.id ? (
+                <ContentActions
+                  item={item as AdminResourceItem}
+                  client={client}
+                  canManage={canManage}
+                  onChange={setItem}
+                  onDeleted={() => router.push(backHref)}
+                />
+              ) : null}
+            </div>
+          }
+        />
+
+        <div className="mb-6 flex flex-wrap gap-2">
+          {(
+            [
+              { key: "content", label: "Content" },
+              { key: "seo", label: "SEO" },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setTab(t.key)}
+              className={`cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
+                tab === t.key
+                  ? "bg-primary-700 text-white"
+                  : "bg-white text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {tab === "content" ? (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+              <Card>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <Field label="Title" required className="sm:col-span-2">
+                    <Input
+                      value={(item.title as string) ?? ""}
+                      onChange={(e) =>
+                        setItem((p) => ({ ...p, title: e.target.value }))
+                      }
+                      disabled={!canManage}
+                      placeholder="e.g. Modern Cloud Infrastructure in 2026"
+                    />
+                  </Field>
+
+                  <Field label="Slug" hint="Leave blank to auto-generate.">
+                    <Input
+                      value={(item.slug as string) ?? ""}
+                      onChange={(e) =>
+                        setItem((p) => ({ ...p, slug: e.target.value }))
+                      }
+                      disabled={!canManage}
+                    />
+                  </Field>
+
+                  <Field label="Category" required>
+                    <Select
+                      value={(item.categoryId as string) ?? ""}
+                      onChange={(e) => {
+                        const id = e.target.value;
+                        const cat = podcastCategories.find((c) => c.id === id);
+                        setItem((p) => ({
+                          ...p,
+                          categoryId: id || null,
+                          categoryLabel: cat?.label ?? null,
+                          tone: (p.tone as string) || cat?.tone || "blue",
+                        }));
+                      }}
+                      disabled={!canManage}
+                    >
+                      <option value="">Select category…</option>
+                      {podcastCategories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+
+                  <Field label="Format / Kind" required>
+                    <Select
+                      value={(item.kind as string) || "audio"}
+                      onChange={(e) =>
+                        setItem((p) => ({
+                          ...p,
+                          kind: e.target.value as "audio" | "video",
+                        }))
+                      }
+                      disabled={!canManage}
+                    >
+                      <option value="audio">Audio Episode (MP3)</option>
+                      <option value="video">Video Episode (MP4 / YouTube)</option>
+                    </Select>
+                  </Field>
+
+                  <Field label="Episode Label" hint="e.g. Ep. 01">
+                    <Input
+                      value={(item.episodeLabel as string) ?? ""}
+                      onChange={(e) =>
+                        setItem((p) => ({ ...p, episodeLabel: e.target.value }))
+                      }
+                      disabled={!canManage}
+                      placeholder="Ep. 01"
+                    />
+                  </Field>
+
+                  <Field label="Guest / Speaker Name">
+                    <Input
+                      value={(item.guestName as string) ?? ""}
+                      onChange={(e) =>
+                        setItem((p) => ({ ...p, guestName: e.target.value }))
+                      }
+                      disabled={!canManage}
+                      placeholder="e.g. Alex Rivera, Senior Staff Engineer"
+                    />
+                  </Field>
+
+                  <Field label="Duration Label" hint="e.g. 42 mins">
+                    <Input
+                      value={(item.durationLabel as string) ?? ""}
+                      onChange={(e) =>
+                        setItem((p) => ({ ...p, durationLabel: e.target.value }))
+                      }
+                      disabled={!canManage}
+                      placeholder="42 mins"
+                    />
+                  </Field>
+
+                  <div className="sm:col-span-2">
+                    <AudioVideoPickerField
+                      label={
+                        item.kind === "video"
+                          ? "Video File / Stream URL"
+                          : "Audio File / Stream URL"
+                      }
+                      kind={item.kind === "video" ? "video" : "audio"}
+                      mediaId={(item.mediaId as string) || null}
+                      embedUrl={(item.embedUrl as string) || null}
+                      onChange={({ mediaId, embedUrl }) =>
+                        setItem((p) => ({ ...p, mediaId, embedUrl }))
+                      }
+                      hint="Upload to S3 with CloudFront streaming (up to 500MB) or provide an external YouTube / audio link."
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <MediaPickerField
+                      label="Cover Artwork / Image"
+                      withAlt
+                      kind="image"
+                      value={
+                        item.coverMediaId
+                          ? {
+                              id: item.coverMediaId as string,
+                              url: (item.coverImageUrl as string) ?? "",
+                              altText: (item.coverImageAlt as string) ?? "",
+                            }
+                          : null
+                      }
+                      onChange={(asset) =>
+                        setItem((p) => ({
+                          ...p,
+                          coverMediaId: asset?.id ?? null,
+                          coverImageUrl: asset?.url ?? null,
+                          coverImageAlt: asset?.altText ?? asset?.alt ?? null,
+                          heroMediaId: asset?.id ?? null,
+                          heroImageUrl: asset?.url ?? null,
+                        }))
+                      }
+                    />
+                  </div>
+
+                  <Field label="Description / Show Notes" className="sm:col-span-2">
+                    <Textarea
+                      rows={4}
+                      value={
+                        (item.description as string) ??
+                        (item.summary as string) ??
+                        ""
+                      }
+                      onChange={(e) =>
+                        setItem((p) => ({
+                          ...p,
+                          description: e.target.value,
+                          summary: e.target.value,
+                        }))
+                      }
+                      disabled={!canManage}
+                      placeholder="Overview of the episode topics, insights, and key takeaways..."
+                    />
+                  </Field>
+                </div>
+              </Card>
+
+              {renderSaveButton(isNew ? "Create" : "Save changes")}
+            </div>
+
+            <div className="space-y-6">
+              <Card>
+                <h3 className="font-heading text-sm font-bold text-slate-900 mb-4">
+                  Publishing
+                </h3>
+                <div className="space-y-4">
+                  <Field label="Status">
+                    <Select
+                      value={(item.status as ContentStatus) ?? "DRAFT"}
+                      onChange={(e) =>
+                        setItem((p) => ({
+                          ...p,
+                          status: e.target.value as ContentStatus,
+                        }))
+                      }
+                      disabled={!canManage}
+                    >
+                      <option value="DRAFT">Draft</option>
+                      <option value="PUBLISHED">Published</option>
+                      <option value="ARCHIVED">Archived</option>
+                    </Select>
+                  </Field>
+
+                  <Field label="Display Order" hint="Lower numbers appear first">
+                    <Input
+                      type="number"
+                      value={
+                        typeof item.order === "number" ? item.order : 0
+                      }
+                      onChange={(e) =>
+                        setItem((p) => ({
+                          ...p,
+                          order: parseInt(e.target.value, 10) || 0,
+                        }))
+                      }
+                      disabled={!canManage}
+                    />
+                  </Field>
+
+                  <Checkbox
+                    label="Featured Episode"
+                    checked={Boolean(item.featured)}
+                    onChange={(e) =>
+                      setItem((p) => ({ ...p, featured: e.target.checked }))
+                    }
+                    disabled={!canManage}
+                  />
+                </div>
+              </Card>
+            </div>
+          </div>
+        ) : null}
+
+        {tab === "seo" ? (
+          <SeoPanel
+            entityType="Podcast"
             entityId={isNew ? null : ((item.id as string) ?? null)}
           />
         ) : null}

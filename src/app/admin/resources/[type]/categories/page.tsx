@@ -6,10 +6,11 @@ import EbookCategoriesPage from "@/components/admin/EbookCategoriesPage";
 import ReferenceBookCategoriesPage from "@/components/admin/ReferenceBookCategoriesPage";
 import InterviewQuestionCategoriesPage from "@/components/admin/InterviewQuestionCategoriesPage";
 import PracticeExamCategoriesPage from "@/components/admin/PracticeExamCategoriesPage";
+import PodcastCategoriesPage from "@/components/admin/PodcastCategoriesPage";
 
-const CATEGORY_TYPES = new Set(["free-ebooks", "reference-books", "interview-questions", "practice-exams"]);
+const CATEGORY_TYPES = new Set(["free-ebooks", "reference-books", "interview-questions", "practice-exams", "podcasts"]);
 
-/** Resource categories router — Free E-Books, Reference Books, Interview Questions, Practice Exams. */
+/** Resource categories router — Free E-Books, Reference Books, Interview Questions, Practice Exams, Podcasts. */
 export default function AdminResourceCategoriesPage() {
   const params = useParams<{ type: string }>();
   const router = useRouter();
@@ -24,5 +25,6 @@ export default function AdminResourceCategoriesPage() {
   if (params.type === "reference-books") return <ReferenceBookCategoriesPage />;
   if (params.type === "interview-questions") return <InterviewQuestionCategoriesPage />;
   if (params.type === "practice-exams") return <PracticeExamCategoriesPage />;
+  if (params.type === "podcasts") return <PodcastCategoriesPage />;
   return null;
 }
