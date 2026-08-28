@@ -2,13 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
   Clock3,
   MapPin,
+  Users,
   Video,
+  Home,
+  GraduationCap,
+  BookOpen,
 } from "lucide-react";
 import MeetupModal, {
   type MeetupModalMode,
@@ -61,8 +66,6 @@ export default function UpcomingMeetupsSection({
     };
   }, [updateArrows, events.length]);
 
-  if (events.length === 0) return null;
-
   const scrollByPage = (direction: -1 | 1) => {
     const el = trackRef.current;
     if (!el) return;
@@ -91,55 +94,110 @@ export default function UpcomingMeetupsSection({
             <p className="mt-2 text-sm text-[#64748B] sm:text-base">{subtext}</p>
           </div>
 
-          <div className="hidden items-center gap-2 sm:flex">
-            <NavArrow
-              label="Previous meetups"
-              disabled={!canPrev}
-              onClick={() => scrollByPage(-1)}
-              direction="prev"
-            />
-            <NavArrow
-              label="Next meetups"
-              disabled={!canNext}
-              onClick={() => scrollByPage(1)}
-              direction="next"
-            />
-          </div>
-        </div>
-
-        <div
-          ref={trackRef}
-          className="-mx-1 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 py-4 scrollbar-none sm:mt-10 sm:gap-6"
-        >
-          {events.map((event) => (
-            <div
-              key={event.id}
-              data-meetup-card
-              className="w-[min(100%,300px)] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
-            >
-              <MeetupCard
-                event={event}
-                onViewDetails={() => openModal(event, "details")}
-                onRegister={() => openModal(event, "register")}
+          {events.length > 0 && (
+            <div className="hidden items-center gap-2 sm:flex">
+              <NavArrow
+                label="Previous meetups"
+                disabled={!canPrev}
+                onClick={() => scrollByPage(-1)}
+                direction="prev"
+              />
+              <NavArrow
+                label="Next meetups"
+                disabled={!canNext}
+                onClick={() => scrollByPage(1)}
+                direction="next"
               />
             </div>
-          ))}
+          )}
         </div>
 
-        <div className="mt-4 flex justify-center gap-2 sm:hidden">
-          <NavArrow
-            label="Previous meetups"
-            disabled={!canPrev}
-            onClick={() => scrollByPage(-1)}
-            direction="prev"
-          />
-          <NavArrow
-            label="Next meetups"
-            disabled={!canNext}
-            onClick={() => scrollByPage(1)}
-            direction="next"
-          />
-        </div>
+        {events.length === 0 ? (
+          <div className="mt-8 rounded-3xl border border-dashed border-slate-300 bg-[#F8F9FB] p-8 text-center sm:p-12 lg:p-14 shadow-xs">
+            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-secondary-700/10 text-secondary-700">
+              <Users className="size-8" />
+            </div>
+            <span className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-slate-200/80 px-3 py-1 text-xs font-semibold text-slate-700">
+              Community Meetups
+            </span>
+            <h3 className="mt-3 font-heading text-2xl font-bold text-slate-900 sm:text-3xl">
+              No Meetups Scheduled Yet
+            </h3>
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              We haven&apos;t scheduled any upcoming community meetups at the moment. We are actively organizing new interactive sessions, coach roundtables, and practitioner networking events. Stay tuned!
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+              <Link
+                href="/"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-r from-[#00438E] to-[#1D59AB] px-5 py-3 font-heading text-sm font-bold text-white shadow-[0_6px_18px_rgba(0,67,142,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_rgba(0,67,142,0.3)] cursor-pointer"
+              >
+                <Home className="size-4" />
+                Go to Home
+              </Link>
+
+              <Link
+                href="/#home-courses"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-r from-[#EA4E1A] to-[#FD331F] px-5 py-3 font-heading text-sm font-bold text-white shadow-[0_6px_18px_rgba(234,78,26,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_rgba(234,78,26,0.35)] cursor-pointer"
+              >
+                <GraduationCap className="size-4" />
+                Explore Our Courses
+              </Link>
+
+              <Link
+                href="/webinars"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-r from-[#0B1B33] to-[#1E293B] px-5 py-3 font-heading text-sm font-bold text-white shadow-[0_6px_18px_rgba(11,27,51,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_rgba(11,27,51,0.3)] cursor-pointer"
+              >
+                <Video className="size-4" />
+                Watch Webinars
+              </Link>
+
+              <Link
+                href="/blog"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-linear-to-r from-[#4F46E5] to-[#6366F1] px-5 py-3 font-heading text-sm font-bold text-white shadow-[0_6px_18px_rgba(79,70,229,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_8px_24px_rgba(79,70,229,0.3)] cursor-pointer"
+              >
+                <BookOpen className="size-4" />
+                Read Blogs
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div
+              ref={trackRef}
+              className="-mx-1 mt-8 flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 py-4 scrollbar-none sm:mt-10 sm:gap-6"
+            >
+              {events.map((event) => (
+                <div
+                  key={event.id}
+                  data-meetup-card
+                  className="w-[min(100%,300px)] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
+                >
+                  <MeetupCard
+                    event={event}
+                    onViewDetails={() => openModal(event, "details")}
+                    onRegister={() => openModal(event, "register")}
+                  />
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-4 flex justify-center gap-2 sm:hidden">
+              <NavArrow
+                label="Previous meetups"
+                disabled={!canPrev}
+                onClick={() => scrollByPage(-1)}
+                direction="prev"
+              />
+              <NavArrow
+                label="Next meetups"
+                disabled={!canNext}
+                onClick={() => scrollByPage(1)}
+                direction="next"
+              />
+            </div>
+          </>
+        )}
       </div>
 
       <MeetupModal

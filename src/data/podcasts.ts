@@ -329,7 +329,7 @@ export async function getPodcastsListingData(): Promise<PodcastsListingData> {
     id: c.id,
     slug: c.slug,
     label: c.label,
-    count: categoryCounts.get(c.id) || c.podcastCount || 0,
+    count: categoryCounts.get(c.id) ?? 0,
     icon: c.iconKey || "lucide:mic",
     iconUrl: c.iconUrl || null,
     tone: c.tone || "blue",
