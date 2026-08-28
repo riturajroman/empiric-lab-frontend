@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 function pad(n: number) {
   return String(Math.max(0, n)).padStart(2, "0");
@@ -23,6 +23,17 @@ function getParts(startsAt: string, now: number) {
   return { ended, days, hours, minutes, seconds };
 }
 
+function subscribe(callback: () => void) {
+  const id = window.setInterval(callback, 1000);
+  return () => window.clearInterval(id);
+}
+function getSnapshot() {
+  return Date.now();
+}
+function getServerSnapshot() {
+  return 0;
+}
+
 export default function WebinarCountdown({
   startsAt,
   dateLabel,
@@ -30,15 +41,8 @@ export default function WebinarCountdown({
   startsAt: string;
   dateLabel: string;
 }) {
-  const [mounted, setMounted] = useState(false);
-  const [now, setNow] = useState(0);
-
-  useEffect(() => {
-    setMounted(true);
-    setNow(Date.now());
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
+  const now = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const mounted = now > 0;
 
   const parts = mounted
     ? getParts(startsAt, now)
@@ -94,7 +98,10 @@ export default function WebinarCountdown({
             }
           >
             {units.map((unit, index) => (
-              <div key={unit.label} className="flex items-center gap-1.5 sm:gap-2">
+              <div
+                key={unit.label}
+                className="flex items-center gap-1.5 sm:gap-2"
+              >
                 <div className="min-w-[3.1rem] rounded-xl border border-[#D7E4F4] bg-white px-2 py-2 text-center shadow-[0_6px_16px_rgba(15,23,42,0.05)] sm:min-w-14 sm:px-2.5 sm:py-2.5">
                   <p className="font-heading text-xl leading-none font-bold tracking-tight text-[#00438E] tabular-nums sm:text-2xl">
                     {unit.value}

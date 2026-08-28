@@ -75,8 +75,8 @@ export default function AdminCertificatesPage() {
     if (!canManage) return;
     const q = userQuery.trim();
     if (q.length < 2) {
-      setUserResults([]);
-      return;
+      const clearTimer = window.setTimeout(() => setUserResults([]), 0);
+      return () => window.clearTimeout(clearTimer);
     }
     let cancelled = false;
     const timer = window.setTimeout(async () => {

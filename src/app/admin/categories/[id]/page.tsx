@@ -82,19 +82,21 @@ export default function AdminCategoryEditorPage() {
 
   useEffect(() => {
     if (isNew) {
-      const restored = takeAdminDraftValue<Partial<AdminCategory>>(draftKey);
-      if (restored) {
-        setItem({ ...EMPTY, ...restored.value });
-        noteRestored(EMPTY, restored.updatedAt);
-        if (!draftRestoreToastedRef.current) {
-          draftRestoreToastedRef.current = true;
-          toast.success("Restored your unsaved category draft.");
+      const timer = window.setTimeout(() => {
+        const restored = takeAdminDraftValue<Partial<AdminCategory>>(draftKey);
+        if (restored) {
+          setItem({ ...EMPTY, ...restored.value });
+          noteRestored(EMPTY, restored.updatedAt);
+          if (!draftRestoreToastedRef.current) {
+            draftRestoreToastedRef.current = true;
+            toast.success("Restored your unsaved category draft.");
+          }
+        } else {
+          setBaseline(EMPTY);
         }
-      } else {
-        setBaseline(EMPTY);
-      }
-      setHydrated(true);
-      return;
+        setHydrated(true);
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
     let cancelled = false;
     adminCategories

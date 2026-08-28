@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Tag } from "lucide-react";
 import { adminSettings } from "@/lib/admin-api";
 import { Button, Card, Checkbox, Field, Input, PageHeader, Spinner } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
@@ -125,10 +127,21 @@ export default function AdminSettingsPage() {
 
       <div className="space-y-6">
         <Card>
-          <h3 className="font-heading text-sm font-bold text-slate-900">Promo top bar (coupon)</h3>
-          <p className="mt-1 text-xs text-slate-500">
-            Shown above the main header sitewide. Claim opens login/signup if needed, then reveals the code.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="font-heading text-sm font-bold text-slate-900">Promo top bar (coupon)</h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Shown above the main header sitewide. Claim opens login/signup if needed, then reveals the code.
+              </p>
+            </div>
+            <Link
+              href="/admin/coupons"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-100 transition"
+            >
+              <Tag className="size-3.5" />
+              Manage All Coupons & Discounts →
+            </Link>
+          </div>
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Checkbox
@@ -290,7 +303,12 @@ function SettingTextField({
   canManage: boolean;
 }) {
   const [draft, setDraft] = useState(value);
-  useEffect(() => setDraft(value), [value]);
+  const [prevValue, setPrevValue] = useState(value);
+
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setDraft(value);
+  }
   return (
     <Field label={label} hint={hint}>
       <div className="flex gap-2">

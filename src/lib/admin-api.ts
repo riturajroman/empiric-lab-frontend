@@ -13,6 +13,11 @@ import {
 } from "@/lib/api";
 import { getApiBaseUrl } from "@/lib/api-url";
 import { getAccessToken } from "@/lib/auth-client";
+import type {
+  CouponItem,
+  CouponFormInput,
+  ListCouponsResponse,
+} from "@/types/coupons";
 
 function token() {
   return getAccessToken() ?? undefined;
@@ -1573,3 +1578,24 @@ export type AdminResourceItem = {
   qaItems?: AdminInterviewQaItem[];
   series?: AdminPracticeSeries[];
 } & Record<string, unknown>;
+
+export const adminCoupons = {
+  list: (params?: { search?: string; status?: string; page?: number; pageSize?: number }) => {
+    const q = new URLSearchParams();
+    if (params?.search) q.set("search", params.search);
+    if (params?.status && params.status !== "ALL") q.set("status", params.status);
+    if (params?.page) q.set("page", String(params.page));
+    if (params?.pageSize) q.set("pageSize", String(params.pageSize));
+    const qs = q.toString();
+    return apiGet<ListCouponsResponse>(`/admin/coupons${qs ? `?${qs}` : ""}`, token());
+  },
+  get: (id: string) => apiGet<CouponItem>(`/admin/coupons/${id}`, token()),
+  create: (data: Partial<CouponFormInput>) => apiPost<CouponItem>("/admin/coupons", data, token()),
+  update: (id: string, data: Partial<CouponFormInput>) => apiPatch<CouponItem>(`/admin/coupons/${id}`, data, token()),
+  delete: (id: string) => apiDelete<{ success: boolean; id: string }>(`/admin/coupons/${id}`, token()),
+  toggleActive: (id: string, isActive: boolean) =>
+    apiPatch<{ success: boolean; id: string; isActive: boolean }>(`/admin/coupons/${id}/toggle`, { isActive }, token()),
+  getTopbarSetting: () => apiGet<unknown>("/admin/coupons/topbar/setting", token()),
+  updateTopbarSetting: (data: unknown) => apiPut<unknown>("/admin/coupons/topbar/setting", data, token()),
+};
+

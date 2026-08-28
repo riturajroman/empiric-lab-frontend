@@ -59,14 +59,17 @@ export function IconPickerModal({
   initialQuery?: string;
 }) {
   const isClient = useIsClient();
+  const [prevOpen, setPrevOpen] = useState(open);
   const [query, setQuery] = useState(initialQuery);
   const [icons, setIcons] = useState<string[]>(SUGGESTIONS);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    setQuery(initialQuery);
-  }, [open, initialQuery]);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setQuery(initialQuery);
+    }
+  }
 
   useEffect(() => {
     if (!open) return;
