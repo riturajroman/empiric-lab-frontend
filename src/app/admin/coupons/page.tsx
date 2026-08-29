@@ -237,6 +237,9 @@ export default function AdminCouponsPage() {
         >
           <Megaphone className="size-4" />
           Promo Top Bar
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 border border-slate-200">
+            {topbarDraft.usedCount || 0} used
+          </span>
           {topbarDraft.enabled && (
             <span className="size-2 rounded-full bg-emerald-500" />
           )}
@@ -577,6 +580,38 @@ export default function AdminCouponsPage() {
               }}
               className="space-y-5"
             >
+              {/* Promo Topbar Usage & Redemptions Stats */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5">
+                <div className="rounded-xl bg-white p-3 border border-slate-200/80 shadow-xs">
+                  <p className="text-xs font-medium text-slate-500">Total Uses / Claims</p>
+                  <p className="mt-1 font-heading text-2xl font-bold text-slate-900">
+                    {topbarDraft.usedCount || 0}
+                    <span className="text-xs font-normal text-slate-400 ml-1.5">
+                      / {topbarDraft.maxUses > 0 ? topbarDraft.maxUses : "∞ unlimited"}
+                    </span>
+                  </p>
+                </div>
+                <div className="rounded-xl bg-white p-3 border border-slate-200/80 shadow-xs">
+                  <p className="text-xs font-medium text-slate-500">Discount Offered</p>
+                  <p className="mt-1 font-heading text-2xl font-bold text-emerald-600">
+                    {topbarDraft.discountPercent || 0}% OFF
+                  </p>
+                </div>
+                <div className="rounded-xl bg-white p-3 border border-slate-200/80 shadow-xs">
+                  <p className="text-xs font-medium text-slate-500">Banner Status</p>
+                  <div className="mt-1.5 flex items-center gap-1.5">
+                    <span
+                      className={`inline-block size-2 rounded-full ${
+                        topbarDraft.enabled ? "bg-emerald-500 animate-pulse" : "bg-slate-300"
+                      }`}
+                    />
+                    <span className="font-heading text-sm font-bold text-slate-800">
+                      {topbarDraft.enabled ? "Active Sitewide" : "Disabled"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
               {/* Enable Switch */}
               <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/60 p-4">
                 <div>
@@ -687,7 +722,7 @@ export default function AdminCouponsPage() {
               </div>
 
               {/* Dates & Max Limits */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Field label="Start Date & Time">
                   <Input
                     type="datetime-local"
@@ -718,7 +753,7 @@ export default function AdminCouponsPage() {
                   />
                 </Field>
 
-                <Field label="Max Redemptions">
+                <Field label="Max Redemptions" hint="0 = Unlimited">
                   <Input
                     type="number"
                     min={0}
@@ -731,6 +766,14 @@ export default function AdminCouponsPage() {
                       }))
                     }
                     placeholder="0 = Unlimited"
+                  />
+                </Field>
+
+                <Field label="Used Count" hint="Auto-updated on orders">
+                  <Input
+                    value={`${topbarDraft.usedCount || 0} used`}
+                    disabled
+                    className="bg-slate-50 font-semibold text-slate-700"
                   />
                 </Field>
               </div>

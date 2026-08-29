@@ -8,7 +8,7 @@ import CourseExploreSection from "@/components/courses/CourseExploreSection";
 import CourseHeroSection from "@/components/courses/CourseHeroSection";
 import CourseHighlightsSection from "@/components/courses/CourseHighlightsSection";
 import CourseNextStepSection from "@/components/courses/CourseNextStepSection";
-import { getAllCourseParams, getCategoryPageData } from "@/data/category";
+import { getAllCourseParams } from "@/data/category";
 import { getCourseCmsBundle } from "@/data/courseCms";
 import { resolveCourseSlug } from "@/data/courseIdentity";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -30,8 +30,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category, course: courseSlug } = await params;
-  const canonicalSlug = resolveCourseSlug(courseSlug);
-  const bundle = await getCourseCmsBundle(category, canonicalSlug);
+  const bundle = await getCourseCmsBundle(category, courseSlug);
   if (!bundle) {
     return {
       title: "Course | Empiric Management Solutions",
@@ -39,8 +38,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
+  const canonicalSlug = bundle.page?.slug || resolveCourseSlug(courseSlug);
   const content = bundle.page;
   const title = content.title || canonicalSlug;
+  const targetCategory = bundle.categorySlug || category;
   const seoDescription =
     bundle.seo?.description?.trim() ||
     bundle.seoDescription ||
@@ -50,13 +51,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return seoToMetadata(bundle.seo, {
     title: `${title} | Empiric Management Solutions`,
     description: seoDescription,
-    canonicalPath: `/${category}/${canonicalSlug}`,
+    canonicalPath: `/${targetCategory}/${canonicalSlug}`,
     ogType: "website",
     imageUrl: bundle.seo?.ogImageUrl || bundle.certificateImage,
     keywords: [
       title,
       content.credential,
-      `${category} certification training`,
+      `${targetCategory} certification training`,
       "Empiric Management Solutions",
     ].filter(Boolean) as string[],
   });
@@ -65,24 +66,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function CourseInnerPage({ params }: PageProps) {
   const { category, course: courseSlug } = await params;
 
-  // Do not hard-block on a static category allowlist — new CMS categories (e.g. scrum)
-  // must work in production as soon as the API has them. Validate via API instead.
-  const categoryPage = await getCategoryPageData(category);
-  if (!categoryPage) notFound();
+  const bundle = await getCourseCmsBundle(category, courseSlug);
 
-  const canonicalSlug = resolveCourseSlug(courseSlug);
-  if (courseSlug !== canonicalSlug) {
-    redirect(`/${category}/${canonicalSlug}`);
+  // If backend found a permanent 308 redirect target (from SlugRedirect)
+  if (bundle?.redirectTo) {
+    redirect(bundle.redirectTo);
   }
 
-  const bundle = await getCourseCmsBundle(category, canonicalSlug);
   if (!bundle?.page?.title) notFound();
+
+  const targetCategory = bundle.categorySlug || category;
+  const canonicalSlug = bundle.page.slug || resolveCourseSlug(courseSlug);
+
+  if (courseSlug !== canonicalSlug || category !== targetCategory) {
+    redirect(`/${targetCategory}/${canonicalSlug}`);
+  }
 
   const content = bundle.page;
   const offer = bundle.offer;
   const seoDescription =
     bundle.seo?.description?.trim() || bundle.seoDescription || content.description;
-  const pageUrl = `${SITE_URL}/${category}/${canonicalSlug}`;
+  const pageUrl = `${SITE_URL}/${targetCategory}/${canonicalSlug}`;
   const title = content.title;
   const customJsonLd = seoStructuredData(bundle.seo);
 

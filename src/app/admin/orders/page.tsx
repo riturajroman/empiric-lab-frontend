@@ -29,7 +29,15 @@ const STATUS_STYLES: Record<string, string> = {
   CANCELED: "bg-orange-100 text-orange-700",
 };
 
-type DatePreset = "all" | "hour" | "day" | "week" | "month" | "3month" | "6month" | "year";
+type DatePreset =
+  | "all"
+  | "hour"
+  | "day"
+  | "week"
+  | "month"
+  | "3month"
+  | "6month"
+  | "year";
 
 const DATE_PRESETS: { value: DatePreset; label: string }[] = [
   { value: "all", label: "All time" },
@@ -73,7 +81,13 @@ function money(currency: string, n: number | undefined | null) {
   return `${currency || "INR"} ${amount.toLocaleString("en-IN")}`;
 }
 
-function DetailRow({ label, value }: { label: string; value?: string | number | null }) {
+function DetailRow({
+  label,
+  value,
+}: {
+  label: string;
+  value?: string | number | null;
+}) {
   if (value === undefined || value === null || value === "") return null;
   return (
     <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-2 text-sm sm:grid-cols-[140px_minmax(0,1fr)]">
@@ -91,9 +105,10 @@ function downloadCsv(filename: string, rows: Record<string, string>[]) {
     if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
     return s;
   };
-  const body = [headers.join(","), ...rows.map((r) => headers.map((h) => escape(r[h] ?? "")).join(","))].join(
-    "\r\n",
-  );
+  const body = [
+    headers.join(","),
+    ...rows.map((r) => headers.map((h) => escape(r[h] ?? "")).join(",")),
+  ].join("\r\n");
   const blob = new Blob(["\uFEFF" + body], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -121,7 +136,9 @@ function orderExportRows(orders: AdminOrder[]): Record<string, string>[] {
     Trainer: o.trainerName || "",
     Quantity: String(o.quantity ?? 1),
     "Unit price": String(o.unitPrice ?? ""),
-    Subtotal: String(o.subtotal ?? ((Number(o.unitPrice || 0) * (o.quantity || 1)) || "")),
+    Subtotal: String(
+      o.subtotal ?? (Number(o.unitPrice || 0) * (o.quantity || 1) || ""),
+    ),
     Discount: String(o.discountAmount ?? ""),
     Coupon: o.couponCode || "",
     "GST (18%)": String(o.taxAmount ?? ""),
@@ -146,14 +163,19 @@ export default function AdminOrdersPage() {
   const [status, setStatus] = useState("");
   const [datePreset, setDatePreset] = useState<DatePreset>("all");
   const [showTrash, setShowTrash] = useState(false);
-  const [confirmKind, setConfirmKind] = useState<"trash" | "permanent">("trash");
+  const [confirmKind, setConfirmKind] = useState<"trash" | "permanent">(
+    "trash",
+  );
   const [actingId, setActingId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const pageSize = 20;
 
-  const createdAfter = useMemo(() => createdAfterForPreset(datePreset), [datePreset]);
+  const createdAfter = useMemo(
+    () => createdAfterForPreset(datePreset),
+    [datePreset],
+  );
   const listParams = useMemo(
     () => ({
       status: status || undefined,
@@ -175,7 +197,8 @@ export default function AdminOrdersPage() {
         setSelectedIds(new Set());
         setExpandedId(null);
       } catch (err) {
-        if (!cancelled) toast.error(errorMessage(err, "Could not load orders."));
+        if (!cancelled)
+          toast.error(errorMessage(err, "Could not load orders."));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -187,7 +210,8 @@ export default function AdminOrdersPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, listParams]);
 
-  const allPageSelected = items.length > 0 && items.every((o) => selectedIds.has(o.id));
+  const allPageSelected =
+    items.length > 0 && items.every((o) => selectedIds.has(o.id));
 
   function toggleSelectAll() {
     if (allPageSelected) {
@@ -208,12 +232,20 @@ export default function AdminOrdersPage() {
 
   async function fetchFilteredOrders() {
     const pageSizeExport = 5000;
-    const first = await adminOrders.list({ page: 1, pageSize: pageSizeExport, ...listParams });
+    const first = await adminOrders.list({
+      page: 1,
+      pageSize: pageSizeExport,
+      ...listParams,
+    });
     if (first.total <= first.items.length) return first.items;
     const pages = Math.ceil(first.total / pageSizeExport);
     const rest: AdminOrder[] = [...first.items];
     for (let p = 2; p <= pages; p++) {
-      const res = await adminOrders.list({ page: p, pageSize: pageSizeExport, ...listParams });
+      const res = await adminOrders.list({
+        page: p,
+        pageSize: pageSizeExport,
+        ...listParams,
+      });
       rest.push(...res.items);
     }
     return rest;
@@ -237,9 +269,19 @@ export default function AdminOrdersPage() {
         return;
       }
       const stamp = new Date().toISOString().slice(0, 10);
-      const label = scope === "selected" ? "selected" : datePreset === "all" ? "all" : datePreset;
-      downloadCsv(`empiriclab-orders-${label}-${stamp}.csv`, orderExportRows(orders));
-      toast.success(`Exported ${orders.length} order${orders.length === 1 ? "" : "s"}.`);
+      const label =
+        scope === "selected"
+          ? "selected"
+          : datePreset === "all"
+            ? "all"
+            : datePreset;
+      downloadCsv(
+        `empiriclab-orders-${label}-${stamp}.csv`,
+        orderExportRows(orders),
+      );
+      toast.success(
+        `Exported ${orders.length} order${orders.length === 1 ? "" : "s"}.`,
+      );
     } catch (err) {
       toast.error(errorMessage(err, "Export failed."));
     } finally {
@@ -286,9 +328,18 @@ export default function AdminOrdersPage() {
           return next;
         });
         if (expandedId === order.id) setExpandedId(null);
-        toast.success(permanent ? "Order permanently deleted." : "Moved to trash.");
+        toast.success(
+          permanent ? "Order permanently deleted." : "Moved to trash.",
+        );
       } catch (err) {
-        toast.error(errorMessage(err, permanent ? "Could not permanently delete order." : "Could not move order to trash."));
+        toast.error(
+          errorMessage(
+            err,
+            permanent
+              ? "Could not permanently delete order."
+              : "Could not move order to trash.",
+          ),
+        );
       } finally {
         setActingId(null);
       }
@@ -323,7 +374,13 @@ export default function AdminOrdersPage() {
     confirmDialog.ask(async () => {
       setActingId("bulk");
       try {
-        await Promise.all(ids.map((id) => (permanent ? adminOrders.permanentDelete(id) : adminOrders.remove(id))));
+        await Promise.all(
+          ids.map((id) =>
+            permanent
+              ? adminOrders.permanentDelete(id)
+              : adminOrders.remove(id),
+          ),
+        );
         setItems((prev) => prev.filter((o) => !selectedIds.has(o.id)));
         setTotal((t) => Math.max(0, t - ids.length));
         setSelectedIds(new Set());
@@ -333,7 +390,12 @@ export default function AdminOrdersPage() {
             : `Moved ${ids.length} order${ids.length === 1 ? "" : "s"} to trash.`,
         );
       } catch (err) {
-        toast.error(errorMessage(err, permanent ? "Bulk permanent delete failed." : "Bulk delete failed."));
+        toast.error(
+          errorMessage(
+            err,
+            permanent ? "Bulk permanent delete failed." : "Bulk delete failed.",
+          ),
+        );
       } finally {
         setActingId(null);
       }
@@ -349,7 +411,9 @@ export default function AdminOrdersPage() {
       setItems((prev) => prev.filter((o) => !selectedIds.has(o.id)));
       setTotal((t) => Math.max(0, t - ids.length));
       setSelectedIds(new Set());
-      toast.success(`Restored ${ids.length} order${ids.length === 1 ? "" : "s"}.`);
+      toast.success(
+        `Restored ${ids.length} order${ids.length === 1 ? "" : "s"}.`,
+      );
     } catch (err) {
       toast.error(errorMessage(err, "Bulk restore failed."));
     } finally {
@@ -363,7 +427,11 @@ export default function AdminOrdersPage() {
         title="Orders"
         description="Filter, export, and manage course purchases. Refunds are handled manually."
         actions={
-          <Button variant="secondary" loading={exporting} onClick={() => void exportOrders("filtered")}>
+          <Button
+            variant="secondary"
+            loading={exporting}
+            onClick={() => void exportOrders("filtered")}
+          >
             <Download className="size-4" /> Export CSV
           </Button>
         }
@@ -414,22 +482,40 @@ export default function AdminOrdersPage() {
 
       {selectedIds.size > 0 ? (
         <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5">
-          <p className="mr-auto text-sm font-semibold text-slate-700">{selectedIds.size} selected</p>
-          <Button variant="secondary" loading={exporting} onClick={() => void exportOrders("selected")}>
+          <p className="mr-auto text-sm font-semibold text-slate-700">
+            {selectedIds.size} selected
+          </p>
+          <Button
+            variant="secondary"
+            loading={exporting}
+            onClick={() => void exportOrders("selected")}
+          >
             <Download className="size-4" /> Export selected
           </Button>
           {canManage ? (
             showTrash ? (
               <>
-                <Button variant="secondary" loading={actingId === "bulk"} onClick={() => void bulkRestore()}>
+                <Button
+                  variant="secondary"
+                  loading={actingId === "bulk"}
+                  onClick={() => void bulkRestore()}
+                >
                   <RotateCcw className="size-4" /> Restore selected
                 </Button>
-                <Button variant="danger" loading={actingId === "bulk"} onClick={() => void bulkDelete()}>
+                <Button
+                  variant="danger"
+                  loading={actingId === "bulk"}
+                  onClick={() => void bulkDelete()}
+                >
                   <Trash2 className="size-4" /> Delete forever
                 </Button>
               </>
             ) : (
-              <Button variant="danger" loading={actingId === "bulk"} onClick={() => void bulkDelete()}>
+              <Button
+                variant="danger"
+                loading={actingId === "bulk"}
+                onClick={() => void bulkDelete()}
+              >
                 <Trash2 className="size-4" /> Delete selected
               </Button>
             )
@@ -464,14 +550,24 @@ export default function AdminOrdersPage() {
             ) : items.length === 0 ? (
               <tr>
                 <td colSpan={7}>
-                  <EmptyState message={showTrash ? "Trash is empty." : "No orders match this filter."} />
+                  <EmptyState
+                    message={
+                      showTrash
+                        ? "Trash is empty."
+                        : "No orders match this filter."
+                    }
+                  />
                 </td>
               </tr>
             ) : (
               items.map((order) => {
                 const u = order.user;
                 const open = expandedId === order.id;
-                const batchBits = [order.batchLabel, order.timeRange, order.modeLabel].filter(Boolean);
+                const batchBits = [
+                  order.batchLabel,
+                  order.timeRange,
+                  order.modeLabel,
+                ].filter(Boolean);
                 return (
                   <Fragment key={order.id}>
                     <Tr>
@@ -494,12 +590,16 @@ export default function AdminOrdersPage() {
                         </p>
                       </Td>
                       <Td className="hidden max-w-45 text-xs text-slate-600 md:table-cell">
-                        <p className="truncate">{batchBits.length ? batchBits.join(" · ") : "—"}</p>
+                        <p className="truncate">
+                          {batchBits.length ? batchBits.join(" · ") : "—"}
+                        </p>
                       </Td>
                       <Td className="whitespace-nowrap text-slate-600">
                         <p>{money(order.currency, order.amount)}</p>
                         {order.couponCode ? (
-                          <p className="text-xs text-slate-400">{order.couponCode}</p>
+                          <p className="text-xs text-slate-400">
+                            {order.couponCode}
+                          </p>
                         ) : null}
                       </Td>
                       <Td>
@@ -514,11 +614,19 @@ export default function AdminOrdersPage() {
                       </Td>
                       <Td className="text-right">
                         <div className="inline-flex flex-wrap items-center justify-end gap-1">
-                          <Button variant="ghost" onClick={() => setExpandedId(open ? null : order.id)}>
-                            <ChevronDown className={`size-3.5 transition ${open ? "rotate-180" : ""}`} />
+                          <Button
+                            variant="ghost"
+                            onClick={() =>
+                              setExpandedId(open ? null : order.id)
+                            }
+                          >
+                            <ChevronDown
+                              className={`size-3.5 transition ${open ? "rotate-180" : ""}`}
+                            />
                             Details
                           </Button>
-                          {order.status === "PAID" || order.status === "REFUNDED" ? (
+                          {order.status === "PAID" ||
+                          order.status === "REFUNDED" ? (
                             <Button
                               variant="ghost"
                               loading={actingId === order.id}
@@ -563,27 +671,60 @@ export default function AdminOrdersPage() {
                         <td colSpan={7} className="bg-slate-50 px-4 py-4">
                           <dl className="grid gap-2 sm:grid-cols-2">
                             <DetailRow label="Order ID" value={order.id} />
-                            <DetailRow label="Invoice #" value={order.invoiceNumber} />
+                            <DetailRow
+                              label="Invoice #"
+                              value={order.invoiceNumber}
+                            />
                             <DetailRow label="Customer" value={u?.name} />
                             <DetailRow label="Email" value={u?.email} />
                             <DetailRow label="Phone" value={u?.phone} />
-                            <DetailRow label="Company" value={order.companyName || u?.company} />
-                            <DetailRow label="Customer GSTIN" value={order.customerGstin} />
-                            <DetailRow label="Course" value={order.courseTitle} />
-                            <DetailRow label="Category" value={order.categoryName} />
-                            <DetailRow label="Batch dates" value={order.batchLabel} />
-                            <DetailRow label="Timings" value={order.timeRange} />
+                            <DetailRow
+                              label="Company"
+                              value={order.companyName || u?.company}
+                            />
+                            <DetailRow
+                              label="Customer GSTIN"
+                              value={order.customerGstin}
+                            />
+                            <DetailRow
+                              label="Course"
+                              value={order.courseTitle}
+                            />
+                            <DetailRow
+                              label="Category"
+                              value={order.categoryName}
+                            />
+                            <DetailRow
+                              label="Batch dates"
+                              value={order.batchLabel}
+                            />
+                            <DetailRow
+                              label="Timings"
+                              value={order.timeRange}
+                            />
                             <DetailRow label="Mode" value={order.modeLabel} />
-                            <DetailRow label="Trainer" value={order.trainerName} />
-                            <DetailRow label="Quantity" value={order.quantity} />
-                            {order.earlyBirdActive && order.earlyBirdDiscount && Number(order.earlyBirdDiscount) > 0 ? (
+                            <DetailRow
+                              label="Trainer"
+                              value={order.trainerName}
+                            />
+                            <DetailRow
+                              label="Quantity"
+                              value={order.quantity}
+                            />
+                            {order.earlyBirdActive &&
+                            order.earlyBirdDiscount &&
+                            Number(order.earlyBirdDiscount) > 0 ? (
                               <>
                                 <DetailRow
                                   label="Course fee (Standard)"
                                   value={money(
                                     order.currency,
                                     order.originalSubtotal ??
-                                      Number(order.originalUnitPrice || order.unitPrice || 0) * (order.quantity || 1),
+                                      Number(
+                                        order.originalUnitPrice ||
+                                          order.unitPrice ||
+                                          0,
+                                      ) * (order.quantity || 1),
                                   )}
                                 />
                                 <DetailRow
@@ -594,7 +735,11 @@ export default function AdminOrdersPage() {
                                   label="Course fee (Subtotal)"
                                   value={
                                     order.unitPrice
-                                      ? money(order.currency, Number(order.unitPrice) * (order.quantity || 1))
+                                      ? money(
+                                          order.currency,
+                                          Number(order.unitPrice) *
+                                            (order.quantity || 1),
+                                        )
                                       : null
                                   }
                                 />
@@ -604,24 +749,51 @@ export default function AdminOrdersPage() {
                                 label="Course fee"
                                 value={
                                   order.unitPrice
-                                    ? money(order.currency, Number(order.unitPrice) * (order.quantity || 1))
+                                    ? money(
+                                        order.currency,
+                                        Number(order.unitPrice) *
+                                          (order.quantity || 1),
+                                      )
                                     : null
                                 }
                               />
                             )}
                             <DetailRow
                               label="Coupon discount"
-                              value={order.discountAmount ? `-${money(order.currency, order.discountAmount)}` : null}
+                              value={
+                                order.discountAmount
+                                  ? `-${money(order.currency, order.discountAmount)}`
+                                  : null
+                              }
                             />
-                            <DetailRow label="Coupon" value={order.couponCode} />
+                            <DetailRow
+                              label="Coupon"
+                              value={order.couponCode}
+                            />
                             <DetailRow
                               label="GST (18%)"
-                              value={order.taxAmount ? money(order.currency, order.taxAmount) : null}
+                              value={
+                                order.taxAmount
+                                  ? money(order.currency, order.taxAmount)
+                                  : null
+                              }
                             />
-                            <DetailRow label="Total paid" value={money(order.currency, order.amount)} />
-                            <DetailRow label="Gateway" value={order.gatewayProvider ?? undefined} />
-                            <DetailRow label="Payment ref" value={order.gatewayRefId ?? undefined} />
-                            <DetailRow label="Placed" value={new Date(order.createdAt).toLocaleString()} />
+                            <DetailRow
+                              label="Total paid"
+                              value={money(order.currency, order.amount)}
+                            />
+                            <DetailRow
+                              label="Gateway"
+                              value={order.gatewayProvider ?? undefined}
+                            />
+                            <DetailRow
+                              label="Payment ref"
+                              value={order.gatewayRefId ?? undefined}
+                            />
+                            <DetailRow
+                              label="Placed"
+                              value={new Date(order.createdAt).toLocaleString()}
+                            />
                           </dl>
                         </td>
                       </tr>
@@ -634,17 +806,28 @@ export default function AdminOrdersPage() {
         </Table>
       </div>
 
-      <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} />
+      <Pagination
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPageChange={setPage}
+      />
 
       <ConfirmDialog
         open={confirmDialog.open}
-        title={confirmKind === "permanent" ? "Permanently delete order?" : "Move order to trash?"}
+        title={
+          confirmKind === "permanent"
+            ? "Permanently delete order?"
+            : "Move order to trash?"
+        }
         description={
           confirmKind === "permanent"
             ? "This removes the order, its enrollments, and related certificates from the database. This cannot be undone."
             : "The order will be hidden from the list and can be restored later from trash."
         }
-        confirmLabel={confirmKind === "permanent" ? "Delete forever" : "Move to trash"}
+        confirmLabel={
+          confirmKind === "permanent" ? "Delete forever" : "Move to trash"
+        }
         destructive
         loading={confirmDialog.loading}
         onConfirm={confirmDialog.confirm}

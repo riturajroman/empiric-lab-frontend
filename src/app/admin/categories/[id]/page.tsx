@@ -200,14 +200,23 @@ export default function AdminCategoryEditorPage() {
     );
   }
 
+function toSlug(str: string): string {
+  return str
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
   const courseCount = Array.isArray(item.courses) ? item.courses.length : 0;
   const publicPath = item.slug ? `/${item.slug}` : "/category";
 
   return (
     <div>
       <PageHeader
-        title={isNew ? "New Category" : (item.name as string) || "Category"}
-        description={isNew ? undefined : publicPath}
+        title={isNew ? ((item.name as string) || "New Category") : ((item.name as string) || "Category")}
+        description={publicPath}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {!isNew && item.id ? (
@@ -252,14 +261,21 @@ export default function AdminCategoryEditorPage() {
             <Field label="Name" required className="sm:col-span-2">
               <Input
                 value={(item.name as string) ?? ""}
-                onChange={(e) => setItem((p) => ({ ...p, name: e.target.value }))}
+                onChange={(e) => {
+                  const name = e.target.value;
+                  setItem((p) => ({
+                    ...p,
+                    name,
+                    ...(isNew || !p.slug ? { slug: toSlug(name) } : {}),
+                  }));
+                }}
                 disabled={!canManage}
               />
             </Field>
             <Field label="Slug" hint="Leave blank to auto-generate from the name.">
               <Input
                 value={(item.slug as string) ?? ""}
-                onChange={(e) => setItem((p) => ({ ...p, slug: e.target.value }))}
+                onChange={(e) => setItem((p) => ({ ...p, slug: toSlug(e.target.value) }))}
                 disabled={!canManage}
               />
             </Field>

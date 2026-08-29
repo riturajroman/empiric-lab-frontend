@@ -197,11 +197,22 @@ export default function AdminBlogEditorPage() {
     );
   }
 
+function toSlug(str: string): string {
+  return str
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+  const publicPath = item.slug ? `/blog/${item.slug}` : undefined;
+
   return (
     <div>
       <PageHeader
-        title={isNew ? "New Blog Post" : item.title || "Blog Post"}
-        description={isNew ? undefined : `/blog/${item.slug}`}
+        title={isNew ? (item.title || "New Blog Post") : (item.title || "Blog Post")}
+        description={publicPath}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Link
@@ -245,10 +256,25 @@ export default function AdminBlogEditorPage() {
           <Card>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Title" required className="sm:col-span-2">
-                <Input value={item.title ?? ""} onChange={(e) => setItem((p) => ({ ...p, title: e.target.value }))} disabled={!canManage} />
+                <Input
+                  value={item.title ?? ""}
+                  onChange={(e) => {
+                    const title = e.target.value;
+                    setItem((p) => ({
+                      ...p,
+                      title,
+                      ...(isNew || !p.slug ? { slug: toSlug(title) } : {}),
+                    }));
+                  }}
+                  disabled={!canManage}
+                />
               </Field>
               <Field label="Slug" hint="Leave blank to auto-generate.">
-                <Input value={item.slug ?? ""} onChange={(e) => setItem((p) => ({ ...p, slug: e.target.value }))} disabled={!canManage} />
+                <Input
+                  value={item.slug ?? ""}
+                  onChange={(e) => setItem((p) => ({ ...p, slug: toSlug(e.target.value) }))}
+                  disabled={!canManage}
+                />
               </Field>
               <Field label="Status">
                 <Select

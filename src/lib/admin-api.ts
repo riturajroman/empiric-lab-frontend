@@ -132,6 +132,24 @@ export const adminCourses = {
       `/admin/courses/${courseId}/faqs/${faqId}`,
       token(),
     ),
+  requestSlugChangeOtp: (
+    courseId: string,
+    data: { newSlug: string; categoryId?: string },
+  ) =>
+    apiPost<{ success: boolean; emailMasked: string; expiresAt: string }>(
+      `/admin/courses/${courseId}/request-slug-change-otp`,
+      data,
+      token(),
+    ),
+  verifySlugChangeOtp: (
+    courseId: string,
+    data: { newSlug: string; otp: string },
+  ) =>
+    apiPost<{ verified: boolean; newSlug: string; course?: AdminCourse }>(
+      `/admin/courses/${courseId}/verify-slug-change-otp`,
+      data,
+      token(),
+    ),
 };
 export const adminBlog = {
   ...makeContentClient<AdminBlogPost>("/admin/blog"),

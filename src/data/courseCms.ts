@@ -21,6 +21,8 @@ export {
 } from "@/data/courseCmsPayload";
 
 export type CourseCmsBundle = CourseCmsPayload & {
+  redirectTo?: string | null;
+  categorySlug?: string;
   seo?: PublicSeoMeta | null;
   courseId?: string;
   trainingDuration?: string | null;
@@ -32,6 +34,7 @@ type PublicCourseRow = {
   id?: string;
   slug: string;
   title: string;
+  redirectTo?: string | null;
   shortDescription?: string | null;
   trainingDuration?: string | null;
   price?: number | string | null;
@@ -91,6 +94,8 @@ function overlayRowOnBundle(row: PublicCourseRow, base: CourseCmsPayload): Cours
     trainingDuration: row.trainingDuration,
     brochurePdfs: Array.isArray(row.brochurePdfs) ? row.brochurePdfs : [],
     curriculumPdfs: Array.isArray(row.curriculumPdfs) ? row.curriculumPdfs : [],
+    redirectTo: row.redirectTo ?? null,
+    categorySlug: row.category?.slug,
   };
 }
 
@@ -108,21 +113,43 @@ async function loadCourseCmsBundle(
   const staticBundle =
     identity && identity.category === category ? getStaticCourseCmsBundle(canonical) : null;
 
-  const row = await getBackendJson<PublicCourseRow>(`/courses/${category}/${canonical}`);
+  let row = await getBackendJson<PublicCourseRow>(`/courses/${category}/${slug}`);
+  if (!row && slug !== canonical) {
+    row = await getBackendJson<PublicCourseRow>(`/courses/${category}/${canonical}`);
+  }
+
+  if (row?.redirectTo) {
+    return {
+      ...(staticBundle ?? emptyCourseCmsPayload(canonical, category)),
+      redirectTo: row.redirectTo,
+      categorySlug: row.category?.slug || category,
+      courseId: typeof row.id === "string" ? row.id : undefined,
+    };
+  }
 
   if (row?.contentJson) {
     const categorySlug = row.category?.slug || category;
-    const parsed = parseCourseCmsPayload(row.contentJson, canonical, {
+    const effectiveSlug = row.slug || canonical;
+    const parsed = parseCourseCmsPayload(row.contentJson, effectiveSlug, {
       // Prefer empty shell when no static exists (CMS-only courses).
-      fallback: staticBundle ?? emptyCourseCmsPayload(canonical, categorySlug),
+      fallback: staticBundle ?? emptyCourseCmsPayload(effectiveSlug, categorySlug),
     });
-    return overlayRowOnBundle(row, parsed);
+    return {
+      ...overlayRowOnBundle(row, parsed),
+      categorySlug,
+      redirectTo: row.redirectTo ?? null,
+    };
   }
 
   if (row) {
     const categorySlug = row.category?.slug || category;
-    const base = staticBundle ?? emptyCourseCmsPayload(canonical, categorySlug);
-    return overlayRowOnBundle(row, base);
+    const effectiveSlug = row.slug || canonical;
+    const base = staticBundle ?? emptyCourseCmsPayload(effectiveSlug, categorySlug);
+    return {
+      ...overlayRowOnBundle(row, base),
+      categorySlug,
+      redirectTo: row.redirectTo ?? null,
+    };
   }
 
   return staticBundle ? { ...staticBundle, seo: null } : null;

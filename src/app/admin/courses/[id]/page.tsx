@@ -9,6 +9,8 @@ import {
   type AdminCategory,
   type ContentStatus,
 } from "@/lib/admin-api";
+import { Lock } from "lucide-react";
+import { CourseUrlOtpModal } from "@/components/admin/CourseUrlOtpModal";
 import { Button, Card, Field, Input, PageHeader, Select, Spinner, Textarea } from "@/components/admin/ui";
 import { ContentActions } from "@/components/admin/ContentActions";
 import { AdminDraftStatus } from "@/components/admin/AdminDraftStatus";
@@ -146,6 +148,15 @@ function readCms(item: Partial<AdminCourse>): CourseCmsPayload {
   return parseCourseCmsPayload(item.contentJson, (item.slug as string) || "");
 }
 
+function toSlug(str: string): string {
+  return str
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/[\s_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export default function AdminCourseEditorPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
@@ -156,6 +167,7 @@ export default function AdminCourseEditorPage() {
 
   const [tab, setTab] = useState<TabKey>("identity");
   const [heroSection, setHeroSection] = useState<CourseHeroAdminSectionId>("left");
+  const [urlOtpModalOpen, setUrlOtpModalOpen] = useState(false);
   const draftKey = `course:${isNew ? "new" : String(params.id)}`;
   const [item, setItem] = useState<Partial<AdminCourse>>(() => {
     if (isNew) {
@@ -488,8 +500,8 @@ export default function AdminCourseEditorPage() {
   return (
     <div>
       <PageHeader
-        title={isNew ? "New Course" : (item.title as string) || "Course"}
-        description={isNew ? undefined : publicPath}
+        title={isNew ? ((item.title as string) || "New Course") : ((item.title as string) || "Course")}
+        description={publicPath}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {!isNew && item.id ? (
@@ -560,23 +572,64 @@ export default function AdminCourseEditorPage() {
                 value={(item.title as string) ?? ""}
                 onChange={(e) => {
                   const title = e.target.value;
-                  setItem((p) => ({ ...p, title }));
-                  patchPage({ title, shortTitle: title });
+                  const autoSlug = isNew ? toSlug(title) : (item.slug as string);
+                  setItem((p) => ({ ...p, title, ...(isNew ? { slug: autoSlug } : {}) }));
+                  patchPage({ title, shortTitle: title, ...(isNew ? { slug: autoSlug } : {}) });
                 }}
                 disabled={!canManage}
               />
             </Field>
-            <Field label="Slug" hint="Leave blank to auto-generate.">
-              <Input
-                value={(item.slug as string) ?? ""}
-                onChange={(e) => {
-                  const slug = e.target.value;
-                  setItem((p) => ({ ...p, slug }));
-                  patchPage({ slug });
-                }}
-                disabled={!canManage}
-              />
-            </Field>
+
+            {isNew ? (
+              <Field label="Slug" hint="Leave blank to auto-generate from title.">
+                <Input
+                  value={(item.slug as string) ?? ""}
+                  onChange={(e) => {
+                    const slug = toSlug(e.target.value);
+                    setItem((p) => ({ ...p, slug }));
+                    patchPage({ slug });
+                  }}
+                  disabled={!canManage}
+                  placeholder="e.g. certified-ai-professional-caip-certification-training"
+                />
+              </Field>
+            ) : (
+              <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800 border border-amber-200">
+                        <Lock className="size-3" />
+                        Protected Course URL
+                      </span>
+                      <span className="text-xs text-slate-500 font-medium">
+                        (Changes require email OTP verification)
+                      </span>
+                    </div>
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <code className="font-mono text-xs font-bold text-slate-900 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
+                        /{categorySlug}/{item.slug}
+                      </code>
+                    </div>
+                  </div>
+
+                  {canManage && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setUrlOtpModalOpen(true)}
+                      className="flex items-center gap-1.5 self-start sm:self-auto text-xs font-bold shadow-xs cursor-pointer"
+                    >
+                      <Lock className="size-3.5 text-amber-600" />
+                      Change Course URL / Slug
+                    </Button>
+                  )}
+                </div>
+                <p className="mt-2 text-[11px] text-slate-500">
+                  Course URLs are protected from accidental edits to preserve SEO ranking, indexing, and shared student links.
+                </p>
+              </div>
+            )}
             <Field label="Category" required hint="Every course must belong to a category.">
               <Select
                 value={(item.categoryId as string) ?? ""}
@@ -1688,6 +1741,41 @@ export default function AdminCourseEditorPage() {
           </Button>
         </div>
       ) : null}
+
+      {!isNew && item.id ? (
+        <CourseUrlOtpModal
+          open={urlOtpModalOpen}
+          courseId={String(item.id)}
+          courseTitle={(item.title as string) || "Course"}
+          currentSlug={(item.slug as string) || ""}
+          categorySlug={categorySlug}
+          categoryId={item.categoryId as string}
+          onClose={() => setUrlOtpModalOpen(false)}
+          onSuccess={(newSlug, updatedCourse) => {
+            if (updatedCourse) {
+              const nextCms = parseCourseCmsPayload(updatedCourse.contentJson, updatedCourse.slug || "");
+              const nextItem: Partial<AdminCourse> = {
+                ...updatedCourse,
+                price: toNum(updatedCourse.price),
+                originalPrice: toNum(updatedCourse.originalPrice),
+                rating: snapCourseRating(toNum(updatedCourse.rating)),
+                contentJson: nextCms,
+                brochurePdfs: asCoursePdfs(updatedCourse.brochurePdfs),
+                curriculumPdfs: asCoursePdfs(updatedCourse.curriculumPdfs),
+              };
+              setItem(nextItem);
+              markSaved(nextItem);
+              clearCourseDraft(String(item.id));
+              bustCmsCache();
+            } else {
+              setItem((p) => ({ ...p, slug: newSlug }));
+              patchPage({ slug: newSlug });
+              bustCmsCache();
+            }
+          }}
+        />
+      ) : null}
     </div>
   );
 }
+
