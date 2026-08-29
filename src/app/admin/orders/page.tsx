@@ -111,7 +111,8 @@ function orderExportRows(orders: AdminOrder[]): Record<string, string>[] {
     Customer: o.user?.name || "",
     Email: o.user?.email || "",
     Phone: o.user?.phone || "",
-    Company: o.user?.company || "",
+    Company: o.companyName || o.user?.company || "",
+    "Customer GSTIN": o.customerGstin || "",
     Course: o.courseTitle || "",
     Category: o.categoryName || "",
     "Batch dates": o.batchLabel || "",
@@ -566,7 +567,8 @@ export default function AdminOrdersPage() {
                             <DetailRow label="Customer" value={u?.name} />
                             <DetailRow label="Email" value={u?.email} />
                             <DetailRow label="Phone" value={u?.phone} />
-                            <DetailRow label="Company" value={u?.company} />
+                            <DetailRow label="Company" value={order.companyName || u?.company} />
+                            <DetailRow label="Customer GSTIN" value={order.customerGstin} />
                             <DetailRow label="Course" value={order.courseTitle} />
                             <DetailRow label="Category" value={order.categoryName} />
                             <DetailRow label="Batch dates" value={order.batchLabel} />

@@ -89,6 +89,8 @@ export type DashboardOrder = {
   couponCode?: string | null;
   discountAmount?: string | number | null;
   invoiceNumber?: string | null;
+  customerGstin?: string | null;
+  companyName?: string | null;
   courseTitle?: string | null;
   categoryName?: string | null;
   batchLabel?: string | null;
@@ -210,6 +212,8 @@ export const userOrders = {
     quantity?: number;
     batchId?: string;
     couponCode?: string;
+    customerGstin?: string;
+    companyName?: string;
   }) =>
     apiPost<{
       order: DashboardOrder;

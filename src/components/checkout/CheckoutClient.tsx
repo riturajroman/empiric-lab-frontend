@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Minus, Plus, Tag } from "lucide-react";
+import { Building2, Loader2, Minus, Plus, Tag } from "lucide-react";
 import AuthModal from "@/components/auth/AuthModal";
 import { useToast } from "@/components/admin/Toast";
 import { useSiteAuth } from "@/contexts/SiteAuthContext";
@@ -47,6 +47,9 @@ export default function CheckoutClient() {
   const [paying, setPaying] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState("");
+  const [wantGstInvoice, setWantGstInvoice] = useState(false);
+  const [customerGstin, setCustomerGstin] = useState("");
+  const [companyName, setCompanyName] = useState("");
   const [guest, setGuest] = useState({ name: "", email: "", phone: "" });
   const [guestStep, setGuestStep] = useState<"details" | "otp">("details");
   const [guestCode, setGuestCode] = useState("");
@@ -214,12 +217,23 @@ export default function CheckoutClient() {
     setPaying(true);
     setError("");
     try {
+      const gstinToPass =
+        wantGstInvoice && customerGstin.trim()
+          ? customerGstin.trim().toUpperCase()
+          : undefined;
+      const companyToPass =
+        wantGstInvoice && companyName.trim()
+          ? companyName.trim()
+          : undefined;
+
       const order = await purchaseItem({
         itemType: "COURSE",
         itemId: cart.courseId,
         quantity: cart.quantity,
         batchId: cart.batchId,
         couponCode: couponResult?.valid ? couponResult.code : cart.couponCode,
+        customerGstin: gstinToPass,
+        companyName: companyToPass,
         prefill: {
           name: user.name || undefined,
           email: user.email,
@@ -395,6 +409,89 @@ export default function CheckoutClient() {
                   >
                     {couponResult.message}
                   </p>
+                ) : null}
+              </div>
+
+              {/* Business / GST Invoice Details (Optional) */}
+              <div className="mt-6 border-t border-slate-100 pt-6">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="toggle-gst-invoice"
+                    className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold text-[#0B1B33]"
+                  >
+                    <input
+                      id="toggle-gst-invoice"
+                      type="checkbox"
+                      checked={wantGstInvoice}
+                      onChange={(e) => setWantGstInvoice(e.target.checked)}
+                      className="size-4 rounded border-slate-300 text-primary-700 focus:ring-primary-700 cursor-pointer"
+                    />
+                    <span className="flex items-center gap-1.5">
+                      <Building2 className="size-4 text-primary-700" />
+                      Add GST / Company details for Tax Invoice
+                    </span>
+                  </label>
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500">
+                    Optional
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-500 pl-6.5">
+                  Claim Input Tax Credit (ITC) or employer reimbursement with your GSTIN.
+                </p>
+
+                {wantGstInvoice ? (
+                  <div className="mt-4 grid grid-cols-1 gap-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label
+                        htmlFor="checkout-company-name"
+                        className="text-xs font-semibold text-slate-700"
+                      >
+                        Company / Organization Name{" "}
+                        <span className="font-normal text-slate-400">
+                          (Optional)
+                        </span>
+                      </label>
+                      <input
+                        id="checkout-company-name"
+                        value={companyName}
+                        disabled={busy}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        placeholder="e.g. Acme Technologies Pvt Ltd"
+                        className="h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-primary-700 focus:ring-1 focus:ring-primary-700 disabled:opacity-60"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label
+                        htmlFor="checkout-customer-gstin"
+                        className="text-xs font-semibold text-slate-700"
+                      >
+                        Customer GSTIN Number{" "}
+                        <span className="font-normal text-slate-400">
+                          (15-digit Tax ID, Optional)
+                        </span>
+                      </label>
+                      <input
+                        id="checkout-customer-gstin"
+                        value={customerGstin}
+                        disabled={busy}
+                        maxLength={15}
+                        onChange={(e) =>
+                          setCustomerGstin(
+                            e.target.value
+                              .toUpperCase()
+                              .replace(/[^A-Z0-9]/g, "")
+                              .slice(0, 15),
+                          )
+                        }
+                        placeholder="e.g. 36AAFFE9946G1Z3"
+                        className="h-11 rounded-xl border border-slate-300 bg-white px-3 font-mono text-sm tracking-wider uppercase outline-none focus:border-primary-700 focus:ring-1 focus:ring-primary-700 disabled:opacity-60"
+                      />
+                      <p className="text-[11px] text-slate-500">
+                        Your GSTIN will be printed on the official PDF tax invoice under the Billed-To section.
+                      </p>
+                    </div>
+                  </div>
                 ) : null}
               </div>
 
@@ -616,10 +713,25 @@ export default function CheckoutClient() {
                   <dd>₹{total.toLocaleString("en-IN")}</dd>
                 </div>
               </dl>
-              <div className="mt-3.5 rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-relaxed text-slate-500">
-                18% GST applicable under Indian tax laws (SAC 999293 —
-                Commercial Training &amp; Coaching). Tax invoice is generated
-                upon payment.
+              <div className="mt-3.5 space-y-1.5 rounded-xl border border-slate-200/80 bg-slate-50 p-3 text-xs text-slate-600">
+                <div className="flex items-center justify-between text-[11px] font-medium text-slate-700">
+                  <span>Empiric GSTIN:</span>
+                  <span className="font-mono font-bold text-[#0B1B33]">
+                    36AAFFE9946G1Z3
+                  </span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-slate-500">
+                  18% GST (SAC 999293 — Commercial Training &amp; Coaching).
+                  Official tax invoice is generated upon payment.
+                </p>
+                {wantGstInvoice && customerGstin.trim() ? (
+                  <div className="flex items-center justify-between border-t border-slate-200/80 pt-1.5 text-[11px] font-semibold text-emerald-700">
+                    <span>Billed GSTIN:</span>
+                    <span className="font-mono uppercase">
+                      {customerGstin.trim().toUpperCase()}
+                    </span>
+                  </div>
+                ) : null}
               </div>
 
               {error ? (

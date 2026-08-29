@@ -47,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url("/corporate-training", { changeFrequency: "monthly", priority: 0.4 }),
     url("/why-empiric", { changeFrequency: "monthly", priority: 0.6 }),
     url("/our-experts", { changeFrequency: "monthly", priority: 0.6 }),
-    url("/our-community", { changeFrequency: "monthly", priority: 0.5 }),
+    url("/our-communities", { changeFrequency: "monthly", priority: 0.5 }),
     url("/careers", { changeFrequency: "monthly", priority: 0.4 }),
     url("/events-gallery", { changeFrequency: "monthly", priority: 0.4 }),
     url("/webinars", { priority: 0.6 }),

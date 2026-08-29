@@ -78,6 +78,8 @@ export async function purchaseItem(params: {
   quantity?: number;
   batchId?: string;
   couponCode?: string;
+  customerGstin?: string;
+  companyName?: string;
   prefill?: { name?: string; email?: string; contact?: string };
 }): Promise<DashboardOrder> {
   const { order, payment } = await userOrders.create({
@@ -86,6 +88,8 @@ export async function purchaseItem(params: {
     quantity: params.quantity,
     batchId: params.batchId,
     couponCode: params.couponCode,
+    customerGstin: params.customerGstin,
+    companyName: params.companyName,
   });
 
   if (payment.provider === "free") {

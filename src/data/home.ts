@@ -270,7 +270,11 @@ export async function getNavItems(): Promise<NavItem[]> {
         { id: "about-founder", label: "About Founder", href: "/about-founder" },
         { id: "why-empiric", label: "Why Empiric", href: "/why-empiric" },
         { id: "our-experts", label: "Our Experts", href: "/our-experts" },
-        { id: "our-community", label: "Our Community", href: "/our-community" },
+        {
+          id: "our-communities",
+          label: "Our Communities",
+          href: "/our-communities",
+        },
         { id: "careers", label: "Careers at Empiric", href: "/careers" },
         {
           id: "events-gallery",
@@ -538,6 +542,11 @@ export async function getFooterData(): Promise<FooterData> {
             href: "/about-founder",
           },
           { id: "why-empiric", label: "Why Empiric", href: "/why-empiric" },
+          {
+            id: "our-communities",
+            label: "Our Communities",
+            href: "/our-communities",
+          },
           { id: "careers", label: "Careers", href: "/careers" },
           {
             id: "corporate-training",

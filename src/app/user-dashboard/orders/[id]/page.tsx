@@ -211,6 +211,20 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 {new Date(order.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
               </dd>
             </div>
+            {order.companyName ? (
+              <div>
+                <dt className="text-slate-500">Company</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">{order.companyName}</dd>
+              </div>
+            ) : null}
+            {order.customerGstin ? (
+              <div>
+                <dt className="text-slate-500">Customer GSTIN</dt>
+                <dd className="mt-0.5 font-mono font-semibold uppercase text-slate-900">
+                  {order.customerGstin}
+                </dd>
+              </div>
+            ) : null}
             {order.invoiceNumber ? (
               <div>
                 <dt className="text-slate-500">Invoice</dt>

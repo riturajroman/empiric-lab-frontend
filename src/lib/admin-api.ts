@@ -1234,6 +1234,8 @@ export type AdminOrder = {
   couponCode?: string | null;
   batchId?: string | null;
   invoiceNumber?: string | null;
+  customerGstin?: string | null;
+  companyName?: string | null;
   gatewayProvider?: string | null;
   gatewayRefId?: string | null;
   courseTitle?: string | null;

@@ -11,6 +11,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/our-community",
+        destination: "/our-communities",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
