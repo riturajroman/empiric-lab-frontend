@@ -3,9 +3,14 @@
 import Image from "next/image";
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Lock } from "lucide-react";
+import { Lock, ShieldAlert } from "lucide-react";
 import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { ApiRequestError } from "@/lib/api";
+import {
+  isActiveSessionConflictError,
+  parseActiveSessionConflictDetails,
+  type ActiveSessionConflictInfo,
+} from "@/lib/auth-client";
 import { Button, Field, Input } from "@/components/admin/ui";
 
 const DEFAULT_RESEND_COOLDOWN = 30;
@@ -44,6 +49,7 @@ function AdminLoginForm() {
   const [resendCooldown, setResendCooldown] = useState(0);
   const [resending, setResending] = useState(false);
   const [expiresInMinutes, setExpiresInMinutes] = useState(5);
+  const [sessionConflict, setSessionConflict] = useState<ActiveSessionConflictInfo | null>(null);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -76,22 +82,29 @@ function AdminLoginForm() {
     setStatus("idle");
     setMessage("");
     setCode("");
+    setSessionConflict(null);
   }
 
-  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function handleLogin(e?: React.FormEvent<HTMLFormElement>, force = false) {
+    if (e) e.preventDefault();
     setStatus("submitting");
     setMessage("");
     try {
-      const user = await login({ email: email.trim(), password });
+      const user = await login({ email: email.trim(), password, force });
       if (user.role !== "SUPER_ADMIN" && user.role !== "VIEW_ADMIN") {
         await logout();
         setStatus("error");
         setMessage("This account doesn't have admin access. Contact a Super Admin if this is unexpected.");
         return;
       }
+      setSessionConflict(null);
       router.replace(searchParams.get("next") || "/admin/dashboard");
     } catch (err) {
+      if (isActiveSessionConflictError(err)) {
+        setSessionConflict(parseActiveSessionConflictDetails(err) || {});
+        setStatus("idle");
+        return;
+      }
       fail(err, "Invalid email or password.");
     }
   }
@@ -236,9 +249,52 @@ function AdminLoginForm() {
             >
               Forgot password?
             </button>
-            <Button type="submit" className="w-full" loading={status === "submitting"}>
-              Log in
-            </Button>
+            {sessionConflict ? (
+              <div className="p-4 rounded-2xl bg-amber-50/95 border border-amber-300/90 text-slate-800 flex flex-col gap-3 shadow-xs">
+                <div className="flex items-start gap-3">
+                  <div className="size-8 rounded-xl bg-amber-100 border border-amber-300/80 flex items-center justify-center text-amber-700 shrink-0 mt-0.5">
+                    <ShieldAlert className="size-4.5" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-xs font-bold text-amber-950 uppercase tracking-wider">
+                      Active Admin Session Detected
+                    </h4>
+                    <p className="text-xs text-slate-700 mt-1 leading-relaxed">
+                      This account is currently active on another device
+                      {sessionConflict.userAgent ? (
+                        <span className="font-medium text-slate-900 block mt-1 break-all bg-amber-100/70 px-2 py-1 rounded-md border border-amber-200 text-[11px]">
+                          {sessionConflict.userAgent.length > 55 ? `${sessionConflict.userAgent.slice(0, 55)}...` : sessionConflict.userAgent}
+                        </span>
+                      ) : null}
+                    </p>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Logging in here will sign out the other session.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => handleLogin(undefined, true)}
+                    disabled={status === "submitting"}
+                    className="cursor-pointer flex-1 py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 active:bg-amber-800 shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+                  >
+                    {status === "submitting" ? "Signing In..." : "Sign In & Disconnect Other"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSessionConflict(null)}
+                    className="cursor-pointer py-2.5 px-4 rounded-xl text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 active:bg-slate-100 border border-slate-300 shadow-2xs transition-colors"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <Button type="submit" className="w-full" loading={status === "submitting"}>
+                Log in
+              </Button>
+            )}
             {message ? (
               <p className={`text-xs ${status === "error" ? "text-red-600" : "text-emerald-700"}`}>{message}</p>
             ) : null}

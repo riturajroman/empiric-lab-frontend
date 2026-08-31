@@ -79,13 +79,22 @@ export function refreshSessionOnce(): Promise<RefreshResult> {
       });
       const json = (await res.json().catch(() => null)) as
         | { success: true; data: RefreshResult }
-        | { success: false; error?: { message?: string } }
+        | { success: false; error?: { code?: string; message?: string } }
         | null;
       if (!res.ok || !json || json.success === false) {
+        const errorObj = json && "error" in json ? json.error : null;
         const message =
-          json && "error" in json && json.error?.message
-            ? json.error.message
-            : "Invalid or expired session";
+          errorObj?.message || "Invalid or expired session";
+        if (errorObj?.code === "CONCURRENT_SESSION_TERMINATED") {
+          clearAccessToken();
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("el-concurrent-session-terminated", {
+                detail: errorObj,
+              }),
+            );
+          }
+        }
         throw new Error(message);
       }
       setAccessToken(json.data.accessToken);

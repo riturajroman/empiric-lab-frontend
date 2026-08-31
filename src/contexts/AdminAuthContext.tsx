@@ -25,7 +25,7 @@ type AdminAuthState = {
   /** true while the initial silent-refresh (via the httpOnly cookie) is in flight. */
   loading: boolean;
   isAdmin: boolean;
-  login: (input: { email: string; password: string }) => Promise<AuthUser>;
+  login: (input: { email: string; password: string; force?: boolean }) => Promise<AuthUser>;
   requestSetupOtp: (input: { email: string }) => Promise<OtpRequestResult>;
   resendSetupOtp: (input: { email: string }) => Promise<OtpRequestResult>;
   verifySetupOtp: (input: { email: string; code: string }) => Promise<{ verified: boolean; credentialsEmailed: boolean; email: string }>;
@@ -103,7 +103,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     };
   }, [user]);
 
-  const handleLogin = useCallback(async (input: { email: string; password: string }) => {
+  const handleLogin = useCallback(async (input: { email: string; password: string; force?: boolean }) => {
     const data = await loginAdminWithPassword(input);
     setUser(data.user);
     return data.user;

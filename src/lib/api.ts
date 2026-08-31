@@ -112,6 +112,12 @@ async function rawRequest<T>(
             code: "UNKNOWN",
             message: "Something went wrong. Please try again.",
           };
+    if (error.code === "CONCURRENT_SESSION_TERMINATED" && typeof window !== "undefined") {
+      import("@/lib/auth-session").then(({ clearAccessToken }) => clearAccessToken()).catch(() => {});
+      window.dispatchEvent(
+        new CustomEvent("el-concurrent-session-terminated", { detail: error }),
+      );
+    }
     throw new ApiRequestError(error);
   }
 

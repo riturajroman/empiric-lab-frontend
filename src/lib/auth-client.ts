@@ -46,13 +46,40 @@ export function isExistingAccountError(err: unknown): err is ApiRequestError {
   return err instanceof ApiRequestError && err.code === "CONFLICT";
 }
 
-export async function loginWithPassword(input: { email: string; password: string }) {
+export function isActiveSessionConflictError(err: unknown): err is ApiRequestError {
+  return err instanceof ApiRequestError && err.code === "ACTIVE_SESSION_EXISTS";
+}
+
+export function isConcurrentSessionTerminatedError(err: unknown): err is ApiRequestError {
+  return err instanceof ApiRequestError && err.code === "CONCURRENT_SESSION_TERMINATED";
+}
+
+export type ActiveSessionConflictInfo = {
+  activeSessionId?: string;
+  ip?: string;
+  userAgent?: string;
+  loggedInAt?: string;
+};
+
+export function parseActiveSessionConflictDetails(err: unknown): ActiveSessionConflictInfo | null {
+  if (!isActiveSessionConflictError(err) || !err.details) return null;
+  const result: ActiveSessionConflictInfo = {};
+  for (const d of err.details) {
+    if (d.field === "activeSessionId") result.activeSessionId = d.issue;
+    if (d.field === "ip") result.ip = d.issue;
+    if (d.field === "userAgent") result.userAgent = d.issue;
+    if (d.field === "loggedInAt") result.loggedInAt = d.issue;
+  }
+  return result;
+}
+
+export async function loginWithPassword(input: { email: string; password: string; force?: boolean }) {
   const data = await apiPost<{ accessToken: string; user: AuthUser }>("/auth/login", input);
   setAccessToken(data.accessToken);
   return data;
 }
 
-export async function loginAdminWithPassword(input: { email: string; password: string }) {
+export async function loginAdminWithPassword(input: { email: string; password: string; force?: boolean }) {
   const data = await apiPost<{ accessToken: string; user: AuthUser }>("/auth/admin/login", input);
   setAccessToken(data.accessToken);
   return data;
@@ -85,6 +112,7 @@ export async function verifySignupOtp(input: {
   phone?: string;
   issueSession?: boolean;
   guestCheckout?: boolean;
+  force?: boolean;
 }) {
   const data = await apiPost<SignupVerifyResult>("/auth/signup/verify", input);
   if (data.accessToken) setAccessToken(data.accessToken);

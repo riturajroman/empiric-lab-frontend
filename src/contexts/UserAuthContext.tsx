@@ -24,7 +24,7 @@ type UserAuthState = {
   user: AuthUser | null;
   loading: boolean;
   isUser: boolean;
-  login: (input: { email: string; password: string }) => Promise<AuthUser>;
+  login: (input: { email: string; password: string; force?: boolean }) => Promise<AuthUser>;
   requestSignupOtp: (input: { name: string; email: string; phone?: string }) => Promise<void>;
   verifySignup: (input: {
     email: string;
@@ -33,6 +33,7 @@ type UserAuthState = {
     phone?: string;
     issueSession?: boolean;
     guestCheckout?: boolean;
+    force?: boolean;
   }) => Promise<{ user: AuthUser | null; credentialsEmailed: boolean }>;
   requestPasswordReset: (email: string) => Promise<void>;
   resetPassword: (input: { email: string; code: string; newPassword: string }) => Promise<void>;
@@ -73,7 +74,7 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (input: { email: string; password: string }) => {
+  const login = useCallback(async (input: { email: string; password: string; force?: boolean }) => {
     const data = await loginWithPassword(input);
     setUser(data.user);
     return data.user;
@@ -85,7 +86,7 @@ export function UserAuthProvider({ children }: { children: ReactNode }) {
   );
 
   const verifySignup = useCallback(
-    async (input: { email: string; code: string; name?: string; phone?: string; issueSession?: boolean; guestCheckout?: boolean }) => {
+    async (input: { email: string; code: string; name?: string; phone?: string; issueSession?: boolean; guestCheckout?: boolean; force?: boolean }) => {
       const data = await verifySignupOtp(input);
       if (data.user) setUser(data.user);
       return { user: data.user, credentialsEmailed: data.credentialsEmailed };

@@ -9,7 +9,7 @@ import {
   User,
   Users,
 } from "lucide-react";
-import type { CourseInfoIcon, CourseInfoTone } from "@/types/courses";
+import type { CourseInfoTone } from "@/types/courses";
 
 export const COURSE_ICON_MAP: Record<string, LucideIcon | null> = {
   clock: Clock,
