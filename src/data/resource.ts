@@ -11,6 +11,7 @@ import { toContactEnquiryHref } from "@/lib/contact-href";
 export const RESOURCE_SLUGS = [
   "free-ebooks",
   "reference-books",
+  "free-tools-and-techniques",
   "interview-questions",
   "webinars",
   "practice-exams",
@@ -27,6 +28,7 @@ export type GenericResourceSlug = Exclude<
   | "practice-exams"
   | "webinars"
   | "reference-books"
+  | "free-tools-and-techniques"
   | "placements"
   | "meetups"
 >;
@@ -56,6 +58,13 @@ const RESOURCE_META: Record<ResourceSlug, ResourceMeta> = {
     label: "Reference Books",
     description:
       "Curated reference books and study materials to deepen your certification readiness.",
+  },
+  "free-tools-and-techniques": {
+    id: "free-tools-and-techniques",
+    slug: "free-tools-and-techniques",
+    label: "Free Tools and Techniques",
+    description:
+      "Handy tools, frameworks, and practical templates to elevate Agile execution.",
   },
   "interview-questions": {
     id: "interview-questions",
@@ -162,6 +171,11 @@ const RESOURCE_HERO_OVERRIDES: Partial<
     heading: "Reference Books to Accelerate Your Learning Journey",
     subtext:
       "Explore expert-curated reference books that support certification prep and long-term skill growth.",
+  },
+  "free-tools-and-techniques": {
+    heading: "Free Tools & Techniques to Accelerate Your Agile Journey",
+    subtext:
+      "Explore expert-curated free templates, tools, and techniques that support delivery excellence and continuous improvement.",
   },
   "interview-questions": {
     heading: "Interview Questions to Crack Your Next Opportunity",

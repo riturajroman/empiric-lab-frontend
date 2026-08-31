@@ -42,6 +42,7 @@ const KNOWLEDGE_CENTER_LINKS = [
 const RESOURCE_LINKS = [
   { href: "/admin/resources/free-ebooks", label: "Free E-Books" },
   { href: "/admin/resources/reference-books", label: "Reference Books" },
+  { href: "/admin/resources/free-tools-and-techniques", label: "Free Tools & Techniques" },
   { href: "/admin/resources/interview-questions", label: "Interview Questions" },
   { href: "/admin/resources/practice-exams", label: "Practice Exams" },
   { href: "/admin/resources/placements/page-settings", label: "Placements" },
@@ -197,6 +198,7 @@ function SidebarContent({
   const isResActive =
     (pathname?.startsWith("/admin/resources/free-ebooks") ||
       pathname?.startsWith("/admin/resources/reference-books") ||
+      pathname?.startsWith("/admin/resources/free-tools-and-techniques") ||
       pathname?.startsWith("/admin/resources/interview-questions") ||
       pathname?.startsWith("/admin/resources/practice-exams") ||
       pathname?.startsWith("/admin/resources/placements")) ??

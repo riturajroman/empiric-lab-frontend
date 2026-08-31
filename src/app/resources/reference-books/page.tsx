@@ -12,6 +12,8 @@ import {
 import { seoToMetadata } from "@/lib/seo";
 import ResourceComingSoonView from "@/components/resources/ResourceComingSoonView";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const listing = await getReferenceBooksListingData();
   return seoToMetadata(listing.seo, {

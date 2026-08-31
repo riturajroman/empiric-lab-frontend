@@ -11,7 +11,7 @@ import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
 
-export type DownloadLeadVariant = "ebook" | "brochure";
+export type DownloadLeadVariant = "ebook" | "brochure" | "tool";
 
 type DownloadLeadModalProps = {
   open: boolean;
@@ -21,9 +21,9 @@ type DownloadLeadModalProps = {
   resourceTitle?: string;
   courseId?: string;
   courseTitle?: string;
-  /** Reference book id — used to resolve + email ebook PDFs. */
+  /** Reference book or tool id — used to resolve + email PDFs. */
   bookId?: string;
-  /** Course brochure / ebook PDFs — emailed after submit. */
+  /** Course brochure / ebook / tool PDFs — emailed after submit. */
   pdfs?: { id: string; url: string; label: string }[];
   /** Fallback PDF URL used when emailing the file (not opened in the browser). */
   downloadUrl?: string | null;
@@ -57,6 +57,12 @@ const COPY: Record<
     leftLine2: "Brochure Now!",
     formTitle: "Get Your Brochure",
     submitLabel: "Email Me the Brochure",
+  },
+  tool: {
+    leftLine1: "Download the Free",
+    leftLine2: "Tool & Template Now!",
+    formTitle: "Request Free Tool Download",
+    submitLabel: "Download Tool",
   },
 };
 
@@ -151,19 +157,32 @@ export default function DownloadLeadModal({
     try {
       const primaryUrl = downloadUrl || pdfs[0]?.url || undefined;
       const isEbook = variant === "ebook";
+      const isTool = variant === "tool";
       await submitLead({
         source: "BROCHURE_DOWNLOAD",
         name: form.name || undefined,
         email: form.email || undefined,
         phone: cleanDigits ? `${dialCode}${cleanDigits}` : undefined,
-        relatedEntityType: isEbook ? (bookId ? "ReferenceBook" : undefined) : courseId ? "Course" : undefined,
-        relatedEntityId: isEbook ? bookId : courseId,
+        relatedEntityType: isTool
+          ? bookId
+            ? "FreeTool"
+            : undefined
+          : isEbook
+            ? bookId
+              ? "ReferenceBook"
+              : undefined
+            : courseId
+              ? "Course"
+              : undefined,
+        relatedEntityId: isTool || isEbook ? bookId : courseId,
         payload: {
           variant,
           resourceTitle,
           courseTitle: courseTitle || resourceTitle,
           courseId,
           bookId,
+          toolId: isTool ? bookId : undefined,
+          toolTitle: isTool ? resourceTitle : undefined,
           ebookTitle: isEbook ? resourceTitle : undefined,
           page: pathname,
           downloadUrl: primaryUrl,
@@ -173,13 +192,17 @@ export default function DownloadLeadModal({
         },
       });
       const hasFile = pdfs.length > 0 || Boolean(primaryUrl);
-      const msg = isEbook
+      const msg = isTool
         ? hasFile
-          ? "Thanks! We’ve emailed the ebook to your inbox."
-          : "Thanks! We’ll send the ebook shortly."
-        : hasFile
-          ? "Thanks! We’ve emailed the brochure to your inbox."
-          : "Thanks! We’ll send the brochure shortly.";
+          ? "Thanks! We’ve emailed the tool to your inbox."
+          : "Thanks! We’ll send the tool shortly."
+        : isEbook
+          ? hasFile
+            ? "Thanks! We’ve emailed the ebook to your inbox."
+            : "Thanks! We’ll send the ebook shortly."
+          : hasFile
+            ? "Thanks! We’ve emailed the brochure to your inbox."
+            : "Thanks! We’ll send the brochure shortly.";
       setStatus("success");
       setSuccessMessage(msg);
       toast.success(msg);

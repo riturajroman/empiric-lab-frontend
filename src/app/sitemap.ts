@@ -57,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url("/faqs", { priority: 0.5 }),
     url("/resources/free-ebooks", { priority: 0.5 }),
     url("/resources/reference-books", { priority: 0.5 }),
+    url("/resources/free-tools-and-techniques", { priority: 0.5 }),
     url("/resources/interview-questions", { priority: 0.6 }),
     url("/resources/practice-exams", { priority: 0.6 }),
     url("/resources/placements", { priority: 0.5 }),

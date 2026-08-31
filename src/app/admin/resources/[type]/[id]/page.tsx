@@ -8,6 +8,7 @@ import {
   adminResources,
   adminResourceNested,
   adminFreeEbooks,
+  adminFreeTools,
   adminReferenceBooks,
   adminInterviewQuestions,
   adminPracticeExams,
@@ -168,6 +169,7 @@ function serializeMeetupPayload(item: Partial<AdminResourceItem>) {
 const SEO_ENTITY_TYPE: Record<ResourceTypeKey, string> = {
   "free-ebooks": "FreeEbook",
   "reference-books": "ReferenceBook",
+  "free-tools-and-techniques": "FreeTool",
   "interview-questions": "InterviewGuide",
   "practice-exams": "PracticeExam",
   webinars: "Webinar",
@@ -179,6 +181,7 @@ const SEO_ENTITY_TYPE: Record<ResourceTypeKey, string> = {
 const TITLE_KEY: Record<ResourceTypeKey, string> = {
   "free-ebooks": "title",
   "reference-books": "title",
+  "free-tools-and-techniques": "title",
   "interview-questions": "title",
   "practice-exams": "title",
   webinars: "title",
@@ -190,6 +193,7 @@ const TITLE_KEY: Record<ResourceTypeKey, string> = {
 const LABELS: Record<ResourceTypeKey, string> = {
   "free-ebooks": "Free E-Book",
   "reference-books": "Reference Book",
+  "free-tools-and-techniques": "Free Tool",
   "interview-questions": "Interview Question Guide",
   "practice-exams": "Practice Exam",
   webinars: "Webinar",
@@ -201,6 +205,7 @@ const LABELS: Record<ResourceTypeKey, string> = {
 const FIELDS: Record<ResourceTypeKey, FieldConfig[]> = {
   "free-ebooks": [],
   "reference-books": [],
+  "free-tools-and-techniques": [],
   podcasts: [],
   "interview-questions": [
     {
@@ -472,7 +477,10 @@ export default function AdminResourceEditorPage() {
 
   const client = adminResources(type);
   const titleKey = TITLE_KEY[type];
-  const isEbook = type === "free-ebooks" || type === "reference-books";
+  const isEbook =
+    type === "free-ebooks" ||
+    type === "reference-books" ||
+    type === "free-tools-and-techniques";
   const emptyItem: Partial<AdminResourceItem> = {
     [titleKey]: "",
     slug: "",
@@ -695,7 +703,9 @@ export default function AdminResourceEditorPage() {
     const loader =
       type === "free-ebooks"
         ? adminFreeEbooks.listCategories()
-        : adminReferenceBooks.listCategories();
+        : type === "free-tools-and-techniques"
+          ? adminFreeTools.listCategories()
+          : adminReferenceBooks.listCategories();
     loader
       .then((data) => !cancelled && setCategories(data))
       .catch(

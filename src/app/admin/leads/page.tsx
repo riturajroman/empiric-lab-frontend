@@ -79,6 +79,8 @@ const PAYLOAD_LABELS: Record<string, string> = {
   blogTitle: "Blog post",
   eventTitle: "Event",
   categoryLabel: "Category",
+  toolTitle: "Tool / Template",
+  toolId: "Tool ID",
   resourceTitle: "Resource",
   variant: "Download type",
   couponCode: "Coupon code",
@@ -130,7 +132,7 @@ function createdAfterForPreset(preset: DatePreset): string | undefined {
   return new Date(now - map[preset]).toISOString();
 }
 
-function formatSource(source: string, payloadJson?: unknown) {
+function formatSource(source: string, payloadJson?: unknown, relatedEntityType?: string | null) {
   const payload = asPayload(payloadJson);
 
   if (str(payload, "origin") === "career" || Boolean(str(payload, "careerType"))) {
@@ -184,9 +186,20 @@ function formatSource(source: string, payloadJson?: unknown) {
     if (variant === "curriculum") return course ? `Curriculum · ${course}` : "Curriculum download";
     if (variant === "brochure") return course ? `Brochure · ${course}` : "Brochure download";
     if (variant === "ebook") {
-      const title = str(payload, "resourceTitle") || str(payload, "ebookTitle");
+      const title = str(payload, "resourceTitle") || str(payload, "ebookTitle") || course;
       return title ? `Ebook · ${title}` : "Ebook download";
     }
+    if (
+      variant === "tool" ||
+      relatedEntityType === "FreeTool" ||
+      str(payload, "page").includes("free-tools-and-techniques") ||
+      Boolean(str(payload, "toolTitle")) ||
+      Boolean(str(payload, "toolId"))
+    ) {
+      const title = str(payload, "toolTitle") || str(payload, "resourceTitle") || course;
+      return title ? `Tool · ${title}` : "Tool & template download";
+    }
+    if (course) return `Download · ${course}`;
   }
 
   if (source === "CONTACT") {
@@ -232,7 +245,7 @@ function leadExportRows(leads: AdminLead[]) {
       Name: lead.name || "",
       Email: lead.email || "",
       Phone: lead.phone || "",
-      Source: formatSource(String(lead.source), lead.payloadJson),
+      Source: formatSource(String(lead.source), lead.payloadJson, lead.relatedEntityType),
       Message: lead.message || "",
       Status: lead.handledAt ? "Handled" : "Unhandled",
       Received: new Date(lead.createdAt).toLocaleString(),
@@ -321,7 +334,7 @@ function LeadDetailModal({
               {lead?.name || "Lead"}
             </h2>
             <p className="mt-0.5 text-sm text-slate-500">
-              {lead ? formatSource(String(lead.source), lead.payloadJson) : "Loading…"}
+              {lead ? formatSource(String(lead.source), lead.payloadJson, lead.relatedEntityType) : "Loading…"}
             </p>
           </div>
           <button
@@ -905,7 +918,7 @@ export default function AdminLeadsPage() {
                 </Td>
                 <Td>
                   <p className="line-clamp-2 max-w-55 text-xs font-medium text-slate-600 sm:max-w-70">
-                    {formatSource(String(lead.source), lead.payloadJson)}
+                    {formatSource(String(lead.source), lead.payloadJson, lead.relatedEntityType)}
                   </p>
                 </Td>
                 <Td className="whitespace-nowrap text-xs text-slate-500">

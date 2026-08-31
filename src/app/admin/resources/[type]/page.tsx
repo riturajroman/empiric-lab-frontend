@@ -26,6 +26,7 @@ import Link from "next/link";
 const LABELS: Record<ResourceTypeKey, string> = {
   "free-ebooks": "Free E-Books",
   "reference-books": "Reference Books",
+  "free-tools-and-techniques": "Free Tools & Techniques",
   "interview-questions": "Interview Questions",
   "practice-exams": "Practice Exams",
   webinars: "Webinars",
@@ -37,6 +38,7 @@ const LABELS: Record<ResourceTypeKey, string> = {
 const TITLE_FIELD: Record<ResourceTypeKey, string> = {
   "free-ebooks": "title",
   "reference-books": "title",
+  "free-tools-and-techniques": "title",
   "interview-questions": "title",
   "practice-exams": "title",
   webinars: "title",
@@ -90,6 +92,7 @@ export default function AdminResourceTypeListPage() {
   const hasCategoryColumn =
     type === "free-ebooks" ||
     type === "reference-books" ||
+    type === "free-tools-and-techniques" ||
     type === "interview-questions" ||
     type === "practice-exams" ||
     type === "podcasts";
@@ -98,6 +101,8 @@ export default function AdminResourceTypeListPage() {
       "Ebooks for the public free e-books page — cover, PDF, category, and SEO.",
     "reference-books":
       "Reference books and reading guides — cover, PDF, category, and SEO.",
+    "free-tools-and-techniques":
+      "Tools and techniques for the public free tools page — cover, PDF, category, and SEO.",
     "interview-questions":
       "Interview question guides — category, icon, intro/description copy, and the Q&A bank.",
     "practice-exams":
@@ -156,6 +161,21 @@ export default function AdminResourceTypeListPage() {
               </LinkButton>
               <LinkButton
                 href="/admin/resources/reference-books/categories"
+                variant="secondary"
+              >
+                Categories
+              </LinkButton>
+            </>
+          ) : type === "free-tools-and-techniques" ? (
+            <>
+              <LinkButton
+                href="/admin/resources/free-tools-and-techniques/page-settings"
+                variant="secondary"
+              >
+                Page Settings
+              </LinkButton>
+              <LinkButton
+                href="/admin/resources/free-tools-and-techniques/categories"
                 variant="secondary"
               >
                 Categories

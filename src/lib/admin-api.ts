@@ -305,6 +305,7 @@ export type AdminBlogPage = {
 export type ResourceTypeKey =
   | "free-ebooks"
   | "reference-books"
+  | "free-tools-and-techniques"
   | "interview-questions"
   | "practice-exams"
   | "webinars"
@@ -354,6 +355,8 @@ export type AdminReferenceBookCategory = {
 
 export type AdminFreeEbooksPage = AdminReferenceBooksPage;
 export type AdminFreeEbookCategory = AdminReferenceBookCategory;
+export type AdminFreeToolsPage = AdminReferenceBooksPage;
+export type AdminFreeToolCategory = AdminReferenceBookCategory;
 
 export const adminFreeEbooks = {
   getPage: () =>
@@ -410,6 +413,65 @@ export const adminFreeEbooks = {
   deleteCategory: (id: string) =>
     apiDelete<{ deleted: boolean }>(
       `/admin/resources/free-ebooks/categories/${id}`,
+      token(),
+    ),
+};
+
+export const adminFreeTools = {
+  getPage: () =>
+    apiGet<AdminFreeToolsPage>(
+      "/admin/resources/free-tools-and-techniques/page",
+      token(),
+    ),
+  updatePage: (data: {
+    heroJson?: unknown;
+    explorerJson?: unknown;
+    ctaJson?: unknown;
+    webinarsStripJson?: unknown;
+    comingSoonJson?: unknown;
+  }) =>
+    apiPatch<AdminFreeToolsPage>(
+      "/admin/resources/free-tools-and-techniques/page",
+      data,
+      token(),
+    ),
+  listCategories: () =>
+    apiGet<AdminFreeToolCategory[]>(
+      "/admin/resources/free-tools-and-techniques/categories",
+      token(),
+    ),
+  createCategory: (data: {
+    label: string;
+    slug?: string;
+    iconKey?: string | null;
+    iconMediaId?: string | null;
+    tone?: string;
+    order?: number;
+  }) =>
+    apiPost<AdminFreeToolCategory>(
+      "/admin/resources/free-tools-and-techniques/categories",
+      data,
+      token(),
+    ),
+  updateCategory: (
+    id: string,
+    data: {
+      label?: string;
+      slug?: string;
+      iconKey?: string | null;
+      iconMediaId?: string | null;
+      tone?: string;
+      order?: number;
+    },
+  ) =>
+    apiPatch<AdminFreeToolCategory>(
+      `/admin/resources/free-tools-and-techniques/categories/${id}`,
+      data,
+      token(),
+    ),
+  deleteCategory: (id: string) =>
+    apiDelete<{ deleted: boolean }>(
+      `/admin/resources/free-tools-and-techniques/categories/${id}`,
       token(),
     ),
 };

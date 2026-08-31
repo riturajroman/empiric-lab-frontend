@@ -14,6 +14,24 @@ export async function POST() {
     revalidatePath("/[category]/[course]", "page");
     revalidatePath("/blog", "layout");
     revalidatePath("/resources", "layout");
+    revalidatePath("/resources/free-tools-and-techniques");
+    revalidatePath("/resources/free-tools-and-techniques", "page");
+    revalidatePath("/resources/free-ebooks");
+    revalidatePath("/resources/free-ebooks", "page");
+    revalidatePath("/resources/reference-books");
+    revalidatePath("/resources/reference-books", "page");
+    revalidatePath("/resources/interview-questions");
+    revalidatePath("/resources/interview-questions", "page");
+    revalidatePath("/resources/practice-exams");
+    revalidatePath("/resources/practice-exams", "page");
+    revalidatePath("/resources/webinars");
+    revalidatePath("/resources/webinars", "page");
+    revalidatePath("/resources/meetups");
+    revalidatePath("/resources/meetups", "page");
+    revalidatePath("/resources/placements");
+    revalidatePath("/resources/placements", "page");
+    revalidatePath("/resources/podcasts");
+    revalidatePath("/resources/podcasts", "page");
     revalidatePath("/contact-us");
     revalidatePath("/consulting");
     revalidatePath("/corporate-training");
@@ -21,7 +39,10 @@ export async function POST() {
     return NextResponse.json({ success: true });
   } catch (err) {
     return NextResponse.json(
-      { success: false, error: err instanceof Error ? err.message : "revalidate failed" },
+      {
+        success: false,
+        error: err instanceof Error ? err.message : "revalidate failed",
+      },
       { status: 500 },
     );
   }

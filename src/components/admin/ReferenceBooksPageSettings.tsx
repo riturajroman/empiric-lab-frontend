@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Plus, Trash2 } from "lucide-react";
 import {
   adminReferenceBooks,
   type AdminReferenceBooksPage,
@@ -42,8 +42,8 @@ function ctaObj(obj: Record<string, unknown>, key: string): { label: string; hre
 }
 
 /**
- * Reference Books listing page settings — hero, explorer copy, counselling CTA,
- * and SEO. Book cards and categories are managed separately.
+ * Reference books listing page settings — hero, explorer copy, counselling CTA,
+ * webinars strip headings, and SEO. Book cards and categories are managed separately.
  */
 export default function ReferenceBooksPageSettings() {
   const toast = useToast();
@@ -98,15 +98,15 @@ export default function ReferenceBooksPageSettings() {
     setSaving(true);
     try {
       const updated = await adminReferenceBooks.updatePage({
-        heroJson: page.heroJson ?? {},
-        explorerJson: page.explorerJson ?? {},
-        ctaJson: page.ctaJson ?? {},
-        webinarsStripJson: page.webinarsStripJson ?? {},
-        comingSoonJson: page.comingSoonJson ?? {},
+        heroJson: page.heroJson,
+        explorerJson: page.explorerJson,
+        ctaJson: page.ctaJson,
+        webinarsStripJson: page.webinarsStripJson,
+        comingSoonJson: page.comingSoonJson,
       });
-      setPage(updated);
+      setPage((prev) => (prev ? { ...prev, ...updated } : updated));
       bustCmsCache();
-      toast.success("Saved.");
+      toast.success("Page settings saved.");
     } catch (err) {
       toast.error(errorMessage(err));
     } finally {
@@ -114,10 +114,18 @@ export default function ReferenceBooksPageSettings() {
     }
   }
 
-  if (loading || !page) {
+  if (loading) {
     return (
       <div className="flex justify-center py-16">
         <Spinner />
+      </div>
+    );
+  }
+
+  if (!page) {
+    return (
+      <div className="py-12 text-center text-sm text-slate-500">
+        Could not load Reference Books page settings.
       </div>
     );
   }
@@ -126,6 +134,18 @@ export default function ReferenceBooksPageSettings() {
   const explorer = asObj(page.explorerJson);
   const cta = asObj(page.ctaJson);
   const comingSoon = asObj(page.comingSoonJson);
+  const enrolled = asObj(hero.enrolled);
+  const rawAvatarIds = Array.isArray(enrolled.avatarMediaIds)
+    ? (enrolled.avatarMediaIds as string[]).filter((id) => typeof id === "string")
+    : [];
+  const rawAvatarUrls = Array.isArray(enrolled.avatars)
+    ? (enrolled.avatars as string[]).filter((u) => typeof u === "string")
+    : [];
+  const maxAvatarLen = Math.max(rawAvatarIds.length, rawAvatarUrls.length);
+  const avatarItems = Array.from({ length: maxAvatarLen }, (_, i) => ({
+    id: rawAvatarIds[i] ?? "",
+    url: rawAvatarUrls[i] ?? "",
+  }));
   const primaryCta = ctaObj(hero, "primaryCta");
   const secondaryCta = ctaObj(hero, "secondaryCta");
 
@@ -205,6 +225,96 @@ export default function ReferenceBooksPageSettings() {
                   disabled={!canManage}
                 />
               </Field>
+              <Field label="Social proof label" className="sm:col-span-2">
+                <Input
+                  value={str(enrolled, "label")}
+                  onChange={(e) =>
+                    patchHero({
+                      enrolled: {
+                        ...enrolled,
+                        label: e.target.value,
+                        avatarMediaIds: avatarItems.map((a) => a.id),
+                        avatars: avatarItems.map((a) => a.url),
+                      },
+                    })
+                  }
+                  disabled={!canManage}
+                  placeholder="e.g. 144,000+ Learners"
+                />
+              </Field>
+              <div className="sm:col-span-2 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-slate-800">Trusted-by avatars</span>
+                  {canManage ? (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => {
+                        const next = [...avatarItems, { id: "", url: "" }];
+                        patchHero({
+                          enrolled: {
+                            ...enrolled,
+                            label: str(enrolled, "label"),
+                            avatarMediaIds: next.map((a) => a.id),
+                            avatars: next.map((a) => a.url),
+                          },
+                        });
+                      }}
+                    >
+                      <Plus className="size-3.5" /> Add avatar
+                    </Button>
+                  ) : null}
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {avatarItems.map((item, index) => (
+                    <div key={index} className="rounded-xl border border-slate-200 p-3">
+                      <MediaPickerField
+                        label={`Avatar ${index + 1}`}
+                        value={
+                          item.id || item.url
+                            ? { id: item.id, url: item.url }
+                            : null
+                        }
+                        onChange={(asset: AdminMediaAsset | null) => {
+                          const next = [...avatarItems];
+                          if (!asset) {
+                            next.splice(index, 1);
+                          } else {
+                            next[index] = { id: asset.id, url: asset.url ?? "" };
+                          }
+                          patchHero({
+                            enrolled: {
+                              ...enrolled,
+                              label: str(enrolled, "label"),
+                              avatarMediaIds: next.map((a) => a.id),
+                              avatars: next.map((a) => a.url),
+                            },
+                          });
+                        }}
+                      />
+                      {canManage ? (
+                        <button
+                          type="button"
+                          className="mt-2 inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-red-600 hover:underline"
+                          onClick={() => {
+                            const next = avatarItems.filter((_, i) => i !== index);
+                            patchHero({
+                              enrolled: {
+                                ...enrolled,
+                                label: str(enrolled, "label"),
+                                avatarMediaIds: next.map((a) => a.id),
+                                avatars: next.map((a) => a.url),
+                              },
+                            });
+                          }}
+                        >
+                          <Trash2 className="size-3.5" /> Remove
+                        </button>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              </div>
               <FeatureListEditor
                 label="Feature bullets"
                 value={hero.features}

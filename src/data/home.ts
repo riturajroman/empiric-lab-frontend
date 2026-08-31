@@ -334,6 +334,11 @@ export async function getNavItems(): Promise<NavItem[]> {
           href: "/resources/reference-books",
         },
         {
+          id: "free-tools-and-techniques",
+          label: "Free Tools and Techniques",
+          href: "/resources/free-tools-and-techniques",
+        },
+        {
           id: "interview-questions",
           label: "Interview Questions",
           href: "/resources/interview-questions",
@@ -585,6 +590,11 @@ export async function getFooterData(): Promise<FooterData> {
             id: "reference-books",
             label: "Reference Books",
             href: "/resources/reference-books",
+          },
+          {
+            id: "free-tools-and-techniques",
+            label: "Free Tools and Techniques",
+            href: "/resources/free-tools-and-techniques",
           },
           {
             id: "interview-questions",

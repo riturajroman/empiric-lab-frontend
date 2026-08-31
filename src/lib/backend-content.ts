@@ -18,6 +18,7 @@ async function doFetch(url: string): Promise<Response | null> {
       const res = await fetch(url, {
         signal: AbortSignal.timeout(TIMEOUT_MS),
         cache: "no-store",
+        next: { tags: ["cms-content"], revalidate: 0 },
       });
       return res;
     } catch {
