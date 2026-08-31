@@ -1280,6 +1280,7 @@ export const adminOrders = {
     pageSize?: number;
     status?: string;
     createdAfter?: string;
+    trashed?: boolean;
     includeDeleted?: boolean;
   }) => apiGetList<AdminOrder>(`/admin/orders${qs(params)}`, token()),
   get: (id: string) => apiGet<AdminOrder>(`/admin/orders/${id}`, token()),
