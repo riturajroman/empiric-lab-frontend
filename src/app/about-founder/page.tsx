@@ -96,28 +96,23 @@ const EXPERIENCE = [
   },
   {
     dates: "June’19 – Nov’19",
-    role: "Chief Consultant",
+    role: "Head - Agile Practice",
     company: "United Technologies",
   },
   {
     dates: "May’11 – June’19",
     role: "Head - Agile Practice",
-    company: "United Health Group & Oracle",
+    company: "United Health Group",
   },
   {
     dates: "Jan’10 – May’11",
     role: "Release Train Engineer",
-    company: "Symphony Services",
+    company: "Oracle",
   },
   {
     dates: "Nov’05 – Jan’10",
     role: "Senior Scrum Master",
-    company: "—",
-  },
-  {
-    dates: "Dec’01 – Nov’05",
-    role: "Senior Test Lead",
-    company: "ISTQ Solutions",
+    company: "Symphony Services",
   },
 ];
 
