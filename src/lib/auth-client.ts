@@ -168,6 +168,20 @@ export function verifyAdminInvite(input: { email: string; token: string }) {
   return apiPost<{ verified: boolean; credentialsEmailed: boolean; email: string }>("/auth/admin/invite/verify", input);
 }
 
+export async function verifyUserInvite(input: { token: string; email?: string; force?: boolean }) {
+  const data = await apiPost<{
+    verified: boolean;
+    credentialsEmailed: boolean;
+    email: string;
+    accessToken: string;
+    user: AuthUser;
+  }>("/auth/user/invite/verify", input);
+  if (data.accessToken) {
+    setAccessToken(data.accessToken);
+  }
+  return data;
+}
+
 /** POST /api/v1/auth/refresh — uses the httpOnly cookie, returns a fresh access token. */
 export async function refreshSession() {
   return refreshSessionOnce() as Promise<{ accessToken: string; user: AuthUser }>;

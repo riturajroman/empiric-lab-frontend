@@ -1505,6 +1505,15 @@ export const adminUsers = {
     role?: "USER" | "VIEW_ADMIN" | "SUPER_ADMIN" | "ALL";
   }) => apiGetList<AdminUserRow>(`/admin/users${qs(params)}`, token()),
   get: (id: string) => apiGet<AdminUserRow>(`/admin/users/${id}`, token()),
+  create: (data: {
+    name: string;
+    email: string;
+    phone?: string;
+    company?: string;
+    jobTitle?: string;
+    courseId?: string;
+    batchId?: string;
+  }) => apiPost<AdminUserRow>("/admin/users", data, token()),
   deactivate: (id: string) =>
     apiPost<AdminUserRow>(`/admin/users/${id}/deactivate`, undefined, token()),
   reactivate: (id: string) =>
