@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
   adminCourses,
@@ -9,7 +10,7 @@ import {
   type AdminCategory,
   type ContentStatus,
 } from "@/lib/admin-api";
-import { Lock } from "lucide-react";
+import { Lock, Eye } from "lucide-react";
 import { CourseUrlOtpModal } from "@/components/admin/CourseUrlOtpModal";
 import { Button, Card, Field, Input, PageHeader, Select, Spinner, Textarea } from "@/components/admin/ui";
 import { ContentActions } from "@/components/admin/ContentActions";
@@ -505,22 +506,34 @@ export default function AdminCourseEditorPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {!isNew && item.id ? (
-              <ContentActions
-                item={item as AdminCourse}
-                client={adminCourses}
-                canManage={canManage}
-                onChange={(next) => {
-                  const nextCms = parseCourseCmsPayload(next.contentJson, next.slug || "");
-                  setItem({
-                    ...next,
-                    price: toNum(next.price),
-                    originalPrice: toNum(next.originalPrice),
-                    rating: snapCourseRating(toNum(next.rating)),
-                    contentJson: nextCms,
-                  });
-                }}
-                onDeleted={() => router.push("/admin/courses")}
-              />
+              <>
+                <Link
+                  href={`/admin/courses/${item.id}/preview`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-primary-700 shadow-xs transition"
+                  title="Preview Course in Frontend UI"
+                >
+                  <Eye className="size-4 text-slate-500" />
+                  <span>Preview</span>
+                </Link>
+                <ContentActions
+                  item={item as AdminCourse}
+                  client={adminCourses}
+                  canManage={canManage}
+                  onChange={(next) => {
+                    const nextCms = parseCourseCmsPayload(next.contentJson, next.slug || "");
+                    setItem({
+                      ...next,
+                      price: toNum(next.price),
+                      originalPrice: toNum(next.originalPrice),
+                      rating: snapCourseRating(toNum(next.rating)),
+                      contentJson: nextCms,
+                    });
+                  }}
+                  onDeleted={() => router.push("/admin/courses")}
+                />
+              </>
             ) : null}
             {canManage ? (
               <div className="flex flex-col items-end gap-1">

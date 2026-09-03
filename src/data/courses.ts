@@ -6,21 +6,31 @@
  * form, certificate shell, SAFe exam defaults) stays here. Explore section is
  * separate and not CMS-driven.
  */
-import { getCourseCmsBundle } from "@/data/courseCms";
-import { getStaticCourseContentBySlug, type CoursePageContent } from "@/data/courseContentBySlug";
-import { DEFAULT_EXAM_GUIDE } from "@/data/courseCmsPayload";
+import { getCourseCmsBundle, type CourseCmsBundle } from "@/data/courseCms";
+import {
+  getStaticCourseContentBySlug,
+  type CoursePageContent,
+} from "@/data/courseContentBySlug";
+import {
+  DEFAULT_EXAM_GUIDE,
+  emptyCourseCmsPayload,
+} from "@/data/courseCmsPayload";
 import {
   buildCourseBatchesSection,
   buildCourseBatchSummary,
   getCourseOffer,
 } from "@/data/courseOffers";
 import { resolveCourseSlug } from "@/data/courseIdentity";
-import { cleanDurationText, resolveCourseDuration } from "@/data/courseDuration";
+import {
+  cleanDurationText,
+  resolveCourseDuration,
+} from "@/data/courseDuration";
 import { ADVISOR_FORM_HREF } from "@/lib/contact-href";
 import type {
   CourseBodyData,
   CourseHeroData,
   CourseHighlightsData,
+  CourseInfoItem,
   CourseNextStepCtaData,
   CourseSectionKey,
 } from "@/types/courses";
@@ -49,7 +59,8 @@ const TAB_TARGET_TO_SECTION: Record<string, CourseSectionKey> = {
 
 const SHARED_INQUIRY = {
   title: "Request More Information",
-  subtitle: "Share your details and our learning advisor will get back to you shortly.",
+  subtitle:
+    "Share your details and our learning advisor will get back to you shortly.",
   firstNameLabel: "First name",
   firstNamePlaceholder: "Enter your first name",
   lastNameLabel: "Last name",
@@ -141,7 +152,8 @@ function fallbackContent(courseLabel: string): CoursePageContent {
     titleBefore: courseLabel,
     titleHighlight: "",
     titleAfter: "",
-    description: "Explore this certification training with Empiric Management Solutions.",
+    description:
+      "Explore this certification training with Empiric Management Solutions.",
     duration: "2 Days",
     credential: "Certification",
     heroBullets: [
@@ -206,7 +218,8 @@ function fallbackContent(courseLabel: string): CoursePageContent {
       {
         id: "mod-1",
         title: "Module 1: Foundations",
-        content: "Core concepts, principles, and practices covered in this course.",
+        content:
+          "Core concepts, principles, and practices covered in this course.",
       },
     ],
     batchesBadge: "Batch Schedule",
@@ -217,7 +230,8 @@ function fallbackContent(courseLabel: string): CoursePageContent {
       {
         id: "c1",
         title: "What you will learn",
-        content: "Practical skills and frameworks aligned to the certification outcomes.",
+        content:
+          "Practical skills and frameworks aligned to the certification outcomes.",
       },
     ],
     objectivesBadge: "Learning Objectives",
@@ -228,7 +242,8 @@ function fallbackContent(courseLabel: string): CoursePageContent {
         number: "01",
         icon: "lightbulb",
         title: "Build Core Skills",
-        description: "Apply the course framework with confidence in real-world scenarios.",
+        description:
+          "Apply the course framework with confidence in real-world scenarios.",
       },
     ],
     faqBadge: "Frequently Asked Questions",
@@ -256,53 +271,56 @@ function fallbackContent(courseLabel: string): CoursePageContent {
   };
 }
 
-export async function getCourseHeroData(
+export function buildHeroDataFromBundle(
+  bundle: CourseCmsBundle,
   category = "safe",
-  courseLabel = "AI-Empowered SAFe Agilist Certification",
+  categoryLabel?: string,
   courseSlug = "",
-): Promise<CourseHeroData> {
-  const { getCategoryMeta } = await import("@/data/category");
-  const categoryMeta = await getCategoryMeta(category);
-  const categoryLabel = categoryMeta?.label ?? category;
-  const categoryHref = `/${category}`;
-  const bundle = courseSlug ? await getCourseCmsBundle(category, courseSlug) : null;
-  const content =
-    bundle?.page ??
-    (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
-    fallbackContent(courseLabel);
-  const offer = bundle?.offer ?? getCourseOffer(resolveCourseSlug(courseSlug));
-  const hero = bundle?.hero;
+  fallbackTitle = "Certification Course",
+): CourseHeroData {
+  const content = bundle.page ?? fallbackContent(fallbackTitle);
+  const offer =
+    bundle.offer ??
+    getCourseOffer(resolveCourseSlug(courseSlug || bundle.page?.slug || ""));
+  const hero = bundle.hero;
 
   const resolvedDuration = resolveCourseDuration({
     glanceRows: content.glanceRows,
-    contentJson: bundle?.page,
-    dbDuration: bundle?.trainingDuration,
-    slug: courseSlug,
+    contentJson: bundle.page,
+    dbDuration: bundle.trainingDuration,
+    slug: courseSlug || bundle.page?.slug || "",
   });
 
   // Prefer CMS info grid; keep duration/credential in sync with resolved duration and page copy.
-  const infoItems = (hero?.infoItems ?? []).map((item) => {
+  const infoItems: CourseInfoItem[] = (hero?.infoItems ?? []).map((item) => {
     if (item.id === "duration") {
-      return { ...item, value: resolvedDuration || cleanDurationText(item.value) || item.value };
+      return {
+        ...item,
+        value: (resolvedDuration ||
+          cleanDurationText(item.value) ||
+          item.value) as string,
+      };
     }
-    if (item.id === "credential") return { ...item, value: content.credential || item.value };
+    if (item.id === "credential") {
+      return { ...item, value: (content.credential || item.value) as string };
+    }
     return item;
   });
 
   return {
     breadcrumbs: [
       { id: "home", label: "Home", href: "/", isHome: true },
-      { id: category, label: categoryLabel, href: categoryHref },
+      { id: category, label: categoryLabel || category, href: `/${category}` },
       {
         id: "current",
-        label: content.title || courseLabel,
+        label: content.title || fallbackTitle,
       },
     ],
     partnerStrip: (() => {
       const strip = hero?.partnerStrip;
       const logos =
         strip?.logos?.filter((l) => l.src?.trim()).slice(0, 2) ??
-        (hero?.guaranteeBar.partnerLogoImage
+        (hero?.guaranteeBar?.partnerLogoImage
           ? [
               {
                 id: "partner-logo-1",
@@ -323,7 +341,7 @@ export async function getCourseHeroData(
         title:
           strip?.title?.trim() ||
           content.partnerTitle ||
-          hero?.guaranteeBar.partnerTitle ||
+          hero?.guaranteeBar?.partnerTitle ||
           "Official Partner",
       };
     })(),
@@ -335,42 +353,93 @@ export async function getCourseHeroData(
       infoItems.length > 0
         ? infoItems
         : [
-            { id: "duration", icon: "clock", tone: "purple", label: "Duration", value: resolvedDuration },
-            { id: "format", icon: "monitor", tone: "orange", label: "Format", value: "Live Online" },
-            { id: "learning", icon: "user", tone: "blue", label: "Learning", value: "Instructor-led" },
-            { id: "credential", icon: "shield", tone: "teal", label: "Credential", value: content.credential },
+            {
+              id: "duration",
+              icon: "clock",
+              tone: "purple",
+              label: "Duration",
+              value: resolvedDuration,
+            },
+            {
+              id: "format",
+              icon: "monitor",
+              tone: "orange",
+              label: "Format",
+              value: "Live Online",
+            },
+            {
+              id: "learning",
+              icon: "user",
+              tone: "blue",
+              label: "Learning",
+              value: "Instructor-led",
+            },
+            {
+              id: "credential",
+              icon: "shield",
+              tone: "teal",
+              label: "Credential",
+              value: content.credential,
+            },
           ],
-    primaryCta: hero?.primaryCta ?? { label: "View Upcoming Dates", href: "#batches" },
-    secondaryCta: hero?.secondaryCta ?? { label: "Download Course Brochure", href: "#brochure" },
+    primaryCta: hero?.primaryCta ?? {
+      label: "View Upcoming Dates",
+      href: "#batches",
+    },
+    secondaryCta: hero?.secondaryCta ?? {
+      label: "Download Course Brochure",
+      href: "#brochure",
+    },
     highlights: content.heroBullets,
-    courseId: bundle?.courseId,
-    brochurePdfs: bundle?.brochurePdfs ?? [],
+    courseId: bundle.courseId,
+    brochurePdfs: bundle.brochurePdfs ?? [],
     pricingCard: {
-      image: hero?.pricingCard.image ?? "/images/course-detail/hero.jpg",
+      image: hero?.pricingCard?.image ?? "/images/course-detail/hero.jpg",
       imageAlt:
-        hero?.pricingCard.imageAlt ?? "Professional reviewing analytics during live training",
-      liveBadge: hero?.pricingCard.liveBadge ?? "LIVE, PRACTITIONER-LED TRAINING",
-      feeLabel: hero?.pricingCard.feeLabel ?? "COURSE FEE",
-      price: offer.price != null && Number(offer.price) > 0 ? Number(offer.price) : null,
+        hero?.pricingCard?.imageAlt ??
+        "Professional reviewing analytics during live training",
+      liveBadge:
+        hero?.pricingCard?.liveBadge ?? "LIVE, PRACTITIONER-LED TRAINING",
+      feeLabel: hero?.pricingCard?.feeLabel ?? "COURSE FEE",
+      price:
+        offer.price != null && Number(offer.price) > 0
+          ? Number(offer.price)
+          : null,
       originalPrice:
         offer.originalPrice != null && Number(offer.originalPrice) > 0
           ? Number(offer.originalPrice)
           : null,
       examFeeBadge: offer.examFeeBadge,
       features: content.pricingFeatures,
-      ctaLabel: hero?.pricingCard.ctaLabel ?? "Check Schedule & Enroll",
-      ctaHref: hero?.pricingCard.ctaHref ?? "#enroll",
-      noPrereqLabel: hero?.pricingCard.noPrereqLabel ?? "No prerequisites required",
-      advisorLabel: hero?.pricingCard.advisorLabel ?? "Advisor support available",
+      ctaLabel: hero?.pricingCard?.ctaLabel ?? "Check Schedule & Enroll",
+      ctaHref: hero?.pricingCard?.ctaHref ?? "#enroll",
+      noPrereqLabel:
+        hero?.pricingCard?.noPrereqLabel ?? "No prerequisites required",
+      advisorLabel:
+        hero?.pricingCard?.advisorLabel ?? "Advisor support available",
     },
-    metrics: (hero?.trustBar.stats ?? [
-      { id: "rating", icon: "star", tone: "purple" as const, value: "4.9/5", label: "learner rating" },
-      { id: "learners", icon: "users", tone: "purple" as const, value: "10,000+", label: "learners worldwide" },
-    ])
+    metrics: (
+      hero?.trustBar?.stats ?? [
+        {
+          id: "rating",
+          icon: "star",
+          tone: "purple" as const,
+          value: "4.9/5",
+          label: "learner rating",
+        },
+        {
+          id: "learners",
+          icon: "users",
+          tone: "purple" as const,
+          value: "10,000+",
+          label: "learners worldwide",
+        },
+      ]
+    )
       .filter((stat) => {
-        const id = stat.id.toLowerCase();
-        const label = stat.label.toLowerCase();
-        const value = stat.value.toLowerCase();
+        const id = (stat.id || "").toLowerCase();
+        const label = (stat.label || "").toLowerCase();
+        const value = (stat.value || "").toLowerCase();
         // Format/learning mode already shown in the info grid — don't repeat here.
         if (id === "mode" || id === "live") return false;
         if (value === "live" && /instructor/.test(label)) return false;
@@ -379,30 +448,57 @@ export async function getCourseHeroData(
       })
       .slice(0, 2)
       .map((stat) => ({
-        id: stat.id,
-        value: stat.value,
-        label: stat.label,
+        id: stat.id || "",
+        value: stat.value || "",
+        label: stat.label || "",
       })),
   };
 }
 
-export async function getCourseHighlightsData(
+export async function getCourseHeroData(
+  category = "safe",
+  courseLabel = "AI-Empowered SAFe Agilist Certification",
   courseSlug = "",
-  category = "",
-): Promise<CourseHighlightsData> {
-  const bundle =
-    courseSlug && category ? await getCourseCmsBundle(category, courseSlug) : null;
+): Promise<CourseHeroData> {
+  const { getCategoryMeta } = await import("@/data/category");
+  const categoryMeta = await getCategoryMeta(category);
+  const categoryLabel = categoryMeta?.label ?? category;
+  const bundle = courseSlug
+    ? await getCourseCmsBundle(category, courseSlug)
+    : null;
   const content =
     bundle?.page ??
     (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
-    fallbackContent("Certification Course");
+    fallbackContent(courseLabel);
+  const offer = bundle?.offer ?? getCourseOffer(resolveCourseSlug(courseSlug));
+
+  const effectiveBundle: CourseCmsBundle = bundle ?? {
+    ...emptyCourseCmsPayload(resolveCourseSlug(courseSlug), category),
+    page: content,
+    offer,
+  };
+
+  return buildHeroDataFromBundle(
+    effectiveBundle,
+    category,
+    categoryLabel,
+    courseSlug,
+    courseLabel,
+  );
+}
+
+export function buildHighlightsDataFromBundle(
+  bundle: CourseCmsBundle,
+  fallbackTitle = "Certification Course",
+): CourseHighlightsData {
+  const content = bundle.page ?? fallbackContent(fallbackTitle);
 
   return {
     badge: content.highlightBadge,
     heading: content.highlightHeading || "Course Highlights",
     courseTitle: content.title,
-    courseId: bundle?.courseId,
-    curriculumPdfs: bundle?.curriculumPdfs ?? [],
+    courseId: bundle.courseId,
+    curriculumPdfs: bundle.curriculumPdfs ?? [],
     items: content.highlightItems,
     glance: {
       title: content.glanceTitle,
@@ -412,33 +508,56 @@ export async function getCourseHighlightsData(
   };
 }
 
-export async function getCourseBodyData(
+export async function getCourseHighlightsData(
   courseSlug = "",
   category = "",
-): Promise<CourseBodyData> {
-  const canonicalSlug = resolveCourseSlug(courseSlug);
+): Promise<CourseHighlightsData> {
   const bundle =
-    courseSlug && category ? await getCourseCmsBundle(category, courseSlug) : null;
+    courseSlug && category
+      ? await getCourseCmsBundle(category, courseSlug)
+      : null;
   const content =
     bundle?.page ??
     (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
     fallbackContent("Certification Course");
-  const offer = bundle?.offer ?? getCourseOffer(canonicalSlug);
+
+  const effectiveBundle: CourseCmsBundle = bundle ?? {
+    ...emptyCourseCmsPayload(resolveCourseSlug(courseSlug), category),
+    page: content,
+    offer: getCourseOffer(resolveCourseSlug(courseSlug)),
+  };
+
+  return buildHighlightsDataFromBundle(effectiveBundle, "Certification Course");
+}
+
+export function buildBodyDataFromBundle(
+  bundle: CourseCmsBundle,
+  category = "",
+  courseSlug = "",
+  fallbackTitle = "Certification Course",
+): CourseBodyData {
+  const canonicalSlug = resolveCourseSlug(
+    courseSlug || bundle.page?.slug || "",
+  );
+  const content = bundle.page ?? fallbackContent(fallbackTitle);
+  const offer = bundle.offer ?? getCourseOffer(canonicalSlug);
   const certificateImage =
-    bundle?.certificateImage ?? "/images/course-detail/certificate.png";
+    bundle.certificateImage ?? "/images/course-detail/certificate.png";
   const certificateImageAlt =
-    bundle?.certificateImageAlt ?? "Course completion certificate preview";
+    bundle.certificateImageAlt ?? "Course completion certificate preview";
   const certificateCtaLabel =
-    bundle?.certificateCtaLabel || "Connect With Us on LinkedIn";
-  const certificateShareTitle = bundle?.certificateShareTitle || content.title;
+    bundle.certificateCtaLabel || "Connect With Us on LinkedIn";
+  const certificateShareTitle = bundle.certificateShareTitle || content.title;
   const certificateShareMessage =
-    bundle?.certificateShareMessage ||
+    bundle.certificateShareMessage ||
     `Proud to share my ${content.title} credential from Empiric Management Solutions! ${offer.shareHashtags}`;
 
   const examGuide = content.examGuide ?? DEFAULT_EXAM_GUIDE;
 
   const sectionStatus = content.sectionStatus ?? {};
-  const hiddenSections = ALL_SECTION_KEYS.filter((key) => sectionStatus[key] === "draft");
+  const hiddenSections = ALL_SECTION_KEYS.filter(
+    (key) => sectionStatus[key] === "draft",
+  );
   const tabs = BODY_TABS.filter((tab) => {
     if (!tab.targetId) return true;
     const key = TAB_TARGET_TO_SECTION[tab.targetId];
@@ -446,7 +565,10 @@ export async function getCourseBodyData(
   });
 
   const testCms = content.test;
-  const customAvatars = (testCms?.avatars ?? []).filter((url) => typeof url === "string" && url.trim());
+  const customAvatars = (testCms?.avatars ?? []).filter(
+    (url: unknown): url is string =>
+      typeof url === "string" && Boolean(url.trim()),
+  );
   const test = {
     ...DEFAULT_TEST,
     ...(testCms ?? {}),
@@ -469,8 +591,8 @@ export async function getCourseBodyData(
       title: content.curriculumTitle,
       downloadLabel: content.curriculumDownloadLabel || "Download Curriculum",
       courseTitle: content.title,
-      courseId: bundle?.courseId,
-      curriculumPdfs: bundle?.curriculumPdfs ?? [],
+      courseId: bundle.courseId,
+      curriculumPdfs: bundle.curriculumPdfs ?? [],
       modules: content.modules,
     },
     aboutCertification: {
@@ -499,32 +621,58 @@ export async function getCourseBodyData(
       imageAlt: certificateImageAlt,
       ctaLabel: certificateCtaLabel,
       linkedinUrl:
-        bundle?.certificateLinkedinUrl ||
+        bundle.certificateLinkedinUrl ||
         "https://www.linkedin.com/company/empiric-management-solutions/",
       shareTitle: certificateShareTitle,
       shareMessage: certificateShareMessage,
     },
     inquiryForm: SHARED_INQUIRY,
     batchSummary: buildCourseBatchSummary(canonicalSlug, offer),
-    courseId: bundle?.courseId,
+    courseId: bundle.courseId,
     courseSlug: canonicalSlug,
     courseTitle: content.title,
     categorySlug: category || undefined,
-    curriculumPdfs: bundle?.curriculumPdfs ?? [],
+    curriculumPdfs: bundle.curriculumPdfs ?? [],
   };
 }
 
-export async function getCourseNextStepCtaData(
+export async function getCourseBodyData(
   courseSlug = "",
   category = "",
-): Promise<CourseNextStepCtaData> {
+): Promise<CourseBodyData> {
+  const canonicalSlug = resolveCourseSlug(courseSlug);
   const bundle =
-    courseSlug && category ? await getCourseCmsBundle(category, courseSlug) : null;
+    courseSlug && category
+      ? await getCourseCmsBundle(category, courseSlug)
+      : null;
   const content =
     bundle?.page ??
     (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
-    fallbackContent("Certification");
-  const offer = bundle?.offer ?? getCourseOffer(courseSlug);
+    fallbackContent("Certification Course");
+  const offer = bundle?.offer ?? getCourseOffer(canonicalSlug);
+
+  const effectiveBundle: CourseCmsBundle = bundle ?? {
+    ...emptyCourseCmsPayload(canonicalSlug, category),
+    page: content,
+    offer,
+  };
+
+  return buildBodyDataFromBundle(
+    effectiveBundle,
+    category,
+    courseSlug,
+    "Certification Course",
+  );
+}
+
+export function buildNextStepDataFromBundle(
+  bundle: CourseCmsBundle,
+  courseSlug = "",
+  fallbackTitle = "Certification",
+): CourseNextStepCtaData {
+  const content = bundle.page ?? fallbackContent(fallbackTitle);
+  const offer =
+    bundle.offer ?? getCourseOffer(courseSlug || bundle.page?.slug || "");
 
   return {
     eyebrow: content.nextStepEyebrow || "TAKE THE NEXT STEP",
@@ -543,6 +691,53 @@ export async function getCourseNextStepCtaData(
     image:
       content.nextStepImage ||
       "https://d8woh22woc6bf.cloudfront.net/courses/9a0c964c-2369-4fe2-8cf5-e776d3f4de41-original.webp",
-    imageAlt: content.nextStepImageAlt || "Course advisor ready to help you enroll",
+    imageAlt:
+      content.nextStepImageAlt || "Course advisor ready to help you enroll",
+  };
+}
+
+export async function getCourseNextStepCtaData(
+  courseSlug = "",
+  category = "",
+): Promise<CourseNextStepCtaData> {
+  const bundle =
+    courseSlug && category
+      ? await getCourseCmsBundle(category, courseSlug)
+      : null;
+  const content =
+    bundle?.page ??
+    (courseSlug ? getStaticCourseContentBySlug(courseSlug) : null) ??
+    fallbackContent("Certification");
+  const offer = bundle?.offer ?? getCourseOffer(courseSlug);
+
+  const effectiveBundle: CourseCmsBundle = bundle ?? {
+    ...emptyCourseCmsPayload(resolveCourseSlug(courseSlug), category),
+    page: content,
+    offer,
+  };
+
+  return buildNextStepDataFromBundle(
+    effectiveBundle,
+    courseSlug,
+    "Certification",
+  );
+}
+
+export function buildCourseDataFromBundle(
+  bundle: CourseCmsBundle,
+  category = "safe",
+  categoryLabel?: string,
+  courseSlug = "",
+) {
+  return {
+    heroData: buildHeroDataFromBundle(
+      bundle,
+      category,
+      categoryLabel,
+      courseSlug,
+    ),
+    highlightsData: buildHighlightsDataFromBundle(bundle),
+    bodyData: buildBodyDataFromBundle(bundle, category, courseSlug),
+    nextStepData: buildNextStepDataFromBundle(bundle, courseSlug),
   };
 }

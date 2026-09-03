@@ -1649,6 +1649,11 @@ export type AdminCourse = {
   version: number;
   deletedAt?: string | null;
   updatedAt: string;
+  price?: number | string | null;
+  originalPrice?: number | string | null;
+  trainingDuration?: string | null;
+  category?: AdminCategory | null;
+  contentJson?: unknown;
   batches?: AdminCourseBatch[];
   faqs?: AdminCourseFaq[];
 } & Record<string, unknown>;

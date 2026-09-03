@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Eye } from "lucide-react";
 import { ContentListShell } from "@/components/admin/ContentListShell";
 import { ContentActions } from "@/components/admin/ContentActions";
 import { Select, StatusBadge, Th, Td, Tr } from "@/components/admin/ui";
@@ -61,7 +62,19 @@ export default function AdminCoursesPage() {
           </Td>
           <Td className="whitespace-nowrap text-xs text-slate-500">{new Date(item.updatedAt).toLocaleDateString()}</Td>
           <Td className="text-right">
-            <ContentActions item={item} client={adminCourses} canManage={canManage} onChange={helpers.replace} onDeleted={() => helpers.remove(item.id)} />
+            <div className="flex items-center justify-end gap-1.5">
+              <Link
+                href={`/admin/courses/${item.id}/preview`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-primary-700 transition"
+                title="Preview Course"
+              >
+                <Eye className="size-3.5" />
+                <span>Preview</span>
+              </Link>
+              <ContentActions item={item} client={adminCourses} canManage={canManage} onChange={helpers.replace} onDeleted={() => helpers.remove(item.id)} />
+            </div>
           </Td>
         </Tr>
       )}
