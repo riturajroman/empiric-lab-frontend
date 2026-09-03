@@ -1,13 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Globe, History, ImageOff, Pencil, RotateCcw, Trash2, Upload, X } from "lucide-react";
+import { useEffect, useRef, useState, useMemo } from "react";
+import { ExternalLink, Globe, History, Pencil, RotateCcw, Trash2, Upload, X } from "lucide-react";
 import { adminMedia, type AdminMediaAsset, type AdminMediaUsage } from "@/lib/admin-api";
 import { Button, EmptyState, Field, Input, PageHeader, Pagination, Select, Spinner } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
 import { useConfirm, ConfirmDialog } from "@/components/admin/ConfirmDialog";
+import { MediaFileTile, getMediaAssetMeta } from "@/components/admin/MediaFileTile";
 
 const FOLDERS = [
   { key: "all", label: "All folders" },
@@ -16,6 +16,7 @@ const FOLDERS = [
   { key: "course-categories", label: "Course categories" },
   { key: "blogs", label: "Blog" },
   { key: "resources", label: "Resources" },
+  { key: "podcasts", label: "Podcasts" },
   { key: "certificates", label: "Certificates" },
   { key: "users", label: "Users" },
   { key: "temp", label: "Temp / Misc" },
@@ -258,6 +259,19 @@ export default function AdminMediaPage() {
     });
   }
 
+  const [typeFilter, setTypeFilter] = useState<"all" | "images" | "documents" | "media">("all");
+
+  const filteredItems = useMemo(() => {
+    if (typeFilter === "all") return items;
+    return items.filter((asset) => {
+      const meta = getMediaAssetMeta(asset);
+      if (typeFilter === "images") return meta.isImage;
+      if (typeFilter === "documents") return !meta.isImage && (meta.type === "pdf" || meta.type === "doc" || meta.type === "sheet" || meta.type === "file");
+      if (typeFilter === "media") return meta.type === "audio" || meta.type === "video";
+      return true;
+    });
+  }, [items, typeFilter]);
+
   return (
     <div>
       <PageHeader title="Media Library" description="Every image and file uploaded across the CMS, stored in S3 and served via CloudFront." />
@@ -289,6 +303,36 @@ export default function AdminMediaPage() {
             </option>
           ))}
         </Select>
+
+        <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 text-xs font-medium text-slate-600">
+          <button
+            type="button"
+            onClick={() => setTypeFilter("all")}
+            className={`cursor-pointer rounded-md px-2.5 py-1 transition ${
+              typeFilter === "all" ? "bg-white font-semibold text-slate-900 shadow-xs" : "hover:text-slate-900"
+            }`}
+          >
+            All
+          </button>
+          <button
+            type="button"
+            onClick={() => setTypeFilter("images")}
+            className={`cursor-pointer rounded-md px-2.5 py-1 transition ${
+              typeFilter === "images" ? "bg-white font-semibold text-primary-700 shadow-xs" : "hover:text-slate-900"
+            }`}
+          >
+            Images
+          </button>
+          <button
+            type="button"
+            onClick={() => setTypeFilter("documents")}
+            className={`cursor-pointer rounded-md px-2.5 py-1 transition ${
+              typeFilter === "documents" ? "bg-white font-semibold text-red-700 shadow-xs" : "hover:text-slate-900"
+            }`}
+          >
+            PDFs / Docs
+          </button>
+        </div>
 
         <Button
           type="button"
@@ -336,8 +380,8 @@ export default function AdminMediaPage() {
         <div className="flex justify-center py-16">
           <Spinner />
         </div>
-      ) : items.length === 0 ? (
-        <EmptyState message={showTrash ? "Trash is empty." : "No media in this folder yet."} />
+      ) : filteredItems.length === 0 ? (
+        <EmptyState message={showTrash ? "Trash is empty." : "No media matches these filters."} />
       ) : (
         <>
           <p className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
@@ -352,24 +396,18 @@ export default function AdminMediaPage() {
             </span>
           </p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-6">
-            {items.map((asset) => (
+            {filteredItems.map((asset) => (
             <button
               key={asset.id}
               type="button"
               onClick={() => openDetail(asset)}
-              className={`group relative aspect-square cursor-pointer overflow-hidden rounded-lg border bg-slate-50 transition hover:ring-2 hover:ring-primary-700 ${
+              className={`group relative aspect-square cursor-pointer overflow-hidden rounded-xl border bg-slate-50 transition hover:ring-2 hover:ring-primary-700 ${
                 asset.deletedAt ? "border-red-300 opacity-70" : "border-slate-200"
               }`}
               title={asset.fileName}
             >
-              {asset.mimeType?.startsWith("image/") && (asset.thumbnailUrl || asset.url) ? (
-                <Image src={asset.thumbnailUrl || asset.url} alt={asset.altText || asset.fileName || "Media"} fill sizes="200px" className="object-cover" unoptimized />
-              ) : (
-                <span className="flex h-full items-center justify-center text-slate-400">
-                  <ImageOff className="size-6" strokeWidth={1.5} />
-                </span>
-              )}
-              <span className="absolute inset-x-0 bottom-0 truncate bg-black/50 px-1.5 py-1 text-[10px] text-white opacity-0 transition group-hover:opacity-100">
+              <MediaFileTile asset={asset} />
+              <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-1.5 py-1 text-[10px] font-medium text-white opacity-0 backdrop-blur-xs transition group-hover:opacity-100">
                 {asset.fileName}
               </span>
               {usageBadge(asset)}
@@ -392,11 +430,30 @@ export default function AdminMediaPage() {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto p-5">
-              <div className="relative mb-4 aspect-video overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+              <div className="relative mb-4 aspect-video overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
                 {selected.mimeType?.startsWith("image/") ? (
-                  <Image src={selected.url} alt={selected.altText ?? selected.fileName} fill sizes="500px" className="object-contain" />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={selected.url || selected.thumbnailUrl || undefined}
+                    alt={selected.altText ?? selected.fileName}
+                    className="size-full object-contain"
+                  />
                 ) : (
-                  <span className="flex h-full items-center justify-center text-sm text-slate-400">Document / non-image file</span>
+                  <div className="flex size-full flex-col items-center justify-center p-4">
+                    <div className="size-28">
+                      <MediaFileTile asset={selected} className="rounded-xl shadow-xs" />
+                    </div>
+                    {selected.url ? (
+                      <a
+                        href={selected.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-primary-700 px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-primary-800"
+                      >
+                        Open / download file <ExternalLink className="size-3.5" />
+                      </a>
+                    ) : null}
+                  </div>
                 )}
               </div>
               <dl className="mb-4 grid grid-cols-2 gap-2 text-xs text-slate-500">

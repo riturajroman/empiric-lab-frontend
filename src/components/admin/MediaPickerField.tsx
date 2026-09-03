@@ -18,6 +18,10 @@ import {
   Spinner,
 } from "@/components/admin/ui";
 import { useToast, errorMessage } from "@/components/admin/Toast";
+import {
+  MediaFileTile,
+  getMediaAssetMeta,
+} from "@/components/admin/MediaFileTile";
 
 function mediaSrc(
   asset:
@@ -60,6 +64,22 @@ const FOLDERS: { key: string; label: string }[] = [
   { key: "temp", label: "Temp / Misc" },
 ];
 
+export type MediaTypeFilter = "all" | "images" | "documents" | "media";
+
+function initialTypeFilterForAccept(accept: string): MediaTypeFilter {
+  const a = accept.toLowerCase();
+  if (a.includes("image")) return "images";
+  if (
+    a.includes("pdf") ||
+    a.includes("doc") ||
+    a.includes("word") ||
+    a.includes("application")
+  )
+    return "documents";
+  if (a.includes("audio") || a.includes("video")) return "media";
+  return "all";
+}
+
 /** Media library browser + uploader, used from RichTextEditor's image button and any "cover image" field. */
 export function MediaPickerModal({
   open,
@@ -87,6 +107,8 @@ export function MediaPickerModal({
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [folder, setFolder] = useState(defaultFolder);
+  const [selectedTypeFilter, setSelectedTypeFilter] = useState<MediaTypeFilter | null>(null);
+  const typeFilter = selectedTypeFilter ?? initialTypeFilterForAccept(accept);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [pending, setPending] = useState<AdminMediaAsset | null>(null);
@@ -105,6 +127,7 @@ export function MediaPickerModal({
     setAltDraft("");
     setSearch("");
     setDebouncedSearch("");
+    setSelectedTypeFilter(null);
     onClose();
   }
 
@@ -116,7 +139,7 @@ export function MediaPickerModal({
       try {
         const res = await adminMedia.list({
           page: 1,
-          pageSize: 100,
+          pageSize: 500,
           folder: folder === "all" ? undefined : folder,
           search: debouncedSearch || undefined,
         });
@@ -140,14 +163,24 @@ export function MediaPickerModal({
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return items;
     return items.filter((asset) => {
+      const meta = getMediaAssetMeta(asset);
+      if (typeFilter === "images" && !meta.isImage) return false;
+      if (typeFilter === "documents" && meta.isImage) return false;
+      if (
+        typeFilter === "media" &&
+        meta.type !== "audio" &&
+        meta.type !== "video"
+      )
+        return false;
+
+      if (!q) return true;
       const fn = (asset.fileName || "").toLowerCase();
       const alt = (asset.altText || "").toLowerCase();
       const key = (asset.s3Key || "").toLowerCase();
       return fn.includes(q) || alt.includes(q) || key.includes(q);
     });
-  }, [items, search]);
+  }, [items, search, typeFilter]);
 
   async function handleUpload(file: File) {
     const uploadFolder = folder === "all" ? "temp" : folder;
@@ -269,7 +302,43 @@ export function MediaPickerModal({
             ))}
           </select>
 
-          <div className="relative min-w-45 flex-1 sm:max-w-xs">
+          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1 text-xs font-medium text-slate-600">
+            <button
+              type="button"
+              onClick={() => setSelectedTypeFilter("all")}
+              className={`cursor-pointer rounded-md px-2.5 py-1 transition ${
+                typeFilter === "all"
+                  ? "bg-white font-semibold text-slate-900 shadow-xs"
+                  : "hover:text-slate-900"
+              }`}
+            >
+              All files
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedTypeFilter("images")}
+              className={`cursor-pointer rounded-md px-2.5 py-1 transition ${
+                typeFilter === "images"
+                  ? "bg-white font-semibold text-primary-700 shadow-xs"
+                  : "hover:text-slate-900"
+              }`}
+            >
+              Images
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedTypeFilter("documents")}
+              className={`cursor-pointer rounded-md px-2.5 py-1 transition ${
+                typeFilter === "documents"
+                  ? "bg-white font-semibold text-red-700 shadow-xs"
+                  : "hover:text-slate-900"
+              }`}
+            >
+              PDFs & Docs
+            </button>
+          </div>
+
+          <div className="relative min-w-40 flex-1 sm:max-w-xs">
             <Search
               className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
               strokeWidth={2}
@@ -311,15 +380,6 @@ export function MediaPickerModal({
           >
             <Upload className="size-4" strokeWidth={2} /> Upload file
           </Button>
-          <span className="text-xs text-slate-500">
-            {search.trim()
-              ? `Realtime search active · ${filteredItems.length} result${filteredItems.length === 1 ? "" : "s"}`
-              : folder === "all"
-                ? "Showing all folders · uploads go to Temp / Misc"
-                : `Filtering · uploads go to ${FOLDERS.find((f) => f.key === folder)?.label ?? folder}`}
-            {" · "}
-            Images, PDF, Word, Excel, CSV
-          </span>
         </div>
 
         <div className="flex-1 overflow-y-auto p-5">
@@ -333,45 +393,28 @@ export function MediaPickerModal({
                 search.trim()
                   ? `No media files found matching “${search}”.`
                   : folder === "all"
-                    ? "No media uploaded yet. Upload your first file above."
+                    ? `No ${typeFilter === "images" ? "images" : typeFilter === "documents" ? "documents" : "media"} found. Upload your first file above.`
                     : `No files in “${FOLDERS.find((f) => f.key === folder)?.label ?? folder}”. Switch to All folders or upload here.`
               }
             />
           ) : (
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5">
               {filteredItems.map((asset) => {
-                const src = mediaSrc(asset);
-                const isImage = Boolean(
-                  asset.mimeType?.startsWith("image/") ||
-                  src?.match(/\.(webp|png|jpe?g|gif|svg)(\?|$)/i),
-                );
                 const selected = pending?.id === asset.id;
                 return (
                   <button
                     key={asset.id}
                     type="button"
                     onClick={() => pick(asset)}
-                    className={`group relative aspect-square cursor-pointer overflow-hidden rounded-lg border bg-slate-50 transition hover:ring-2 hover:ring-primary-700 ${
+                    className={`group relative aspect-square cursor-pointer overflow-hidden rounded-xl border bg-slate-50 transition hover:ring-2 hover:ring-primary-700 ${
                       selected
                         ? "border-primary-700 ring-2 ring-primary-700"
                         : "border-slate-200"
                     }`}
                     title={asset.fileName || asset.id}
                   >
-                    {isImage && src ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={src}
-                        alt={asset.altText || asset.fileName || "Media"}
-                        className="size-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <span className="flex h-full items-center justify-center text-slate-400">
-                        <ImageOff className="size-6" strokeWidth={1.5} />
-                      </span>
-                    )}
-                    <span className="absolute inset-x-0 bottom-0 truncate bg-black/50 px-1.5 py-1 text-[10px] text-white opacity-0 transition group-hover:opacity-100">
+                    <MediaFileTile asset={asset} />
+                    <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-1.5 py-1 text-[10px] font-medium text-white opacity-0 backdrop-blur-xs transition group-hover:opacity-100">
                       {asset.fileName || asset.id}
                     </span>
                   </button>
