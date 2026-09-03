@@ -1505,14 +1505,21 @@ export const adminUsers = {
     role?: "USER" | "VIEW_ADMIN" | "SUPER_ADMIN" | "ALL";
   }) => apiGetList<AdminUserRow>(`/admin/users${qs(params)}`, token()),
   get: (id: string) => apiGet<AdminUserRow>(`/admin/users/${id}`, token()),
+  requestOtp: (data: { email: string; name?: string }) =>
+    apiPost<{ email: string; expiresInMinutes: number; resendCooldownSeconds: number }>(
+      "/admin/users/request-otp",
+      data,
+      token(),
+    ),
   create: (data: {
     name: string;
     email: string;
     phone?: string;
     company?: string;
     jobTitle?: string;
-    courseId?: string;
+    courseId: string;
     batchId?: string;
+    otp: string;
   }) => apiPost<AdminUserRow>("/admin/users", data, token()),
   deactivate: (id: string) =>
     apiPost<AdminUserRow>(`/admin/users/${id}/deactivate`, undefined, token()),
