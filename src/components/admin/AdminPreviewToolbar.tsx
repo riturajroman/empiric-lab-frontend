@@ -29,7 +29,7 @@ export function AdminPreviewToolbar({
       aria-label="Admin course preview toolbar"
       className="sticky top-0 z-500 w-full border-b border-slate-800 bg-slate-900/95 text-white shadow-xl backdrop-blur-md"
     >
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+      <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-8">
         <div className="flex items-center gap-3 min-w-0">
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-700/20 text-primary-400 border border-primary-500/30">
             <Eye className="size-4.5" />

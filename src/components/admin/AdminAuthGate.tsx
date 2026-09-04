@@ -13,6 +13,7 @@ export function AdminAuthGate({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, loading, isAdmin } = useAdminAuth();
   const isPublicPath = PUBLIC_PATHS.some((p) => pathname === p);
+  const isPreviewPath = Boolean(pathname?.includes("/preview"));
 
   useEffect(() => {
     if (loading) return;
@@ -32,6 +33,11 @@ export function AdminAuthGate({ children }: { children: React.ReactNode }) {
         <Spinner />
       </div>
     );
+  }
+
+  // Previews render full width with no admin sidebar or shell
+  if (isPreviewPath) {
+    return <div className="min-h-dvh w-full">{children}</div>;
   }
 
   return <AdminShell>{children}</AdminShell>;
