@@ -84,6 +84,10 @@ export type DashboardOrder = {
   taxableAmount?: string | number | null;
   taxAmount?: string | number | null;
   gstRate?: number | null;
+  noGst?: boolean | null;
+  customDiscount?: string | number | null;
+  customPrice?: string | number | null;
+  assignedByAdmin?: boolean | null;
   sacCode?: string | null;
   batchId?: string | null;
   couponCode?: string | null;

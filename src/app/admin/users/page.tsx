@@ -243,8 +243,9 @@ export default function AdminUsersPage() {
   const confirmDialog = useConfirm();
   const pageSize = 20;
 
-  // Create User Modal State
+  // Create / Assign User Modal State
   const [createOpen, setCreateOpen] = useState(false);
+  const [modalMode, setModalMode] = useState<"create" | "assign">("create");
   const [step, setStep] = useState<"details" | "otp">("details");
   const [sendingOtp, setSendingOtp] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -254,6 +255,8 @@ export default function AdminUsersPage() {
   const [loadingCategories, setLoadingCategories] = useState(false);
   const [courses, setCourses] = useState<AdminCourse[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(false);
+  const [priceType, setPriceType] = useState<"default" | "custom">("default");
+  const [customPriceInput, setCustomPriceInput] = useState("");
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -302,22 +305,7 @@ export default function AdminUsersPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, search, status, role, reloadTick]);
 
-  async function openCreateModal() {
-    setForm({
-      name: "",
-      email: "",
-      phone: "",
-      company: "",
-      jobTitle: "",
-      categoryId: "",
-      courseId: "",
-      batchId: "",
-    });
-    setOtp("");
-    setStep("details");
-    setResendCooldown(0);
-    setCreateOpen(true);
-
+  async function ensureOptionsLoaded() {
     if (categories.length === 0) {
       setLoadingCategories(true);
       try {
@@ -349,14 +337,115 @@ export default function AdminUsersPage() {
     }
   }
 
+  async function openCreateModal() {
+    setModalMode("create");
+    setForm({
+      name: "",
+      email: "",
+      phone: "",
+      company: "",
+      jobTitle: "",
+      categoryId: "",
+      courseId: "",
+      batchId: "",
+    });
+    setPriceType("default");
+    setCustomPriceInput("");
+    setOtp("");
+    setStep("details");
+    setResendCooldown(0);
+    setCreateOpen(true);
+    await ensureOptionsLoaded();
+  }
+
+  async function openAssignModal(row: AdminUserRow) {
+    setModalMode("assign");
+    setForm({
+      name: row.name || "",
+      email: row.email,
+      phone: row.phone || "",
+      company: row.company || "",
+      jobTitle: row.jobTitle || "",
+      categoryId: "",
+      courseId: "",
+      batchId: "",
+    });
+    setPriceType("default");
+    setCustomPriceInput("");
+    setOtp("");
+    setStep("details");
+    setResendCooldown(0);
+    setCreateOpen(true);
+    await ensureOptionsLoaded();
+  }
+
   const filteredCourses = form.categoryId
     ? courses.filter((c) => c.categoryId === form.categoryId)
     : [];
   const selectedCourse = courses.find((c) => c.id === form.courseId);
   const availableBatches = extractBatches(selectedCourse);
-  const pricingPreview = resolveBatchPricing(selectedCourse, form.batchId);
+  const defaultPricing = resolveBatchPricing(selectedCourse, form.batchId);
 
-  async function handleSendOtp(e: React.FormEvent<HTMLFormElement>) {
+  // Calculate pricing for admin enrollment: 0% GST (GST removed for admin assignments)
+  const isCustom = priceType === "custom";
+  const customNum = customPriceInput !== "" ? Number(customPriceInput) : null;
+  const standardPrice = defaultPricing?.originalPrice || defaultPricing?.unitPrice || 0;
+  const effectiveUnitPrice = isCustom && customNum !== null && !isNaN(customNum)
+    ? Math.max(0, customNum)
+    : defaultPricing?.unitPrice ?? 0;
+  const customDiscount = isCustom ? Math.max(0, standardPrice - effectiveUnitPrice) : 0;
+  const earlyBirdDiscount = !isCustom ? (defaultPricing?.earlyBirdDiscount ?? 0) : 0;
+  const totalDiscount = isCustom ? customDiscount : earlyBirdDiscount;
+
+  const adminPricingSummary = selectedCourse ? {
+    unitPrice: effectiveUnitPrice,
+    standardPrice,
+    isCustom,
+    customDiscount,
+    earlyBirdActive: !isCustom && (defaultPricing?.earlyBirdActive ?? false),
+    earlyBirdDiscount,
+    totalDiscount,
+    subtotal: standardPrice,
+    gstRate: 0,
+    taxAmount: 0,
+    totalAmount: effectiveUnitPrice,
+    currency: "INR",
+  } : null;
+
+  async function executeAssignment(otpCode?: string) {
+    setCreating(true);
+    try {
+      const customPricePayload =
+        priceType === "custom" && customPriceInput !== ""
+          ? Number(customPriceInput)
+          : undefined;
+
+      await adminUsers.create({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim() || undefined,
+        company: form.company.trim() || undefined,
+        jobTitle: form.jobTitle.trim() || undefined,
+        courseId: form.courseId,
+        batchId: form.batchId || undefined,
+        customPrice: customPricePayload,
+        otp: otpCode?.trim() || undefined,
+      });
+      toast.success(
+        modalMode === "assign" || !otpCode
+          ? "Course assigned & enrolled successfully! Invoice sent to the learner."
+          : "User created & enrolled successfully! Enrolment confirmation and invoice sent to the learner.",
+      );
+      setCreateOpen(false);
+      setReloadTick((t) => t + 1);
+    } catch (err) {
+      toast.error(errorMessage(err, "Failed to complete course assignment."));
+    } finally {
+      setCreating(false);
+    }
+  }
+
+  async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim()) {
       toast.error("Name and email are required.");
@@ -367,17 +456,50 @@ export default function AdminUsersPage() {
       return;
     }
 
+    if (
+      priceType === "custom" &&
+      (customPriceInput === "" ||
+        isNaN(Number(customPriceInput)) ||
+        Number(customPriceInput) < 0)
+    ) {
+      toast.error("Please enter a valid custom price (0 or greater).");
+      return;
+    }
+
+    // If assigning directly from user row action, skip OTP entirely
+    if (modalMode === "assign") {
+      await executeAssignment();
+      return;
+    }
+
+    // In create mode: check if user exists or send OTP for new user
     setSendingOtp(true);
     try {
       const res = await adminUsers.requestOtp({
         email: form.email.trim(),
         name: form.name.trim(),
       });
-      setResendCooldown(res.resendCooldownSeconds || 60);
-      setStep("otp");
-      toast.success(`Verification code sent to ${form.email.trim()}`);
+
+      if (res.exists) {
+        // User already exists in the system: assign course directly without requiring OTP!
+        if (res.user) {
+          setForm((prev) => ({
+            ...prev,
+            name: res.user?.name || prev.name,
+            phone: res.user?.phone || prev.phone,
+            company: res.user?.company || prev.company,
+            jobTitle: res.user?.jobTitle || prev.jobTitle,
+          }));
+        }
+        await executeAssignment();
+      } else {
+        // New user: proceed to OTP verification
+        setResendCooldown(res.resendCooldownSeconds || 60);
+        setStep("otp");
+        toast.success(`Verification code sent to ${form.email.trim()}`);
+      }
     } catch (err) {
-      toast.error(errorMessage(err, "Failed to send verification code."));
+      toast.error(errorMessage(err, "Failed to process request."));
     } finally {
       setSendingOtp(false);
     }
@@ -406,29 +528,7 @@ export default function AdminUsersPage() {
       toast.error("Please enter the 6-digit verification code.");
       return;
     }
-
-    setCreating(true);
-    try {
-      await adminUsers.create({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim() || undefined,
-        company: form.company.trim() || undefined,
-        jobTitle: form.jobTitle.trim() || undefined,
-        courseId: form.courseId,
-        batchId: form.batchId || undefined,
-        otp: otp.trim(),
-      });
-      toast.success(
-        "User created & enrolled successfully! Enrolment confirmation and invoice sent to the learner.",
-      );
-      setCreateOpen(false);
-      setReloadTick((t) => t + 1);
-    } catch (err) {
-      toast.error(errorMessage(err, "Failed to create user."));
-    } finally {
-      setCreating(false);
-    }
+    await executeAssignment(otp.trim());
   }
 
   function toggleActive(row: AdminUserRow) {
@@ -568,6 +668,16 @@ export default function AdminUsersPage() {
                 {canManage ? (
                   <Td className="text-right">
                     <div className="inline-flex items-center gap-1">
+                      {row.role === "USER" && !row.deletedAt ? (
+                        <Button
+                          variant="ghost"
+                          onClick={() => openAssignModal(row)}
+                          title="Assign Course to this learner"
+                          className="text-primary-700 hover:bg-primary-50"
+                        >
+                          <GraduationCap className="size-3.5" /> Assign Course
+                        </Button>
+                      ) : null}
                       <Button
                         variant="ghost"
                         loading={actingId === row.id}
@@ -644,12 +754,16 @@ export default function AdminUsersPage() {
                     <div className="min-w-0">
                       <h3 className="font-heading text-base font-bold text-slate-900 truncate">
                         {step === "details"
-                          ? "Create User & Assign Course"
+                          ? modalMode === "assign"
+                            ? "Assign Course to Learner"
+                            : "Create User & Assign Course"
                           : "Verify Email with OTP"}
                       </h3>
                       <p className="text-xs text-slate-500 truncate mt-0.5">
                         {step === "details"
-                          ? "Enter learner details, select category, course and scheduled batch"
+                          ? modalMode === "assign"
+                            ? `Assign course & batch to ${form.name || form.email} with custom/default pricing (No GST)`
+                            : "Enter learner details, select category, course, scheduled batch and pricing"
                           : `Enter the 6-digit verification code sent to ${form.email}`}
                       </p>
                     </div>
@@ -667,9 +781,17 @@ export default function AdminUsersPage() {
                 {step === "details" ? (
                   <form
                     className="flex flex-1 flex-col min-h-0 overflow-hidden"
-                    onSubmit={handleSendOtp}
+                    onSubmit={handleFormSubmit}
                   >
                     <div className="flex-1 overflow-y-auto px-6 py-5 flex flex-col gap-4">
+                      {modalMode === "assign" ? (
+                        <div className="flex items-center gap-2.5 rounded-xl border border-blue-200 bg-blue-50/80 px-3.5 py-2.5 text-xs text-blue-900">
+                          <UserCheck className="size-4 text-blue-700 shrink-0" />
+                          <span>
+                            Assigning course to existing verified learner. <strong>No OTP code is required.</strong>
+                          </span>
+                        </div>
+                      ) : null}
                       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                         <Field
                           label="Full Name"
@@ -694,11 +816,17 @@ export default function AdminUsersPage() {
                           <Input
                             type="email"
                             required
+                            disabled={modalMode === "assign"}
                             value={form.email}
                             onChange={(e) =>
                               setForm((p) => ({ ...p, email: e.target.value }))
                             }
                             placeholder="learner@company.com"
+                            className={
+                              modalMode === "assign"
+                                ? "bg-slate-100 cursor-not-allowed text-slate-600 opacity-80"
+                                : ""
+                            }
                           />
                         </Field>
                       </div>
@@ -879,76 +1007,163 @@ export default function AdminUsersPage() {
                         </div>
                       </div>
 
-                      {pricingPreview ? (
-                        <div className="rounded-xl border border-blue-200 bg-linear-to-br from-blue-50/90 to-indigo-50/50 p-4 text-xs text-slate-800 space-y-2.5">
+                      {/* Pricing Selection: Default vs Custom Price (0% GST) */}
+                      {selectedCourse ? (
+                        <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+                          <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
+                            <div>
+                              <h4 className="font-heading text-xs font-bold text-slate-900 uppercase tracking-wide">
+                                Enrollment Pricing & Fee
+                              </h4>
+                              <p className="text-[11px] text-slate-500 mt-0.5">
+                                Select course standard price or enter a negotiated custom price. (No GST applied for admin enrollments)
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPriceType("default");
+                                setCustomPriceInput("");
+                              }}
+                              className={`flex flex-col items-start p-3 rounded-xl border text-left transition cursor-pointer ${
+                                priceType === "default"
+                                  ? "border-primary-700 bg-primary-50/60 ring-2 ring-primary-700/20"
+                                  : "border-slate-200 bg-white hover:border-slate-300"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between w-full">
+                                <span className="text-xs font-bold text-slate-900">
+                                  Course Default Price
+                                </span>
+                                {priceType === "default" ? (
+                                  <span className="size-2 rounded-full bg-primary-700" />
+                                ) : null}
+                              </div>
+                              <span className="text-sm font-extrabold text-slate-900 mt-1">
+                                ₹ {(defaultPricing?.unitPrice ?? 0).toLocaleString("en-IN")} INR
+                              </span>
+                              <span className="text-[10px] text-slate-400 mt-0.5">
+                                Standard course fee (0% GST)
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPriceType("custom");
+                                if (!customPriceInput) {
+                                  setCustomPriceInput(
+                                    String(defaultPricing?.unitPrice ?? ""),
+                                  );
+                                }
+                              }}
+                              className={`flex flex-col items-start p-3 rounded-xl border text-left transition cursor-pointer ${
+                                priceType === "custom"
+                                  ? "border-primary-700 bg-primary-50/60 ring-2 ring-primary-700/20"
+                                  : "border-slate-200 bg-white hover:border-slate-300"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between w-full">
+                                <span className="text-xs font-bold text-slate-900">
+                                  Custom Price
+                                </span>
+                                {priceType === "custom" ? (
+                                  <span className="size-2 rounded-full bg-primary-700" />
+                                ) : null}
+                              </div>
+                              <span className="text-sm font-extrabold text-slate-900 mt-1">
+                                {customPriceInput !== "" && !isNaN(Number(customPriceInput))
+                                  ? `₹ ${Number(customPriceInput).toLocaleString("en-IN")} INR`
+                                  : "Enter custom fee"}
+                              </span>
+                              <span className="text-[10px] text-slate-400 mt-0.5">
+                                Custom agreed price (0% GST)
+                              </span>
+                            </button>
+                          </div>
+
+                          {priceType === "custom" ? (
+                            <Field label="Custom Price (INR) *" required>
+                              <div className="relative">
+                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">
+                                  ₹
+                                </span>
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  step="1"
+                                  required
+                                  value={customPriceInput}
+                                  onChange={(e) => setCustomPriceInput(e.target.value)}
+                                  placeholder="e.g. 15000 (or 0 for complimentary)"
+                                  className="pl-8"
+                                />
+                              </div>
+                            </Field>
+                          ) : null}
+                        </div>
+                      ) : null}
+
+                      {adminPricingSummary ? (
+                        <div className="rounded-xl border border-blue-200 bg-linear-to-br from-blue-50/90 to-indigo-50/50 p-4 text-xs text-slate-800 space-y-2">
                           <div className="flex items-center justify-between border-b border-blue-200/80 pb-2">
                             <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-                              <span>Fee & Invoice Breakdown</span>
+                              <span>Fee & Invoice Summary</span>
                             </span>
-                            <span className="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-800 uppercase tracking-wide">
-                              SAC 999293
+                            <span className="rounded bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 uppercase tracking-wide">
+                              No GST (Admin Assignment)
                             </span>
                           </div>
 
-                          {pricingPreview.earlyBirdActive &&
-                          pricingPreview.earlyBirdDiscount > 0 ? (
-                            <>
-                              <div className="flex justify-between text-slate-500">
-                                <span>Standard Course Fee</span>
-                                <span>
-                                  ₹{" "}
-                                  {pricingPreview.originalPrice.toLocaleString(
-                                    "en-IN",
-                                  )}
-                                </span>
-                              </div>
-                              <div className="flex justify-between font-medium text-emerald-600">
-                                <span>🔥 Early Bird Discount</span>
-                                <span>
-                                  − ₹{" "}
-                                  {pricingPreview.earlyBirdDiscount.toLocaleString(
-                                    "en-IN",
-                                  )}
-                                </span>
-                              </div>
-                            </>
+                          <div className="flex justify-between text-slate-600">
+                            <span>Course Fee (Standard)</span>
+                            <span className="font-medium text-slate-900">
+                              ₹ {adminPricingSummary.standardPrice.toLocaleString("en-IN")}
+                            </span>
+                          </div>
+
+                          {adminPricingSummary.customDiscount > 0 ? (
+                            <div className="flex justify-between text-emerald-700 font-semibold">
+                              <span>Special Discount / Concession</span>
+                              <span>
+                                − ₹ {adminPricingSummary.customDiscount.toLocaleString("en-IN")}
+                              </span>
+                            </div>
                           ) : null}
 
-                          <div className="flex justify-between text-slate-600">
-                            <span>Subtotal (Net Course Fee)</span>
-                            <span className="font-medium text-slate-900">
-                              ₹{" "}
-                              {pricingPreview.subtotal.toLocaleString("en-IN")}
-                            </span>
-                          </div>
+                          {adminPricingSummary.earlyBirdActive && adminPricingSummary.earlyBirdDiscount > 0 ? (
+                            <div className="flex justify-between text-sky-700 font-semibold">
+                              <span>Early Bird Discount</span>
+                              <span>
+                                − ₹ {adminPricingSummary.earlyBirdDiscount.toLocaleString("en-IN")}
+                              </span>
+                            </div>
+                          ) : null}
 
-                          <div className="flex justify-between text-slate-600">
-                            <span>GST (18%)</span>
-                            <span className="font-medium text-slate-900">
-                              + ₹{" "}
-                              {pricingPreview.taxAmount.toLocaleString("en-IN")}
+                          <div className="flex justify-between text-slate-500">
+                            <span>GST (0%)</span>
+                            <span className="font-medium text-slate-500">
+                              ₹ 0 (Not applicable)
                             </span>
                           </div>
 
                           <div className="flex justify-between border-t border-blue-200/80 pt-2 font-heading text-sm font-bold text-slate-900">
-                            <span>Total Invoice Amount</span>
+                            <span>Total Paid / Invoice Amount</span>
                             <span className="text-primary-700 font-extrabold">
-                              ₹{" "}
-                              {pricingPreview.totalAmount.toLocaleString(
-                                "en-IN",
-                              )}{" "}
-                              INR
+                              ₹ {adminPricingSummary.totalAmount.toLocaleString("en-IN")} INR
                             </span>
                           </div>
                         </div>
                       ) : null}
 
                       <div className="rounded-lg bg-slate-100 border border-slate-200 p-3 text-xs text-slate-600 leading-relaxed">
-                        <strong>Process:</strong> Clicking continue will send a
-                        6-digit OTP code to the learner&apos;s email. Once
-                        verified, the account will be created, and the official
-                        purchase confirmation with Invoice PDF and login
-                        credentials will be emailed to the learner.
+                        <strong>Process:</strong>{" "}
+                        {modalMode === "assign"
+                          ? "Clicking Assign Course will immediately enroll this learner and send the tax invoice PDF (at the specified amount with no GST) to their email. No OTP is required."
+                          : "For new learners, an OTP code will be sent to verify the email address before account creation. For existing learners, the course will be assigned directly without requiring an OTP."}
                       </div>
                     </div>
 
@@ -961,8 +1176,10 @@ export default function AdminUsersPage() {
                       >
                         Cancel
                       </Button>
-                      <Button type="submit" loading={sendingOtp}>
-                        Continue & Send OTP
+                      <Button type="submit" loading={sendingOtp || creating}>
+                        {modalMode === "assign"
+                          ? "Assign Course & Send Invoice"
+                          : "Continue"}
                       </Button>
                     </div>
                   </form>
@@ -1004,26 +1221,32 @@ export default function AdminUsersPage() {
                               {selectedCourse?.title || "—"}
                             </span>
                           </div>
-                          {pricingPreview ? (
+                          {adminPricingSummary ? (
                             <>
                               <div>
-                                <span className="text-slate-400">Net Fee:</span>{" "}
+                                <span className="text-slate-400">Course Fee:</span>{" "}
                                 <span className="font-medium text-slate-800">
-                                  ₹{" "}
-                                  {pricingPreview.subtotal.toLocaleString(
-                                    "en-IN",
-                                  )}
+                                  ₹ {adminPricingSummary.standardPrice.toLocaleString("en-IN")}
                                 </span>
                               </div>
+                              {adminPricingSummary.customDiscount > 0 ? (
+                                <div>
+                                  <span className="text-slate-400">Concession:</span>{" "}
+                                  <span className="font-semibold text-emerald-600">
+                                    −₹ {adminPricingSummary.customDiscount.toLocaleString("en-IN")}
+                                  </span>
+                                </div>
+                              ) : null}
                               <div>
                                 <span className="text-slate-400">
-                                  Total (18% GST):
+                                  Total Paid (0% GST):
                                 </span>{" "}
                                 <span className="font-bold text-primary-700">
                                   ₹{" "}
-                                  {pricingPreview.totalAmount.toLocaleString(
+                                  {adminPricingSummary.totalAmount.toLocaleString(
                                     "en-IN",
-                                  )}
+                                  )}{" "}
+                                  INR
                                 </span>
                               </div>
                             </>
@@ -1069,10 +1292,9 @@ export default function AdminUsersPage() {
                       <div className="rounded-lg bg-emerald-50/90 border border-emerald-200 p-3 text-xs text-emerald-900 leading-relaxed flex items-start gap-2">
                         <CheckCircle2 className="size-4 shrink-0 text-emerald-600 mt-0.5" />
                         <span>
-                          Upon verification, the user account is created with
-                          their assigned course & batch, and an official invoice
-                          PDF and login credentials will be emailed to the
-                          learner automatically.
+                          Upon verification, the enrollment will be activated with
+                          an official invoice PDF (at the specified price with no GST)
+                          and confirmation emailed to the learner automatically.
                         </span>
                       </div>
                     </div>
@@ -1097,7 +1319,9 @@ export default function AdminUsersPage() {
                           Cancel
                         </Button>
                         <Button type="submit" loading={creating}>
-                          Verify OTP & Create User
+                          {modalMode === "assign"
+                            ? "Verify OTP & Assign Course"
+                            : "Verify OTP & Create User"}
                         </Button>
                       </div>
                     </div>

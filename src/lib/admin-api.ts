@@ -1491,6 +1491,9 @@ export type AdminUserRow = {
   name: string | null;
   email: string;
   role: "SUPER_ADMIN" | "VIEW_ADMIN" | "USER";
+  phone?: string | null;
+  company?: string | null;
+  jobTitle?: string | null;
   deletedAt?: string | null;
   createdAt: string;
   isDefaultAdmin?: boolean;
@@ -1506,7 +1509,20 @@ export const adminUsers = {
   }) => apiGetList<AdminUserRow>(`/admin/users${qs(params)}`, token()),
   get: (id: string) => apiGet<AdminUserRow>(`/admin/users/${id}`, token()),
   requestOtp: (data: { email: string; name?: string }) =>
-    apiPost<{ email: string; expiresInMinutes: number; resendCooldownSeconds: number }>(
+    apiPost<{
+      exists: boolean;
+      email: string;
+      expiresInMinutes?: number;
+      resendCooldownSeconds?: number;
+      user?: {
+        id: string;
+        name: string | null;
+        email: string;
+        phone?: string | null;
+        company?: string | null;
+        jobTitle?: string | null;
+      };
+    }>(
       "/admin/users/request-otp",
       data,
       token(),
@@ -1519,7 +1535,8 @@ export const adminUsers = {
     jobTitle?: string;
     courseId: string;
     batchId?: string;
-    otp: string;
+    customPrice?: number | null;
+    otp?: string;
   }) => apiPost<AdminUserRow>("/admin/users", data, token()),
   deactivate: (id: string) =>
     apiPost<AdminUserRow>(`/admin/users/${id}/deactivate`, undefined, token()),

@@ -16,7 +16,11 @@ const STATUS_STYLES: Record<string, string> = {
   REFUNDED: "bg-slate-100 text-slate-600",
 };
 
-export default function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default function OrderDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = use(params);
   const toast = useToast();
   const [order, setOrder] = useState<DashboardOrder | null>(null);
@@ -68,7 +72,10 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
 
   return (
     <div>
-      <Link href="/user-dashboard/orders" className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-primary-700">
+      <Link
+        href="/user-dashboard/orders"
+        className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-primary-700"
+      >
         <ArrowLeft className="size-4" strokeWidth={2} />
         Back to Orders
       </Link>
@@ -85,10 +92,16 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
         <Card className="max-w-xl">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Order</p>
-              <p className="mt-0.5 font-mono text-sm text-slate-700">{order.id}</p>
+              <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                Order
+              </p>
+              <p className="mt-0.5 font-mono text-sm text-slate-700">
+                {order.id}
+              </p>
             </div>
-            <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[order.status] ?? "bg-slate-100 text-slate-600"}`}>
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[order.status] ?? "bg-slate-100 text-slate-600"}`}
+            >
               {order.status}
             </span>
           </div>
@@ -97,48 +110,63 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             <div>
               <dt className="text-slate-500">Course / item</dt>
               <dd className="mt-0.5 font-semibold text-slate-900">
-                {order.courseTitle || (order.itemType === "COURSE" ? "Course" : "Webinar")}
+                {order.courseTitle ||
+                  (order.itemType === "COURSE" ? "Course" : "Webinar")}
               </dd>
             </div>
             {order.categoryName ? (
               <div>
                 <dt className="text-slate-500">Category</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{order.categoryName}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {order.categoryName}
+                </dd>
               </div>
             ) : null}
             {order.batchLabel ? (
               <div>
                 <dt className="text-slate-500">Batch dates</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{order.batchLabel}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {order.batchLabel}
+                </dd>
               </div>
             ) : null}
             {order.timeRange ? (
               <div>
                 <dt className="text-slate-500">Timings</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{order.timeRange}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {order.timeRange}
+                </dd>
               </div>
             ) : null}
             {order.modeLabel ? (
               <div>
                 <dt className="text-slate-500">Mode</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{order.modeLabel}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {order.modeLabel}
+                </dd>
               </div>
             ) : null}
             {order.batchTypeLabel ? (
               <div>
                 <dt className="text-slate-500">Batch type</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{order.batchTypeLabel}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {order.batchTypeLabel}
+                </dd>
               </div>
             ) : null}
             {order.trainerName ? (
               <div>
                 <dt className="text-slate-500">Trainer</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{order.trainerName}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {order.trainerName}
+                </dd>
               </div>
             ) : null}
             <div>
               <dt className="text-slate-500">Quantity</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">{order.quantity ?? 1}</dd>
+              <dd className="mt-0.5 font-semibold text-slate-900">
+                {order.quantity ?? 1}
+              </dd>
             </div>
             {order.unitPrice ? (
               <div>
@@ -148,12 +176,52 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 </dd>
               </div>
             ) : null}
-            {order.earlyBirdActive && order.earlyBirdDiscount && Number(order.earlyBirdDiscount) > 0 ? (
+            {order.customDiscount && Number(order.customDiscount) > 0 ? (
               <>
                 <div>
                   <dt className="text-slate-500">Course fee (Standard)</dt>
                   <dd className="mt-0.5 font-semibold text-slate-900">
-                    ₹ {Number(order.originalSubtotal ?? (Number(order.originalUnitPrice || order.unitPrice || 0) * (order.quantity || 1))).toLocaleString("en-IN")}
+                    ₹{" "}
+                    {Number(
+                      order.originalSubtotal ??
+                        Number(
+                          order.originalUnitPrice || order.unitPrice || 0,
+                        ) * (order.quantity || 1),
+                    ).toLocaleString("en-IN")}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">
+                    Special Discount / Concession
+                  </dt>
+                  <dd className="mt-0.5 font-semibold text-emerald-600">
+                    −₹ {Number(order.customDiscount).toLocaleString("en-IN")}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-slate-500">Subtotal</dt>
+                  <dd className="mt-0.5 font-semibold text-slate-900">
+                    ₹{" "}
+                    {Number(order.taxableAmount ?? order.amount).toLocaleString(
+                      "en-IN",
+                    )}
+                  </dd>
+                </div>
+              </>
+            ) : order.earlyBirdActive &&
+              order.earlyBirdDiscount &&
+              Number(order.earlyBirdDiscount) > 0 ? (
+              <>
+                <div>
+                  <dt className="text-slate-500">Course fee (Standard)</dt>
+                  <dd className="mt-0.5 font-semibold text-slate-900">
+                    ₹{" "}
+                    {Number(
+                      order.originalSubtotal ??
+                        Number(
+                          order.originalUnitPrice || order.unitPrice || 0,
+                        ) * (order.quantity || 1),
+                    ).toLocaleString("en-IN")}
                   </dd>
                 </div>
                 <div>
@@ -165,7 +233,11 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 <div>
                   <dt className="text-slate-500">Subtotal</dt>
                   <dd className="mt-0.5 font-semibold text-slate-900">
-                    ₹ {Number(order.subtotal ?? (Number(order.unitPrice || 0) * (order.quantity || 1))).toLocaleString("en-IN")}
+                    ₹{" "}
+                    {Number(
+                      order.subtotal ??
+                        Number(order.unitPrice || 0) * (order.quantity || 1),
+                    ).toLocaleString("en-IN")}
                   </dd>
                 </div>
               </>
@@ -173,7 +245,11 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
               <div>
                 <dt className="text-slate-500">Course fee (Subtotal)</dt>
                 <dd className="mt-0.5 font-semibold text-slate-900">
-                  ₹ {Number(order.subtotal ?? (Number(order.unitPrice || 0) * (order.quantity || 1))).toLocaleString("en-IN")}
+                  ₹{" "}
+                  {Number(
+                    order.subtotal ??
+                      Number(order.unitPrice || 0) * (order.quantity || 1),
+                  ).toLocaleString("en-IN")}
                 </dd>
               </div>
             ) : null}
@@ -188,33 +264,45 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
                 </dd>
               </div>
             ) : null}
-            <div>
-              <dt className="text-slate-500">GST (18%)</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">
-                +₹ {Number(order.taxAmount ?? Math.max(0, Number(order.amount) - (Number(order.subtotal ?? order.unitPrice ?? 0) - Number(order.discountAmount ?? 0)))).toLocaleString("en-IN")}
-                <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 text-[10px] font-medium text-slate-500">SAC 999293</span>
-              </dd>
-            </div>
+            {!order.noGst && Number(order.taxAmount ?? 0) > 0 ? (
+              <div>
+                <dt className="text-slate-500">GST ({order.gstRate ?? 18}%)</dt>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  +₹ {Number(order.taxAmount).toLocaleString("en-IN")}
+                  <span className="ml-1.5 rounded bg-slate-100 px-1 py-0.5 text-[10px] font-medium text-slate-500">
+                    SAC 999293
+                  </span>
+                </dd>
+              </div>
+            ) : null}
             <div>
               <dt className="text-slate-500">Total amount paid</dt>
               <dd className="mt-0.5 font-heading text-lg font-bold text-[#0B1B33]">
-                ₹ {Number(order.amount).toLocaleString("en-IN")} {order.currency}
+                ₹ {Number(order.amount).toLocaleString("en-IN")}{" "}
+                {order.currency}
               </dd>
             </div>
             <div>
               <dt className="text-slate-500">Payment ref</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">{order.gatewayRefId ?? "—"}</dd>
+              <dd className="mt-0.5 font-semibold text-slate-900">
+                {order.gatewayRefId ?? "—"}
+              </dd>
             </div>
             <div>
               <dt className="text-slate-500">Placed on</dt>
               <dd className="mt-0.5 font-semibold text-slate-900">
-                {new Date(order.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                {new Date(order.createdAt).toLocaleString("en-IN", {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                })}
               </dd>
             </div>
             {order.companyName ? (
               <div>
                 <dt className="text-slate-500">Company</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{order.companyName}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {order.companyName}
+                </dd>
               </div>
             ) : null}
             {order.customerGstin ? (
@@ -228,20 +316,27 @@ export default function OrderDetailPage({ params }: { params: Promise<{ id: stri
             {order.invoiceNumber ? (
               <div>
                 <dt className="text-slate-500">Invoice</dt>
-                <dd className="mt-0.5 font-semibold text-slate-900">{order.invoiceNumber}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-900">
+                  {order.invoiceNumber}
+                </dd>
               </div>
             ) : null}
           </dl>
 
           {order.status === "PAID" || order.status === "REFUNDED" ? (
-            <Button className="mt-6" loading={downloading} onClick={() => void downloadInvoice()}>
+            <Button
+              className="mt-6"
+              loading={downloading}
+              onClick={() => void downloadInvoice()}
+            >
               <Download className="size-4" /> Download invoice PDF
             </Button>
           ) : null}
 
           {order.status === "REFUNDED" ? (
             <p className="mt-6 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-              This order was refunded — access to the associated course/webinar has been revoked.
+              This order was refunded — access to the associated course/webinar
+              has been revoked.
             </p>
           ) : null}
         </Card>
