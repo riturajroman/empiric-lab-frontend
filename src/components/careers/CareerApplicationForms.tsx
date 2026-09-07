@@ -34,7 +34,9 @@ const ALLOWED_RESUME_TYPES = [
 function isAllowedResume(file: File) {
   if (ALLOWED_RESUME_TYPES.includes(file.type)) return true;
   const name = file.name.toLowerCase();
-  return name.endsWith(".pdf") || name.endsWith(".doc") || name.endsWith(".docx");
+  return (
+    name.endsWith(".pdf") || name.endsWith(".doc") || name.endsWith(".docx")
+  );
 }
 
 export default function CareerApplicationForms() {
@@ -91,9 +93,17 @@ export default function CareerApplicationForms() {
     e.preventDefault();
     if (trainerStatus === "submitting") return;
 
-    if (!trainerName.trim() || !trainerPhone.trim() || !trainerEmail.trim() || !trainerArea || !trainerFile) {
+    if (
+      !trainerName.trim() ||
+      !trainerPhone.trim() ||
+      !trainerEmail.trim() ||
+      !trainerArea ||
+      !trainerFile
+    ) {
       setTrainerStatus("error");
-      setTrainerError("Please fill in all required fields (*) and upload your profile.");
+      setTrainerError(
+        "Please fill in all required fields (*) and upload your profile.",
+      );
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trainerEmail.trim())) {
@@ -143,9 +153,17 @@ export default function CareerApplicationForms() {
     e.preventDefault();
     if (otherStatus === "submitting") return;
 
-    if (!otherName.trim() || !otherPhone.trim() || !otherEmail.trim() || !otherRole || !otherFile) {
+    if (
+      !otherName.trim() ||
+      !otherPhone.trim() ||
+      !otherEmail.trim() ||
+      !otherRole ||
+      !otherFile
+    ) {
       setOtherStatus("error");
-      setOtherError("Please fill in all required fields (*) and upload your profile.");
+      setOtherError(
+        "Please fill in all required fields (*) and upload your profile.",
+      );
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(otherEmail.trim())) {
@@ -215,11 +233,17 @@ export default function CareerApplicationForms() {
   }
 
   return (
-    <section id="application-forms" className="scroll-mt-14 bg-[#F8F9FB] py-10 sm:py-14 lg:py-16">
+    <section
+      id="application-forms"
+      className="scroll-mt-14 bg-[#F8F9FB] py-10 sm:py-14 lg:py-16"
+    >
       <div className="container max-w-4xl">
         {/* Section Header & Tab Switcher */}
         <div className="text-center">
-          <SectionBadge variant="outline" className="border-secondary-700/30 bg-white text-secondary-700">
+          <SectionBadge
+            variant="outline"
+            className="border-secondary-700/30 bg-white text-secondary-700"
+          >
             Career Applications
           </SectionBadge>
           <h2 className="mt-2 font-heading text-2xl font-extrabold tracking-tight text-[#0B1B33] sm:text-3xl lg:text-4xl">
@@ -237,7 +261,16 @@ export default function CareerApplicationForms() {
                   : "text-slate-600 hover:text-secondary-700"
               }`}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
                 <path d="M6 12v5c3 3 9 3 12 0v-5" />
               </svg>
@@ -253,7 +286,16 @@ export default function CareerApplicationForms() {
                   : "text-slate-600 hover:text-primary-700"
               }`}
             >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
                 <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
               </svg>
@@ -282,7 +324,16 @@ export default function CareerApplicationForms() {
               {trainerStatus === "success" ? (
                 <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-6 text-center">
                   <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                   </div>
@@ -290,7 +341,10 @@ export default function CareerApplicationForms() {
                     Application Submitted!
                   </h4>
                   <p className="mx-auto mt-1 max-w-md text-xs text-emerald-800 leading-relaxed">
-                    We have sent a confirmation email to <strong className="font-semibold">{trainerEmail}</strong>. Our faculty team will review your profile and reach out within 1 business day.
+                    We have sent a confirmation email to{" "}
+                    <strong className="font-semibold">{trainerEmail}</strong>.
+                    Our faculty team will review your profile and reach out
+                    shortly.
                   </p>
                   <button
                     type="button"
@@ -301,10 +355,21 @@ export default function CareerApplicationForms() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleTrainerSubmit} className="mt-4 space-y-3 sm:space-y-3.5">
+                <form
+                  onSubmit={handleTrainerSubmit}
+                  className="mt-4 space-y-3 sm:space-y-3.5"
+                >
                   {trainerStatus === "error" && trainerError && (
                     <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 flex items-start gap-2">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="shrink-0 mt-0.5">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        className="shrink-0 mt-0.5"
+                      >
                         <circle cx="12" cy="12" r="10" />
                         <line x1="12" y1="8" x2="12" y2="12" />
                         <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -333,7 +398,10 @@ export default function CareerApplicationForms() {
                         loading={trainerCountry.loading}
                         onSelect={trainerCountry.setSelectedCountry}
                       />
-                      <span className="h-5 w-px shrink-0 bg-slate-200" aria-hidden />
+                      <span
+                        className="h-5 w-px shrink-0 bg-slate-200"
+                        aria-hidden
+                      />
                       <input
                         type="tel"
                         inputMode="numeric"
@@ -343,7 +411,11 @@ export default function CareerApplicationForms() {
                         minLength={7}
                         maxLength={15}
                         value={trainerPhone}
-                        onChange={(e) => setTrainerPhone(e.target.value.replace(/\D/g, "").slice(0, 15))}
+                        onChange={(e) =>
+                          setTrainerPhone(
+                            e.target.value.replace(/\D/g, "").slice(0, 15),
+                          )
+                        }
                         placeholder="Enter your phone number"
                         className="min-w-0 flex-1 bg-transparent text-sm text-[#0B1B33] outline-none placeholder:text-slate-400"
                       />
@@ -371,9 +443,15 @@ export default function CareerApplicationForms() {
                         !trainerArea ? "text-slate-400" : "text-[#0B1B33]"
                       }`}
                     >
-                      <option value="" disabled>Your Area of Interest *</option>
+                      <option value="" disabled>
+                        Your Area of Interest *
+                      </option>
                       {TRAINER_AREAS.map((area) => (
-                        <option key={area} value={area} className="text-[#0B1B33]">
+                        <option
+                          key={area}
+                          value={area}
+                          className="text-[#0B1B33]"
+                        >
                           {area}
                         </option>
                       ))}
@@ -405,7 +483,16 @@ export default function CareerApplicationForms() {
                     />
                     <div className="flex items-center justify-center gap-3">
                       <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary-700/10 text-secondary-700">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                           <polyline points="17 8 12 3 7 8" />
                           <line x1="12" y1="3" x2="12" y2="15" />
@@ -418,13 +505,17 @@ export default function CareerApplicationForms() {
                               {trainerFile.name}
                             </p>
                             <p className="text-[11px] text-slate-500">
-                              {(trainerFile.size / (1024 * 1024)).toFixed(2)} MB • Click to change
+                              {(trainerFile.size / (1024 * 1024)).toFixed(2)} MB
+                              • Click to change
                             </p>
                           </div>
                         ) : (
                           <div>
                             <p className="text-xs font-bold text-[#0B1B33]">
-                              Upload Your Profile * <span className="text-secondary-700 font-normal underline">(PDF, DOC, DOCX)</span>
+                              Upload Your Profile *{" "}
+                              <span className="text-secondary-700 font-normal underline">
+                                (PDF, DOC, DOCX)
+                              </span>
                             </p>
                             <p className="text-[11px] text-slate-400">
                               Max file size: 1 GB
@@ -444,16 +535,40 @@ export default function CareerApplicationForms() {
                     >
                       {trainerStatus === "submitting" ? (
                         <>
-                          <svg className="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                          <svg
+                            className="size-4 animate-spin"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8v8H4z"
+                            />
                           </svg>
                           <span>Submitting...</span>
                         </>
                       ) : (
                         <>
                           <span>Submit Application</span>
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
                             <path d="M5 12h14M12 5l7 7-7 7" />
                           </svg>
                         </>
@@ -476,14 +591,24 @@ export default function CareerApplicationForms() {
                   Upload Your Profile for Other Roles
                 </h3>
                 <p className="text-xs text-[#64748B] mt-0.5">
-                  Explore positions across business development, marketing, product, and AI.
+                  Explore positions across business development, marketing,
+                  product, and AI.
                 </p>
               </div>
 
               {otherStatus === "success" ? (
                 <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/80 p-6 text-center">
                   <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      width="24"
+                      height="24"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                   </div>
@@ -491,7 +616,10 @@ export default function CareerApplicationForms() {
                     Profile Submitted!
                   </h4>
                   <p className="mx-auto mt-1 max-w-md text-xs text-emerald-800 leading-relaxed">
-                    We have sent a confirmation email to <strong className="font-semibold">{otherEmail}</strong>. Our talent team will review your application and reach out within 1 business day.
+                    We have sent a confirmation email to{" "}
+                    <strong className="font-semibold">{otherEmail}</strong>. Our
+                    talent team will review your application and reach out
+                    shortly.
                   </p>
                   <button
                     type="button"
@@ -502,10 +630,21 @@ export default function CareerApplicationForms() {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleOtherSubmit} className="mt-4 space-y-3 sm:space-y-3.5">
+                <form
+                  onSubmit={handleOtherSubmit}
+                  className="mt-4 space-y-3 sm:space-y-3.5"
+                >
                   {otherStatus === "error" && otherError && (
                     <div className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 flex items-start gap-2">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="shrink-0 mt-0.5">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        className="shrink-0 mt-0.5"
+                      >
                         <circle cx="12" cy="12" r="10" />
                         <line x1="12" y1="8" x2="12" y2="12" />
                         <line x1="12" y1="16" x2="12.01" y2="16" />
@@ -534,7 +673,10 @@ export default function CareerApplicationForms() {
                         loading={otherCountry.loading}
                         onSelect={otherCountry.setSelectedCountry}
                       />
-                      <span className="h-5 w-px shrink-0 bg-slate-200" aria-hidden />
+                      <span
+                        className="h-5 w-px shrink-0 bg-slate-200"
+                        aria-hidden
+                      />
                       <input
                         type="tel"
                         inputMode="numeric"
@@ -544,7 +686,11 @@ export default function CareerApplicationForms() {
                         minLength={7}
                         maxLength={15}
                         value={otherPhone}
-                        onChange={(e) => setOtherPhone(e.target.value.replace(/\D/g, "").slice(0, 15))}
+                        onChange={(e) =>
+                          setOtherPhone(
+                            e.target.value.replace(/\D/g, "").slice(0, 15),
+                          )
+                        }
                         placeholder="Enter your phone number"
                         className="min-w-0 flex-1 bg-transparent text-sm text-[#0B1B33] outline-none placeholder:text-slate-400"
                       />
@@ -572,9 +718,15 @@ export default function CareerApplicationForms() {
                         !otherRole ? "text-slate-400" : "text-[#0B1B33]"
                       }`}
                     >
-                      <option value="" disabled>Applying For *</option>
+                      <option value="" disabled>
+                        Applying For *
+                      </option>
                       {OTHER_ROLES.map((role) => (
-                        <option key={role} value={role} className="text-[#0B1B33]">
+                        <option
+                          key={role}
+                          value={role}
+                          className="text-[#0B1B33]"
+                        >
                           {role}
                         </option>
                       ))}
@@ -606,7 +758,16 @@ export default function CareerApplicationForms() {
                     />
                     <div className="flex items-center justify-center gap-3">
                       <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary-700/10 text-primary-700">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
                           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                           <polyline points="17 8 12 3 7 8" />
                           <line x1="12" y1="3" x2="12" y2="15" />
@@ -619,13 +780,17 @@ export default function CareerApplicationForms() {
                               {otherFile.name}
                             </p>
                             <p className="text-[11px] text-slate-500">
-                              {(otherFile.size / (1024 * 1024)).toFixed(2)} MB • Click to change
+                              {(otherFile.size / (1024 * 1024)).toFixed(2)} MB •
+                              Click to change
                             </p>
                           </div>
                         ) : (
                           <div>
                             <p className="text-xs font-bold text-[#0B1B33]">
-                              Upload Your Profile * <span className="text-primary-700 font-normal underline">(PDF, DOC, DOCX)</span>
+                              Upload Your Profile *{" "}
+                              <span className="text-primary-700 font-normal underline">
+                                (PDF, DOC, DOCX)
+                              </span>
                             </p>
                             <p className="text-[11px] text-slate-400">
                               Max file size: 1 GB
@@ -645,16 +810,40 @@ export default function CareerApplicationForms() {
                     >
                       {otherStatus === "submitting" ? (
                         <>
-                          <svg className="size-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                          <svg
+                            className="size-4 animate-spin"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8v8H4z"
+                            />
                           </svg>
                           <span>Submitting...</span>
                         </>
                       ) : (
                         <>
                           <span>Submit Profile</span>
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
                             <path d="M5 12h14M12 5l7 7-7 7" />
                           </svg>
                         </>
