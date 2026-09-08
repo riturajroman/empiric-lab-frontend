@@ -6,10 +6,17 @@ export type NavLink = {
   href: string;
 };
 
+export type NavDropdownSubItem = {
+  id: string;
+  label: string;
+  href: string;
+};
+
 export type NavDropdownItem = {
   id: string;
   label: string;
   href: string;
+  items?: NavDropdownSubItem[];
 };
 
 export type NavDropdown = {

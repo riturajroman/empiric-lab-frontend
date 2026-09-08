@@ -245,16 +245,53 @@ export default function MobileNav({
                     >
                       <div className="overflow-hidden">
                         <div className="flex flex-col gap-0.5 pb-2 pl-2">
-                          {item.items.map((subItem) => (
-                            <Link
-                              key={subItem.id}
-                              href={subItem.href}
-                              onClick={close}
-                              className="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-primary-700/6 hover:text-primary-700"
-                            >
-                              {subItem.label}
-                            </Link>
-                          ))}
+                          {item.items.map((subItem) => {
+                            if (subItem.items && subItem.items.length > 0) {
+                              const isSubOpen = expandedCategory === subItem.id;
+                              return (
+                                <div key={subItem.id} className="flex flex-col">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleCategory(subItem.id)}
+                                    className="flex w-full cursor-pointer items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-700 transition hover:bg-primary-700/6 hover:text-primary-700"
+                                  >
+                                    <span>{subItem.label}</span>
+                                    <ChevronDown
+                                      className={`size-3.5 text-slate-400 transition-transform duration-300 ${
+                                        isSubOpen ? "rotate-180 text-primary-700" : ""
+                                      }`}
+                                      strokeWidth={2.2}
+                                    />
+                                  </button>
+                                  {isSubOpen && (
+                                    <div className="flex flex-col gap-0.5 pl-3 py-1">
+                                      {subItem.items.map((nested) => (
+                                        <Link
+                                          key={nested.id}
+                                          href={nested.href}
+                                          onClick={close}
+                                          className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-secondary-700/8 hover:text-secondary-700"
+                                        >
+                                          {nested.label}
+                                        </Link>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <Link
+                                key={subItem.id}
+                                href={subItem.href}
+                                onClick={close}
+                                className="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-primary-700/6 hover:text-primary-700"
+                              >
+                                {subItem.label}
+                              </Link>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>

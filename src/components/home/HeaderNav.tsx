@@ -20,8 +20,12 @@ export default function HeaderNav({ navItems }: HeaderNavProps) {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
 
-  function isDropdownActive(items: { href: string }[]) {
-    return items.some((item) => isActive(item.href));
+  function isDropdownActive(items: { href: string; items?: { href: string }[] }[]) {
+    return items.some(
+      (item) =>
+        (item.href !== "#" && isActive(item.href)) ||
+        item.items?.some((sub) => isActive(sub.href)),
+    );
   }
 
   return (
