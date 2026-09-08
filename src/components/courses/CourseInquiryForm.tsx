@@ -9,6 +9,7 @@ import { useLeadPrefill } from "@/hooks/useLeadPrefill";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
+import DpdpConsentCheckbox from "@/components/forms/DpdpConsentCheckbox";
 import type { CourseInquiryFormData } from "@/types/courses";
 import { ORANGE_GRADIENT } from "./courseBodyStyles";
 
@@ -46,6 +47,8 @@ export default function CourseInquiryForm({
     phone: "",
     message: "",
   });
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState("");
   const {
     countries,
     selectedCountry,
@@ -81,6 +84,12 @@ export default function CourseInquiryForm({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
+    if (!agreed) {
+      const msg = "Please agree to the data collection terms to proceed.";
+      setConsentError(msg);
+      toast.error(msg);
+      return;
+    }
     const cleanDigits = form.phone.replace(/\D/g, "");
     if (form.phone && (cleanDigits.length < 7 || cleanDigits.length > 15)) {
       const msg = "Please enter a valid phone number (7 to 15 digits)";
@@ -157,6 +166,8 @@ export default function CourseInquiryForm({
       setStatusMessage("Thanks! Confirmation emailed — our team will reach out shortly.");
       toast.success("Thanks! Confirmation emailed — our team will reach out shortly.");
       setForm({ firstName: "", lastName: "", email: "", phone: "", message: "" });
+      setAgreed(false);
+      setConsentError("");
     } catch (err) {
       setStatus("error");
       setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
@@ -238,6 +249,16 @@ export default function CourseInquiryForm({
               data.messagePlaceholder || data.messageLabel || "Tell us about your learning goals"
             }
             className="min-h-22 w-full resize-none rounded-lg border border-[#D2D5DA] bg-white px-3 py-2.5 text-sm text-slate-900 shadow-[0_2px_2px_rgba(0,0,0,0.05)] outline-none placeholder:text-[#6C727F] focus:border-primary-700"
+          />
+
+          <DpdpConsentCheckbox
+            checked={agreed}
+            onChange={(val) => {
+              setAgreed(val);
+              if (val) setConsentError("");
+            }}
+            error={consentError}
+            className="pt-0.5"
           />
 
           <button

@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import {
   useEffect,
   useId,
@@ -24,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
+import { DpdpConsentCheckbox } from "@/components/forms/DpdpConsentCheckbox";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import type { CountryDialCode } from "@/lib/countryDialCodes";
@@ -79,6 +79,8 @@ export default function MeetupModal({
     "idle" | "submitting" | "error"
   >("idle");
   const [submitError, setSubmitError] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState(false);
   const { countries, selectedCountry, setSelectedCountry, loading, dialCode } =
     useCountryDialCodes();
 
@@ -117,6 +119,8 @@ export default function MeetupModal({
     setSubmitted(false);
     setSubmitStatus("idle");
     setSubmitError("");
+    setAgreed(false);
+    setConsentError(false);
   }
 
   function handleClose() {
@@ -130,6 +134,10 @@ export default function MeetupModal({
 
   async function handleRegister() {
     if (!meetup || submitStatus === "submitting") return;
+    if (!agreed) {
+      setConsentError(true);
+      return;
+    }
     const cleanDigits = form.phone.replace(/\D/g, "");
     if (!cleanDigits || cleanDigits.length < 7 || cleanDigits.length > 15) {
       toast.error("Please enter a valid phone number (7 to 15 digits)");
@@ -272,6 +280,12 @@ export default function MeetupModal({
                 errorMessage={
                   submitStatus === "error" ? submitError : undefined
                 }
+                agreed={agreed}
+                onAgreedChange={(c) => {
+                  setAgreed(c);
+                  if (c) setConsentError(false);
+                }}
+                consentError={consentError}
               />
             )}
           </div>
@@ -471,6 +485,9 @@ function RegisterView({
   onSubmit,
   submitting,
   errorMessage,
+  agreed,
+  onAgreedChange,
+  consentError,
 }: {
   form: {
     fullName: string;
@@ -491,6 +508,9 @@ function RegisterView({
   onSubmit: () => void;
   submitting?: boolean;
   errorMessage?: string;
+  agreed: boolean;
+  onAgreedChange: (checked: boolean) => void;
+  consentError: boolean;
 }) {
   return (
     <form
@@ -564,27 +584,12 @@ function RegisterView({
       </div>
 
       <div className="sticky bottom-0 border-t border-[#E8EEF5] bg-[#F4F8FD] px-5 py-4 sm:px-7 sm:py-5">
-        <p className="text-[11px] leading-relaxed text-[#64748B]">
-          By registering, you agree to our{" "}
-          <Link
-            href="/terms-conditions"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-[#0B1B33] underline"
-          >
-            Terms & Conditions
-          </Link>{" "}
-          and{" "}
-          <Link
-            href="/privacy-policy"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-[#0B1B33] underline"
-          >
-            Privacy Policy
-          </Link>
-          .
-        </p>
+        <DpdpConsentCheckbox
+          checked={agreed}
+          onChange={onAgreedChange}
+          hasError={consentError}
+          variant="compact"
+        />
         <button
           type="submit"
           disabled={submitting}

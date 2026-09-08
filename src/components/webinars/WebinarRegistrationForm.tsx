@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { Check, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
+import { DpdpConsentCheckbox } from "@/components/forms/DpdpConsentCheckbox";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import { registerForWebinar, submitLead } from "@/lib/leads";
@@ -34,6 +34,8 @@ export default function WebinarRegistrationForm({
   } = useCountryDialCodes();
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState(false);
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -42,6 +44,10 @@ export default function WebinarRegistrationForm({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
+    if (!agreed) {
+      setConsentError(true);
+      return;
+    }
     const cleanDigits = form.phone.replace(/\D/g, "");
     if (!cleanDigits || cleanDigits.length < 7 || cleanDigits.length > 15) {
       const msg = "Please enter a valid phone number (7 to 15 digits)";
@@ -70,6 +76,8 @@ export default function WebinarRegistrationForm({
       setStatusMessage("You're registered! Check your email for joining details.");
       toast.success("You're registered! Check your email for joining details.");
       setForm({ fullName: "", email: "", phone: "", company: "", jobTitle: "", message: "" });
+      setAgreed(false);
+      setConsentError(false);
     } catch (err) {
       setStatus("error");
       const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
@@ -151,6 +159,16 @@ export default function WebinarRegistrationForm({
             onChange={(v) => update("message", v)}
           />
 
+          <DpdpConsentCheckbox
+            checked={agreed}
+            onChange={(checked) => {
+              setAgreed(checked);
+              if (checked) setConsentError(false);
+            }}
+            hasError={consentError}
+            variant="compact"
+          />
+
           <button
             type="submit"
             disabled={status === "submitting"}
@@ -169,34 +187,6 @@ export default function WebinarRegistrationForm({
               {statusMessage}
             </div>
           ) : null}
-
-          <p className="flex items-start gap-2 text-[11px] leading-relaxed text-[#64748B]">
-            <Check
-              className="mt-0.5 size-3.5 shrink-0 text-primary-700"
-              strokeWidth={2.5}
-            />
-            <span>
-              By providing your contact details you agreed to our{" "}
-              <Link
-                href="/privacy-policy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#0B1B33] hover:underline"
-              >
-                Privacy Policy
-              </Link>{" "}
-              &{" "}
-              <Link
-                href="/terms-conditions"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#0B1B33] hover:underline"
-              >
-                Terms and Conditions
-              </Link>
-              .
-            </span>
-          </p>
         </form>
       </div>
     </aside>

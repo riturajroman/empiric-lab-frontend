@@ -7,6 +7,7 @@ import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
+import DpdpConsentCheckbox from "@/components/forms/DpdpConsentCheckbox";
 
 const inputClass =
   "h-10 w-full rounded-lg border border-[#C5D3E5] bg-white px-3 text-sm font-medium text-[#0B1B33] shadow-none outline-none transition placeholder:text-[#64748B] hover:border-[#9FB4CE] focus:border-primary-700 focus:ring-2 focus:ring-primary-700/15";
@@ -85,7 +86,9 @@ export default function CorporateTrainingEnquiryForm() {
     dialCode,
   } = useCountryDialCodes("IN");
   const [form, setForm] = useState<FormState>(EMPTY);
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof FormState | "consent", string>>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -95,7 +98,7 @@ export default function CorporateTrainingEnquiryForm() {
   }
 
   function validate() {
-    const errors: Partial<Record<keyof FormState, string>> = {};
+    const errors: Partial<Record<keyof FormState | "consent", string>> = {};
     if (!form.firstName.trim()) errors.firstName = "First name is required";
     if (!form.lastName.trim()) errors.lastName = "Last name is required";
     if (!form.email.trim()) errors.email = "Email is required";
@@ -108,6 +111,10 @@ export default function CorporateTrainingEnquiryForm() {
     if (!form.company.trim()) errors.company = "Company name is required";
     if (!form.requirement.trim() || form.requirement.trim().length < 10) {
       errors.requirement = "Please describe your training needs (at least 10 characters)";
+    }
+    if (!agreed) {
+      errors.consent = "Please agree to the data collection terms to proceed";
+      setConsentError("Please agree to the data collection terms to proceed");
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -156,6 +163,8 @@ export default function CorporateTrainingEnquiryForm() {
       toast.success("Thanks! We've emailed you a confirmation and our team will follow up shortly.");
       setForm(EMPTY);
       setFieldErrors({});
+      setAgreed(false);
+      setConsentError("");
     } catch (err) {
       setStatus("error");
       const msg =
@@ -323,15 +332,22 @@ export default function CorporateTrainingEnquiryForm() {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[#D7E4F4] bg-white px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
-        <div className="min-w-0 space-y-1">
+      <div className="mt-4 flex flex-col gap-3 rounded-xl border border-[#D7E4F4] bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1 pr-2">
+          <DpdpConsentCheckbox
+            checked={agreed}
+            onChange={(val) => {
+              setAgreed(val);
+              if (val) {
+                setConsentError("");
+                setFieldErrors((prev) => ({ ...prev, consent: undefined }));
+              }
+            }}
+            error={fieldErrors.consent || consentError}
+          />
           {statusMessage ? (
-            <p className={`text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>{statusMessage}</p>
-          ) : (
-            <p className="text-xs leading-5 text-[#475569]">
-              Your information is safe with us. We respect your privacy.
-            </p>
-          )}
+            <p className={`mt-1.5 text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>{statusMessage}</p>
+          ) : null}
         </div>
         <button
           type="submit"

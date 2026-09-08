@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Phone, Tag, X } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
+import { DpdpConsentCheckbox } from "@/components/forms/DpdpConsentCheckbox";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import { saveClaimedCouponCode } from "@/lib/checkout-cart";
@@ -48,12 +48,16 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState(false);
 
   function handleClose() {
     setForm({ name: "", email: "", phone: "" });
     setStatus("idle");
     setErrorMessage("");
     setSuccessMessage("");
+    setAgreed(false);
+    setConsentError(false);
     onClose();
   }
 
@@ -92,6 +96,10 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
+    if (!agreed) {
+      setConsentError(true);
+      return;
+    }
     const cleanDigits = form.phone.replace(/\D/g, "");
     if (form.phone && (cleanDigits.length < 7 || cleanDigits.length > 15)) {
       const msg = "Please enter a valid phone number (7 to 15 digits)";
@@ -248,27 +256,16 @@ export default function ClaimOfferLeadModal({ open, onClose, coupon }: ClaimOffe
               </div>
 
               <div className="mt-auto border-t border-[#E8EEF5] bg-[#F4F8FD] px-5 py-4 sm:px-7 sm:py-5">
-                <p className="text-[11px] leading-relaxed text-[#64748B]">
-                  By Signing up, you agree to our{" "}
-                  <Link
-                    href="/terms-conditions"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#0B1B33] underline"
-                  >
-                    Terms & Conditions
-                  </Link>{" "}
-                  and our{" "}
-                  <Link
-                    href="/privacy-policy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#0B1B33] underline"
-                  >
-                    Privacy and Policy
-                  </Link>
-                  .
-                </p>
+                <DpdpConsentCheckbox
+                  checked={agreed}
+                  onChange={(checked) => {
+                    setAgreed(checked);
+                    if (checked) setConsentError(false);
+                  }}
+                  hasError={consentError}
+                  variant="compact"
+                  className="mb-3"
+                />
                 <button
                   type="submit"
                   disabled={status === "submitting"}

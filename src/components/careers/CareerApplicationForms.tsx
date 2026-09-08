@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
+import { DpdpConsentCheckbox } from "@/components/forms/DpdpConsentCheckbox";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import { submitCareerApplication } from "@/lib/leads";
@@ -59,6 +60,8 @@ export default function CareerApplicationForms() {
     "idle" | "submitting" | "success" | "error"
   >("idle");
   const [trainerError, setTrainerError] = useState("");
+  const [trainerAgreed, setTrainerAgreed] = useState(false);
+  const [trainerConsentError, setTrainerConsentError] = useState(false);
   const trainerFileInputRef = useRef<HTMLInputElement>(null);
 
   // Form 2: Other Roles State
@@ -72,6 +75,8 @@ export default function CareerApplicationForms() {
     "idle" | "submitting" | "success" | "error"
   >("idle");
   const [otherError, setOtherError] = useState("");
+  const [otherAgreed, setOtherAgreed] = useState(false);
+  const [otherConsentError, setOtherConsentError] = useState(false);
   const otherFileInputRef = useRef<HTMLInputElement>(null);
 
   // Listen for tab switch events dispatched from Hero or other CTAs
@@ -116,6 +121,10 @@ export default function CareerApplicationForms() {
       setTrainerError("Please upload a PDF, DOC, or DOCX profile document.");
       return;
     }
+    if (!trainerAgreed) {
+      setTrainerConsentError(true);
+      return;
+    }
 
     setTrainerStatus("submitting");
     setTrainerError("");
@@ -137,6 +146,8 @@ export default function CareerApplicationForms() {
 
       setTrainerStatus("success");
       toast.success("Trainer application submitted successfully.");
+      setTrainerAgreed(false);
+      setTrainerConsentError(false);
     } catch (err) {
       const msg =
         err instanceof ApiRequestError
@@ -176,6 +187,10 @@ export default function CareerApplicationForms() {
       setOtherError("Please upload a PDF, DOC, or DOCX profile document.");
       return;
     }
+    if (!otherAgreed) {
+      setOtherConsentError(true);
+      return;
+    }
 
     setOtherStatus("submitting");
     setOtherError("");
@@ -197,6 +212,8 @@ export default function CareerApplicationForms() {
 
       setOtherStatus("success");
       toast.success("Application submitted successfully.");
+      setOtherAgreed(false);
+      setOtherConsentError(false);
     } catch (err) {
       const msg =
         err instanceof ApiRequestError
@@ -217,6 +234,8 @@ export default function CareerApplicationForms() {
     setTrainerFile(null);
     setTrainerStatus("idle");
     setTrainerError("");
+    setTrainerAgreed(false);
+    setTrainerConsentError(false);
     if (trainerFileInputRef.current) trainerFileInputRef.current.value = "";
   }
 
@@ -229,6 +248,8 @@ export default function CareerApplicationForms() {
     setOtherFile(null);
     setOtherStatus("idle");
     setOtherError("");
+    setOtherAgreed(false);
+    setOtherConsentError(false);
     if (otherFileInputRef.current) otherFileInputRef.current.value = "";
   }
 
@@ -526,6 +547,16 @@ export default function CareerApplicationForms() {
                     </div>
                   </div>
 
+                  <DpdpConsentCheckbox
+                    checked={trainerAgreed}
+                    onChange={(checked) => {
+                      setTrainerAgreed(checked);
+                      if (checked) setTrainerConsentError(false);
+                    }}
+                    hasError={trainerConsentError}
+                    variant="compact"
+                  />
+
                   {/* Submit Button */}
                   <div className="pt-1">
                     <button
@@ -800,6 +831,16 @@ export default function CareerApplicationForms() {
                       </div>
                     </div>
                   </div>
+
+                  <DpdpConsentCheckbox
+                    checked={otherAgreed}
+                    onChange={(checked) => {
+                      setOtherAgreed(checked);
+                      if (checked) setOtherConsentError(false);
+                    }}
+                    hasError={otherConsentError}
+                    variant="compact"
+                  />
 
                   {/* Submit Button */}
                   <div className="pt-1">

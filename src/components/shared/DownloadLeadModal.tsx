@@ -1,8 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
 import { CloudDownload, Phone, X } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
@@ -10,6 +15,7 @@ import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
+import DpdpConsentCheckbox from "@/components/forms/DpdpConsentCheckbox";
 
 export type DownloadLeadVariant = "ebook" | "brochure" | "tool";
 
@@ -86,21 +92,22 @@ export default function DownloadLeadModal({
   const isClient = useIsClient();
   const copy = COPY[variant];
   const [form, setForm] = useState({ name: "", email: "", phone: "" });
-  const {
-    countries,
-    selectedCountry,
-    setSelectedCountry,
-    loading,
-    dialCode,
-  } = useCountryDialCodes();
+  const { countries, selectedCountry, setSelectedCountry, loading, dialCode } =
+    useCountryDialCodes();
   const pathname = usePathname();
   const toast = useToast();
-  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState("");
+  const [status, setStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   function handleClose() {
     setForm({ name: "", email: "", phone: "" });
+    setAgreed(false);
+    setConsentError("");
     setStatus("idle");
     setErrorMessage("");
     setSuccessMessage("");
@@ -143,6 +150,12 @@ export default function DownloadLeadModal({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
+    if (!agreed) {
+      const msg = "Please agree to the data collection terms to proceed.";
+      setConsentError(msg);
+      toast.error(msg);
+      return;
+    }
     const cleanDigits = form.phone.replace(/\D/g, "");
     if (form.phone && (cleanDigits.length < 7 || cleanDigits.length > 15)) {
       const msg = "Please enter a valid phone number (7 to 15 digits)";
@@ -209,7 +222,10 @@ export default function DownloadLeadModal({
       setForm({ name: "", email: "", phone: "" });
     } catch (err) {
       setStatus("error");
-      const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
+      const msg =
+        err instanceof ApiRequestError
+          ? err.message
+          : "Something went wrong. Please try again.";
       setErrorMessage(msg);
       toast.error(msg);
     }
@@ -281,7 +297,10 @@ export default function DownloadLeadModal({
               </svg>
 
               <div className="mx-auto mt-3 inline-flex size-14 items-center justify-center rounded-full bg-secondary-700 shadow-[0_12px_28px_rgba(234,78,26,0.4)] lg:mt-2 lg:size-20 lg:shadow-[0_16px_40px_rgba(234,78,26,0.45)]">
-                <CloudDownload className="size-7 text-white lg:size-9" strokeWidth={2} />
+                <CloudDownload
+                  className="size-7 text-white lg:size-9"
+                  strokeWidth={2}
+                />
               </div>
             </div>
           </div>
@@ -343,7 +362,10 @@ export default function DownloadLeadModal({
                     loading={loading}
                     onSelect={setSelectedCountry}
                   />
-                  <span className="h-5 w-px shrink-0 bg-[#D2D5DA]" aria-hidden />
+                  <span
+                    className="h-5 w-px shrink-0 bg-[#D2D5DA]"
+                    aria-hidden
+                  />
                   <input
                     type="tel"
                     inputMode="numeric"
@@ -353,36 +375,31 @@ export default function DownloadLeadModal({
                     maxLength={15}
                     autoComplete="tel-national"
                     value={form.phone}
-                    onChange={(e) => update("phone", e.target.value.replace(/\D/g, "").slice(0, 15))}
+                    onChange={(e) =>
+                      update(
+                        "phone",
+                        e.target.value.replace(/\D/g, "").slice(0, 15),
+                      )
+                    }
                     placeholder="Enter your phone number"
                     className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[#0F172A] outline-none placeholder:text-[#94A3B8]"
                   />
-                  <Phone className="size-4 shrink-0 text-[#94A3B8]" strokeWidth={1.8} />
+                  <Phone
+                    className="size-4 shrink-0 text-[#94A3B8]"
+                    strokeWidth={1.8}
+                  />
                 </div>
               </div>
 
               <div className="mt-auto border-t border-[#E8EEF5] bg-[#F4F8FD] px-5 py-4 sm:px-7 sm:py-5">
-                <p className="text-[11px] leading-relaxed text-[#64748B]">
-                  By Signing up, you agree to our{" "}
-                  <Link
-                    href="/terms-conditions"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#0B1B33] underline"
-                  >
-                    Terms & Conditions
-                  </Link>{" "}
-                  and our{" "}
-                  <Link
-                    href="/privacy-policy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[#0B1B33] underline"
-                  >
-                    Privacy and Policy
-                  </Link>
-                  .
-                </p>
+                <DpdpConsentCheckbox
+                  checked={agreed}
+                  onChange={(val) => {
+                    setAgreed(val);
+                    if (val) setConsentError("");
+                  }}
+                  error={consentError}
+                />
                 <button
                   type="submit"
                   disabled={status === "submitting"}
@@ -394,7 +411,9 @@ export default function DownloadLeadModal({
                   <p className="mt-2 text-xs text-red-600">{errorMessage}</p>
                 ) : null}
                 {status === "success" && successMessage ? (
-                  <p className="mt-2 text-xs text-green-700">{successMessage}</p>
+                  <p className="mt-2 text-xs text-green-700">
+                    {successMessage}
+                  </p>
                 ) : null}
               </div>
             </form>

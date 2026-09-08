@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Phone, X } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
+import { DpdpConsentCheckbox } from "@/components/forms/DpdpConsentCheckbox";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
@@ -55,6 +55,8 @@ export default function PracticeTestLeadModal({
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState(false);
 
   const courseLabel = courseTitle.trim() || "this course";
 
@@ -63,6 +65,8 @@ export default function PracticeTestLeadModal({
     setStatus("idle");
     setErrorMessage("");
     setSuccessMessage("");
+    setAgreed(false);
+    setConsentError(false);
     onClose();
   }
 
@@ -101,6 +105,10 @@ export default function PracticeTestLeadModal({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
+    if (!agreed) {
+      setConsentError(true);
+      return;
+    }
     const cleanDigits = form.phone.replace(/\D/g, "");
     if (form.phone && (cleanDigits.length < 7 || cleanDigits.length > 15)) {
       const msg = "Please enter a valid phone number (7 to 15 digits)";
@@ -250,27 +258,15 @@ export default function PracticeTestLeadModal({
               </div>
             </label>
 
-            <p className="text-[11px] leading-relaxed text-[#64748B]">
-              By continuing, you agree to EmpiricLab&apos;s{" "}
-              <Link
-                href="/terms-conditions"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-secondary-700 underline underline-offset-2"
-              >
-                Terms & Conditions
-              </Link>{" "}
-              and{" "}
-              <Link
-                href="/privacy-policy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-secondary-700 underline underline-offset-2"
-              >
-                Privacy Policy
-              </Link>
-              .
-            </p>
+            <DpdpConsentCheckbox
+              checked={agreed}
+              onChange={(checked) => {
+                setAgreed(checked);
+                if (checked) setConsentError(false);
+              }}
+              hasError={consentError}
+              variant="compact"
+            />
 
             <button
               type="submit"

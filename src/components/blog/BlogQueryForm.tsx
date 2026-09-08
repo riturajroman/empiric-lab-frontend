@@ -9,6 +9,7 @@ import { useLeadPrefill } from "@/hooks/useLeadPrefill";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
+import DpdpConsentCheckbox from "@/components/forms/DpdpConsentCheckbox";
 import type { BlogLeadSectionData, GeneralEnquiryContext } from "@/types/blog";
 
 export default function BlogQueryForm({
@@ -26,6 +27,8 @@ export default function BlogQueryForm({
     phone: "",
     message: "",
   });
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState("");
   const {
     countries,
     selectedCountry,
@@ -58,6 +61,12 @@ export default function BlogQueryForm({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
+    if (!agreed) {
+      const msg = "Please agree to the data collection terms to proceed.";
+      setConsentError(msg);
+      toast.error(msg);
+      return;
+    }
     const cleanDigits = form.phone.replace(/\D/g, "");
     if (form.phone && (cleanDigits.length < 7 || cleanDigits.length > 15)) {
       const msg = "Please enter a valid phone number (7 to 15 digits)";
@@ -104,6 +113,8 @@ export default function BlogQueryForm({
       setStatusMessage("Thanks! Confirmation emailed — we'll be in touch shortly.");
       toast.success("Thanks! Confirmation emailed — we'll be in touch shortly.");
       setForm({ firstName: "", lastName: "", email: "", phone: "", message: "" });
+      setAgreed(false);
+      setConsentError("");
     } catch (err) {
       setStatus("error");
       setStatusMessage(err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.");
@@ -192,6 +203,15 @@ export default function BlogQueryForm({
           onChange={(e) => update("message", e.target.value)}
           placeholder={data.messageLabel || "Tell us how we can help…"}
           className="min-h-22 w-full resize-y rounded-lg border border-[#D2D5DA] bg-white px-3.5 py-3 text-sm text-[#121826] shadow-[0_2px_2px_rgba(0,0,0,0.05)] outline-none transition placeholder:text-[#6C727F] focus:border-primary-700"
+        />
+
+        <DpdpConsentCheckbox
+          checked={agreed}
+          onChange={(val) => {
+            setAgreed(val);
+            if (val) setConsentError("");
+          }}
+          error={consentError}
         />
 
         <button

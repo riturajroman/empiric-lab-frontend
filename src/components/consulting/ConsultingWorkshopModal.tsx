@@ -9,6 +9,7 @@ import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
+import DpdpConsentCheckbox from "@/components/forms/DpdpConsentCheckbox";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-[#D2D5DA] bg-white px-3.5 text-sm text-[#121826] outline-none transition placeholder:text-[#9AA3B2] focus:border-primary-700";
@@ -120,7 +121,9 @@ function ConsultingWorkshopModalContent({
   } = useCountryDialCodes("IN");
 
   const [form, setForm] = useState(() => emptyForm(interestPrefill));
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof FormState, string>>>({});
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof FormState | "consent", string>>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
@@ -151,7 +154,7 @@ function ConsultingWorkshopModalContent({
   }
 
   function validate() {
-    const errors: Partial<Record<keyof FormState, string>> = {};
+    const errors: Partial<Record<keyof FormState | "consent", string>> = {};
     if (!form.firstName.trim()) errors.firstName = "Required";
     if (!form.lastName.trim()) errors.lastName = "Required";
     if (!form.email.trim()) errors.email = "Required";
@@ -164,6 +167,10 @@ function ConsultingWorkshopModalContent({
     if (!form.company.trim()) errors.company = "Required";
     if (!form.message.trim() || form.message.trim().length < 10) {
       errors.message = "Please share at least 10 characters";
+    }
+    if (!agreed) {
+      errors.consent = "Please agree to the data collection terms to proceed";
+      setConsentError("Please agree to the data collection terms to proceed");
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -360,6 +367,18 @@ function ConsultingWorkshopModalContent({
           </div>
 
           <div className="border-t border-slate-200 bg-slate-50 px-5 py-4 sm:px-6">
+            <DpdpConsentCheckbox
+              checked={agreed}
+              onChange={(val) => {
+                setAgreed(val);
+                if (val) {
+                  setConsentError("");
+                  setFieldErrors((prev) => ({ ...prev, consent: undefined }));
+                }
+              }}
+              error={fieldErrors.consent || consentError}
+              className="mb-3.5"
+            />
             <button
               type="submit"
               disabled={status === "submitting"}
@@ -370,7 +389,6 @@ function ConsultingWorkshopModalContent({
             {statusMessage ? (
               <p className={`mt-2 text-xs ${status === "error" ? "text-red-600" : "text-green-700"}`}>{statusMessage}</p>
             ) : null}
-            <p className="mt-2 text-xs text-slate-400">Your information is safe with us. We respect your privacy.</p>
           </div>
         </form>
       </div>

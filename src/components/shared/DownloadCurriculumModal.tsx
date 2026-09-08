@@ -8,6 +8,7 @@ import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
+import DpdpConsentCheckbox from "@/components/forms/DpdpConsentCheckbox";
 
 type DownloadCurriculumModalProps = {
   open: boolean;
@@ -40,15 +41,17 @@ export default function DownloadCurriculumModal({
   courseId,
   pdfs = [],
 }: DownloadCurriculumModalProps) {
+  const isClient = useIsClient();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const isClient = useIsClient();
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
     email: "",
     phone: "",
   });
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState("");
   const {
     countries,
     selectedCountry,
@@ -63,6 +66,8 @@ export default function DownloadCurriculumModal({
 
   function handleClose() {
     setForm({ firstName: "", lastName: "", email: "", phone: "" });
+    setAgreed(false);
+    setConsentError("");
     setStatus("idle");
     setErrorMessage("");
     setSuccessMessage("");
@@ -102,6 +107,12 @@ export default function DownloadCurriculumModal({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
+    if (!agreed) {
+      const msg = "Please agree to the data collection terms to proceed.";
+      setConsentError(msg);
+      toast.error(msg);
+      return;
+    }
     const cleanDigits = form.phone.replace(/\D/g, "");
     if (form.phone && (cleanDigits.length < 7 || cleanDigits.length > 15)) {
       const msg = "Please enter a valid phone number (7 to 15 digits)";
@@ -278,9 +289,15 @@ export default function DownloadCurriculumModal({
             </div>
           </div>
 
-          <p className="mt-3.5 text-xs leading-relaxed text-[#64748B]">
-            Your details stay private. We only use them to send the requested course guide.
-          </p>
+          <DpdpConsentCheckbox
+            checked={agreed}
+            onChange={(val) => {
+              setAgreed(val);
+              if (val) setConsentError("");
+            }}
+            error={consentError}
+            className="mt-3.5"
+          />
 
           <button
             type="submit"

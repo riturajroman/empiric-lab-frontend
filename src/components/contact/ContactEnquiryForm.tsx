@@ -7,6 +7,7 @@ import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
+import DpdpConsentCheckbox from "@/components/forms/DpdpConsentCheckbox";
 import type { ContactEnquiryData } from "@/types/contact";
 
 const inputClass =
@@ -45,7 +46,9 @@ export default function ContactEnquiryForm({
     reason: getInitialReason(),
     message: "",
   }));
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof typeof form | "consent", string>>>({});
   const {
     countries,
     selectedCountry,
@@ -63,7 +66,7 @@ export default function ContactEnquiryForm({
   }
 
   function validate() {
-    const errors: Partial<Record<keyof typeof form, string>> = {};
+    const errors: Partial<Record<keyof typeof form | "consent", string>> = {};
     if (!form.firstName.trim()) errors.firstName = "First name is required";
     if (!form.lastName.trim()) errors.lastName = "Last name is required";
     if (!form.email.trim()) errors.email = "Email is required";
@@ -76,6 +79,10 @@ export default function ContactEnquiryForm({
     if (!form.reason) errors.reason = "Please select a reason";
     if (!form.message.trim() || form.message.trim().length < 10) {
       errors.message = "Please share a short message (at least 10 characters)";
+    }
+    if (!agreed) {
+      errors.consent = "Please agree to the data collection terms to proceed";
+      setConsentError("Please agree to the data collection terms to proceed");
     }
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -115,6 +122,8 @@ export default function ContactEnquiryForm({
       toast.success("Thanks for reaching out! We've emailed you a confirmation and will reply soon.");
       setForm({ firstName: "", lastName: "", email: "", phone: "", reason: "", message: "" });
       setFieldErrors({});
+      setAgreed(false);
+      setConsentError("");
     } catch (err) {
       setStatus("error");
       const msg =
@@ -226,11 +235,24 @@ export default function ContactEnquiryForm({
         />
       </Field>
 
+      <DpdpConsentCheckbox
+        checked={agreed}
+        onChange={(val) => {
+          setAgreed(val);
+          if (val) {
+            setConsentError("");
+            setFieldErrors((prev) => ({ ...prev, consent: undefined }));
+          }
+        }}
+        error={fieldErrors.consent || consentError}
+        className="mt-1"
+      />
+
       <div>
         <button
           type="submit"
           disabled={status === "submitting"}
-          className="mt-3 inline-flex cursor-pointer items-center justify-center rounded-lg bg-secondary-700 px-6 py-3.5 text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70 sm:text-base"
+          className="mt-2 inline-flex cursor-pointer items-center justify-center rounded-lg bg-secondary-700 px-6 py-3.5 text-sm font-bold text-white transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70 sm:text-base"
         >
           {status === "submitting" ? "Submitting…" : data.submitLabel}
         </button>
@@ -239,7 +261,6 @@ export default function ContactEnquiryForm({
             {statusMessage}
           </p>
         ) : null}
-        <p className="mt-3 text-xs leading-5 text-[#94A3B8]">{data.disclaimer}</p>
       </div>
     </form>
   );

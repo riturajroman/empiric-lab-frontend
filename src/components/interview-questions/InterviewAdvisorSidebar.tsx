@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Phone } from "lucide-react";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
+import { DpdpConsentCheckbox } from "@/components/forms/DpdpConsentCheckbox";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
 import { ApiRequestError } from "@/lib/api";
 import { submitLead } from "@/lib/leads";
@@ -33,6 +33,8 @@ export default function InterviewAdvisorSidebar({
   } = useCountryDialCodes("IN");
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState(false);
 
   function update(field: keyof typeof form, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -41,6 +43,10 @@ export default function InterviewAdvisorSidebar({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
+    if (!agreed) {
+      setConsentError(true);
+      return;
+    }
     const cleanDigits = form.phone.replace(/\D/g, "");
     if (form.phone && (cleanDigits.length < 7 || cleanDigits.length > 15)) {
       const msg = "Please enter a valid phone number (7 to 15 digits)";
@@ -70,6 +76,8 @@ export default function InterviewAdvisorSidebar({
       setStatusMessage("Thanks! Our advisor will reach out shortly.");
       toast.success("Thanks! Our advisor will reach out shortly.");
       setForm({ fullName: "", email: "", phone: "" });
+      setAgreed(false);
+      setConsentError(false);
     } catch (err) {
       setStatus("error");
       const msg = err instanceof ApiRequestError ? err.message : "Something went wrong. Please try again.";
@@ -134,27 +142,15 @@ export default function InterviewAdvisorSidebar({
             <Phone className="size-4.5 shrink-0 text-[#6C727F]" strokeWidth={1.8} />
           </div>
 
-          <p className="text-[11px] leading-relaxed text-[#64748B]">
-            By Signing up, you agree to our{" "}
-            <Link
-              href="/terms-conditions"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-primary-700 hover:underline"
-            >
-              Terms & Conditions
-            </Link>{" "}
-            and our{" "}
-            <Link
-              href="/privacy-policy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-primary-700 hover:underline"
-            >
-              Privacy and Policy
-            </Link>
-            .
-          </p>
+          <DpdpConsentCheckbox
+            checked={agreed}
+            onChange={(checked) => {
+              setAgreed(checked);
+              if (checked) setConsentError(false);
+            }}
+            hasError={consentError}
+            variant="compact"
+          />
 
           <button
             type="submit"

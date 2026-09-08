@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { DpdpConsentCheckbox } from "@/components/forms/DpdpConsentCheckbox";
 import PlacementCourseSelect from "@/components/placements/PlacementCourseSelect";
 import { ApiRequestError } from "@/lib/api";
 import { submitPlacementApplication } from "@/lib/leads";
@@ -34,6 +35,8 @@ export default function PlacementProfileForm() {
   const [file, setFile] = useState<File | null>(null);
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
+  const [agreed, setAgreed] = useState(false);
+  const [consentError, setConsentError] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -59,6 +62,10 @@ export default function PlacementProfileForm() {
       setStatusMessage(`Max. file size is ${MAX_FILE_MB} MB.`);
       return;
     }
+    if (!agreed) {
+      setConsentError(true);
+      return;
+    }
 
     setStatus("submitting");
     setStatusMessage("");
@@ -79,6 +86,8 @@ export default function PlacementProfileForm() {
       setApplyingFor("");
       setCourseId("");
       setFile(null);
+      setAgreed(false);
+      setConsentError(false);
       const input = document.getElementById("placement-resume") as HTMLInputElement | null;
       if (input) input.value = "";
     } catch (err) {
@@ -163,6 +172,18 @@ export default function PlacementProfileForm() {
               <p className="mt-2 font-mono text-xs text-[#64748B]">
                 Max. file size: {MAX_FILE_MB} MB. PDF, DOC, or DOCX.
               </p>
+            </div>
+
+            <div className="mt-5">
+              <DpdpConsentCheckbox
+                checked={agreed}
+                onChange={(checked) => {
+                  setAgreed(checked);
+                  if (checked) setConsentError(false);
+                }}
+                hasError={consentError}
+                variant="default"
+              />
             </div>
 
             <button
