@@ -96,6 +96,8 @@ export type AdminCourseFaq = {
 
 export const adminCourses = {
   ...makeContentClient<AdminCourse>("/admin/courses"),
+  duplicate: (courseId: string) =>
+    apiPost<AdminCourse>(`/admin/courses/${courseId}/duplicate`, {}, token()),
   list: (params?: AdminListParams & { categoryId?: string }) =>
     apiGetList<AdminCourse>(`/admin/courses${qs(params)}`, token()),
   addBatch: (courseId: string, data: Partial<AdminCourseBatch>) =>
@@ -1673,6 +1675,7 @@ export type AdminCourse = {
   contentJson?: unknown;
   batches?: AdminCourseBatch[];
   faqs?: AdminCourseFaq[];
+  isDraftSlug?: boolean;
 } & Record<string, unknown>;
 
 export type AdminBlogPost = {
