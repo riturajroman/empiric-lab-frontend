@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import CountryCodeSelect from "@/components/forms/CountryCodeSelect";
 import { DpdpConsentCheckbox } from "@/components/forms/DpdpConsentCheckbox";
 import { useCountryDialCodes } from "@/hooks/useCountryDialCodes";
-import { ApiRequestError } from "@/lib/api";
+import { ApiRequestError, apiGet } from "@/lib/api";
 import { submitCareerApplication } from "@/lib/leads";
 import { useToast } from "@/components/admin/Toast";
 import SectionBadge from "@/components/ui/SectionBadge";
@@ -45,6 +45,30 @@ export default function CareerApplicationForms() {
   const pathname = usePathname();
   const [activeTab, setActiveTab] = useState<"TRAINER" | "OTHER">("TRAINER");
 
+  // Dynamic categories for Area of Interest & Certification dropdowns
+  const [categories, setCategories] = useState<string[]>(TRAINER_AREAS);
+
+  useEffect(() => {
+    let active = true;
+    apiGet<Array<{ id: string; name: string }>>("/categories")
+      .then((items) => {
+        if (!active || !Array.isArray(items) || items.length === 0) return;
+        const validNames = items
+          .map((c) => (typeof c?.name === "string" ? c.name.trim() : ""))
+          .filter((name) => Boolean(name) && name.toLowerCase() !== "others");
+        const uniqueNames = Array.from(new Set(validNames));
+        if (uniqueNames.length > 0) {
+          setCategories([...uniqueNames, "Others"]);
+        }
+      })
+      .catch(() => {
+        // Retain TRAINER_AREAS fallback on failure
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   // Country Dial Code Hooks for both forms
   const trainerCountry = useCountryDialCodes("IN");
   const otherCountry = useCountryDialCodes("IN");
@@ -54,6 +78,9 @@ export default function CareerApplicationForms() {
   const [trainerPhone, setTrainerPhone] = useState("");
   const [trainerEmail, setTrainerEmail] = useState("");
   const [trainerArea, setTrainerArea] = useState("");
+  const [trainerCertification, setTrainerCertification] = useState("");
+  const [trainerCertificationCustom, setTrainerCertificationCustom] =
+    useState("");
   const [trainerAspirations, setTrainerAspirations] = useState("");
   const [trainerFile, setTrainerFile] = useState<File | null>(null);
   const [trainerStatus, setTrainerStatus] = useState<
@@ -133,12 +160,18 @@ export default function CareerApplicationForms() {
       const phoneNational = trainerPhone.trim().replace(/^\+/, "");
       const fullPhone = `${trainerCountry.dialCode}${phoneNational}`;
 
+      const effectiveCertification =
+        trainerCertification === "Others"
+          ? trainerCertificationCustom.trim() || "Others"
+          : trainerCertification.trim() || undefined;
+
       await submitCareerApplication({
         name: trainerName.trim(),
         phone: fullPhone,
         email: trainerEmail.trim(),
         roleType: "TRAINER",
         areaOfInterest: trainerArea,
+        certification: effectiveCertification,
         aspirations: trainerAspirations.trim() || undefined,
         file: trainerFile,
         page: pathname || "/careers",
@@ -230,6 +263,8 @@ export default function CareerApplicationForms() {
     setTrainerPhone("");
     setTrainerEmail("");
     setTrainerArea("");
+    setTrainerCertification("");
+    setTrainerCertificationCustom("");
     setTrainerAspirations("");
     setTrainerFile(null);
     setTrainerStatus("idle");
@@ -467,7 +502,7 @@ export default function CareerApplicationForms() {
                       <option value="" disabled>
                         Your Area of Interest *
                       </option>
-                      {TRAINER_AREAS.map((area) => (
+                      {categories.map((area) => (
                         <option
                           key={area}
                           value={area}
@@ -477,6 +512,55 @@ export default function CareerApplicationForms() {
                         </option>
                       ))}
                     </select>
+                  </div>
+
+                  {/* Certification (Optional) */}
+                  <div
+                    className={
+                      trainerCertification === "Others"
+                        ? "grid gap-3 sm:grid-cols-2"
+                        : "grid gap-3"
+                    }
+                  >
+                    <select
+                      value={trainerCertification}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setTrainerCertification(val);
+                        if (val !== "Others") {
+                          setTrainerCertificationCustom("");
+                        }
+                      }}
+                      className={`cursor-pointer h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm outline-none transition focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20 ${
+                        !trainerCertification
+                          ? "text-slate-400"
+                          : "text-[#0B1B33]"
+                      }`}
+                    >
+                      <option value="">Certification (Optional)</option>
+                      {categories.map((cat) => (
+                        <option
+                          key={cat}
+                          value={cat}
+                          className="text-[#0B1B33]"
+                        >
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+
+                    {trainerCertification === "Others" && (
+                      <input
+                        type="text"
+                        name="customCertification"
+                        value={trainerCertificationCustom}
+                        onChange={(e) =>
+                          setTrainerCertificationCustom(e.target.value)
+                        }
+                        placeholder="Enter your certification name"
+                        className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20"
+                      />
+                    )}
                   </div>
 
                   {/* Aspirations & Expectations */}

@@ -92,6 +92,7 @@ const PAYLOAD_LABELS: Record<string, string> = {
   requirement: "Requirement",
   applyingFor: "Applying for",
   areaOfInterest: "Area of interest",
+  certification: "Certification",
   aspirations: "Aspirations & expectations",
   careerType: "Application track",
   roleTitle: "Position / Specialization",
@@ -257,6 +258,8 @@ function leadExportRows(leads: AdminLead[]) {
       Category: str(payload, "categoryLabel"),
       Reason: str(payload, "reasonLabel") || str(payload, "reason"),
       Interest: str(payload, "interestLabel") || str(payload, "interest"),
+      "Area of interest": str(payload, "areaOfInterest"),
+      Certification: str(payload, "certification"),
       Page: str(payload, "page"),
       "Download type": str(payload, "variant"),
     };

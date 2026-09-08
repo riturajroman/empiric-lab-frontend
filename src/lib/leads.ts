@@ -77,6 +77,7 @@ export function submitCareerApplication(input: {
   email: string;
   roleType: "TRAINER" | "OTHER";
   areaOfInterest?: string;
+  certification?: string;
   applyingFor?: string;
   aspirations?: string;
   file: File;
@@ -88,6 +89,7 @@ export function submitCareerApplication(input: {
   form.append("email", input.email);
   form.append("roleType", input.roleType);
   if (input.areaOfInterest) form.append("areaOfInterest", input.areaOfInterest);
+  if (input.certification) form.append("certification", input.certification);
   if (input.applyingFor) form.append("applyingFor", input.applyingFor);
   if (input.aspirations) form.append("aspirations", input.aspirations);
   form.append("file", input.file);
