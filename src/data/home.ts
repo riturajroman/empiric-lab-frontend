@@ -297,14 +297,7 @@ export async function getNavItems(): Promise<NavItem[]> {
         {
           id: "implementation",
           label: "Implementation",
-          href: "#",
-          items: [
-            {
-              id: "assurtiv",
-              label: "Assurtiv",
-              href: "/services/implementation/assurtiv",
-            },
-          ],
+          href: "/services/implementation",
         },
       ],
     },

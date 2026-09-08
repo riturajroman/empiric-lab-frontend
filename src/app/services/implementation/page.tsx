@@ -16,11 +16,11 @@ export const metadata: Metadata = {
     title: "Assurtiv Implementation & Solutions Portfolio | EmpiricLab",
     description:
       "Autonomous compliance, data privacy, and governance software suite implemented by EmpiricLab.",
-    url: "https://empiriclab.in/services/implementation/assurtiv",
+    url: "https://empiriclab.in/services/implementation",
   },
 };
 
-export default function AssurtivImplementationPage() {
+export default function ImplementationPage() {
   return (
     <>
       <Header />

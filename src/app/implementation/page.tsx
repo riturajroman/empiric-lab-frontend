@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import AssurtivImplementationPage, {
+import ImplementationPage, {
   metadata as pageMetadata,
-} from "@/app/services/implementation/assurtiv/page";
+} from "@/app/services/implementation/page";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -10,4 +10,4 @@ export const metadata: Metadata = {
   ...pageMetadata,
 };
 
-export default AssurtivImplementationPage;
+export default ImplementationPage;

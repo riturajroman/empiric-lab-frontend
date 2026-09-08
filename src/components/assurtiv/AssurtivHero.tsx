@@ -41,14 +41,8 @@ export default function AssurtivHero() {
             <li aria-hidden="true" className="text-slate-600">
               /
             </li>
-            <li>
-              <span className="text-slate-400">Implementation</span>
-            </li>
-            <li aria-hidden="true" className="text-slate-600">
-              /
-            </li>
             <li className="font-semibold text-emerald-400" aria-current="page">
-              Assurtiv
+              Implementation
             </li>
           </ol>
         </nav>

@@ -18,6 +18,16 @@ const nextConfig: NextConfig = {
         destination: "/our-communities",
         permanent: true,
       },
+      {
+        source: "/services/implementation/assurtiv",
+        destination: "/services/implementation",
+        permanent: true,
+      },
+      {
+        source: "/implementation/assurtiv",
+        destination: "/services/implementation",
+        permanent: true,
+      },
     ];
   },
 };
