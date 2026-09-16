@@ -20,6 +20,22 @@ const TRAINER_AREAS = [
   "Others",
 ];
 
+const TRAINER_CERTIFICATION_OPTIONS = [
+  "SAFe Practice Consultant (SPC)",
+  "Advanced SPC (ASPC)",
+  "Accredited Kanban Trainer (AKT)",
+  "IC Agile Authorized Instructor",
+  "PMI PMP Authorized Instructor",
+  "PMI ACP Authorized Instructor",
+  "PMI DA Authorized Instructor",
+  "Other PMI Authorized Instructor",
+  "Certified Scrum Trainer (CST)",
+  "Professional Scrum Trainer (PST)",
+  "Authorized AI Trainer",
+  "Cyber Security Authorized Trainer",
+  "Others (Please Specify)",
+] as const;
+
 const OTHER_ROLES = [
   "Business Development Manager",
   "Executive Assistant",
@@ -78,9 +94,13 @@ export default function CareerApplicationForms() {
   const [trainerPhone, setTrainerPhone] = useState("");
   const [trainerEmail, setTrainerEmail] = useState("");
   const [trainerArea, setTrainerArea] = useState("");
-  const [trainerCertification, setTrainerCertification] = useState("");
+  const [trainerCertifications, setTrainerCertifications] = useState<string[]>(
+    [],
+  );
   const [trainerCertificationCustom, setTrainerCertificationCustom] =
     useState("");
+  const [isCertDropdownOpen, setIsCertDropdownOpen] = useState(false);
+  const certDropdownRef = useRef<HTMLDivElement>(null);
   const [trainerAspirations, setTrainerAspirations] = useState("");
   const [trainerFile, setTrainerFile] = useState<File | null>(null);
   const [trainerStatus, setTrainerStatus] = useState<
@@ -90,6 +110,43 @@ export default function CareerApplicationForms() {
   const [trainerAgreed, setTrainerAgreed] = useState(false);
   const [trainerConsentError, setTrainerConsentError] = useState(false);
   const trainerFileInputRef = useRef<HTMLInputElement>(null);
+
+  // Close certification dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        certDropdownRef.current &&
+        !certDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsCertDropdownOpen(false);
+      }
+    }
+    if (isCertDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [isCertDropdownOpen]);
+
+  function handleToggleCertification(option: string) {
+    setTrainerCertifications((prev) => {
+      if (prev.includes(option)) {
+        if (option === "Others (Please Specify)") {
+          setTrainerCertificationCustom("");
+        }
+        return prev.filter((item) => item !== option);
+      }
+      return [...prev, option];
+    });
+  }
+
+  function handleRemoveCertification(option: string) {
+    setTrainerCertifications((prev) => prev.filter((item) => item !== option));
+    if (option === "Others (Please Specify)") {
+      setTrainerCertificationCustom("");
+    }
+  }
 
   // Form 2: Other Roles State
   const [otherName, setOtherName] = useState("");
@@ -130,12 +187,24 @@ export default function CareerApplicationForms() {
       !trainerPhone.trim() ||
       !trainerEmail.trim() ||
       !trainerArea ||
+      trainerCertifications.length === 0 ||
+      (trainerCertifications.includes("Others (Please Specify)") &&
+        !trainerCertificationCustom.trim()) ||
       !trainerFile
     ) {
       setTrainerStatus("error");
-      setTrainerError(
-        "Please fill in all required fields (*) and upload your profile.",
-      );
+      if (trainerCertifications.length === 0) {
+        setTrainerError("Please select at least one certification.");
+      } else if (
+        trainerCertifications.includes("Others (Please Specify)") &&
+        !trainerCertificationCustom.trim()
+      ) {
+        setTrainerError("Please specify your other certification name.");
+      } else {
+        setTrainerError(
+          "Please fill in all required fields (*) and upload your profile.",
+        );
+      }
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trainerEmail.trim())) {
@@ -160,10 +229,14 @@ export default function CareerApplicationForms() {
       const phoneNational = trainerPhone.trim().replace(/^\+/, "");
       const fullPhone = `${trainerCountry.dialCode}${phoneNational}`;
 
-      const effectiveCertification =
-        trainerCertification === "Others"
-          ? trainerCertificationCustom.trim() || "Others"
-          : trainerCertification.trim() || undefined;
+      const effectiveCertifications = trainerCertifications.map((item) => {
+        if (item === "Others (Please Specify)") {
+          const custom = trainerCertificationCustom.trim();
+          return custom ? `Others (${custom})` : "Others";
+        }
+        return item;
+      });
+      const effectiveCertification = effectiveCertifications.join(", ");
 
       await submitCareerApplication({
         name: trainerName.trim(),
@@ -172,6 +245,7 @@ export default function CareerApplicationForms() {
         roleType: "TRAINER",
         areaOfInterest: trainerArea,
         certification: effectiveCertification,
+        certifications: effectiveCertifications,
         aspirations: trainerAspirations.trim() || undefined,
         file: trainerFile,
         page: pathname || "/careers",
@@ -263,8 +337,9 @@ export default function CareerApplicationForms() {
     setTrainerPhone("");
     setTrainerEmail("");
     setTrainerArea("");
-    setTrainerCertification("");
+    setTrainerCertifications([]);
     setTrainerCertificationCustom("");
+    setIsCertDropdownOpen(false);
     setTrainerAspirations("");
     setTrainerFile(null);
     setTrainerStatus("idle");
@@ -514,52 +589,189 @@ export default function CareerApplicationForms() {
                     </select>
                   </div>
 
-                  {/* Certification (Optional) */}
-                  <div
-                    className={
-                      trainerCertification === "Others"
-                        ? "grid gap-3 sm:grid-cols-2"
-                        : "grid gap-3"
-                    }
-                  >
-                    <select
-                      value={trainerCertification}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setTrainerCertification(val);
-                        if (val !== "Others") {
-                          setTrainerCertificationCustom("");
-                        }
-                      }}
-                      className={`cursor-pointer h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm outline-none transition focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20 ${
-                        !trainerCertification
-                          ? "text-slate-400"
-                          : "text-[#0B1B33]"
-                      }`}
-                    >
-                      <option value="">Certification (Optional)</option>
-                      {categories.map((cat) => (
-                        <option
-                          key={cat}
-                          value={cat}
-                          className="text-[#0B1B33]"
-                        >
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
+                  {/* Certification (Required Multi-select) */}
+                  <div className="space-y-2">
+                    <div ref={certDropdownRef} className="relative">
+                      <div
+                        onClick={() => setIsCertDropdownOpen((prev) => !prev)}
+                        className={`cursor-pointer min-h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 p-2 transition flex items-center justify-between gap-2 ${
+                          isCertDropdownOpen
+                            ? "border-secondary-700 bg-white ring-1 ring-secondary-700/20"
+                            : "hover:border-slate-300"
+                        }`}
+                        role="button"
+                        tabIndex={0}
+                        aria-haspopup="listbox"
+                        aria-expanded={isCertDropdownOpen}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setIsCertDropdownOpen((prev) => !prev);
+                          } else if (e.key === "Escape") {
+                            setIsCertDropdownOpen(false);
+                          }
+                        }}
+                      >
+                        <div className="flex flex-1 flex-wrap items-center gap-1.5 min-w-0">
+                          {trainerCertifications.length === 0 ? (
+                            <span className="px-1.5 text-sm text-slate-400 select-none">
+                              Select Certification(s) *
+                            </span>
+                          ) : (
+                            trainerCertifications.map((cert) => (
+                              <span
+                                key={cert}
+                                className="inline-flex items-center gap-1 rounded-md bg-secondary-700/10 px-2 py-0.5 text-xs font-semibold text-secondary-800"
+                              >
+                                <span className="line-clamp-1">{cert}</span>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleRemoveCertification(cert);
+                                  }}
+                                  className="cursor-pointer rounded p-0.5 text-secondary-600 hover:bg-secondary-700/20 hover:text-secondary-900 transition"
+                                  aria-label={`Remove ${cert}`}
+                                >
+                                  <svg
+                                    width="12"
+                                    height="12"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  >
+                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                  </svg>
+                                </button>
+                              </span>
+                            ))
+                          )}
+                        </div>
 
-                    {trainerCertification === "Others" && (
-                      <input
-                        type="text"
-                        name="customCertification"
-                        value={trainerCertificationCustom}
-                        onChange={(e) =>
-                          setTrainerCertificationCustom(e.target.value)
-                        }
-                        placeholder="Enter your certification name"
-                        className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20"
-                      />
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {trainerCertifications.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setTrainerCertifications([]);
+                                setTrainerCertificationCustom("");
+                              }}
+                              className="cursor-pointer text-xs font-medium text-slate-400 hover:text-rose-600 px-1 py-0.5 transition"
+                              title="Clear all certifications"
+                            >
+                              Clear
+                            </button>
+                          )}
+                          <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className={`text-slate-400 transition-transform duration-200 ${
+                              isCertDropdownOpen
+                                ? "rotate-180 text-secondary-700"
+                                : ""
+                            }`}
+                          >
+                            <polyline points="6 9 12 15 18 9" />
+                          </svg>
+                        </div>
+                      </div>
+
+                      {/* Dropdown Menu */}
+                      {isCertDropdownOpen && (
+                        <div
+                          className="absolute top-full left-0 right-0 z-40 mt-1.5 max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                          role="listbox"
+                        >
+                          <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-slate-100 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                            <span>Available Certifications</span>
+                            <span>
+                              {trainerCertifications.length} selected
+                            </span>
+                          </div>
+                          <div className="mt-1 space-y-0.5">
+                            {TRAINER_CERTIFICATION_OPTIONS.map((option) => {
+                              const isSelected =
+                                trainerCertifications.includes(option);
+                              return (
+                                <button
+                                  key={option}
+                                  type="button"
+                                  onClick={() =>
+                                    handleToggleCertification(option)
+                                  }
+                                  className={`cursor-pointer flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs sm:text-sm transition ${
+                                    isSelected
+                                      ? "bg-secondary-700/10 font-medium text-secondary-900"
+                                      : "text-[#0B1B33] hover:bg-slate-50"
+                                  }`}
+                                  role="option"
+                                  aria-selected={isSelected}
+                                >
+                                  <div className="flex items-center gap-2.5">
+                                    <div
+                                      className={`flex size-4 shrink-0 items-center justify-center rounded border transition ${
+                                        isSelected
+                                          ? "border-secondary-700 bg-secondary-700 text-white"
+                                          : "border-slate-300 bg-white"
+                                      }`}
+                                    >
+                                      {isSelected && (
+                                        <svg
+                                          width="11"
+                                          height="11"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          strokeWidth="3.5"
+                                          strokeLinecap="round"
+                                          strokeLinejoin="round"
+                                        >
+                                          <polyline points="20 6 9 17 4 12" />
+                                        </svg>
+                                      )}
+                                    </div>
+                                    <span>{option}</span>
+                                  </div>
+                                  {isSelected && (
+                                    <span className="text-[11px] font-bold text-secondary-700 shrink-0">
+                                      Selected
+                                    </span>
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Custom certification input when 'Others (Please Specify)' is chosen */}
+                    {trainerCertifications.includes(
+                      "Others (Please Specify)",
+                    ) && (
+                      <div className="pt-1">
+                        <input
+                          type="text"
+                          required
+                          value={trainerCertificationCustom}
+                          onChange={(e) =>
+                            setTrainerCertificationCustom(e.target.value)
+                          }
+                          placeholder="Please specify your other certification(s) *"
+                          className="h-10.5 w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 text-sm text-[#0B1B33] outline-none transition placeholder:text-slate-400 focus:border-secondary-700 focus:bg-white focus:ring-1 focus:ring-secondary-700/20"
+                        />
+                      </div>
                     )}
                   </div>
 

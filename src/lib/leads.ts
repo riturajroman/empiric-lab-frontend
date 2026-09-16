@@ -78,6 +78,7 @@ export function submitCareerApplication(input: {
   roleType: "TRAINER" | "OTHER";
   areaOfInterest?: string;
   certification?: string;
+  certifications?: string[];
   applyingFor?: string;
   aspirations?: string;
   file: File;
@@ -90,6 +91,9 @@ export function submitCareerApplication(input: {
   form.append("roleType", input.roleType);
   if (input.areaOfInterest) form.append("areaOfInterest", input.areaOfInterest);
   if (input.certification) form.append("certification", input.certification);
+  if (input.certifications && Array.isArray(input.certifications)) {
+    input.certifications.forEach((c) => form.append("certifications[]", c));
+  }
   if (input.applyingFor) form.append("applyingFor", input.applyingFor);
   if (input.aspirations) form.append("aspirations", input.aspirations);
   form.append("file", input.file);
