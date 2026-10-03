@@ -193,25 +193,87 @@ export function inferEndDateFromRange(
   return startDate;
 }
 
-/** Check whether a batch has finished in local/IST time. */
-export function isBatchExpired(batch: {
+/** Automatically extract/infer ISO startDate from legacy dateRange strings if startDate is missing. */
+export function inferStartDateFromRange(
+  dateRange?: string,
+  defaultYear?: number,
+): string | undefined {
+  if (!dateRange) return undefined;
+  const cleaned = dateRange.replace(/\s+/g, " ").trim();
+  if (cleaned.toLowerCase() === "upcoming") return undefined;
+
+  const year = defaultYear || new Date().getFullYear();
+
+  // Pattern 1: "Sep 12 – Sep 13" or "Sep 5 – Sep 27" or "Sep 12-13" or "September 28 - 30"
+  const matchMonthFirst = cleaned.match(
+    /^([A-Za-z]{3,})\s+(\d{1,2})/i,
+  );
+  if (matchMonthFirst) {
+    const prefix = matchMonthFirst[1].toLowerCase().slice(0, 3);
+    const monthIdx = MONTHS_SHORT.findIndex(
+      (m) => m.toLowerCase() === prefix,
+    );
+    if (monthIdx >= 0) {
+      const day = String(matchMonthFirst[2]).padStart(2, "0");
+      const month = String(monthIdx + 1).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+  }
+
+  // Pattern 2: "12-13 Sep" or "12 – 13 Sep" or "5 Sep – 27 Sep" or "4 October"
+  const matchDayFirst = cleaned.match(
+    /^(\d{1,2})(?:\s*[-–—]\s*\d{1,2})?\s+([A-Za-z]{3,})/i,
+  );
+  if (matchDayFirst) {
+    const prefix = matchDayFirst[2].toLowerCase().slice(0, 3);
+    const monthIdx = MONTHS_SHORT.findIndex(
+      (m) => m.toLowerCase() === prefix,
+    );
+    if (monthIdx >= 0) {
+      const day = String(matchDayFirst[1]).padStart(2, "0");
+      const month = String(monthIdx + 1).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+  }
+
+  return undefined;
+}
+
+/**
+ * Check whether a batch has finished/expired in local time.
+ * Automatically moves every batch to Archived at 00:00 (midnight) when its start date begins.
+ * Example: If the batch start date is 4 October, archive it at 00:00 on 4 October,
+ * immediately when 3 October ends and 4 October begins.
+ */
+export function isBatchExpired(batch?: {
   startDate?: string;
   endDate?: string;
   dateRange?: string;
-}): boolean {
+} | null): boolean {
+  if (!batch) return false;
+
   const dateStr =
-    batch.endDate?.trim() ||
-    inferEndDateFromRange(batch.startDate, batch.dateRange) ||
-    batch.startDate?.trim();
-  if (!dateStr) return false;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const parts = dateStr.split("-").map(Number);
-  if (parts.length === 3) {
-    const end = new Date(parts[0], parts[1] - 1, parts[2]);
-    end.setHours(23, 59, 59, 999);
-    return today.getTime() > end.getTime();
+    batch.startDate?.trim() ||
+    inferStartDateFromRange(batch.dateRange) ||
+    batch.endDate?.trim();
+
+  if (dateStr) {
+    const parts = dateStr.split("-").map(Number);
+    if (parts.length === 3 && parts.every((p) => Number.isFinite(p))) {
+      // Midnight (00:00:00.000) when start date begins
+      const start = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0);
+      const now = new Date();
+      return now.getTime() >= start.getTime();
+    }
   }
+
+  // Fallback if startDate was not in YYYY-MM-DD format
+  const startMs = batchStartMs(batch);
+  if (Number.isFinite(startMs)) {
+    const now = new Date();
+    return now.getTime() >= startMs;
+  }
+
   return false;
 }
 
@@ -1640,19 +1702,32 @@ export function getCourseListingDate(slug: string, year = 2026): string {
 /** Parse batch start into a timestamp for sorting (startDate preferred). */
 export function batchStartMs(batch: { startDate?: string; dateRange?: string }): number {
   if (batch.startDate) {
+    const parts = batch.startDate.split("-").map(Number);
+    if (parts.length === 3 && parts.every((p) => Number.isFinite(p))) {
+      return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0).getTime();
+    }
     const t = new Date(`${batch.startDate}T00:00:00`).getTime();
     if (!Number.isNaN(t)) return t;
   }
   const range = batch.dateRange ?? "";
   const match = range.match(
-    /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})/,
+    /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})/i,
   );
-  if (!match) return Number.POSITIVE_INFINITY;
-  const monthIdx = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].indexOf(
-    match[1],
+  if (!match) {
+    const inferred = inferStartDateFromRange(range);
+    if (inferred) {
+      const parts = inferred.split("-").map(Number);
+      if (parts.length === 3 && parts.every((p) => Number.isFinite(p))) {
+        return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0, 0).getTime();
+      }
+    }
+    return Number.POSITIVE_INFINITY;
+  }
+  const monthIdx = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].findIndex(
+    (m) => m.toLowerCase() === match[1].toLowerCase(),
   );
   const year = new Date().getFullYear();
-  const t = new Date(year, monthIdx, Number(match[2])).getTime();
+  const t = new Date(year, monthIdx, Number(match[2]), 0, 0, 0, 0).getTime();
   return Number.isNaN(t) ? Number.POSITIVE_INFINITY : t;
 }
 

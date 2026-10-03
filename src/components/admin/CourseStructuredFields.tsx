@@ -25,6 +25,7 @@ import {
   formatBatchDateRange,
   getDeterministicMaxUsers,
   inferEndDateFromRange,
+  inferStartDateFromRange,
   isBatchExpired,
   type CourseBatchOffer,
   type CourseOffer,
@@ -1441,7 +1442,14 @@ export function OfferBatchesEditor({
   defaultPrice?: number;
   defaultOriginalPrice?: number;
 }) {
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const tomorrow = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+  );
+  const tomorrowIso = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
   const [tab, setTab] = useState<"active" | "archived">("active");
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -1450,13 +1458,14 @@ export function OfferBatchesEditor({
     const rawEnd = typeof v.endDate === "string" ? v.endDate.trim() : "";
     const legacyRange =
       typeof v.dateRange === "string" ? v.dateRange.trim() : "";
+    const inferredStart = rawStart || inferStartDateFromRange(legacyRange);
     const resolvedEnd =
       rawEnd ||
-      inferEndDateFromRange(rawStart, legacyRange) ||
-      rawStart ||
-      todayIso;
+      inferEndDateFromRange(inferredStart, legacyRange) ||
+      inferredStart ||
+      tomorrowIso;
     const computedRange = formatBatchDateRange(
-      rawStart,
+      inferredStart,
       resolvedEnd,
       legacyRange,
     );
@@ -1481,7 +1490,7 @@ export function OfferBatchesEditor({
         : v.earlyBirdEndDate === null
           ? null
           : isDiscounted
-            ? computeEarlyBirdEndDate(rawStart || todayIso)
+            ? computeEarlyBirdEndDate(inferredStart || tomorrowIso)
             : null;
 
     const earlyBirdMaxUsers =
@@ -1493,7 +1502,7 @@ export function OfferBatchesEditor({
           : v.earlyBirdMaxUsers === null
             ? null
             : isDiscounted
-              ? getDeterministicMaxUsers(rawStart, i)
+              ? getDeterministicMaxUsers(inferredStart || tomorrowIso, i)
               : null;
 
     return {
@@ -1505,7 +1514,7 @@ export function OfferBatchesEditor({
       batchTypeLabel:
         typeof v.batchTypeLabel === "string" ? v.batchTypeLabel : "",
       trainerName: typeof v.trainerName === "string" ? v.trainerName : "",
-      startDate: rawStart || todayIso,
+      startDate: inferredStart || tomorrowIso,
       endDate: resolvedEnd,
       batchGuaranteed: Boolean(v.batchGuaranteed),
       price,
@@ -1595,21 +1604,21 @@ export function OfferBatchesEditor({
               const newBatch: CourseBatchOffer = {
                 id: newId("batch"),
                 timingBadge: "Weekend",
-                dateRange: formatBatchDateRange(todayIso, todayIso),
+                dateRange: formatBatchDateRange(tomorrowIso, tomorrowIso),
                 timeRange: "09:00 AM – 05:00 PM IST",
                 modeLabel: "Live Online",
                 batchTypeLabel: "Weekend Batch",
                 trainerName: "",
-                startDate: todayIso,
-                endDate: todayIso,
+                startDate: tomorrowIso,
+                endDate: tomorrowIso,
                 batchGuaranteed: false,
                 price: p,
                 originalPrice: op,
                 earlyBirdEndDate: isDisc
-                  ? computeEarlyBirdEndDate(todayIso)
+                  ? computeEarlyBirdEndDate(tomorrowIso)
                   : null,
                 earlyBirdMaxUsers: isDisc
-                  ? getDeterministicMaxUsers(todayIso, items.length)
+                  ? getDeterministicMaxUsers(tomorrowIso, items.length)
                   : null,
                 emiLabel: "",
                 downloadLabel: "Download Curriculum",
@@ -1624,10 +1633,10 @@ export function OfferBatchesEditor({
       </div>
 
       <p className="text-xs text-slate-500">
-        Batches with past end dates automatically move to{" "}
-        <strong>Archived Batches</strong> and are hidden on the public frontend.
-        Toggle <strong>✓ Batch Guaranteed</strong> to replace the discount badge
-        with a guaranteed batch badge.
+        Batches automatically move to <strong>Archived Batches</strong> at 00:00
+        (midnight) when their start date begins and are hidden on the public
+        frontend. Toggle <strong>✓ Batch Guaranteed</strong> to replace the
+        discount badge with a guaranteed batch badge.
       </p>
 
       {paginatedList.length === 0 ? (
@@ -1689,7 +1698,7 @@ export function OfferBatchesEditor({
                 </span>
                 {isExpired ? (
                   <span className="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[10px] font-bold uppercase">
-                    Archived (Ended)
+                    Archived
                   </span>
                 ) : (
                   <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-bold uppercase">
@@ -1740,8 +1749,13 @@ export function OfferBatchesEditor({
                       const next = [...items];
                       next[originalIndex] = {
                         ...item,
-                        startDate: todayIso,
-                        endDate: todayIso,
+                        startDate: tomorrowIso,
+                        endDate: tomorrowIso,
+                        dateRange: formatBatchDateRange(
+                          tomorrowIso,
+                          tomorrowIso,
+                          item.dateRange,
+                        ),
                       };
                       onChange(next);
                     }}
