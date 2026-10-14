@@ -46,7 +46,7 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
 
 /**
  * Sitewide content copy protection provider.
- * Protects public pages from text copying, selection, dragging, and context menu theft.
+ * Protects public pages from text copying, selection, and dragging.
  * Completely exempts /admin/* and /user-dashboard/* so logged-in admins and users
  * have standard, unrestricted browser capabilities.
  */
@@ -78,13 +78,7 @@ export function ContentProtectionProvider({ children }: { children: ReactNode })
       e.preventDefault();
     };
 
-    // 3. Prevent right-click context menu on protected text & images (silent, no alerts)
-    const handleContextMenu = (e: MouseEvent) => {
-      if (isInteractiveTarget(e.target)) return;
-      e.preventDefault();
-    };
-
-    // 4. Prevent keyboard shortcuts: Ctrl/Cmd + C, Ctrl/Cmd + A, Ctrl/Cmd + X, Ctrl/Cmd + S
+    // 3. Prevent keyboard shortcuts: Ctrl/Cmd + C, Ctrl/Cmd + A, Ctrl/Cmd + X, Ctrl/Cmd + S
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isInteractiveTarget(e.target)) return;
 
@@ -101,7 +95,7 @@ export function ContentProtectionProvider({ children }: { children: ReactNode })
       }
     };
 
-    // 5. Prevent dragging text and images
+    // 4. Prevent dragging text and images
     const handleDragStart = (e: DragEvent) => {
       if (isInteractiveTarget(e.target)) return;
       e.preventDefault();
@@ -109,7 +103,6 @@ export function ContentProtectionProvider({ children }: { children: ReactNode })
 
     document.addEventListener("copy", handleCopy);
     document.addEventListener("cut", handleCut);
-    document.addEventListener("contextmenu", handleContextMenu);
     document.addEventListener("keydown", handleKeyDown);
     document.addEventListener("dragstart", handleDragStart);
 
@@ -117,7 +110,6 @@ export function ContentProtectionProvider({ children }: { children: ReactNode })
       document.body.classList.remove("protected-content");
       document.removeEventListener("copy", handleCopy);
       document.removeEventListener("cut", handleCut);
-      document.removeEventListener("contextmenu", handleContextMenu);
       document.removeEventListener("keydown", handleKeyDown);
       document.removeEventListener("dragstart", handleDragStart);
     };
