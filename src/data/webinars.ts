@@ -285,10 +285,11 @@ export async function getUpcomingWebinarSlugs(): Promise<string[]> {
 }
 
 export async function getUpcomingWebinarBySlug(slug: string): Promise<WebinarEvent | null> {
-  const listing = await getWebinarsListingData();
-  if (listing.comingSoon.enabled) return null;
+  const page = await getWebinarsPage();
+  const comingSoon = parseComingSoon(page?.comingSoonJson);
+  if (comingSoon.enabled) return null;
   const webinar = await getBackendJson<BackendWebinar>(`/resources/webinars/${slug}`);
-  if (!webinar || !isUpcomingWebinarStart(webinar.startsAt)) return null;
+  if (!webinar) return null;
   return mapUpcoming(webinar);
 }
 

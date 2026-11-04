@@ -213,9 +213,10 @@ export default function WebinarDetailBody({ data }: { data: WebinarEvent }) {
       <div className="container">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(300px,0.72fr)] lg:items-start lg:gap-10 xl:gap-12">
           <div className="min-w-0 space-y-10 sm:space-y-12">
-            {order.map((key) => (
-              <div key={key}>{SECTION_RENDERERS[key](data)}</div>
-            ))}
+            {order.map((key) => {
+              const renderSection = SECTION_RENDERERS[key];
+              return renderSection ? <div key={key}>{renderSection(data)}</div> : null;
+            })}
           </div>
 
           <WebinarRegistrationForm webinarId={data.id} webinarTitle={data.title} />

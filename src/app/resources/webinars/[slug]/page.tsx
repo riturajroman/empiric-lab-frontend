@@ -1,1 +1,3 @@
-export { default, generateMetadata, generateStaticParams } from "../../../webinars/[slug]/page";
+export { default, generateMetadata } from "../../../webinars/[slug]/page";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;

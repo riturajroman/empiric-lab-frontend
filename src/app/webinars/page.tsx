@@ -10,6 +10,9 @@ import { getWebinarsHeroData, getWebinarsListingData } from "@/data/webinars";
 import { seoToMetadata } from "@/lib/seo";
 import ResourceComingSoonView from "@/components/resources/ResourceComingSoonView";
 
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 export async function generateMetadata(): Promise<Metadata> {
   const listing = await getWebinarsListingData();
   return seoToMetadata(listing.seo, {

@@ -10,22 +10,19 @@ import WebinarDetailHero from "@/components/webinars/WebinarDetailHero";
 import {
   getRelatedUpcomingWebinars,
   getUpcomingWebinarBySlug,
-  getUpcomingWebinarSlugs,
   getWebinarsListingData,
 } from "@/data/webinars";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { seoToMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://empiriclab.in").replace(/\/$/, "");
 
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
-
-export async function generateStaticParams() {
-  const slugs = await getUpcomingWebinarSlugs();
-  return slugs.map((slug) => ({ slug }));
-}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -36,6 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: `${data.title} | Empiric Management Solutions`,
     description: data.description,
     canonicalPath: `/webinars/${slug}`,
+    imageUrl: data.image || "/webinar.jpg",
   });
 }
 
@@ -55,12 +53,12 @@ export default async function WebinarDetailPage({ params }: PageProps) {
     "@type": "Event",
     name: data.title,
     description: data.description,
-    startDate: data.startsAt,
+    startDate: data.startsAt || undefined,
     eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
     eventStatus: "https://schema.org/EventScheduled",
     location: { "@type": "VirtualLocation", url: `${SITE_URL}/webinars/${slug}` },
     organizer: { "@type": "Organization", name: "Empiric Management Solutions", url: SITE_URL },
-    performer: { "@type": "Person", name: data.speaker.name },
+    performer: { "@type": "Person", name: data.speaker?.name || "Empiric Trainer" },
     ...(data.isFree ? { offers: { "@type": "Offer", price: "0", priceCurrency: "INR", url: `${SITE_URL}/webinars/${slug}` } } : {}),
   };
 

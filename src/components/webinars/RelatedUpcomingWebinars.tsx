@@ -155,8 +155,8 @@ function RelatedCard({ webinar }: { webinar: WebinarEvent }) {
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E8EEF5] bg-white transition duration-300 hover:-translate-y-0.5 hover:border-[#D7E4F4]">
       <div className="relative aspect-16/10 overflow-hidden">
         <Image
-          src={webinar.image}
-          alt=""
+          src={webinar.image || "/webinar.jpg"}
+          alt={webinar.title || "Webinar"}
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 90vw"
           className="object-cover transition duration-500 group-hover:scale-[1.04]"

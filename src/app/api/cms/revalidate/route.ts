@@ -26,6 +26,13 @@ export async function POST() {
     revalidatePath("/resources/practice-exams", "page");
     revalidatePath("/resources/webinars");
     revalidatePath("/resources/webinars", "page");
+    revalidatePath("/webinars");
+    revalidatePath("/webinars", "page");
+    revalidatePath("/webinars/[slug]", "page");
+    revalidatePath("/webinar");
+    revalidatePath("/webinar", "page");
+    revalidatePath("/webinar/[slug]", "page");
+    revalidatePath("/resources/webinars/[slug]", "page");
     revalidatePath("/resources/meetups");
     revalidatePath("/resources/meetups", "page");
     revalidatePath("/resources/placements");
