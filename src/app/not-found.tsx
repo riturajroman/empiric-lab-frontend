@@ -8,7 +8,8 @@ export const metadata: Metadata = {
   title: "Page not found | Empiric Management Solutions",
 };
 
-const actionLink = "inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-700 sm:text-base";
+const actionLink =
+  "inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-700 sm:text-base";
 
 export default function NotFound() {
   return (
@@ -18,18 +19,30 @@ export default function NotFound() {
       <main className="flex flex-1 items-center bg-linear-to-b from-white to-[#F8F9FB] py-10 sm:py-16 lg:py-20">
         <div className="container grid items-center gap-8 sm:gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
           <div className="max-w-xl">
-            <span aria-hidden className="brand-gradient mb-5 block h-1 w-12 rounded-full" />
+            <span
+              aria-hidden
+              className="brand-gradient mb-5 block h-1 w-12 rounded-full"
+            />
             <h1 className="font-heading text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.06] font-bold tracking-tight text-balance text-[#0B1B33]">
               Page not found
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-slate-600 sm:text-lg">
               The link may be outdated, or the page may have moved.
             </p>
-            <nav aria-label="Find another page" className="mt-6 flex flex-wrap gap-3 sm:mt-8">
-              <Link href="/" className={`${actionLink} bg-primary-700 text-white shadow-sm hover:bg-primary-800`}>
+            <nav
+              aria-label="Find another page"
+              className="mt-6 flex flex-wrap gap-3 sm:mt-8"
+            >
+              <Link
+                href="/"
+                className={`${actionLink} bg-primary-700 text-white shadow-sm hover:bg-primary-800`}
+              >
                 Back to home
               </Link>
-              <Link href="/courses" className={`${actionLink} border border-primary-700 bg-white text-primary-700 hover:bg-primary-50`}>
+              <Link
+                href="/courses"
+                className={`${actionLink} border border-primary-700 bg-white text-primary-700 hover:bg-primary-50`}
+              >
                 Explore courses
               </Link>
             </nav>
@@ -37,7 +50,7 @@ export default function NotFound() {
 
           <div
             aria-hidden
-            className="relative isolate grid min-h-38 place-items-center overflow-hidden rounded-[1.75rem] border border-[#F6D9C8] bg-[#FFF4ED] px-4 py-6 shadow-[0_20px_70px_-42px_rgba(234,78,26,0.55)] sm:min-h-54 lg:aspect-5/4 lg:rounded-[2rem]"
+            className="relative isolate grid min-h-38 place-items-center overflow-hidden rounded-[1.75rem] border border-[#F6D9C8] bg-[#FFF4ED] px-4 py-6 shadow-[0_20px_70px_-42px_rgba(234,78,26,0.55)] sm:min-h-54 lg:aspect-5/4 lg:rounded-4xl"
           >
             <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_85%_15%,#FFDEC9,transparent_65%),radial-gradient(ellipse_at_5%_90%,#DFECFF,transparent_65%)]" />
             <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(#1D59AB_1px,transparent_1px)] bg-size-[22px_22px] opacity-15" />
