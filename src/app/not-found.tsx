@@ -1,26 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import HeaderLogo from "@/components/home/HeaderLogo";
-import { CookieSettingsButton } from "@/components/privacy/CookieConsent";
+import ContactBar from "@/components/home/ContactBar";
+import Footer from "@/components/home/Footer";
+import Header from "@/components/home/Header";
 
 export const metadata: Metadata = {
   title: "Page not found | Empiric Management Solutions",
 };
 
-const textLink = "rounded-sm font-semibold transition-colors hover:text-primary-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-700";
 const actionLink = "inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-700 sm:text-base";
 
 export default function NotFound() {
   return (
     <>
-      <header className="border-b border-slate-200 bg-white">
-        <div className="container flex h-24 items-center justify-between gap-4 sm:h-28">
-          <HeaderLogo />
-          <Link href="/contact-us" className={`${textLink} text-sm text-slate-700 sm:text-base`}>
-            Contact us
-          </Link>
-        </div>
-      </header>
+      <Header />
 
       <main className="flex flex-1 items-center bg-linear-to-b from-white to-[#F8F9FB] py-10 sm:py-16 lg:py-20">
         <div className="container grid items-center gap-8 sm:gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
@@ -57,14 +50,8 @@ export default function NotFound() {
         </div>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <nav aria-label="Legal" className="container flex flex-wrap gap-x-5 gap-y-2 py-5 text-sm text-slate-600 sm:gap-x-7 sm:py-6">
-          <Link href="/privacy-policy" className={textLink}>Privacy Policy</Link>
-          <Link href="/terms-conditions" className={textLink}>Terms and Conditions</Link>
-          <Link href="/cookie-policy" className={textLink}>Cookie Policy</Link>
-          <CookieSettingsButton className={`${textLink} cursor-pointer`} />
-        </nav>
-      </footer>
+      <Footer />
+      <ContactBar />
     </>
   );
 }
