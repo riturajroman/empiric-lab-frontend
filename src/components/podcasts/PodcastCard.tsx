@@ -7,7 +7,7 @@ import type { PodcastItem } from "@/types/podcasts";
 import { resolvePodcastMedia } from "@/lib/embed-player";
 
 export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
-  const [playerOpen, setPlayerOpen] = useState(false);
+  const [player, setPlayer] = useState<"closed" | "preview" | "playing">("closed");
 
   const isVideo = podcast.kind === "video";
   const cover = podcast.coverImageUrl || podcast.heroImageUrl;
@@ -74,7 +74,7 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
           <div className="absolute inset-0 flex items-center justify-center">
             <button
               type="button"
-              onClick={() => setPlayerOpen(true)}
+              onClick={() => setPlayer("preview")}
               aria-label={`Play ${podcast.title}`}
               className="flex size-12 cursor-pointer items-center justify-center rounded-full bg-white/90 text-slate-900 shadow-lg backdrop-blur-xs transition-all duration-300 group-hover:scale-110 group-hover:bg-primary-700 group-hover:text-white"
             >
@@ -130,7 +130,7 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
           <div className="mt-auto pt-4">
             <button
               type="button"
-              onClick={() => setPlayerOpen(true)}
+              onClick={() => setPlayer("preview")}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-primary-700 hover:bg-primary-700 hover:text-white cursor-pointer"
             >
               {isVideo ? (
@@ -148,12 +148,12 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
       </div>
 
       {/* Universal Audio/Video Player Modal */}
-      {playerOpen && (
+      {player !== "closed" && (
         <div
           role="dialog"
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm animate-in fade-in duration-200"
-          onClick={() => setPlayerOpen(false)}
+          onClick={() => setPlayer("closed")}
         >
           <div
             className="relative w-full max-w-3xl overflow-hidden rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl"
@@ -184,7 +184,7 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
               </div>
               <button
                 type="button"
-                onClick={() => setPlayerOpen(false)}
+                onClick={() => setPlayer("closed")}
                 className="flex size-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white transition cursor-pointer"
                 aria-label="Close player"
               >
@@ -199,17 +199,29 @@ export function PodcastCard({ podcast }: { podcast: PodcastItem }) {
                   Media source unavailable.
                 </p>
               ) : resolved.type === "iframe" ? (
-                /* Universal Iframe Player (YouTube, Vimeo, Spotify, SoundCloud, Apple, Loom, etc.) */
-                <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-inner max-h-[70vh]">
-                  <iframe
-                    src={resolved.embedUrl}
-                    title={podcast.title}
-                    className="h-full w-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allowFullScreen
-                  />
-                </div>
+                player === "playing" ? (
+                  <div className="relative aspect-video max-h-[70vh] w-full overflow-hidden rounded-xl shadow-inner">
+                    <iframe
+                      src={resolved.embedUrl}
+                      title={podcast.title}
+                      className="h-full w-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : (
+                  <div className="max-w-sm space-y-4 text-center text-sm leading-relaxed text-slate-300">
+                    <p>Loading this player connects to an external provider that may use its own cookies.</p>
+                    <button
+                      type="button"
+                      onClick={() => setPlayer("playing")}
+                      className="min-h-10 cursor-pointer rounded-lg bg-primary-700 px-4 py-2 font-semibold text-white hover:bg-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      Load external player
+                    </button>
+                  </div>
+                )
               ) : resolved.type === "direct-video" ? (
                 /* Direct Video Player (MP4, WebM, etc.) */
                 <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black shadow-inner">

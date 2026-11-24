@@ -11,20 +11,16 @@ import FeaturedCoursesStrip from "@/components/shared/FeaturedCoursesStrip";
 import { getCourses } from "@/data/home";
 import {
   getInterviewQuestionBySlug,
-  getInterviewQuestionSlugs,
   getInterviewQuestionsListingData,
 } from "@/data/interview-questions";
 
 import { seoToMetadata, seoStructuredData } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
-
-export async function generateStaticParams() {
-  const slugs = await getInterviewQuestionSlugs();
-  return slugs.map((slug) => ({ slug }));
-}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;

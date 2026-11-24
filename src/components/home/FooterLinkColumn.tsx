@@ -1,10 +1,12 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 import HashScrollLink from "@/components/ui/HashScrollLink";
 import type { FooterLink } from "@/types/home";
 
 type FooterLinkColumnProps = {
   heading: string;
   links: FooterLink[];
+  extraItem?: ReactNode;
   /** Learning-path columns use uppercase headings */
   uppercaseHeading?: boolean;
 };
@@ -24,6 +26,7 @@ function Chevron() {
 export default function FooterLinkColumn({
   heading,
   links,
+  extraItem,
   uppercaseHeading = false,
 }: FooterLinkColumnProps) {
   return (
@@ -47,6 +50,12 @@ export default function FooterLinkColumn({
             </HashScrollLink>
           </li>
         ))}
+        {extraItem && (
+          <li className="flex items-start gap-1">
+            <Chevron />
+            {extraItem}
+          </li>
+        )}
       </ul>
     </div>
   );

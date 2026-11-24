@@ -11,7 +11,7 @@ import { bustCmsCache } from "@/lib/cms-revalidate";
 
 /**
  * Known SiteSetting keys used elsewhere in the codebase:
- * - gtm.containerId: injected once in the root layout via next/script
+ * - gtm.containerId: loaded after the visitor allows optional tracking
  * - SITE_VERIFICATION_GOOGLE / SITE_VERIFICATION_BING: rendered once via root layout metadata.verification
  * - ROBOTS_BLOCK_ALL: read by app/robots.ts to block-all on staging
  * - CONTACT_EMAIL / CONTACT_PHONE: shared site-wide content

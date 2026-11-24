@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Inter, Montserrat } from "next/font/google";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { AppProviders } from "@/components/providers/AppProviders";
@@ -78,8 +77,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // GTM container is optional and admin-configurable (SiteSetting `gtm.containerId`,
-  // plan Section 14) — sitewide, off by default, zero pixel impact either way.
   const gtmId = await getGtmContainerId();
 
   return (
@@ -87,25 +84,9 @@ export default async function RootLayout({
       lang="en"
       className={`${inter.variable} ${montserrat.variable} h-full antialiased overflow-x-clip w-full max-w-full`}
     >
-      {gtmId ? (
-        <Script id="gtm-init" strategy="afterInteractive">
-          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`}
-        </Script>
-      ) : null}
       <body className="min-h-full flex flex-col overflow-x-clip w-full max-w-full">
-        {gtmId ? (
-          <noscript>
-            <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
-              height="0"
-              width="0"
-              style={{ display: "none", visibility: "hidden" }}
-              title="gtm"
-            />
-          </noscript>
-        ) : null}
         <JsonLd data={organizationJsonLd} />
-        <AppProviders>{children}</AppProviders>
+        <AppProviders gtmId={gtmId}>{children}</AppProviders>
       </body>
     </html>
   );

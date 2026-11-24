@@ -10,6 +10,8 @@ import {
   isGenericResourceSlug,
 } from "@/data/resource";
 
+export const dynamic = "force-dynamic";
+
 type PageProps = {
   params: Promise<{ resource: string }>;
 };

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getFooterData } from "@/data/home";
+import { CookieSettingsButton } from "@/components/privacy/CookieConsent";
 import {
   FaFacebookF,
   FaXTwitter,
@@ -152,6 +153,9 @@ export default async function Footer() {
               key={group.id}
               heading={group.heading}
               links={group.links}
+              extraItem={group.id === "legal" && (
+                <CookieSettingsButton className="cursor-pointer text-left text-sm text-black transition-colors hover:text-secondary-700" />
+              )}
             />
           ))}
 

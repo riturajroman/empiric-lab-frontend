@@ -1,124 +1,124 @@
 import type { Metadata } from "next";
-import ContactBar from "@/components/home/ContactBar";
-import Footer from "@/components/home/Footer";
-import Header from "@/components/home/Header";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Link from "next/link";
+import { PolicyPage, PolicySection } from "@/components/privacy/PolicyPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Empiric Management Solutions",
   description:
-    "Privacy and communication policy for EMS (Empiric Management Solutions) services and website.",
+    "How Empiric Management Solutions handles personal data and how to exercise your privacy rights under India's Digital Personal Data Protection Act.",
 };
+
+const linkStyle = "font-semibold text-primary-700 underline underline-offset-2";
 
 export default function PrivacyPolicyPage() {
   return (
-    <>
-      <Header />
-      <main className="flex-1 bg-[#F8F9FB]">
-        <section className="border-b border-[#E8EEF5] bg-white">
-          <div className="container py-8 sm:py-10 lg:py-12">
-            <Breadcrumbs
-              items={[
-                { id: "home", label: "Home", href: "/", isHome: true },
-                { id: "privacy", label: "Privacy Policy" },
-              ]}
-            />
-            <h1 className="mt-5 font-heading text-[28px] leading-tight font-bold tracking-tight text-[#0B1B33] sm:text-4xl lg:text-[42px]">
-              Privacy Policy
-            </h1>
-          </div>
-        </section>
+    <PolicyPage title="Privacy Policy">
+      <p>
+        Empiric Management Solutions (EMS) operates empiriclab.in and handles the
+        personal data described in this notice. This notice explains what we
+        collect, how we use it and how you can exercise your rights under
+        India&apos;s Digital Personal Data Protection Act, 2023 (DPDP Act), and
+        applicable rules.
+      </p>
 
-        <section className="relative overflow-hidden py-12">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-16 -right-20 size-72 rounded-full bg-[#FFE4D6]/70 blur-3xl sm:size-96"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-20 -left-24 size-80 rounded-full bg-[#FFD8C8]/60 blur-3xl sm:size-112"
-          />
+      <PolicySection title="Personal data we collect and why">
+        <ul className="list-disc space-y-3 pl-5">
+          <li>
+            <strong>Accounts and sign-in.</strong> We use your name, email
+            address, phone number where provided, login credentials, verification
+            information and session identifiers to create, verify and secure
+            your account.
+          </li>
+          <li>
+            <strong>Courses and purchases.</strong> We use contact, billing,
+            booking and transaction details to process orders and refunds,
+            provide enrollment and course access, and send receipts and service
+            updates. Practice exam progress and results can be saved in your
+            browser so you can resume or review them.
+          </li>
+          <li>
+            <strong>Enquiries, events and downloads.</strong> We use your name,
+            contact details, organisation or role if provided, and information
+            in your submission to respond, deliver the requested resource or
+            offer, register you for an event, and send related updates.
+          </li>
+          <li>
+            <strong>Careers and placements.</strong> We use your contact
+            details, résumé, education and work history, and other application
+            details to assess and follow up on your application.
+          </li>
+          <li>
+            <strong>Website operation and measurement.</strong> Technical
+            information such as your IP address, browser information and
+            session identifiers helps operate and protect the site. With your
+            permission, optional tags may use cookie identifiers and information
+            about site visits and interactions to measure site usage and
+            marketing performance.
+          </li>
+        </ul>
+      </PolicySection>
 
-          <div className="container relative">
-            <div className="rounded-2xl border border-[#EEF2F7] bg-white px-6 py-10 shadow-[0_8px_30px_rgba(15,23,42,0.04)] sm:px-10 lg:px-12">
-              <h2 className="font-heading text-base font-bold tracking-wide text-[#0B1B33] uppercase sm:text-lg">
-                Communication Policy
-              </h2>
-              <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-7 text-[#334155] sm:text-base sm:leading-8">
-                <li>
-                  By accepting these terms and conditions, the customer accepts
-                  that EMS (Empiric Management Solutions) may send the alerts to
-                  the mobile phone number/email provided by the customer while
-                  registering for the service or to any such number replaced
-                  and/or informed by the customer.
-                </li>
-                <li>
-                  The customer acknowledges that the alerts will be received only
-                  if the mobile phone is in &apos;On&apos; mode to receive the
-                  SMS/Call.
-                </li>
-                <li>
-                  If the mobile phone is in &apos;Off&apos; mode then the
-                  customer may not get / get after a delay any alerts sent
-                  during such period.
-                </li>
-                <li>The email provided by the customer should be valid.</li>
-                <li>
-                  EMS (Empiric Management Solutions) will not share your personal
-                  information (Mobile No. / email / your personal details) with
-                  any third party unless as required by law of the land.
-                </li>
-                <li>
-                  EMS (Empiric Management Solutions) will make best efforts to
-                  provide the service and it shall be deemed that the customer
-                  shall have received the information sent by EMS (Empiric
-                  Management Solutions) as an alert on the mobile phone
-                  number/email provided during the course of booking and EMS
-                  (Empiric Management Solutions) shall not be under any
-                  obligation to confirm the authenticity of the person(s)
-                  receiving the alert.
-                </li>
-                <li>
-                  The customer cannot hold EMS (Empiric Management Solutions)
-                  liable for non-availability of the service in any manner
-                  whatsoever.
-                </li>
-                <li>
-                  By accepting these terms and conditions, the customer
-                  acknowledges and agrees that EMS (Empiric Management Solutions)
-                  representative may call the mobile phone number provided by the
-                  customer while registering for the service or to any such
-                  number replaced and/or informed by the customer, for the
-                  purpose of collecting feedback from the customer regarding
-                  their facilities and/or services of the EMS (Empiric
-                  Management Solutions) or as deemed necessary.
-                </li>
-              </ul>
+      <PolicySection title="Sharing personal data">
+        <p>
+          We use service providers to support the activities above, including
+          Amazon Web Services for hosting, storage and transactional email, Zoho
+          CRM for managing enquiries and submissions where the integration is
+          enabled, and Razorpay for payment processing. When you use Razorpay
+          checkout, the payment provider collects your payment details and
+          returns transaction information so we can confirm and manage your
+          order. We may also disclose information when required by law.
+        </p>
+      </PolicySection>
 
-              <h2 className="mt-10 font-heading text-base font-bold tracking-wide text-[#0B1B33] uppercase sm:text-lg">
-                Modification of this Agreement
-              </h2>
-              <ul className="mt-4 list-disc space-y-3 pl-5 text-sm leading-7 text-[#334155] sm:text-base sm:leading-8">
-                <li>
-                  EMS (Empiric Management Solutions) reserves the right to
-                  change, modify, add, or remove portions of this Agreement
-                  (each, a &quot;Change&quot;) at any time by posting
-                  notification to the Site or otherwise communicating the
-                  notification to you in a suitable mode.
-                </li>
-                <li>
-                  The changes will become effective, and shall be deemed accepted
-                  by you, 24 hours after the initial posting and shall apply
-                  immediately on a going-forward basis with respect to payment
-                  transactions initiated after the posting date.
-                </li>
-              </ul>
-            </div>
-          </div>
-        </section>
-      </main>
-      <Footer />
-      <ContactBar />
-    </>
+      <PolicySection title="Retention">
+        <p>
+          We keep personal data as needed for the purpose described above, or
+          for a longer period where the law requires it. Browser storage is
+          described in the <Link href="/cookie-policy" className={linkStyle}>Cookie Policy</Link>.
+        </p>
+      </PolicySection>
+
+      <PolicySection title="Your rights and how to contact us">
+        <p>
+          Subject to applicable law, you can request information about your
+          personal data and its processing, including sharing, ask us to
+          correct, complete, update or erase it, and nominate someone to
+          exercise your rights in the event of death or incapacity.
+          You can also raise a privacy grievance or withdraw consent where
+          we rely on it.
+        </p>
+        <p>
+          To make a request, email{" "}
+          <a href="mailto:info@empiriclab.in?subject=Privacy%20request" className={linkStyle}>
+            info@empiriclab.in
+          </a>{" "}
+          with a brief description and the email address associated with your
+          account or submission. We may need to verify your identity. Withdrawing
+          consent applies to future processing based on that consent and may
+          affect the service for which you provided it.
+        </p>
+        <p>
+          To change your optional cookie choice, open Cookie Settings in the
+          footer or on the <Link href="/cookie-policy" className={linkStyle}>Cookie Policy</Link>.
+          Account holders can manage promotional email preferences in their
+          account settings.
+        </p>
+        <p>
+          If your privacy grievance is unresolved after using our grievance
+          process, you may raise it with the Data Protection Board of India
+          through its official complaint channel when available, subject to the
+          applicable procedure.
+        </p>
+      </PolicySection>
+
+      <PolicySection title="Age eligibility">
+        <p>
+          Our services are for people aged 18 or older, as stated in our{" "}
+          <Link href="/terms-conditions" className={linkStyle}>Terms and Conditions</Link>.
+          If you believe a child has provided personal data to us, contact us
+          using the email address above.
+        </p>
+      </PolicySection>
+    </PolicyPage>
   );
 }

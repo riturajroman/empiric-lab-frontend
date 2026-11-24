@@ -619,6 +619,7 @@ export async function getFooterData(): Promise<FooterData> {
             href: "/terms-conditions",
           },
           { id: "privacy", label: "Privacy Policy", href: "/privacy-policy" },
+          { id: "cookies", label: "Cookie Policy", href: "/cookie-policy" },
           {
             id: "refund",
             label: "Cancellations and Refund Policy",

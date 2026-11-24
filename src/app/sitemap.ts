@@ -62,6 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url("/resources/practice-exams", { priority: 0.6 }),
     url("/resources/placements", { priority: 0.5 }),
     url("/privacy-policy", { changeFrequency: "yearly", priority: 0.1 }),
+    url("/cookie-policy", { changeFrequency: "yearly", priority: 0.1 }),
     url("/terms-conditions", { changeFrequency: "yearly", priority: 0.1 }),
     url("/cancellations-and-refund-policy", { changeFrequency: "yearly", priority: 0.1 }),
     url("/customer-grievance", { changeFrequency: "yearly", priority: 0.1 }),

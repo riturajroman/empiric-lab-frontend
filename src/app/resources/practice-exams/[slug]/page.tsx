@@ -11,19 +11,15 @@ import FeaturedCoursesStrip from "@/components/shared/FeaturedCoursesStrip";
 import { getCourses } from "@/data/home";
 import {
   getPracticeExamBySlug,
-  getPracticeExamSlugs,
   getPracticeExamsListingData,
 } from "@/data/practice-exams";
 import { seoToMetadata } from "@/lib/seo";
 
+export const dynamic = "force-dynamic";
+
 type PageProps = {
   params: Promise<{ slug: string }>;
 };
-
-export async function generateStaticParams() {
-  const slugs = await getPracticeExamSlugs();
-  return slugs.map((slug) => ({ slug }));
-}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
